@@ -47,6 +47,23 @@ return [
             'report' => false,
         ],
 
+        // Backblaze B2 through its S3-compatible API (private bucket; the app hands out signed URLs).
+        'gallery' => [
+            'driver' => 's3',
+            'key' => env('B2_KEY_ID'),
+            'secret' => env('B2_APPLICATION_KEY'),
+            'region' => env('B2_REGION', 'us-west-004'),
+            'bucket' => env('B2_BUCKET'),
+            'endpoint' => env('B2_ENDPOINT', 'https://s3.us-west-004.backblazeb2.com'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            // B2 rejects the newer default CRC32 checksums the AWS SDK adds to presigned requests.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

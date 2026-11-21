@@ -63,6 +63,9 @@ class ProfileController extends Controller
             ]);
         }
 
+        // The database cascade can't reach files stored on the gallery disk.
+        app(\App\Services\GalleryStorage::class)->purge($user->id);
+
         Auth::logout();
 
         $user->delete();

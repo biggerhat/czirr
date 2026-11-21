@@ -24,6 +24,7 @@ const PAGES: Record<string, string[]> = {
     contacts: ['contacts/'],
     recipes: ['recipes/'],
     games: ['games/', 'yahtzee/'],
+    gallery: ['gallery/'],
 };
 
 /**

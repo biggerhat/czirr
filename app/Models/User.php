@@ -215,6 +215,21 @@ class User extends Authenticatable
         return $this->hasMany(SavingsEntry::class);
     }
 
+    public function mediaItems(): HasMany
+    {
+        return $this->hasMany(MediaItem::class);
+    }
+
+    public function galleryAlbums(): HasMany
+    {
+        return $this->hasMany(GalleryAlbum::class);
+    }
+
+    public function galleryTags(): HasMany
+    {
+        return $this->hasMany(GalleryTag::class);
+    }
+
     public function scoreGames(): HasMany
     {
         return $this->hasMany(ScoreGame::class);

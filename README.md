@@ -54,3 +54,29 @@ php artisan queue:restart
 ## Architecture notes
 
 See [CLAUDE.md](CLAUDE.md) for conventions: the multi-family ownership model, permission naming, notification scheduling, chore approval, invites, and the rules around the recipe importer's URL fetching.
+
+## Photo & video gallery (Backblaze B2)
+
+Files are stored in a **private** Backblaze B2 bucket through its S3-compatible API. Browsers upload straight to the
+bucket with presigned URLs (so large videos never touch PHP limits) and view files through short-lived signed URLs.
+
+1. In B2 create a **private** bucket, then an *Application Key* limited to that bucket (read + write).
+2. Add to `.env`: `GALLERY_DISK=gallery`, `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET`, and `B2_ENDPOINT` / `B2_REGION`
+   from the bucket page (e.g. `https://s3.us-west-004.backblazeb2.com` / `us-west-004`).
+3. Add a **CORS rule** to the bucket, otherwise uploads and videos are blocked by the browser. With the B2 CLI:
+
+   ```bash
+   b2 bucket update --cors-rules '[{
+     "corsRuleName": "czirr-gallery",
+     "allowedOrigins": ["https://YOUR-APP-DOMAIN"],
+     "allowedOperations": ["s3_put", "s3_get", "s3_head"],
+     "allowedHeaders": ["*"],
+     "exposeHeaders": ["ETag"],
+     "maxAgeSeconds": 3600
+   }]' YOUR-BUCKET allPrivate
+   ```
+
+4. `php artisan migrate` (adds the gallery tables and `gallery.*` permissions) and make sure the scheduler runs
+   (`gallery:prune-pending` clears abandoned uploads daily).
+
+Set `GALLERY_DISK=local` to keep files on the server instead (development / no B2 yet).

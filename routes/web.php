@@ -22,6 +22,7 @@ use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
 use App\Http\Controllers\FamilyListItemController;
 use App\Http\Controllers\FamilyMemberController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GridGameController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MealPlanController;
@@ -198,6 +199,28 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::delete('games/{scoreGame}/rounds', [ScoreGameController::class, 'undoRound'])->middleware('permission:lists.create')->name('games.rounds.undo');
     Route::post('games/{scoreGame}/finish', [ScoreGameController::class, 'finish'])->middleware('permission:lists.create')->name('games.finish');
     Route::delete('games/{scoreGame}', [ScoreGameController::class, 'destroy'])->middleware('permission:lists.delete')->name('games.destroy');
+
+    // Photo & video gallery
+    Route::middleware('permission:gallery.view')->group(function () {
+        Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
+        Route::get('gallery/items', [GalleryController::class, 'items'])->name('gallery.items');
+        Route::get('gallery/file/{mediaItem}/{kind}', [GalleryController::class, 'localFile'])->middleware('signed')->name('gallery.file');
+    });
+    Route::middleware(['permission:gallery.create', 'throttle:600,1'])->group(function () {
+        Route::post('gallery/uploads', [GalleryController::class, 'initUpload'])->name('gallery.uploads.init');
+        Route::put('gallery/upload/{mediaItem}/{kind}', [GalleryController::class, 'localUpload'])->middleware('signed')->name('gallery.upload');
+        Route::post('gallery/uploads/{mediaItem}/complete', [GalleryController::class, 'completeUpload'])->name('gallery.uploads.complete');
+    });
+    Route::middleware('permission:gallery.edit')->group(function () {
+        Route::post('gallery/bulk', [GalleryController::class, 'bulk'])->name('gallery.bulk');
+        Route::post('gallery/reorder', [GalleryController::class, 'reorder'])->name('gallery.reorder');
+        Route::patch('gallery/items/{mediaItem}', [GalleryController::class, 'update'])->name('gallery.update');
+        Route::post('gallery/albums', [GalleryController::class, 'storeAlbum'])->name('gallery.albums.store');
+        Route::post('gallery/albums/reorder', [GalleryController::class, 'reorderAlbums'])->name('gallery.albums.reorder');
+        Route::patch('gallery/albums/{album}', [GalleryController::class, 'updateAlbum'])->name('gallery.albums.update');
+        Route::delete('gallery/albums/{album}', [GalleryController::class, 'destroyAlbum'])->name('gallery.albums.destroy');
+    });
+    Route::delete('gallery/items/{mediaItem}', [GalleryController::class, 'destroy'])->middleware('permission:gallery.delete')->name('gallery.destroy');
 
     // Contacts
     Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
