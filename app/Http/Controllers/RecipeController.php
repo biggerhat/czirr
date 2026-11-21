@@ -52,6 +52,9 @@ class RecipeController extends Controller
             'recipe' => $recipe,
             'cookbooks' => $availableCookbooks,
             'rating' => RecipeRatingController::summary($recipe, $user->id),
+            'photoCount' => $user->can('gallery.view')
+                ? \App\Models\MediaItem::where('user_id', $user->familyOwnerId())->ready()->where('recipe_id', $recipe->id)->count()
+                : null,
             'can' => [
                 'edit' => $canEdit,
                 'delete' => $user->can('recipes.delete'),

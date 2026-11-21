@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FamilyMember;
 use App\Models\GalleryAlbum;
+use App\Models\GalleryShare;
 use App\Models\GalleryTag;
 use App\Models\MediaItem;
 use App\Services\GalleryStorage;
@@ -59,6 +60,19 @@ class GalleryController extends Controller
             'members' => FamilyMember::where('user_id', $owner->id)->orderBy('name')->get(['id', 'name', 'nickname', 'color'])
                 ->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color]),
             'counts' => $counts,
+            'shares' => $request->user()->can('gallery.edit')
+                ? GalleryShare::where('user_id', $owner->id)->with('album:id,name')->withCount('items')->latest()->limit(50)->get()
+                    ->map(fn (GalleryShare $sh) => [
+                        'id' => $sh->id,
+                        'name' => $sh->name,
+                        'album_id' => $sh->album_id,
+                        'item_count' => $sh->album_id ? null : $sh->items_count,
+                        'expires_at' => $sh->expires_at?->toIso8601String(),
+                        'expired' => $sh->expired(),
+                        'allow_download' => $sh->allow_download,
+                        'views' => $sh->view_count,
+                    ])
+                : [],
             'limits' => ['maxBytes' => config('gallery.max_bytes')],
             'can' => [
                 'upload' => $request->user()->can('gallery.create'),
@@ -94,7 +108,18 @@ class GalleryController extends Controller
             'taken_at' => ['nullable', 'date'],
             'album_id' => ['nullable', 'integer', Rule::exists('gallery_albums', 'id')->where('user_id', $owner->id)],
             'has_thumb' => ['boolean'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'fingerprint' => ['nullable', 'string', 'size:64', 'regex:/^[a-f0-9]+$/'],
         ]);
+
+        // The same file twice (matched by a hash the browser computes) isn't stored again.
+        if (! empty($data['fingerprint'])) {
+            $existing = MediaItem::where('user_id', $owner->id)->ready()->where('fingerprint', $data['fingerprint'])->first(['id', 'original_name']);
+            if ($existing) {
+                return response()->json(['message' => 'Already in the gallery.', 'duplicate' => ['id' => $existing->id, 'name' => $existing->original_name]], 409);
+            }
+        }
 
         $type = str_starts_with($data['mime'], 'video/') ? 'video' : 'image';
         $path = $this->storage->newPath($owner->id, self::EXTENSIONS[$data['mime']]);
@@ -114,6 +139,9 @@ class GalleryController extends Controller
             'height' => $data['height'] ?? null,
             'duration' => $data['duration'] ?? null,
             'taken_at' => $data['taken_at'] ?? now(),
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
+            'fingerprint' => $data['fingerprint'] ?? null,
             'sort_order' => $this->nextSortOrder($owner->id, $albumId),
             'status' => 'pending',
         ]);
@@ -199,12 +227,14 @@ class GalleryController extends Controller
             'tags.*' => ['string', 'max:40'],
             'member_ids' => ['nullable', 'array'],
             'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $owner->id)],
+            'event_id' => ['nullable', 'integer', Rule::exists('events', 'id')->where('user_id', $owner->id)],
+            'recipe_id' => ['nullable', 'integer', Rule::exists('recipes', 'id')->where('user_id', $owner->id)],
         ]);
 
         if (array_key_exists('album_id', $data) && $data['album_id'] !== $mediaItem->album_id) {
             $mediaItem->sort_order = $this->nextSortOrder($owner->id, $data['album_id']);
         }
-        $mediaItem->fill(Arr::only($data, ['caption', 'is_favorite', 'taken_at', 'album_id']))->save();
+        $mediaItem->fill(Arr::only($data, ['caption', 'is_favorite', 'taken_at', 'album_id', 'event_id', 'recipe_id']))->save();
 
         if (array_key_exists('tags', $data)) {
             $mediaItem->tags()->sync($this->tagIds($owner->id, $data['tags'] ?? []));
@@ -381,7 +411,11 @@ class GalleryController extends Controller
         $v = $request->validate([
             'album' => ['nullable', 'string', 'max:12'],
             'type' => ['nullable', Rule::in(['image', 'video'])],
-            'tag' => ['nullable', 'integer'],
+            'tags' => ['nullable', 'string', 'max:100', 'regex:/^\d+(,\d+)*$/'],
+            'tag_mode' => ['nullable', Rule::in(['any', 'all'])],
+            'event' => ['nullable', 'integer'],
+            'recipe' => ['nullable', 'integer'],
+            'located' => ['nullable', 'boolean'],
             'person' => ['nullable', 'integer'],
             'favorites' => ['nullable', 'boolean'],
             'from' => ['nullable', 'date'],
@@ -394,7 +428,11 @@ class GalleryController extends Controller
         return [
             'album' => $v['album'] ?? null,
             'type' => $v['type'] ?? null,
-            'tag' => $v['tag'] ?? null,
+            'tags' => array_map('intval', array_filter(explode(',', $v['tags'] ?? ''))),
+            'tag_mode' => $v['tag_mode'] ?? 'any',
+            'event' => $v['event'] ?? null,
+            'recipe' => $v['recipe'] ?? null,
+            'located' => (bool) ($v['located'] ?? false),
             'person' => $v['person'] ?? null,
             'favorites' => (bool) ($v['favorites'] ?? false),
             'from' => $v['from'] ?? null,
@@ -411,12 +449,23 @@ class GalleryController extends Controller
     private function query(int $ownerId, array $f): Builder
     {
         $q = MediaItem::where('user_id', $ownerId)->ready()
-            ->with(['tags:id,name', 'members:id', 'uploader:id,name'])
+            ->with(['tags:id,name', 'members:id', 'uploader:id,name'])->withCount(['comments', 'reactions'])
             ->when($f['album'] === 'none', fn ($q) => $q->whereNull('album_id'))
             ->when(ctype_digit((string) $f['album']), fn ($q) => $q->where('album_id', (int) $f['album']))
             ->when($f['type'], fn ($q, $t) => $q->where('type', $t))
             ->when($f['favorites'], fn ($q) => $q->where('is_favorite', true))
-            ->when($f['tag'], fn ($q, $t) => $q->whereHas('tags', fn ($w) => $w->where('gallery_tags.id', $t)))
+            ->when($f['tags'], function ($q, array $ids) use ($f) {
+                if ($f['tag_mode'] === 'all') {
+                    foreach ($ids as $id) {
+                        $q->whereHas('tags', fn ($w) => $w->where('gallery_tags.id', $id));
+                    }
+                } else {
+                    $q->whereHas('tags', fn ($w) => $w->whereIn('gallery_tags.id', $ids));
+                }
+            })
+            ->when($f['event'], fn ($q, $e) => $q->where('event_id', $e))
+            ->when($f['recipe'], fn ($q, $r) => $q->where('recipe_id', $r))
+            ->when($f['located'], fn ($q) => $q->whereNotNull('latitude'))
             ->when($f['person'], fn ($q, $p) => $q->whereHas('members', fn ($w) => $w->where('family_members.id', $p)))
             ->when($f['from'], fn ($q, $d) => $q->where('taken_at', '>=', $d.' 00:00:00'))
             ->when($f['to'], fn ($q, $d) => $q->where('taken_at', '<=', $d.' 23:59:59'))
@@ -466,6 +515,12 @@ class GalleryController extends Controller
                 'member_ids' => $i->members->pluck('id')->values(),
                 'uploader' => $i->uploader?->name,
                 'sort_order' => $i->sort_order,
+                'latitude' => $i->latitude !== null ? (float) $i->latitude : null,
+                'longitude' => $i->longitude !== null ? (float) $i->longitude : null,
+                'event_id' => $i->event_id,
+                'recipe_id' => $i->recipe_id,
+                'comment_count' => (int) $i->getAttribute('comments_count'),
+                'reaction_count' => (int) $i->getAttribute('reactions_count'),
             ];
         }
 

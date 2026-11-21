@@ -5,7 +5,7 @@ export interface UploadJob {
     key: number;
     name: string;
     progress: number;
-    status: 'queued' | 'preparing' | 'uploading' | 'done' | 'error';
+    status: 'queued' | 'preparing' | 'uploading' | 'done' | 'skipped' | 'error';
     error?: string;
 }
 
@@ -69,6 +69,9 @@ interface Prepared {
     height: number | null;
     duration: number | null;
     takenAt: string;
+    latitude: number | null;
+    longitude: number | null;
+    fingerprint: string | null;
 }
 
 async function takenAtFor(file: File): Promise<string> {
@@ -85,6 +88,54 @@ async function takenAtFor(file: File): Promise<string> {
     }
 
     return new Date(file.lastModified || Date.now()).toISOString();
+}
+
+/** Cheap duplicate check: SHA-256 of the size plus the first and last megabyte. */
+async function fingerprintFor(file: File): Promise<string | null> {
+    try {
+        const MB = 1024 * 1024;
+        const head = await file.slice(0, MB).arrayBuffer();
+        const tail =
+            file.size > MB
+                ? await file.slice(-MB).arrayBuffer()
+                : new ArrayBuffer(0);
+        const size = new TextEncoder().encode(`${file.size}:`);
+        const all = new Uint8Array(
+            size.length + head.byteLength + tail.byteLength,
+        );
+        all.set(size, 0);
+        all.set(new Uint8Array(head), size.length);
+        all.set(new Uint8Array(tail), size.length + head.byteLength);
+        const digest = await crypto.subtle.digest('SHA-256', all);
+
+        return Array.from(new Uint8Array(digest))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+    } catch {
+        return null; // crypto.subtle needs https; uploads still work without the check
+    }
+}
+
+async function gpsFor(
+    file: File,
+): Promise<{ latitude: number | null; longitude: number | null }> {
+    try {
+        if (/^image\/(jpeg|heic|heif)$/.test(guessMime(file))) {
+            const { default: exifr } = await import('exifr');
+            const gps = await exifr.gps(file);
+            if (
+                gps &&
+                Number.isFinite(gps.latitude) &&
+                Number.isFinite(gps.longitude)
+            ) {
+                return { latitude: gps.latitude, longitude: gps.longitude };
+            }
+        }
+    } catch {
+        /* no location */
+    }
+
+    return { latitude: null, longitude: null };
 }
 
 async function prepareImage(file: File): Promise<Partial<Prepared>> {
@@ -143,9 +194,11 @@ function prepareVideo(file: File): Promise<Partial<Prepared>> {
 
 async function prepare(file: File): Promise<Prepared> {
     const isVideo = VIDEO.includes(guessMime(file));
-    const [meta, takenAt] = await Promise.all([
+    const [meta, takenAt, gps, fingerprint] = await Promise.all([
         isVideo ? prepareVideo(file) : prepareImage(file),
         takenAtFor(file),
+        gpsFor(file),
+        fingerprintFor(file),
     ]);
 
     return {
@@ -154,6 +207,8 @@ async function prepare(file: File): Promise<Prepared> {
         height: meta.height ?? null,
         duration: meta.duration ?? null,
         takenAt,
+        ...gps,
+        fingerprint,
     };
 }
 
@@ -237,7 +292,16 @@ export function useGalleryUpload(options: {
                 taken_at: meta.takenAt,
                 album_id: options.albumId(),
                 has_thumb: meta.thumb !== null,
+                latitude: meta.latitude,
+                longitude: meta.longitude,
+                fingerprint: meta.fingerprint,
             });
+            if (init.status === 409) {
+                job.status = 'skipped';
+                job.error = 'Already in the gallery.';
+
+                return;
+            }
             if (!init.ok || !init.data) {
                 throw new Error(init.message ?? 'Could not start the upload.');
             }
@@ -292,7 +356,8 @@ export function useGalleryUpload(options: {
 
     function clearFinished() {
         for (let i = jobs.length - 1; i >= 0; i--) {
-            if (jobs[i].status === 'done') jobs.splice(i, 1);
+            if (jobs[i].status === 'done' || jobs[i].status === 'skipped')
+                jobs.splice(i, 1);
         }
     }
 

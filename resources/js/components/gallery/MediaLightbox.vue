@@ -4,6 +4,11 @@ import {
     ChevronRight,
     Download,
     Info,
+    Maximize,
+    MapPin,
+    Pause,
+    Play,
+    Send,
     Star,
     Trash2,
     X,
@@ -17,7 +22,15 @@ import {
     watch,
 } from 'vue';
 import { Button } from '@/components/ui/button';
-import type { Album, GalleryMember, MediaItem } from '@/types/gallery';
+import { api } from '@/lib/api';
+import type {
+    Album,
+    Comment,
+    GalleryMember,
+    Linkables,
+    MediaItem,
+    Reaction,
+} from '@/types/gallery';
 
 const props = defineProps<{
     items: MediaItem[];
@@ -26,6 +39,11 @@ const props = defineProps<{
     members: GalleryMember[];
     canEdit: boolean;
     canDelete: boolean;
+    /** Public share view: no editing, comments or locations. */
+    readonly?: boolean;
+    allowDownload?: boolean;
+    tagSuggestions?: string[];
+    startSlideshow?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -41,6 +59,13 @@ const showInfo = ref(false);
 const root = ref<HTMLElement | null>(null);
 const tagDraft = ref('');
 const caption = ref('');
+const playing = ref(false);
+const delay = ref(5);
+const comments = ref<Comment[]>([]);
+const reactions = ref<Reaction[]>([]);
+const commentDraft = ref('');
+const linkables = ref<Linkables | null>(null);
+let slideTimer: ReturnType<typeof setTimeout> | null = null;
 
 watch(
     item,
@@ -56,6 +81,107 @@ const go = (delta: number) => {
     if (next >= 0 && next < props.items.length) emit('update:index', next);
 };
 
+function advance() {
+    emit(
+        'update:index',
+        props.index + 1 < props.items.length ? props.index + 1 : 0,
+    );
+}
+function schedule() {
+    if (slideTimer) clearTimeout(slideTimer);
+    slideTimer = null;
+    // Photos advance on a timer; videos play through and advance when they end.
+    if (playing.value && item.value?.type === 'image') {
+        slideTimer = setTimeout(advance, delay.value * 1000);
+    }
+}
+watch([playing, delay, item], schedule);
+function togglePlay() {
+    playing.value = !playing.value;
+    if (playing.value) {
+        showInfo.value = false;
+        root.value?.requestFullscreen?.().catch(() => undefined);
+    } else if (document.fullscreenElement) document.exitFullscreen?.();
+}
+const toggleFullscreen = () =>
+    document.fullscreenElement
+        ? document.exitFullscreen?.()
+        : root.value?.requestFullscreen?.().catch(() => undefined);
+function onFullscreen() {
+    if (!document.fullscreenElement && playing.value) playing.value = false;
+}
+function onVideoEnded() {
+    if (playing.value) advance();
+}
+
+async function loadEngagement() {
+    comments.value = [];
+    reactions.value = [];
+    if (props.readonly || !item.value) return;
+    const id = item.value.id;
+    const res = await fetch(`/gallery/items/${id}/engagement`, {
+        headers: { Accept: 'application/json' },
+    });
+    if (res.ok && item.value?.id === id) {
+        const data = await res.json();
+        comments.value = data.comments;
+        reactions.value = data.reactions;
+    }
+}
+watch(() => item.value?.id, loadEngagement, { immediate: true });
+
+async function react(emoji: string) {
+    const res = await api<{ comments: Comment[]; reactions: Reaction[] }>(
+        'POST',
+        `/gallery/items/${item.value.id}/react`,
+        { emoji },
+    );
+    if (res.ok && res.data) reactions.value = res.data.reactions;
+}
+async function postComment() {
+    const body = commentDraft.value.trim();
+    if (!body) return;
+    const res = await api<{ comments: Comment[]; reactions: Reaction[] }>(
+        'POST',
+        `/gallery/items/${item.value.id}/comments`,
+        { body },
+    );
+    if (res.ok && res.data) {
+        comments.value = res.data.comments;
+        commentDraft.value = '';
+    }
+}
+async function deleteComment(c: Comment) {
+    const res = await api<{ comments: Comment[]; reactions: Reaction[] }>(
+        'DELETE',
+        `/gallery/comments/${c.id}`,
+    );
+    if (res.ok && res.data) comments.value = res.data.comments;
+}
+
+watch(
+    () => [showInfo.value, props.canEdit],
+    async ([open, edit]) => {
+        if (open && edit && !props.readonly && !linkables.value) {
+            const res = await fetch('/gallery/linkables', {
+                headers: { Accept: 'application/json' },
+            });
+            if (res.ok) linkables.value = await res.json();
+        }
+    },
+);
+
+const mapUrl = computed(() =>
+    item.value?.latitude != null && item.value?.longitude != null
+        ? `https://www.openstreetmap.org/?mlat=${item.value.latitude}&mlon=${item.value.longitude}#map=15/${item.value.latitude}/${item.value.longitude}`
+        : null,
+);
+const when = (iso: string) =>
+    new Date(iso).toLocaleString(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
+
 function onKey(e: KeyboardEvent) {
     const typing = (e.target as HTMLElement)?.matches?.(
         'input, textarea, select',
@@ -63,6 +189,10 @@ function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') emit('close');
     else if (!typing && e.key === 'ArrowLeft') go(-1);
     else if (!typing && e.key === 'ArrowRight') go(1);
+    else if (!typing && e.key === ' ' && playing.value) {
+        e.preventDefault();
+        togglePlay();
+    }
 }
 
 // Warm the neighbours so paging through photos feels instant.
@@ -89,12 +219,17 @@ let opener: HTMLElement | null = null;
 onMounted(async () => {
     opener = document.activeElement as HTMLElement | null;
     document.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFullscreen);
     document.body.style.overflow = 'hidden';
     await nextTick();
     root.value?.focus();
+    if (props.startSlideshow) togglePlay();
 });
 onBeforeUnmount(() => {
+    if (slideTimer) clearTimeout(slideTimer);
+    if (document.fullscreenElement) document.exitFullscreen?.();
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('fullscreenchange', onFullscreen);
     document.body.style.overflow = '';
     opener?.focus?.();
 });
@@ -204,6 +339,7 @@ const dateLabel = computed(() =>
                         "
                 /></Button>
                 <Button
+                    v-if="allowDownload !== false"
                     as="a"
                     variant="ghost"
                     size="icon"
@@ -212,6 +348,37 @@ const dateLabel = computed(() =>
                     aria-label="Download original"
                     download
                     ><Download class="size-5"
+                /></Button>
+                <select
+                    v-if="playing"
+                    v-model.number="delay"
+                    class="h-9 rounded-md border border-white/25 bg-neutral-900 px-1 text-sm text-white"
+                    aria-label="Seconds per photo"
+                >
+                    <option :value="3">3s</option>
+                    <option :value="5">5s</option>
+                    <option :value="10">10s</option>
+                </select>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    class="text-white hover:bg-white/10 hover:text-white"
+                    :aria-label="
+                        playing ? 'Pause slideshow' : 'Start slideshow'
+                    "
+                    :aria-pressed="playing"
+                    @click="togglePlay"
+                    ><Pause v-if="playing" class="size-5" /><Play
+                        v-else
+                        class="size-5"
+                /></Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    class="hidden text-white hover:bg-white/10 hover:text-white sm:inline-flex"
+                    aria-label="Toggle fullscreen"
+                    @click="toggleFullscreen"
+                    ><Maximize class="size-5"
                 /></Button>
                 <Button
                     variant="ghost"
@@ -223,7 +390,7 @@ const dateLabel = computed(() =>
                     ><Info class="size-5"
                 /></Button>
                 <Button
-                    v-if="canDelete"
+                    v-if="canDelete && !readonly"
                     variant="ghost"
                     size="icon"
                     class="text-white hover:bg-white/10 hover:text-red-300"
@@ -248,6 +415,8 @@ const dateLabel = computed(() =>
                         controls
                         playsinline
                         preload="metadata"
+                        :autoplay="playing"
+                        @ended="onVideoEnded"
                     />
                     <img
                         v-else
@@ -275,6 +444,30 @@ const dateLabel = computed(() =>
                         @click="go(1)"
                         ><ChevronRight class="size-6"
                     /></Button>
+                    <div
+                        v-if="!readonly && !playing"
+                        class="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/60 px-2 py-1"
+                        role="group"
+                        aria-label="Reactions"
+                    >
+                        <button
+                            v-for="r in reactions"
+                            :key="r.emoji"
+                            type="button"
+                            class="rounded-full px-2 py-0.5 text-sm"
+                            :class="
+                                r.mine ? 'bg-white/30' : 'hover:bg-white/15'
+                            "
+                            :aria-pressed="r.mine"
+                            :aria-label="`React ${r.emoji}${r.count ? `, ${r.count}` : ''}`"
+                            @click="react(r.emoji)"
+                        >
+                            {{ r.emoji
+                            }}<span v-if="r.count" class="ml-1 text-xs">{{
+                                r.count
+                            }}</span>
+                        </button>
+                    </div>
                 </div>
 
                 <aside
@@ -294,7 +487,7 @@ const dateLabel = computed(() =>
                         >
                     </p>
 
-                    <template v-if="canEdit">
+                    <template v-if="canEdit && !readonly">
                         <label class="mt-4 block text-white/80">
                             Caption
                             <textarea
@@ -373,8 +566,64 @@ const dateLabel = computed(() =>
                             class="mt-2 w-full rounded-md border border-white/25 bg-white/10 p-2 text-white placeholder:text-white/50"
                             placeholder="Add a tag, press Enter"
                             aria-label="Add a tag"
+                            list="gallery-tag-suggestions"
                             @keydown.enter.prevent="addTag"
                         />
+
+                        <datalist id="gallery-tag-suggestions">
+                            <option
+                                v-for="t in tagSuggestions ?? []"
+                                :key="t"
+                                :value="t"
+                            />
+                        </datalist>
+
+                        <label class="mt-3 block text-white/80">
+                            Event
+                            <select
+                                :value="item.event_id ?? ''"
+                                class="mt-1 w-full rounded-md border border-white/25 bg-neutral-900 p-2 text-white"
+                                @change="
+                                    emit('patch', item.id, {
+                                        event_id:
+                                            ($event.target as HTMLSelectElement)
+                                                .value || null,
+                                    })
+                                "
+                            >
+                                <option value="">Not linked</option>
+                                <option
+                                    v-for="e in linkables?.events ?? []"
+                                    :key="e.id"
+                                    :value="e.id"
+                                >
+                                    {{ e.date }} · {{ e.title }}
+                                </option>
+                            </select>
+                        </label>
+                        <label class="mt-3 block text-white/80">
+                            Recipe
+                            <select
+                                :value="item.recipe_id ?? ''"
+                                class="mt-1 w-full rounded-md border border-white/25 bg-neutral-900 p-2 text-white"
+                                @change="
+                                    emit('patch', item.id, {
+                                        recipe_id:
+                                            ($event.target as HTMLSelectElement)
+                                                .value || null,
+                                    })
+                                "
+                            >
+                                <option value="">Not linked</option>
+                                <option
+                                    v-for="r in linkables?.recipes ?? []"
+                                    :key="r.id"
+                                    :value="r.id"
+                                >
+                                    {{ r.title }}
+                                </option>
+                            </select>
+                        </label>
 
                         <p class="mt-3 text-white/80">Who's in it</p>
                         <div class="mt-1 flex flex-wrap gap-1.5">
@@ -403,6 +652,78 @@ const dateLabel = computed(() =>
                             {{ item.tags.join(', ') }}
                         </p>
                     </template>
+                    <a
+                        v-if="mapUrl && !readonly"
+                        :href="mapUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-4 flex items-center gap-1.5 text-white/80 underline"
+                    >
+                        <MapPin class="size-4" /> Open where this was taken
+                    </a>
+
+                    <section
+                        v-if="!readonly"
+                        class="mt-5 border-t border-white/15 pt-3"
+                        aria-label="Comments"
+                    >
+                        <p class="text-white/80">Comments</p>
+                        <ul class="mt-2 space-y-2">
+                            <li
+                                v-for="c in comments"
+                                :key="c.id"
+                                class="rounded-md bg-white/10 p-2"
+                            >
+                                <div
+                                    class="flex items-start justify-between gap-2"
+                                >
+                                    <p class="text-xs text-white/70">
+                                        {{ c.author }} ·
+                                        {{ when(c.created_at) }}
+                                    </p>
+                                    <button
+                                        v-if="c.can_delete"
+                                        type="button"
+                                        class="rounded p-0.5 text-white/70 hover:bg-white/20 hover:text-white"
+                                        :aria-label="`Delete comment by ${c.author}`"
+                                        @click="deleteComment(c)"
+                                    >
+                                        <X class="size-3.5" />
+                                    </button>
+                                </div>
+                                <p
+                                    class="mt-0.5 break-words whitespace-pre-wrap"
+                                >
+                                    {{ c.body }}
+                                </p>
+                            </li>
+                            <li v-if="!comments.length" class="text-white/60">
+                                No comments yet.
+                            </li>
+                        </ul>
+                        <form
+                            class="mt-2 flex gap-2"
+                            @submit.prevent="postComment"
+                        >
+                            <input
+                                v-model="commentDraft"
+                                type="text"
+                                maxlength="1000"
+                                class="min-w-0 flex-1 rounded-md border border-white/25 bg-white/10 p-2 text-white placeholder:text-white/50"
+                                placeholder="Add a comment"
+                                aria-label="Add a comment"
+                            />
+                            <Button
+                                type="submit"
+                                size="icon"
+                                variant="ghost"
+                                class="text-white hover:bg-white/10 hover:text-white"
+                                aria-label="Post comment"
+                            >
+                                <Send class="size-4" />
+                            </Button>
+                        </form>
+                    </section>
                 </aside>
             </div>
 

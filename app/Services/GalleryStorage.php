@@ -58,7 +58,7 @@ class GalleryStorage
     }
 
     /** Signed view URL. Stable within the hour so browsers can cache thumbnails. */
-    public function url(MediaItem $item, string $kind = 'original', bool $download = false): ?string
+    public function url(MediaItem $item, string $kind = 'original', bool $download = false, ?int $shareId = null): ?string
     {
         $path = $kind === 'thumb' ? $item->thumb_path : $item->path;
         if (! $path) {
@@ -72,6 +72,10 @@ class GalleryStorage
                 : [];
 
             return $this->disk()->temporaryUrl($path, $expires, $options);
+        }
+
+        if ($shareId) {
+            return URL::temporarySignedRoute('gallery.shared.file', $expires, ['share' => $shareId, 'mediaItem' => $item->id, 'kind' => $kind, 'download' => $download ? 1 : null]);
         }
 
         return URL::temporarySignedRoute('gallery.file', $expires, ['mediaItem' => $item->id, 'kind' => $kind, 'download' => $download ? 1 : null]);

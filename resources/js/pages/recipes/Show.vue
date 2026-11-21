@@ -33,6 +33,7 @@ const props = defineProps<{
     recipe: Recipe;
     cookbooks: Cookbook[];
     rating: Rating;
+    photoCount: number | null;
     can: {
         edit: boolean;
         delete: boolean;
@@ -125,6 +126,13 @@ const hasFooterContent = computed(
                         <span v-else class="text-xs text-muted-foreground"
                             >Rate this recipe</span
                         >
+                        <Link
+                            v-if="photoCount"
+                            :href="`/gallery?recipe=${recipe.id}`"
+                            class="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                        >
+                            {{ photoCount }} photo{{ photoCount === 1 ? '' : 's' }}
+                        </Link>
                     </div>
                     <CardAction v-if="can.edit">
                         <Link :href="`/recipes/${recipe.id}/edit`">

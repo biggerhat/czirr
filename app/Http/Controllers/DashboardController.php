@@ -128,7 +128,24 @@ class DashboardController extends Controller
             ] : null;
         }
 
+        $onThisDay = [];
+        if ($user->can('gallery.view')) {
+            $storage = app(\App\Services\GalleryStorage::class);
+            $onThisDay = \App\Models\MediaItem::where('user_id', $ownerId)->ready()->whereNotNull('thumb_path')
+                ->whereMonth('taken_at', $today->month)->whereDay('taken_at', $today->day)
+                ->whereYear('taken_at', '<', $today->year)
+                ->orderByDesc('taken_at')->limit(8)->get()
+                ->map(fn (\App\Models\MediaItem $m) => [
+                    'id' => $m->id,
+                    'type' => $m->type,
+                    'thumb_url' => $storage->url($m, 'thumb'),
+                    'years_ago' => $today->year - $m->taken_at->year,
+                    'date' => $m->taken_at->toDateString(),
+                ])->values()->all();
+        }
+
         return Inertia::render('Dashboard', [
+            'onThisDay' => $onThisDay,
             'pendingApprovals' => $pendingApprovals,
             'mySavings' => $mySavings,
             'latestPost' => $latestPost,

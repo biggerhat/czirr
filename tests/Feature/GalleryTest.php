@@ -93,7 +93,7 @@ test('the grid filters by album, type, tag, person, favourites, dates and text, 
         ->and($ids(['album' => 'none']))->toBe([$c, $b])
         ->and($ids(['type' => 'video']))->toBe([$b])
         ->and($ids(['favorites' => 1]))->toBe([$c])
-        ->and($ids(['tag' => $tagId]))->toBe([$c])
+        ->and($ids(['tags' => (string) $tagId]))->toBe([$c])
         ->and($ids(['person' => $member->id]))->toBe([$c])
         ->and($ids(['from' => '2026-07-01', 'to' => '2026-07-31']))->toBe([$b])
         ->and($ids(['q' => 'good']))->toBe([$c])

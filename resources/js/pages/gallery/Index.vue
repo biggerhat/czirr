@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     Check,
+    Download,
     FolderPlus,
     Image as ImageIcon,
+    Link2,
+    MapPin,
     Play,
     Star,
     Tag,
@@ -13,6 +16,8 @@ import {
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
+import ShareDialog from '@/components/gallery/ShareDialog.vue';
+import TagManager from '@/components/gallery/TagManager.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useGalleryUpload } from '@/composables/useGalleryUpload';
@@ -23,6 +28,7 @@ import type {
     Album,
     GalleryFilters,
     GalleryMember,
+    GalleryShareInfo,
     GalleryTagInfo,
     MediaItem,
 } from '@/types/gallery';
@@ -36,6 +42,7 @@ const props = defineProps<{
     tags: GalleryTagInfo[];
     members: GalleryMember[];
     counts: { total: number; unsorted: number; favorites: number };
+    shares: GalleryShareInfo[];
     limits: { maxBytes: number };
     can: { upload: boolean; edit: boolean; delete: boolean };
 }>();
@@ -53,21 +60,32 @@ const PARTIAL = [
     'albums',
     'tags',
     'counts',
+    'shares',
 ];
 
-function visit(next: Partial<GalleryFilters>) {
-    const merged = { ...props.filters, ...next };
+function buildQuery(f: GalleryFilters): Record<string, string | number> {
     const query: Record<string, string | number> = {};
-    if (merged.album) query.album = merged.album;
-    if (merged.type) query.type = merged.type;
-    if (merged.tag) query.tag = merged.tag;
-    if (merged.person) query.person = merged.person;
-    if (merged.favorites) query.favorites = 1;
-    if (merged.from) query.from = merged.from;
-    if (merged.to) query.to = merged.to;
-    if (merged.q) query.q = merged.q;
-    if (merged.sort && merged.sort !== 'taken_desc') query.sort = merged.sort;
-    router.get('/gallery', query, {
+    if (f.album) query.album = f.album;
+    if (f.type) query.type = f.type;
+    if (f.tags.length) {
+        query.tags = f.tags.join(',');
+        if (f.tag_mode === 'all') query.tag_mode = 'all';
+    }
+    if (f.event) query.event = f.event;
+    if (f.recipe) query.recipe = f.recipe;
+    if (f.located) query.located = 1;
+    if (f.person) query.person = f.person;
+    if (f.favorites) query.favorites = 1;
+    if (f.from) query.from = f.from;
+    if (f.to) query.to = f.to;
+    if (f.q) query.q = f.q;
+    if (f.sort && f.sort !== 'taken_desc') query.sort = f.sort;
+
+    return query;
+}
+
+function visit(next: Partial<GalleryFilters>) {
+    router.get('/gallery', buildQuery({ ...props.filters, ...next }), {
         preserveState: true,
         preserveScroll: true,
         replace: true,
@@ -87,7 +105,10 @@ const filtersActive = computed(
     () =>
         !!(
             props.filters.type ||
-            props.filters.tag ||
+            props.filters.tags.length ||
+            props.filters.event ||
+            props.filters.recipe ||
+            props.filters.located ||
             props.filters.person ||
             props.filters.favorites ||
             props.filters.from ||
@@ -99,7 +120,11 @@ function clearFilters() {
     search.value = '';
     visit({
         type: null,
-        tag: null,
+        tags: [],
+        tag_mode: 'any',
+        event: null,
+        recipe: null,
+        located: false,
         person: null,
         favorites: false,
         from: null,
@@ -124,17 +149,13 @@ watch(
 );
 
 function queryString(): string {
-    const f = props.filters;
-    const q = new URLSearchParams();
-    if (f.album) q.set('album', f.album);
-    if (f.type) q.set('type', f.type);
-    if (f.tag) q.set('tag', String(f.tag));
-    if (f.person) q.set('person', String(f.person));
-    if (f.favorites) q.set('favorites', '1');
-    if (f.from) q.set('from', f.from);
-    if (f.to) q.set('to', f.to);
-    if (f.q) q.set('q', f.q);
-    q.set('sort', f.sort);
+    const q = new URLSearchParams(
+        Object.entries(buildQuery(props.filters)).map(([k, v]) => [
+            k,
+            String(v),
+        ]),
+    );
+    q.set('sort', props.filters.sort);
 
     return q.toString();
 }
@@ -359,6 +380,50 @@ async function setCover(id: number) {
     }
 }
 
+// ── Tags, sharing, slideshow, downloads, auto-albums ────────────────────────────────
+const tagManager = ref(false);
+const shareOpen = ref(false);
+const shareAlbumMode = ref(false);
+const slideshow = ref(false);
+const tagSuggestions = computed(() => props.tags.map((t) => t.name));
+
+function toggleTagFilter(id: number) {
+    const next = props.filters.tags.includes(id)
+        ? props.filters.tags.filter((t) => t !== id)
+        : [...props.filters.tags, id];
+    visit({ tags: next });
+}
+function openShare(album: boolean) {
+    shareAlbumMode.value = album;
+    shareOpen.value = true;
+}
+function startShow() {
+    slideshow.value = true;
+    openIndex.value = 0;
+}
+function downloadSelected() {
+    const ids = [...selected.value];
+    if (!ids.length) return;
+    window.location.href = `/gallery/download?${ids.map((i) => `ids[]=${i}`).join('&')}`;
+}
+const autoMessage = ref<string | null>(null);
+async function autoAlbums() {
+    if (
+        !window.confirm(
+            'File every unsorted photo and video into an album for the month it was taken?',
+        )
+    )
+        return;
+    const res = await api<{ albums_created: number; items_moved: number }>(
+        'POST',
+        '/gallery/auto-albums',
+    );
+    if (res.ok && res.data) {
+        autoMessage.value = `Filed ${res.data.items_moved} item${res.data.items_moved === 1 ? '' : 's'} into ${res.data.albums_created} new album${res.data.albums_created === 1 ? '' : 's'}.`;
+        refresh();
+    }
+}
+
 // ── Albums ───────────────────────────────────────────────────────────────────────────
 const newAlbum = ref(false);
 const albumName = ref('');
@@ -505,7 +570,10 @@ function picked(e: Event) {
     el.value = '';
 }
 const activeUploads = computed(
-    () => upload.jobs.filter((j) => j.status !== 'done').length,
+    () =>
+        upload.jobs.filter((j) =>
+            ['queued', 'preparing', 'uploading'].includes(j.status),
+        ).length,
 );
 
 const SORTS = [
@@ -564,6 +632,14 @@ const SORTS = [
                     >
                         <Check class="size-4" />
                         {{ selectMode ? 'Done' : 'Select' }}
+                    </Button>
+                    <Button
+                        v-if="items.length"
+                        size="sm"
+                        variant="outline"
+                        @click="startShow"
+                    >
+                        <Play class="size-4" /> Slideshow
                     </Button>
                     <Button
                         v-if="can.upload"
@@ -736,6 +812,17 @@ const SORTS = [
                         "
                         >Rename album</Button
                     >
+                    <Button variant="ghost" size="sm" @click="openShare(true)">
+                        <Link2 class="size-4" /> Share
+                    </Button>
+                    <Button
+                        as="a"
+                        variant="ghost"
+                        size="sm"
+                        :href="`/gallery/download?album=${currentAlbum.id}`"
+                    >
+                        <Download class="size-4" /> Download zip
+                    </Button>
                     <Button
                         v-if="can.delete"
                         variant="ghost"
@@ -813,25 +900,14 @@ const SORTS = [
                         {{ m.name }}
                     </option>
                 </select>
-                <select
-                    v-if="tags.length"
-                    :value="filters.tag ?? ''"
-                    class="h-9 rounded-md border bg-background px-2 text-sm"
-                    aria-label="Filter by tag"
-                    @change="
-                        visit({
-                            tag:
-                                Number(
-                                    ($event.target as HTMLSelectElement).value,
-                                ) || null,
-                        })
-                    "
+                <Button
+                    size="sm"
+                    :variant="filters.located ? 'default' : 'outline'"
+                    :aria-pressed="filters.located"
+                    @click="visit({ located: !filters.located })"
                 >
-                    <option value="">Any tag</option>
-                    <option v-for="t in tags" :key="t.id" :value="t.id">
-                        {{ t.name }} ({{ t.count }})
-                    </option>
-                </select>
+                    <MapPin class="size-4" /> Has location
+                </Button>
                 <Button
                     variant="outline"
                     size="sm"
@@ -931,6 +1007,91 @@ const SORTS = [
                 >
             </div>
 
+            <!-- Tags: click to filter, several at once -->
+            <div
+                v-if="tags.length || filters.event || filters.recipe"
+                class="flex flex-wrap items-center gap-1.5"
+                aria-label="Tags"
+            >
+                <button
+                    v-for="t in tags"
+                    :key="t.id"
+                    type="button"
+                    class="rounded-full border px-2.5 py-0.5 text-sm transition-colors"
+                    :class="
+                        filters.tags.includes(t.id)
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'hover:bg-muted'
+                    "
+                    :aria-pressed="filters.tags.includes(t.id)"
+                    @click="toggleTagFilter(t.id)"
+                >
+                    {{ t.name }} <span class="opacity-80">{{ t.count }}</span>
+                </button>
+                <div
+                    v-if="filters.tags.length > 1"
+                    class="flex rounded-md border text-xs"
+                    role="group"
+                    aria-label="Match"
+                >
+                    <button
+                        v-for="[mode, label] in [
+                            ['any', 'Any of these'],
+                            ['all', 'All of these'],
+                        ]"
+                        :key="mode"
+                        type="button"
+                        class="px-2 py-1 first:rounded-l-md last:rounded-r-md"
+                        :class="
+                            filters.tag_mode === mode
+                                ? 'bg-primary text-primary-foreground'
+                                : 'hover:bg-muted'
+                        "
+                        :aria-pressed="filters.tag_mode === mode"
+                        @click="visit({ tag_mode: mode as 'any' | 'all' })"
+                    >
+                        {{ label }}
+                    </button>
+                </div>
+                <Button
+                    v-if="can.edit && tags.length"
+                    variant="ghost"
+                    size="sm"
+                    class="h-7"
+                    @click="tagManager = true"
+                >
+                    <Tag class="size-3.5" /> Manage tags
+                </Button>
+                <span
+                    v-if="filters.event"
+                    class="flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-sm"
+                >
+                    Linked to an event
+                    <button
+                        type="button"
+                        class="rounded-full p-0.5 hover:bg-background"
+                        aria-label="Clear event filter"
+                        @click="visit({ event: null })"
+                    >
+                        <X class="size-3" />
+                    </button>
+                </span>
+                <span
+                    v-if="filters.recipe"
+                    class="flex items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 text-sm"
+                >
+                    Linked to a recipe
+                    <button
+                        type="button"
+                        class="rounded-full p-0.5 hover:bg-background"
+                        aria-label="Clear recipe filter"
+                        @click="visit({ recipe: null })"
+                    >
+                        <X class="size-3" />
+                    </button>
+                </span>
+            </div>
+
             <!-- Selection toolbar -->
             <div
                 v-if="selectMode"
@@ -1004,6 +1165,23 @@ const SORTS = [
                     </option>
                 </select>
                 <Button
+                    v-if="can.edit"
+                    variant="outline"
+                    size="sm"
+                    :disabled="!selected.size"
+                    @click="openShare(false)"
+                >
+                    <Link2 class="size-4" /> Share
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    :disabled="!selected.size"
+                    @click="downloadSelected"
+                >
+                    <Download class="size-4" /> Download
+                </Button>
+                <Button
                     variant="outline"
                     size="sm"
                     :disabled="!selected.size"
@@ -1045,6 +1223,41 @@ const SORTS = [
                 Tip: shift-click to select a range, or drag selected photos onto
                 an album above.
             </p>
+
+            <div
+                v-if="can.edit"
+                class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
+            >
+                <Button
+                    v-if="counts.unsorted > 0 && !filters.album"
+                    variant="ghost"
+                    size="sm"
+                    class="h-7"
+                    @click="autoAlbums"
+                >
+                    Auto-sort {{ counts.unsorted }} unsorted into monthly albums
+                </Button>
+                <Button
+                    v-else-if="filters.album === 'none' && counts.unsorted > 0"
+                    variant="ghost"
+                    size="sm"
+                    class="h-7"
+                    @click="autoAlbums"
+                >
+                    Auto-sort into monthly albums
+                </Button>
+                <Link
+                    href="/gallery/storage"
+                    class="text-muted-foreground underline-offset-2 hover:underline"
+                    >Storage &amp; large files</Link
+                >
+                <span
+                    v-if="autoMessage"
+                    class="text-muted-foreground"
+                    role="status"
+                    >{{ autoMessage }}</span
+                >
+            </div>
 
             <!-- Grid -->
             <div
@@ -1200,6 +1413,16 @@ const SORTS = [
             </p>
         </div>
 
+        <TagManager v-model:open="tagManager" :tags="tags" @changed="refresh" />
+        <ShareDialog
+            v-model:open="shareOpen"
+            :album-id="shareAlbumMode ? (currentAlbum?.id ?? null) : null"
+            :album-name="currentAlbum?.name ?? null"
+            :item-ids="shareAlbumMode ? [] : [...selected]"
+            :shares="shares"
+            @changed="refresh"
+        />
+
         <MediaLightbox
             v-if="openIndex !== null && items[openIndex]"
             v-model:index="openIndex"
@@ -1208,7 +1431,9 @@ const SORTS = [
             :members="members"
             :can-edit="can.edit"
             :can-delete="can.delete"
-            @close="openIndex = null"
+            :tag-suggestions="tagSuggestions"
+            :start-slideshow="slideshow"
+            @close="((openIndex = null), (slideshow = false))"
             @patch="patchItem"
             @remove="removeItem"
             @cover="setCover"
@@ -1255,11 +1480,13 @@ const SORTS = [
                                     ? 'Done'
                                     : j.status === 'error'
                                       ? 'Failed'
-                                      : j.status === 'queued'
-                                        ? 'Waiting'
-                                        : j.status === 'preparing'
-                                          ? 'Preparing'
-                                          : `${j.progress}%`
+                                      : j.status === 'skipped'
+                                        ? 'Skipped'
+                                        : j.status === 'queued'
+                                          ? 'Waiting'
+                                          : j.status === 'preparing'
+                                            ? 'Preparing'
+                                            : `${j.progress}%`
                             }}
                         </span>
                     </div>

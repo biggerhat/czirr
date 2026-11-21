@@ -28,12 +28,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $is_favorite
  * @property int $sort_order
  * @property string $status
+ * @property numeric-string|null $latitude
+ * @property numeric-string|null $longitude
+ * @property string|null $fingerprint
+ * @property int|null $event_id
+ * @property int|null $recipe_id
  */
 class MediaItem extends Model
 {
     protected $fillable = [
         'uploaded_by', 'album_id', 'type', 'path', 'thumb_path', 'original_name', 'mime', 'size',
         'width', 'height', 'duration', 'taken_at', 'caption', 'is_favorite', 'sort_order', 'status',
+        'latitude', 'longitude', 'fingerprint', 'event_id', 'recipe_id',
     ];
 
     protected function casts(): array
@@ -63,6 +69,18 @@ class MediaItem extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(FamilyMember::class, 'family_member_media_item');
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<MediaComment, $this> */
+    public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaComment::class);
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<MediaReaction, $this> */
+    public function reactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaReaction::class);
     }
 
     public function scopeReady($query)

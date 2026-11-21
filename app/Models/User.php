@@ -220,6 +220,11 @@ class User extends Authenticatable
         return $this->hasMany(MediaItem::class);
     }
 
+    public function galleryShares(): HasMany
+    {
+        return $this->hasMany(GalleryShare::class);
+    }
+
     public function galleryAlbums(): HasMany
     {
         return $this->hasMany(GalleryAlbum::class);

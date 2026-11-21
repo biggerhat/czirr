@@ -15,6 +15,10 @@ pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
+// Never let a test touch real files: the gallery disk is "local" under test (see phpunit.xml),
+// and account deletion purges it. Without this a test run wiped real dev uploads.
+pest()->beforeEach(fn () => Illuminate\Support\Facades\Storage::fake(config('gallery.disk')))->in('Feature');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
