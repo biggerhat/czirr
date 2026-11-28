@@ -74,11 +74,11 @@ test('push alerts only use web push for opted-in subscribed users', function () 
     $user = createAdminUser();
     $alert = new PushAlert('t', 'b');
 
-    expect($alert->via($user))->toBe([]);
+    expect($alert->via($user))->toBe(['database']); // always in the notification centre
 
     $user->updatePushSubscription('https://push.example.com/x', 'p', 'a');
-    expect($alert->via($user->fresh()))->toHaveCount(1);
+    expect($alert->via($user->fresh()))->toHaveCount(2);
 
     $user->update(['notification_preferences' => ['alerts_push' => false]]);
-    expect($alert->via($user->fresh()))->toBe([]);
+    expect($alert->via($user->fresh()))->toBe(['database']);
 });

@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 Schedule::command('digest:send')->hourly()->withoutOverlapping();
 Schedule::command('recap:send')->hourly()->withoutOverlapping();
 Schedule::command('gallery:prune-pending')->daily();
+
+Schedule::call(fn () => \Illuminate\Notifications\DatabaseNotification::where('created_at', '<', now()->subDays(60))->delete())
+    ->name('notifications:prune')->daily();
