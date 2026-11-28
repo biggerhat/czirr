@@ -605,6 +605,9 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         <div class="font-medium flex items-center gap-1.5">
                             {{ chore.name }}
                             <Badge variant="secondary" class="text-xs">{{ chore.points }} pts</Badge>
+                            <Badge v-if="chore.rotates_weekly" variant="outline" class="text-xs">
+                                {{ chore.rotation_paused ? 'Rotation paused' : 'Rotates weekly' }}
+                            </Badge>
                         </div>
                         <div v-if="chore.description" class="text-xs text-muted-foreground mt-0.5">{{ chore.description }}</div>
                         <div v-if="chore.assignments.length > 0" class="mt-2 flex flex-wrap gap-2">
@@ -915,6 +918,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
             <!-- Modal -->
             <ChoreModal
                 :chore="editingChore"
+                :family-members="familyMembers"
                 :open="showChoreModal"
                 @update:open="showChoreModal = $event"
                 @saved="onSaved"

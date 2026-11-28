@@ -75,6 +75,10 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `RecipeImporter` fetches user-supplied URLs — keep its SSRF guards (public IPs only, pinned resolve, manual redirects) intact.
 
+### Chores: weekly rotation
+
+`chores.rotates_weekly` + an ordered pool (`chore_rotation_members`). `chores:rotate` (hourly, `ChoreRotationService`) moves every assignment held by a pool member to the **next pool member**, once per local week (`last_rotated_on`; a missed Monday is caught up). Rows are updated **in place** (completions hang off them) and the previous holder is written to `chore_assignment_holders` (`held_until`) — `ChoreScoreService` streaks read that history, so **anything judging a past day must go through it, never today's assignments alone**. Completions dated before `last_rotated_on` are refused on rotating chores (they'd be credited to the new holder). Turning rotation on/resuming sets `last_rotated_on` to today so it never rotates immediately.
+
 ### Chores: approval & limits
 
 - `ChoreCompletion` has a global scope `approved` — **pending completions are invisible to every points/streak/digest query by default**. Use `withoutGlobalScope('approved')` only where pending ones must be seen (the approval queue, My Day, the toggle itself).

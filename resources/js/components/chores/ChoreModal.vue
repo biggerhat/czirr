@@ -12,11 +12,13 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import type { FamilyMember } from '@/types/calendar';
 import type { Chore } from '@/types/chores';
 
 const props = defineProps<{
     chore: Chore | null;
     open: boolean;
+    familyMembers: FamilyMember[];
 }>();
 
 const emit = defineEmits<{
@@ -33,6 +35,20 @@ const description = ref('');
 const isActive = ref(true);
 const points = ref(10);
 const requiresApproval = ref(false);
+const rotatesWeekly = ref(false);
+const rotationPaused = ref(false);
+/** Pool in rotation order (the order they were ticked). */
+const rotationIds = ref<number[]>([]);
+
+function togglePool(id: number) {
+    rotationIds.value = rotationIds.value.includes(id)
+        ? rotationIds.value.filter((m) => m !== id)
+        : [...rotationIds.value, id];
+}
+const memberName = (id: number) =>
+    props.familyMembers.find((m) => m.id === id)?.nickname ??
+    props.familyMembers.find((m) => m.id === id)?.name ??
+    '';
 
 watch(
     () => props.open,
@@ -46,12 +62,20 @@ watch(
             isActive.value = props.chore.is_active;
             points.value = props.chore.points;
             requiresApproval.value = props.chore.requires_approval ?? false;
+            rotatesWeekly.value = props.chore.rotates_weekly ?? false;
+            rotationPaused.value = props.chore.rotation_paused ?? false;
+            rotationIds.value = (props.chore.rotation_members ?? []).map(
+                (m) => m.id,
+            );
         } else {
             name.value = '';
             description.value = '';
             isActive.value = true;
             points.value = 10;
             requiresApproval.value = false;
+            rotatesWeekly.value = false;
+            rotationPaused.value = false;
+            rotationIds.value = [];
         }
     },
 );
@@ -66,6 +90,9 @@ async function save() {
         is_active: isActive.value,
         points: points.value,
         requires_approval: requiresApproval.value,
+        rotates_weekly: rotatesWeekly.value,
+        rotation_paused: rotationPaused.value,
+        rotation_member_ids: rotationIds.value,
     };
 
     try {
@@ -187,6 +214,91 @@ async function save() {
                                 before the points count.
                             </p>
                         </div>
+                    </div>
+
+                    <div class="space-y-3 rounded-lg border p-3">
+                        <div class="flex items-start gap-2">
+                            <Checkbox
+                                id="chore-rotate"
+                                class="mt-0.5"
+                                :model-value="rotatesWeekly"
+                                @update:model-value="
+                                    rotatesWeekly = $event as boolean
+                                "
+                            />
+                            <div>
+                                <Label for="chore-rotate" class="cursor-pointer"
+                                    >Rotate weekly</Label
+                                >
+                                <p class="text-xs text-muted-foreground">
+                                    Every Monday each person on this chore
+                                    passes it to the next person in the
+                                    rotation, keeping the same days.
+                                </p>
+                            </div>
+                        </div>
+
+                        <fieldset v-if="rotatesWeekly" class="space-y-2">
+                            <legend class="text-sm">
+                                Rotate between (tick in order)
+                            </legend>
+                            <div
+                                v-for="m in familyMembers"
+                                :key="m.id"
+                                class="flex items-center gap-2"
+                            >
+                                <Checkbox
+                                    :id="`pool-${m.id}`"
+                                    :model-value="rotationIds.includes(m.id)"
+                                    @update:model-value="togglePool(m.id)"
+                                />
+                                <Label
+                                    :for="`pool-${m.id}`"
+                                    class="cursor-pointer"
+                                    >{{ m.nickname ?? m.name }}</Label
+                                >
+                                <span
+                                    v-if="rotationIds.includes(m.id)"
+                                    class="text-xs text-muted-foreground"
+                                    >#{{ rotationIds.indexOf(m.id) + 1 }}</span
+                                >
+                            </div>
+                            <p
+                                v-if="rotationIds.length >= 2"
+                                class="text-xs text-muted-foreground"
+                            >
+                                Order:
+                                {{ rotationIds.map(memberName).join(' → ') }}
+                                → back to {{ memberName(rotationIds[0]) }}.
+                            </p>
+                            <p
+                                v-else
+                                class="text-xs text-amber-700 dark:text-amber-400"
+                            >
+                                Pick at least two people or nothing will rotate.
+                            </p>
+                            <p
+                                v-if="errors['rotation_member_ids.0']"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors['rotation_member_ids.0'][0] }}
+                            </p>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <Checkbox
+                                    id="chore-rotate-pause"
+                                    :model-value="rotationPaused"
+                                    @update:model-value="
+                                        rotationPaused = $event as boolean
+                                    "
+                                />
+                                <Label
+                                    for="chore-rotate-pause"
+                                    class="cursor-pointer"
+                                    >Pause rotation (holidays)</Label
+                                >
+                            </div>
+                        </fieldset>
                     </div>
                 </div>
 

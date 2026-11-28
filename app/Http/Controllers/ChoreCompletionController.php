@@ -41,6 +41,12 @@ class ChoreCompletionController extends Controller
             abort(422, 'That date is outside the allowed window for completing chores.');
         }
 
+        // A rotating chore has changed hands since then: crediting last week's chore to this week's
+        // assignee would be wrong, so that window closes at each rotation.
+        if ($chore->rotates_weekly && $chore->last_rotated_on && $date->lt($chore->last_rotated_on)) {
+            abort(422, 'This chore rotated to someone else since then.');
+        }
+
         $canManage = $user->can('chores.edit');
 
         // Without chores.edit (e.g. kids) you can only complete your own chores.
