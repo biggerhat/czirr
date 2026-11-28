@@ -10,10 +10,16 @@ import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
 import { useCalendar } from '@/composables/useCalendar';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
 import { toLocalDateString } from '@/lib/calendar';
 import type { BreadcrumbItem } from '@/types';
 import type { BudgetCategory } from '@/types/budgeting';
-import type { FamilyMember, CalendarEvent, EditMode, EventType } from '@/types/calendar';
+import type {
+    FamilyMember,
+    CalendarEvent,
+    EditMode,
+    EventType,
+} from '@/types/calendar';
 
 defineProps<{
     familyMembers: FamilyMember[];
@@ -21,9 +27,7 @@ defineProps<{
     eventTypes: EventType[];
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Calendar' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Calendar' }];
 
 const {
     view,
@@ -66,7 +70,11 @@ function handleNewEvent() {
     openCreateModal();
 }
 
-function handleEditFromDetail(event: CalendarEvent, mode: EditMode | null, occStart: string | null) {
+function handleEditFromDetail(
+    event: CalendarEvent,
+    mode: EditMode | null,
+    occStart: string | null,
+) {
     showEventDetail.value = false;
     setTimeout(() => {
         defaultEntryType.value = 'event';
@@ -95,6 +103,12 @@ function handleAddIncome() {
     }, 350);
 }
 
+// Drag an event onto another day (month view).
+async function handleMoveEvent(id: number, date: string) {
+    const res = await api('PATCH', `/events/${id}/move`, { date, timezone });
+    if (res.ok) loadEvents();
+}
+
 function handleBudgetSaved() {
     // Reload calendar events since bills/incomes create linked events
     loadEvents();
@@ -119,8 +133,13 @@ function handleBudgetSaved() {
                 @toggle-event-type="toggleEventType"
             />
 
-            <div v-if="isLoading" class="flex items-center justify-center py-12">
-                <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <div
+                v-if="isLoading"
+                class="flex items-center justify-center py-12"
+            >
+                <div
+                    class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"
+                />
             </div>
 
             <template v-else>
@@ -131,6 +150,7 @@ function handleBudgetSaved() {
                     :timezone="timezone"
                     @select-event="openEventDetail"
                     @select-date="handleSelectDate"
+                    @move-event="handleMoveEvent"
                 />
 
                 <CalendarWeekView

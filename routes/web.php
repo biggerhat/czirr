@@ -84,6 +84,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     // Events
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::post('events', [EventController::class, 'store'])->middleware('permission:events.create')->name('events.store');
+    Route::patch('events/{event}/move', [EventController::class, 'move'])->middleware('permission:events.edit')->name('events.move');
     Route::put('events/{event}', [EventController::class, 'update'])->middleware('permission:events.edit')->name('events.update');
     Route::delete('events/{event}', [EventController::class, 'destroy'])->middleware('permission:events.delete')->name('events.destroy');
 

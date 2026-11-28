@@ -13,6 +13,7 @@ const props = defineProps<{
 defineEmits<{
     'select-event': [event: CalendarEvent];
     'select-date': [date: string];
+    'move-event': [eventId: number, date: string];
 }>();
 
 const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -69,6 +70,7 @@ function isCurrentMonth(date: Date): boolean {
                 :is-current-month="isCurrentMonth(date)"
                 @select-event="$emit('select-event', $event)"
                 @select-date="$emit('select-date', $event)"
+                @move-event="(id, d) => $emit('move-event', id, d)"
             />
         </div>
     </div>

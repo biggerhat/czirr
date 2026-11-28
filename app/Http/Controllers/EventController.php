@@ -116,6 +116,36 @@ class EventController extends Controller
         return response()->json($event, 201);
     }
 
+    /**
+     * Drag-and-drop: move a one-off event to another day, keeping its time of day.
+     * Recurring events are deliberately excluded — moving one needs the this/following/all choice.
+     */
+    public function move(Request $request, Event $event): JsonResponse
+    {
+        abort_unless($event->user_id === $request->user()->familyOwnerId(), 404);
+        abort_if($event->isRecurring() || $event->recurring_event_id !== null, 422, 'Open a repeating event to change it.');
+
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'timezone' => ['nullable', 'timezone'],
+        ]);
+        $tz = $data['timezone'] ?? $request->user()->timezone ?: 'UTC';
+
+        $start = $event->starts_at->copy()->setTimezone($tz);
+        $days = (int) $start->copy()->startOfDay()->diffInDays(Carbon::parse($data['date'], $tz)->startOfDay(), false);
+
+        if ($days !== 0) {
+            // Shift by whole local days so the wall-clock time survives daylight saving changes.
+            $event->starts_at = $start->copy()->addDays($days)->utc();
+            $event->ends_at = $event->ends_at->copy()->setTimezone($tz)->addDays($days)->utc();
+            $event->save();
+        }
+
+        $event->load(['owner:id,name,email', 'attendees:id,name,email', 'familyMembers:id,name,nickname,color', 'eventType:id,name']);
+
+        return response()->json($event);
+    }
+
     public function update(UpdateEventRequest $request, Event $event): JsonResponse
     {
         $validated = $request->validated();
