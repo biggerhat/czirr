@@ -623,7 +623,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                         </button>
                         <div
                             v-if="getEntries(selectedDay, mt).length === 0"
-                            class="py-2 text-center text-xs text-muted-foreground/50"
+                            class="py-2 text-center text-xs text-muted-foreground"
                         >
                             No {{ MEAL_TYPE_LABELS[mt].toLowerCase() }}
                         </div>

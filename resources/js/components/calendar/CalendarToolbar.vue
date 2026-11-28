@@ -111,7 +111,7 @@ const views: { label: string; value: CalendarView }[] = [
                         </template>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button size="sm" @click="$emit('new-event')">
+                <Button size="sm" aria-label="New event" @click="$emit('new-event')">
                     <Plus class="h-4 w-4 sm:mr-1" />
                     <span class="hidden sm:inline">New Event</span>
                 </Button>

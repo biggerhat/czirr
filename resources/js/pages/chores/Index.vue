@@ -405,7 +405,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                     <Button v-if="chores.length > 0" size="sm" variant="outline" class="hidden md:inline-flex" @click="printChart">
                         <Printer class="h-4 w-4 mr-1" /> Print
                     </Button>
-                    <Button v-if="can.create" size="sm" @click="openCreateChore">
+                    <Button v-if="can.create" size="sm" aria-label="Add chore" @click="openCreateChore">
                         <Plus class="h-4 w-4 sm:mr-1" />
                         <span class="hidden sm:inline">Add Chore</span>
                     </Button>
@@ -724,7 +724,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                             :key="day"
                             class="border-r border-border last:border-r-0 min-h-[200px] p-2 space-y-1.5"
                         >
-                            <div v-if="choresByDay[day].length === 0" class="text-xs text-muted-foreground/50 text-center pt-4">
+                            <div v-if="choresByDay[day].length === 0" class="text-xs text-muted-foreground text-center pt-4">
                                 No chores
                             </div>
                             <button

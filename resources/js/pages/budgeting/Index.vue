@@ -382,7 +382,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                         v-for="income in incomes"
                         :key="income.id"
                         class="flex items-center gap-3 rounded-lg border px-4 py-3"
-                        :class="{ 'opacity-50': !income.is_active }"
+                        :class="{ 'border-dashed text-muted-foreground': !income.is_active }"
                     >
                         <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
                             <div class="min-w-0">
@@ -468,7 +468,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                                 v-for="bill in group.bills"
                                 :key="bill.id"
                                 class="flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer"
-                                :class="{ 'opacity-50': !bill.is_active }"
+                                :class="{ 'border-dashed text-muted-foreground': !bill.is_active }"
                                 @click="togglePaid(bill)"
                             >
                                 <div
@@ -512,7 +512,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                         v-for="bill in filteredBills"
                         :key="bill.id"
                         class="flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer"
-                        :class="{ 'opacity-50': !bill.is_active }"
+                        :class="{ 'border-dashed text-muted-foreground': !bill.is_active }"
                         @click="togglePaid(bill)"
                     >
                         <div
