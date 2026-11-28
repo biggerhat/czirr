@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FamilyMember;
 use App\Models\GalleryAlbum;
+use App\Models\GalleryPerson;
 use App\Models\GalleryShare;
 use App\Models\GalleryTag;
 use App\Models\MediaItem;
@@ -59,6 +60,9 @@ class GalleryController extends Controller
                 ->orderBy('name')->get()->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'count' => $t->items_count]),
             'members' => FamilyMember::where('user_id', $owner->id)->orderBy('name')->get(['id', 'name', 'nickname', 'color'])
                 ->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color]),
+            'people' => GalleryPerson::where('user_id', $owner->id)
+                ->withCount(['items' => fn ($q) => $q->where('status', 'ready')])
+                ->orderBy('name')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'count' => $p->items_count]),
             'counts' => $counts,
             'shares' => $request->user()->can('gallery.edit')
                 ? GalleryShare::where('user_id', $owner->id)->with('album:id,name')->withCount('items')->latest()->limit(50)->get()
@@ -227,6 +231,8 @@ class GalleryController extends Controller
             'tags.*' => ['string', 'max:40'],
             'member_ids' => ['nullable', 'array'],
             'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $owner->id)],
+            'person_ids' => ['nullable', 'array'],
+            'person_ids.*' => ['integer', Rule::exists('gallery_people', 'id')->where('user_id', $owner->id)],
             'event_id' => ['nullable', 'integer', Rule::exists('events', 'id')->where('user_id', $owner->id)],
             'recipe_id' => ['nullable', 'integer', Rule::exists('recipes', 'id')->where('user_id', $owner->id)],
         ]);
@@ -241,6 +247,9 @@ class GalleryController extends Controller
         }
         if (array_key_exists('member_ids', $data)) {
             $mediaItem->members()->sync($data['member_ids'] ?? []);
+        }
+        if (array_key_exists('person_ids', $data)) {
+            $mediaItem->people()->sync($data['person_ids'] ?? []);
         }
 
         return response()->json(null, 204);
@@ -262,6 +271,8 @@ class GalleryController extends Controller
             'tags.*' => ['string', 'max:40'],
             'member_ids' => ['nullable', 'array'],
             'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $owner->id)],
+            'person_ids' => ['nullable', 'array'],
+            'person_ids.*' => ['integer', Rule::exists('gallery_people', 'id')->where('user_id', $owner->id)],
         ]);
 
         if ($data['action'] === 'delete') {
@@ -292,10 +303,16 @@ class GalleryController extends Controller
                     $items->each(fn (MediaItem $i) => $i->tags()->detach($ids));
                     break;
                 case 'people_add':
-                    $items->each(fn (MediaItem $i) => $i->members()->syncWithoutDetaching($data['member_ids'] ?? []));
+                    $items->each(function (MediaItem $i) use ($data) {
+                        $i->members()->syncWithoutDetaching($data['member_ids'] ?? []);
+                        $i->people()->syncWithoutDetaching($data['person_ids'] ?? []);
+                    });
                     break;
                 case 'people_remove':
-                    $items->each(fn (MediaItem $i) => $i->members()->detach($data['member_ids'] ?? []));
+                    $items->each(function (MediaItem $i) use ($data) {
+                        $i->members()->detach($data['member_ids'] ?? []);
+                        $i->people()->detach($data['person_ids'] ?? []);
+                    });
                     break;
                 case 'delete':
                     foreach ($items as $item) {
@@ -417,6 +434,7 @@ class GalleryController extends Controller
             'recipe' => ['nullable', 'integer'],
             'located' => ['nullable', 'boolean'],
             'person' => ['nullable', 'integer'],
+            'guest' => ['nullable', 'integer'],
             'favorites' => ['nullable', 'boolean'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
@@ -434,6 +452,7 @@ class GalleryController extends Controller
             'recipe' => $v['recipe'] ?? null,
             'located' => (bool) ($v['located'] ?? false),
             'person' => $v['person'] ?? null,
+            'guest' => $v['guest'] ?? null,
             'favorites' => (bool) ($v['favorites'] ?? false),
             'from' => $v['from'] ?? null,
             'to' => $v['to'] ?? null,
@@ -449,7 +468,7 @@ class GalleryController extends Controller
     private function query(int $ownerId, array $f): Builder
     {
         $q = MediaItem::where('user_id', $ownerId)->ready()
-            ->with(['tags:id,name', 'members:id', 'uploader:id,name'])->withCount(['comments', 'reactions'])
+            ->with(['tags:id,name', 'members:id', 'people:id', 'uploader:id,name'])->withCount(['comments', 'reactions'])
             ->when($f['album'] === 'none', fn ($q) => $q->whereNull('album_id'))
             ->when(ctype_digit((string) $f['album']), fn ($q) => $q->where('album_id', (int) $f['album']))
             ->when($f['type'], fn ($q, $t) => $q->where('type', $t))
@@ -467,11 +486,13 @@ class GalleryController extends Controller
             ->when($f['recipe'], fn ($q, $r) => $q->where('recipe_id', $r))
             ->when($f['located'], fn ($q) => $q->whereNotNull('latitude'))
             ->when($f['person'], fn ($q, $p) => $q->whereHas('members', fn ($w) => $w->where('family_members.id', $p)))
+            ->when($f['guest'], fn ($q, $g) => $q->whereHas('people', fn ($w) => $w->where('gallery_people.id', $g)))
             ->when($f['from'], fn ($q, $d) => $q->where('taken_at', '>=', $d.' 00:00:00'))
             ->when($f['to'], fn ($q, $d) => $q->where('taken_at', '<=', $d.' 23:59:59'))
             ->when($f['q'], function ($q, $term) {
                 $like = '%'.addcslashes($term, '%_\\').'%';
-                $q->where(fn ($w) => $w->where('caption', 'like', $like)->orWhere('original_name', 'like', $like));
+                $q->where(fn ($w) => $w->where('caption', 'like', $like)->orWhere('original_name', 'like', $like)
+                    ->orWhereHas('people', fn ($p) => $p->where('name', 'like', $like)));
             });
 
         match ($f['sort']) {
@@ -513,6 +534,7 @@ class GalleryController extends Controller
                 'album_id' => $i->album_id,
                 'tags' => $i->tags->pluck('name')->values(),
                 'member_ids' => $i->members->pluck('id')->values(),
+                'person_ids' => $i->people->pluck('id')->values(),
                 'uploader' => $i->uploader?->name,
                 'sort_order' => $i->sort_order,
                 'latitude' => $i->latitude !== null ? (float) $i->latitude : null,

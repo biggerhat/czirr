@@ -16,6 +16,7 @@ use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\FamilyMember;
 use App\Models\GalleryAlbum;
+use App\Models\GalleryPerson;
 use App\Models\GalleryShare;
 use App\Models\GalleryTag;
 use App\Models\GridGame;
@@ -47,7 +48,7 @@ class FamilyRealtime
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',
-        MediaItem::class => 'gallery', GalleryAlbum::class => 'gallery', GalleryTag::class => 'gallery', GalleryShare::class => 'gallery',
+        MediaItem::class => 'gallery', GalleryAlbum::class => 'gallery', GalleryTag::class => 'gallery', GalleryPerson::class => 'gallery', GalleryShare::class => 'gallery',
         ScoreGame::class => 'games', GridGame::class => 'games', YahtzeeGame::class => 'games',
     ];
 

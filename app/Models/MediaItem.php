@@ -71,6 +71,12 @@ class MediaItem extends Model
         return $this->belongsToMany(FamilyMember::class, 'family_member_media_item');
     }
 
+    /** @return BelongsToMany<GalleryPerson, $this> */
+    public function people(): BelongsToMany
+    {
+        return $this->belongsToMany(GalleryPerson::class, 'gallery_person_media_item');
+    }
+
     /** @return \Illuminate\Database\Eloquent\Relations\HasMany<MediaComment, $this> */
     public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

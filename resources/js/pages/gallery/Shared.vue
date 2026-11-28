@@ -43,6 +43,7 @@ const full = props.items.map(
             album_id: null,
             tags: [],
             member_ids: [],
+            person_ids: [],
             uploader: null,
             sort_order: 0,
             latitude: null,
@@ -148,6 +149,7 @@ const prettyDuration = (s: number | null) =>
             :items="full"
             :albums="[]"
             :members="[]"
+            :people="[]"
             :can-edit="false"
             :can-delete="false"
             readonly

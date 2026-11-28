@@ -27,6 +27,7 @@ import type {
     Album,
     Comment,
     GalleryMember,
+    GalleryPerson,
     Linkables,
     MediaItem,
     Reaction,
@@ -37,6 +38,7 @@ const props = defineProps<{
     index: number;
     albums: Album[];
     members: GalleryMember[];
+    people: GalleryPerson[];
     canEdit: boolean;
     canDelete: boolean;
     /** Public share view: no editing, comments or locations. */
@@ -51,6 +53,7 @@ const emit = defineEmits<{
     'update:index': [value: number];
     patch: [id: number, changes: Record<string, unknown>];
     remove: [id: number];
+    'people-changed': [];
     cover: [id: number];
 }>();
 
@@ -256,6 +259,33 @@ function toggleMember(id: number) {
         ? item.value.member_ids.filter((m) => m !== id)
         : [...item.value.member_ids, id];
     emit('patch', item.value.id, { member_ids: ids });
+}
+function togglePerson(id: number) {
+    const ids = item.value.person_ids.includes(id)
+        ? item.value.person_ids.filter((p) => p !== id)
+        : [...item.value.person_ids, id];
+    emit('patch', item.value.id, { person_ids: ids });
+}
+const personDraft = ref('');
+const personError = ref<string | null>(null);
+/** Tag someone outside the family: reuse them if the name exists, else create. */
+async function addPerson() {
+    const name = personDraft.value.trim();
+    if (!name) return;
+    personError.value = null;
+    const res = await api<{ id: number; name: string }>(
+        'POST',
+        '/gallery/people',
+        { name },
+    );
+    if (!res.ok || !res.data) {
+        personError.value = res.message ?? 'Could not add that person.';
+        return;
+    }
+    personDraft.value = '';
+    const id = res.data.id;
+    if (!item.value.person_ids.includes(id)) togglePerson(id);
+    emit('people-changed');
 }
 
 const localDate = computed(() => {
@@ -642,7 +672,43 @@ const dateLabel = computed(() =>
                             >
                                 {{ m.name }}
                             </button>
+                            <button
+                                v-for="p in people"
+                                :key="`p${p.id}`"
+                                type="button"
+                                class="rounded-full border border-dashed px-2.5 py-0.5 text-xs"
+                                :class="
+                                    item.person_ids.includes(p.id)
+                                        ? 'border-white bg-white text-black'
+                                        : 'border-white/40 text-white/90'
+                                "
+                                :aria-pressed="item.person_ids.includes(p.id)"
+                                @click="togglePerson(p.id)"
+                            >
+                                {{ p.name }}
+                            </button>
                         </div>
+                        <form
+                            class="mt-2 flex gap-1.5"
+                            @submit.prevent="addPerson"
+                        >
+                            <input
+                                v-model="personDraft"
+                                maxlength="60"
+                                placeholder="Add someone outside the family…"
+                                aria-label="Add a person who is not a family member"
+                                class="h-8 min-w-0 flex-1 rounded-md border border-white/30 bg-transparent px-2 text-xs text-white placeholder:text-white/70"
+                            />
+                            <button
+                                type="submit"
+                                class="rounded-md border border-white/30 px-2.5 text-xs text-white"
+                            >
+                                Add
+                            </button>
+                        </form>
+                        <p v-if="personError" class="mt-1 text-xs text-red-300">
+                            {{ personError }}
+                        </p>
                     </template>
                     <template v-else>
                         <p v-if="item.caption" class="mt-4">
