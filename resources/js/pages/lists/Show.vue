@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { router, usePage, usePoll } from '@inertiajs/vue3';
-import { Check, Pencil, Pin, PinOff, Plus, Trash2, X } from 'lucide-vue-next';
-import { ref, computed, watch } from 'vue';
+import {
+    Check,
+    Pencil,
+    Pin,
+    PinOff,
+    Plus,
+    Smartphone,
+    Trash2,
+    X,
+} from 'lucide-vue-next';
+import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import ListModal from '@/components/lists/ListModal.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,6 +88,42 @@ const completedCount = computed(
     () => items.value.filter((i) => i.is_completed).length,
 );
 const totalCount = computed(() => items.value.length);
+
+// Keep the screen awake while shopping (the phone otherwise sleeps mid-aisle).
+type WakeLockHandle = { release: () => Promise<void> };
+const wakeSupported =
+    typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+const keepAwake = ref(false);
+let wakeLock: WakeLockHandle | null = null;
+async function acquireWake() {
+    try {
+        wakeLock = await (
+            navigator as unknown as {
+                wakeLock: { request: (t: 'screen') => Promise<WakeLockHandle> };
+            }
+        ).wakeLock.request('screen');
+    } catch {
+        keepAwake.value = false;
+    }
+}
+async function toggleAwake() {
+    keepAwake.value = !keepAwake.value;
+    if (keepAwake.value) await acquireWake();
+    else {
+        await wakeLock?.release();
+        wakeLock = null;
+    }
+}
+// The browser drops the lock when the tab is hidden; take it back on return.
+const rewake = () => {
+    if (keepAwake.value && document.visibilityState === 'visible')
+        void acquireWake();
+};
+onMounted(() => document.addEventListener('visibilitychange', rewake));
+onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', rewake);
+    void wakeLock?.release();
+});
 
 // Inline add
 const newItemName = ref('');
@@ -247,6 +292,16 @@ function onListSaved() {
                         @click="showClearDialog = true"
                     >
                         Clear Checked
+                    </Button>
+                    <Button
+                        v-if="isShopping && wakeSupported"
+                        size="sm"
+                        :variant="keepAwake ? 'default' : 'outline'"
+                        :aria-pressed="keepAwake"
+                        @click="toggleAwake"
+                    >
+                        <Smartphone class="mr-1 h-3.5 w-3.5" />
+                        {{ keepAwake ? 'Screen stays on' : 'Keep screen on' }}
                     </Button>
                     <Button size="sm" variant="outline" @click="togglePin">
                         <Pin v-if="!list.is_pinned" class="mr-1 h-3.5 w-3.5" />
