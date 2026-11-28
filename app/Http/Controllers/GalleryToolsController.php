@@ -21,6 +21,8 @@ class GalleryToolsController extends Controller
 {
     private const MAX_ZIP_ITEMS = 500;
 
+    private const MAX_BACKUP_ITEMS = 20000;
+
     public function __construct(private readonly GalleryStorage $storage) {}
 
     /** Zip of an album or a selection of items. */
@@ -31,7 +33,12 @@ class GalleryToolsController extends Controller
             'album' => ['nullable', 'integer', Rule::exists('gallery_albums', 'id')->where('user_id', $owner->id)],
             'ids' => ['nullable', 'array', 'max:'.self::MAX_ZIP_ITEMS],
             'ids.*' => ['integer'],
+            'backup' => ['nullable', 'boolean'],
         ]);
+
+        if (! empty($data['backup'])) {
+            return $this->backup($request, $zip);
+        }
         abort_if(empty($data['album']) && empty($data['ids']), 422, 'Choose an album or some items.');
 
         $query = MediaItem::where('user_id', $owner->id)->ready()->orderBy('taken_at')->orderBy('id')->limit(self::MAX_ZIP_ITEMS);
@@ -46,6 +53,36 @@ class GalleryToolsController extends Controller
         abort_if($items->isEmpty(), 404);
 
         return $zip->response($items, $name);
+    }
+
+    /** Everything, filed into one folder per album, with an index.csv of captions, tags and people. */
+    private function backup(Request $request, GalleryZip $zip): StreamedResponse
+    {
+        abort_unless($request->user()->can('gallery.edit'), 403);
+        $owner = $request->user()->familyOwner();
+
+        $items = MediaItem::where('user_id', $owner->id)->ready()->with(['album:id,name', 'tags:id,name', 'people:id,name', 'members:id,name,nickname'])
+            ->orderBy('taken_at')->orderBy('id')->limit(self::MAX_BACKUP_ITEMS)->get();
+        abort_if($items->isEmpty(), 404);
+
+        // Cells that start with = + - @ would run as formulas in a spreadsheet.
+        $cell = fn (?string $v) => $v !== null && $v !== '' && str_contains('=+-@', $v[0]) ? "'".$v : (string) $v;
+        $folder = fn (MediaItem $i) => $i->album ? $cell($i->album->name) : 'Unsorted';
+
+        $out = fopen('php://temp', 'r+');
+        fputcsv($out, ['file', 'folder', 'taken', 'caption', 'tags', 'family', 'people', 'favorite'], ',', '"', '');
+        foreach ($items as $i) {
+            fputcsv($out, [
+                $cell($i->original_name), $folder($i), $i->taken_at?->toDateString(), $cell($i->caption),
+                $cell($i->tags->pluck('name')->implode('; ')), $cell($i->members->map(fn ($m) => $m->display_name)->implode('; ')),
+                $cell($i->people->pluck('name')->implode('; ')), $i->is_favorite ? 'yes' : '',
+            ], ',', '"', '');
+        }
+        rewind($out);
+        $csv = (string) stream_get_contents($out);
+        fclose($out);
+
+        return $zip->response($items, 'Family gallery backup '.now()->toDateString(), $folder, $csv);
     }
 
     public function storage(Request $request): Response
@@ -80,7 +117,7 @@ class GalleryToolsController extends Controller
             'byPerson' => $byPerson,
             'largest' => $largest,
             'unfinished' => (clone $base)->where('status', 'pending')->count(),
-            'can' => ['delete' => $request->user()->can('gallery.delete')],
+            'can' => ['delete' => $request->user()->can('gallery.delete'), 'edit' => $request->user()->can('gallery.edit')],
         ]);
     }
 

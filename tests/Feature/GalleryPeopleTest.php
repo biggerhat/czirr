@@ -1,6 +1,10 @@
 <?php
 
+use App\Models\FamilyMember;
 use App\Models\GalleryPerson;
+use App\Models\User;
+use App\Notifications\PushAlert;
+use Illuminate\Support\Facades\Notification;
 
 require_once __DIR__.'/GalleryExtrasTest.php';
 
@@ -55,4 +59,38 @@ test('people are scoped to the family', function () {
     $this->actingAs($user)->patchJson("/gallery/items/$mine", ['person_ids' => [$theirs]])->assertUnprocessable();
     $this->actingAs($user)->patchJson("/gallery/people/$theirs", ['name' => 'X'])->assertNotFound();
     $this->actingAs($user)->deleteJson("/gallery/people/$theirs")->assertNotFound();
+});
+
+test('the uploader is alerted about other people\'s comments but not their own', function () {
+    Notification::fake();
+    $parent = createAdminUser();
+    $parent->updatePushSubscription('https://push.example.com/a', 'p256', 'auth');
+    $kid = User::factory()->create();
+    $kid->assignRole('child');
+    FamilyMember::factory()->create(['user_id' => $parent->id, 'name' => 'Kid', 'linked_user_id' => $kid->id]);
+    $id = put3($parent);
+
+    $this->actingAs($parent)->postJson("/gallery/items/$id/comments", ['body' => 'mine'])->assertCreated();
+    Notification::assertNothingSent();
+
+    $this->actingAs($kid)->postJson("/gallery/items/$id/comments", ['body' => 'Love it'])->assertCreated();
+    Notification::assertSentTo($parent, PushAlert::class, fn ($n) => str_contains($n->title, 'commented on your photo') && $n->body === 'Love it');
+});
+
+test('the full backup files photos by album with an index, and is for editors only', function () {
+    $user = createAdminUser();
+    $album = $user->galleryAlbums()->create(['name' => 'Beach Trip']);
+    put3($user, ['name' => 'a.jpg', 'album_id' => $album->id], 'AAAA');
+    $loose = put3($user, ['name' => '=evil.jpg'], 'BBBB');
+    $this->actingAs($user)->patchJson("/gallery/items/$loose", ['caption' => '=HYPERLINK("x")', 'tags' => ['Pets']])->assertNoContent();
+
+    $body = $this->actingAs($user)->get('/gallery/download?backup=1')->assertOk()->streamedContent();
+    expect(substr($body, 0, 2))->toBe('PK')
+        ->and($body)->toContain('Beach Trip/a.jpg')->toContain('Unsorted/')->toContain('index.csv')
+        ->toContain("'=evil.jpg")->toContain("'=HYPERLINK")->toContain('Pets');
+
+    $kid = User::factory()->create();
+    $kid->assignRole('child');
+    FamilyMember::factory()->create(['user_id' => $user->id, 'name' => 'Kid', 'linked_user_id' => $kid->id]);
+    $this->actingAs($kid)->get('/gallery/download?backup=1')->assertForbidden();
 });
