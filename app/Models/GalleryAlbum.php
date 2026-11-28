@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\GalleryVisibility;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -12,10 +15,28 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $description
  * @property int|null $cover_item_id
  * @property int $sort_order
+ * @property bool $restricted
+ * @property int|null $created_by
  */
+#[ScopedBy([GalleryVisibility::class])]
 class GalleryAlbum extends Model
 {
     protected $fillable = ['name', 'description', 'cover_item_id', 'sort_order'];
+
+    protected function casts(): array
+    {
+        return ['restricted' => 'boolean'];
+    }
+
+    /**
+     * Family members allowed in when the album is restricted.
+     *
+     * @return BelongsToMany<FamilyMember, $this>
+     */
+    public function visibleMembers(): BelongsToMany
+    {
+        return $this->belongsToMany(FamilyMember::class, 'gallery_album_member');
+    }
 
     /** @return HasMany<MediaItem, $this> */
     public function items(): HasMany

@@ -6,12 +6,12 @@ use App\Models\Event;
 use App\Models\GalleryAlbum;
 use App\Models\MediaItem;
 use App\Models\Recipe;
+use App\Rules\VisibleGalleryAlbum;
 use App\Services\GalleryStorage;
 use App\Services\GalleryZip;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -30,7 +30,7 @@ class GalleryToolsController extends Controller
     {
         $owner = $request->user()->familyOwner();
         $data = $request->validate([
-            'album' => ['nullable', 'integer', Rule::exists('gallery_albums', 'id')->where('user_id', $owner->id)],
+            'album' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
             'ids' => ['nullable', 'array', 'max:'.self::MAX_ZIP_ITEMS],
             'ids.*' => ['integer'],
             'backup' => ['nullable', 'boolean'],

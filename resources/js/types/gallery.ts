@@ -33,6 +33,9 @@ export interface Album {
     description: string | null;
     count: number;
     cover_url: string | null;
+    restricted: boolean;
+    can_manage_privacy: boolean;
+    member_ids: number[];
 }
 
 export interface GalleryFilters {

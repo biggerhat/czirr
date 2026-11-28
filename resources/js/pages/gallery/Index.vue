@@ -6,6 +6,7 @@ import {
     FolderPlus,
     Image as ImageIcon,
     Link2,
+    Lock,
     MapPin,
     Play,
     Star,
@@ -15,6 +16,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AlbumPrivacyDialog from '@/components/gallery/AlbumPrivacyDialog.vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
 import ShareDialog from '@/components/gallery/ShareDialog.vue';
 import TagManager from '@/components/gallery/TagManager.vue';
@@ -445,6 +447,7 @@ async function autoAlbums() {
 // ── Albums ───────────────────────────────────────────────────────────────────────────
 const newAlbum = ref(false);
 const albumName = ref('');
+const privacyOpen = ref(false);
 const renaming = ref(false);
 const renameDraft = ref('');
 const currentAlbum = computed(() =>
@@ -763,6 +766,11 @@ const SORTS = [
                         <ImageIcon class="size-4 text-muted-foreground" />
                     </span>
                     {{ a.name }}
+                    <Lock
+                        v-if="a.restricted"
+                        class="size-3.5 text-muted-foreground"
+                        aria-label="Private album"
+                    />
                     <span class="text-muted-foreground">{{ a.count }}</span>
                 </button>
                 <template v-if="can.edit">
@@ -830,6 +838,15 @@ const SORTS = [
                         "
                         >Rename album</Button
                     >
+                    <Button
+                        v-if="currentAlbum.can_manage_privacy"
+                        variant="ghost"
+                        size="sm"
+                        @click="privacyOpen = true"
+                    >
+                        <Lock class="size-4" />
+                        {{ currentAlbum.restricted ? 'Private' : 'Privacy' }}
+                    </Button>
                     <Button variant="ghost" size="sm" @click="openShare(true)">
                         <Link2 class="size-4" /> Share
                     </Button>
@@ -1464,6 +1481,12 @@ const SORTS = [
             v-model:open="tagManager"
             :tags="tags"
             :people="people"
+            @changed="refresh"
+        />
+        <AlbumPrivacyDialog
+            v-model:open="privacyOpen"
+            :album="currentAlbum ?? null"
+            :members="members"
             @changed="refresh"
         />
         <ShareDialog
