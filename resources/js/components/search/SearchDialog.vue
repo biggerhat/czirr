@@ -53,15 +53,19 @@ watch(query, (q) => {
     }, 200);
 });
 
-watch(open, async (isOpen) => {
-    if (isOpen) {
-        await nextTick();
-        input.value?.focus();
-    } else {
-        query.value = '';
-        sections.value = [];
-    }
-}, { immediate: true });
+watch(
+    open,
+    async (isOpen) => {
+        if (isOpen) {
+            await nextTick();
+            input.value?.focus();
+        } else {
+            query.value = '';
+            sections.value = [];
+        }
+    },
+    { immediate: true },
+);
 
 function go(result: Result | undefined) {
     if (!result) return;
@@ -97,11 +101,9 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
                 <input
                     ref="input"
                     v-model="query"
-                    type="search"
-                    role="combobox"
+                    type="text"
+                    autocomplete="off"
                     aria-label="Search the whole app"
-                    aria-controls="search-results"
-                    :aria-expanded="flat.length > 0"
                     placeholder="Search recipes, lists, events, photos…"
                     class="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                     @keydown="onKey"
@@ -109,7 +111,6 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
             </div>
             <div
                 id="search-results"
-                role="listbox"
                 class="max-h-80 overflow-y-auto p-2"
                 aria-live="polite"
             >
@@ -135,8 +136,9 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
                         v-for="r in s.items"
                         :key="r.href + r.title"
                         type="button"
-                        role="option"
-                        :aria-selected="indexOf(r) === active"
+                        :aria-current="
+                            indexOf(r) === active ? 'true' : undefined
+                        "
                         class="flex w-full items-center justify-between gap-3 rounded-md px-2 py-2 text-left text-sm"
                         :class="indexOf(r) === active ? 'bg-accent' : ''"
                         @mousemove="active = indexOf(r)"

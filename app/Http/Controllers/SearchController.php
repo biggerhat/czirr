@@ -47,8 +47,8 @@ class SearchController extends Controller
                 ->orderByDesc('starts_at')->limit(self::LIMIT)->get(['id', 'title', 'starts_at', 'is_all_day']);
             $sections[] = ['key' => 'events', 'label' => 'Events', 'items' => $rows->map(fn ($e) => [
                 'title' => $e->title,
-                'hint' => $e->starts_at?->setTimezone($user->timezone ?: 'UTC')->format('M j, Y'),
-                'href' => '/calendar?date='.$e->starts_at?->setTimezone($user->timezone ?: 'UTC')->toDateString(),
+                'hint' => $e->starts_at->setTimezone($user->timezone ?: 'UTC')->format('M j, Y'),
+                'href' => '/calendar?date='.$e->starts_at->setTimezone($user->timezone ?: 'UTC')->toDateString(),
             ])->all()];
         }
 
@@ -85,6 +85,6 @@ class SearchController extends Controller
             ]] : []];
         }
 
-        return response()->json(['sections' => array_values(array_filter($sections, fn ($s) => $s['items']))]);
+        return response()->json(['sections' => array_values(array_filter($sections, fn (array $s) => count($s['items']) > 0))]);
     }
 }
