@@ -8,6 +8,7 @@ import {
     Dices,
     Gamepad2,
     Images,
+    Sparkles,
     Gift,
     LayoutGrid,
     MessagesSquare,
@@ -134,6 +135,12 @@ const allNavItems: NavItemWithPermission[] = [
         href: '/gallery',
         icon: Images,
         permission: 'gallery.view',
+        group: 'Family',
+    },
+    {
+        title: 'Year in review',
+        href: '/year-in-review',
+        icon: Sparkles,
         group: 'Family',
     },
     {
