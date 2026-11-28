@@ -29,7 +29,16 @@ export function useCalendar() {
         typeof window !== 'undefined' &&
         window.matchMedia?.('(max-width: 639px)').matches;
     const view = ref<CalendarView>(isPhone ? 'agenda' : 'month');
-    const currentDate = ref(new Date());
+    // `/calendar?date=2026-12-25` (from search) opens on that day.
+    const wanted =
+        typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('date')
+            : null;
+    const start =
+        wanted && /^\d{4}-\d{2}-\d{2}$/.test(wanted)
+            ? new Date(`${wanted}T12:00:00`)
+            : new Date();
+    const currentDate = ref(Number.isNaN(start.getTime()) ? new Date() : start);
     const events = ref<CalendarEvent[]>([]);
     const isLoading = ref(false);
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -38,14 +47,22 @@ export function useCalendar() {
 
     function toggleSource(source: string) {
         const next = new Set(hiddenSources.value);
-        if (next.has(source)) { next.delete(source); } else { next.add(source); }
+        if (next.has(source)) {
+            next.delete(source);
+        } else {
+            next.add(source);
+        }
         hiddenSources.value = next;
         localStorage.setItem(HIDDEN_SOURCES_KEY, JSON.stringify([...next]));
     }
 
     function toggleEventType(id: number) {
         const next = new Set(hiddenEventTypes.value);
-        if (next.has(id)) { next.delete(id); } else { next.add(id); }
+        if (next.has(id)) {
+            next.delete(id);
+        } else {
+            next.add(id);
+        }
         hiddenEventTypes.value = next;
         localStorage.setItem(HIDDEN_EVENT_TYPES_KEY, JSON.stringify([...next]));
     }
@@ -111,7 +128,10 @@ export function useCalendar() {
     const calendarTitle = computed(() => {
         const d = currentDate.value;
         if (view.value === 'month') {
-            return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+            return d.toLocaleDateString(undefined, {
+                month: 'long',
+                year: 'numeric',
+            });
         } else if (view.value === 'week') {
             const { start, end } = visibleRange.value;
             const sameMonth = start.getMonth() === end.getMonth();
@@ -120,7 +140,12 @@ export function useCalendar() {
             }
             return `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
         } else if (view.value === 'day') {
-            return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            return d.toLocaleDateString(undefined, {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+            });
         } else {
             return `Agenda – ${d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`;
         }
@@ -130,7 +155,11 @@ export function useCalendar() {
         const map = new Map<string, CalendarEvent[]>();
         for (const event of events.value) {
             if (event.source && hiddenSources.value.has(event.source)) continue;
-            if (event.event_type_id && hiddenEventTypes.value.has(event.event_type_id)) continue;
+            if (
+                event.event_type_id &&
+                hiddenEventTypes.value.has(event.event_type_id)
+            )
+                continue;
             const start = new Date(event.starts_at);
             const end = new Date(event.ends_at);
 
@@ -192,7 +221,11 @@ export function useCalendar() {
         showEventModal.value = true;
     }
 
-    function openEditModal(event: CalendarEvent, mode?: EditMode, occStart?: string) {
+    function openEditModal(
+        event: CalendarEvent,
+        mode?: EditMode,
+        occStart?: string,
+    ) {
         editingEvent.value = event;
         editMode.value = mode ?? null;
         occurrenceStart.value = occStart ?? null;
@@ -235,7 +268,7 @@ export function useCalendar() {
             });
             const response = await fetch(`/events?${params}`, {
                 headers: {
-                    'Accept': 'application/json',
+                    Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
                 },
             });
@@ -245,7 +278,8 @@ export function useCalendar() {
                 // Hydrate recurring occurrences from their master event
                 const masterMap = new Map<number, CalendarEvent>();
                 for (const e of data) {
-                    if (e.rrule && !e.is_occurrence) masterMap.set(e.id as number, e);
+                    if (e.rrule && !e.is_occurrence)
+                        masterMap.set(e.id as number, e);
                 }
                 for (const e of data) {
                     if (e.is_occurrence && e.master_event_id && !e.owner) {
@@ -254,7 +288,8 @@ export function useCalendar() {
                             e.owner = master.owner;
                             e.attendees = master.attendees;
                             e.family_members = master.family_members;
-                            e.event_type_id = e.event_type_id ?? master.event_type_id;
+                            e.event_type_id =
+                                e.event_type_id ?? master.event_type_id;
                             e.event_type = e.event_type ?? master.event_type;
                         }
                     }
@@ -273,7 +308,7 @@ export function useCalendar() {
             loadEvents();
             return;
         }
-        const idx = events.value.findIndex(e => e.id === event.id);
+        const idx = events.value.findIndex((e) => e.id === event.id);
         if (idx >= 0) {
             events.value[idx] = event;
         } else {
@@ -288,7 +323,7 @@ export function useCalendar() {
             loadEvents();
             return;
         }
-        events.value = events.value.filter(e => e.id !== eventId);
+        events.value = events.value.filter((e) => e.id !== eventId);
         closeModals();
     }
 
@@ -297,14 +332,22 @@ export function useCalendar() {
     // month won't trigger a re-fetch.
     let lastFetchedRange = { start: '', end: '' };
 
-    watch(fetchRange, () => {
-        const { start, end } = fetchRange.value;
-        const startStr = start.toISOString();
-        const endStr = end.toISOString();
-        if (startStr === lastFetchedRange.start && endStr === lastFetchedRange.end) return;
-        lastFetchedRange = { start: startStr, end: endStr };
-        loadEvents();
-    }, { immediate: true });
+    watch(
+        fetchRange,
+        () => {
+            const { start, end } = fetchRange.value;
+            const startStr = start.toISOString();
+            const endStr = end.toISOString();
+            if (
+                startStr === lastFetchedRange.start &&
+                endStr === lastFetchedRange.end
+            )
+                return;
+            lastFetchedRange = { start: startStr, end: endStr };
+            loadEvents();
+        },
+        { immediate: true },
+    );
 
     return {
         view,

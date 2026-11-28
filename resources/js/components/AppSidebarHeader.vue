@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { Search } from 'lucide-vue-next';
+import {
+    computed,
+    defineAsyncComponent,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem } from '@/types';
@@ -29,7 +38,26 @@ const checkH1 = () =>
             ...document.querySelectorAll('main h1:not([data-auto-h1])'),
         ].some((h) => h.getClientRects().length > 0);
     });
-onMounted(checkH1);
+const SearchDialog = defineAsyncComponent(
+    () => import('@/components/search/SearchDialog.vue'),
+);
+const searchOpen = ref(false);
+const searchLoaded = ref(false);
+const openSearch = () => {
+    searchLoaded.value = true;
+    searchOpen.value = true;
+};
+function onSearchKey(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+    }
+}
+onMounted(() => {
+    checkH1();
+    window.addEventListener('keydown', onSearchKey);
+});
+onBeforeUnmount(() => window.removeEventListener('keydown', onSearchKey));
 watch(() => page.url, checkH1);
 </script>
 
@@ -46,5 +74,18 @@ watch(() => page.url, checkH1);
                 <Breadcrumbs :breadcrumbs="breadcrumbs" />
             </template>
         </div>
+        <button
+            type="button"
+            class="ml-auto flex h-9 items-center gap-2 rounded-md border px-3 text-sm text-muted-foreground hover:bg-accent"
+            aria-label="Search"
+            @click="openSearch"
+        >
+            <Search class="size-4" />
+            <span class="hidden sm:inline">Search</span>
+            <kbd class="hidden rounded border px-1.5 text-xs sm:inline"
+                >Ctrl K</kbd
+            >
+        </button>
+        <SearchDialog v-if="searchLoaded" v-model:open="searchOpen" />
     </header>
 </template>

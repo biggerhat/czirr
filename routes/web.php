@@ -211,6 +211,8 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('games/{scoreGame}/finish', [ScoreGameController::class, 'finish'])->middleware('permission:lists.create')->name('games.finish');
     Route::delete('games/{scoreGame}', [ScoreGameController::class, 'destroy'])->middleware('permission:lists.delete')->name('games.destroy');
 
+    Route::get('search', \App\Http\Controllers\SearchController::class)->middleware('throttle:60,1')->name('search');
+
     // Photo & video gallery
     Route::middleware('permission:gallery.view')->group(function () {
         Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
