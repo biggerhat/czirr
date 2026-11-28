@@ -35,6 +35,10 @@ enum DefaultRole: string
                 Permission::ListsCreate->value,
                 Permission::ListsEdit->value,
                 Permission::ListsDelete->value,
+
+                // Kids can browse and add photos/videos, not reorganise or delete them
+                Permission::GalleryView->value,
+                Permission::GalleryCreate->value,
             ],
         };
     }

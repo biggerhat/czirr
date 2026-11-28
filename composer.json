@@ -17,6 +17,8 @@
         "laravel/reverb": "^1.14",
         "laravel/tinker": "^3.2",
         "laravel/wayfinder": "^0.1.9",
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "maennchen/zipstream-php": "^3.2",
         "simshaun/recurr": "^6.0",
         "spatie/laravel-permission": "^8.5"
     },

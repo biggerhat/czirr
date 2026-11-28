@@ -35,6 +35,13 @@ type DashboardMeal = {
 const props = defineProps<{
     pendingApprovals: number;
     mySavings: number | null;
+    onThisDay: {
+        id: number;
+        type: string;
+        thumb_url: string | null;
+        years_ago: number;
+        date: string;
+    }[];
     latestPost: { body: string; author: string | null; pinned: boolean } | null;
     todaysBills: UpcomingBill[];
     todaysChores: ChoreAssignment[];
@@ -176,6 +183,24 @@ function pinnedListProgress(list: FamilyList): string {
                     </span>
                     <span class="line-clamp-2">{{ latestPost.body }}</span>
                 </Link>
+            </div>
+
+            <div v-if="onThisDay.length" class="rounded-lg border p-3">
+                <h3 class="mb-2 text-sm font-semibold">On this day</h3>
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <Link
+                        v-for="m in onThisDay"
+                        :key="m.id"
+                        :href="`/gallery?from=${m.date}&to=${m.date}`"
+                        class="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted"
+                        :aria-label="`${m.years_ago} year${m.years_ago === 1 ? '' : 's'} ago`"
+                    >
+                        <img v-if="m.thumb_url" :src="m.thumb_url" alt="" class="size-full object-cover" loading="lazy" />
+                        <span class="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">
+                            {{ m.years_ago }}y ago
+                        </span>
+                    </Link>
+                </div>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">

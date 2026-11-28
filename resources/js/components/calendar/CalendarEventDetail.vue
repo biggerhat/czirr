@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { Pencil, Trash2, Clock, Users, Repeat, Tag } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import RecurrenceEditModeDialog from '@/components/calendar/RecurrenceEditModeDialog.vue';
@@ -23,6 +23,10 @@ import {
 import { EVENT_COLORS, getEventColor, formatEventTime, formatEventDateFull } from '@/lib/calendar';
 import { humanReadableRRule } from '@/lib/recurrence';
 import type { CalendarEvent, EditMode } from '@/types/calendar';
+
+const canSeePhotos = computed(() =>
+    ((usePage().props.permissions as string[]) ?? []).includes('gallery.view'),
+);
 
 const props = defineProps<{
     event: CalendarEvent | null;
@@ -186,6 +190,15 @@ async function handleDelete(deleteMode: string) {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div v-if="canSeePhotos && event" class="px-4 pb-2">
+                <Link
+                    :href="`/gallery?event=${event.id}`"
+                    class="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                    View photos from this event
+                </Link>
             </div>
 
             <SheetFooter v-if="isOwner">

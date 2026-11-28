@@ -7,6 +7,7 @@ import {
     CookingPot,
     Dices,
     Gamepad2,
+    Images,
     Gift,
     LayoutGrid,
     MessagesSquare,
@@ -129,6 +130,13 @@ const allNavItems: NavItemWithPermission[] = [
         group: 'Chores & fun',
     },
     {
+        title: 'Gallery',
+        href: '/gallery',
+        icon: Images,
+        permission: 'gallery.view',
+        group: 'Family',
+    },
+    {
         title: 'Game night',
         href: '/games',
         icon: Gamepad2,
@@ -185,7 +193,12 @@ const footerNavItems: NavItem[] = [
 </script>
 
 <template>
-    <Sidebar collapsible="icon" variant="inset" role="complementary" aria-label="Sidebar">
+    <Sidebar
+        collapsible="icon"
+        variant="inset"
+        role="complementary"
+        aria-label="Sidebar"
+    >
         <SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>

@@ -68,6 +68,12 @@ enum Permission: string
     case FamilyEdit = 'family.edit';
     case FamilyDelete = 'family.delete';
 
+    // Gallery
+    case GalleryView = 'gallery.view';
+    case GalleryCreate = 'gallery.create';
+    case GalleryEdit = 'gallery.edit';
+    case GalleryDelete = 'gallery.delete';
+
     // Roles
     case RolesManage = 'roles.manage';
 

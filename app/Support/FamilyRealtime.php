@@ -15,9 +15,13 @@ use App\Models\Expense;
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\FamilyMember;
+use App\Models\GalleryAlbum;
+use App\Models\GalleryShare;
+use App\Models\GalleryTag;
 use App\Models\GridGame;
 use App\Models\Income;
 use App\Models\MealPlanEntry;
+use App\Models\MediaItem;
 use App\Models\PantryItem;
 use App\Models\Recipe;
 use App\Models\Reward;
@@ -43,6 +47,7 @@ class FamilyRealtime
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',
+        MediaItem::class => 'gallery', GalleryAlbum::class => 'gallery', GalleryTag::class => 'gallery', GalleryShare::class => 'gallery',
         ScoreGame::class => 'games', GridGame::class => 'games', YahtzeeGame::class => 'games',
     ];
 
@@ -62,7 +67,8 @@ class FamilyRealtime
 
     private static function ping(Model $model, string $resource): void
     {
-        if (! self::enabled()) {
+        // Unfinished uploads stay invisible; the item pings once when it becomes ready.
+        if (! self::enabled() || ($model instanceof MediaItem && $model->getAttribute('status') !== 'ready')) {
             return;
         }
 
