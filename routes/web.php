@@ -213,6 +213,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('savings', [SavingsController::class, 'index'])->middleware('permission:chores.view')->name('savings.index');
     Route::post('savings', [SavingsController::class, 'store'])->middleware(['permission:family.edit', 'throttle:60,1'])->name('savings.store');
     Route::delete('savings/{entry}', [SavingsController::class, 'destroy'])->middleware('permission:family.edit')->name('savings.destroy');
+    Route::put('savings/{familyMember}/allowance', [SavingsController::class, 'allowance'])->middleware('permission:family.edit')->name('savings.allowance');
+    Route::post('savings/goals', [SavingsController::class, 'storeGoal'])->middleware(['permission:chores.view', 'throttle:30,1'])->name('savings.goals.store');
+    Route::delete('savings/goals/{goal}', [SavingsController::class, 'destroyGoal'])->middleware('permission:chores.view')->name('savings.goals.destroy');
 
     // Scoreboard
     Route::get('my-day', [MyDayController::class, 'index'])->middleware('permission:chores.view')->name('my-day.index');
