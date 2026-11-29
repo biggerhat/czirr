@@ -20,6 +20,18 @@ const accent = ref<AccentKey>(DEFAULT);
 
 function apply(key: AccentKey) {
     document.documentElement.setAttribute('data-accent', key);
+
+    // Tint the phone's browser bar / installed-app title bar to match.
+    const swatch = ACCENTS.find((a) => a.key === key)?.swatch;
+    if (swatch) {
+        let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.appendChild(meta);
+        }
+        meta.content = swatch;
+    }
 }
 
 /** Pick up the saved choice (the server already rendered it into <html>, so this is only for consistency). */
@@ -32,7 +44,10 @@ export function initializeAccent(): void {
             apply(saved);
         } else {
             const current = document.documentElement.getAttribute('data-accent');
-            if (valid(current)) accent.value = current;
+            if (valid(current)) {
+                accent.value = current;
+                apply(current);
+            }
         }
     } catch {
         /* storage unavailable */
