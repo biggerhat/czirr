@@ -151,6 +151,21 @@ function openAddEntry(date: string, mealType: MealType) {
     showEntryModal.value = true;
 }
 
+// Cooked once, eaten twice: a plain lunch entry for the next day. Deliberately no recipe link,
+// so the grocery list doesn't buy the ingredients a second time.
+async function planLeftovers(entry: MealPlanEntry) {
+    const d = new Date(`${entry.date.slice(0, 10)}T00:00:00`);
+    d.setDate(d.getDate() + 1);
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const res = await api('POST', '/meal-plan-entries', {
+        date,
+        meal_type: 'lunch',
+        name: `Leftovers: ${entry.name}`.slice(0, 255),
+    });
+    showDetailDialog.value = false;
+    if (res.ok) router.reload();
+}
+
 function openEditEntry(entry: MealPlanEntry) {
     editingEntry.value = entry;
     showEntryModal.value = true;
@@ -900,6 +915,14 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                         v-if="can.edit || can.delete"
                         class="gap-2 pt-2"
                     >
+                        <Button
+                            v-if="can.edit && detailEntry && !detailEntry.name.startsWith('Leftovers')"
+                            variant="outline"
+                            size="sm"
+                            @click="planLeftovers(detailEntry)"
+                        >
+                            Leftovers tomorrow
+                        </Button>
                         <Button
                             v-if="can.edit"
                             variant="outline"

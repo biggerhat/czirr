@@ -162,6 +162,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
 
     // Pantry staples (skipped when generating grocery lists)
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
+    Route::get('pantry/cook-with', [PantryController::class, 'cookWith'])->middleware('permission:recipes.view')->name('pantry.cook-with');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
 

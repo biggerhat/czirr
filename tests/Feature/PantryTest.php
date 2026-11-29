@@ -80,3 +80,35 @@ test('pantries are private to each family and kids cannot edit', function () {
     $this->actingAs($other)->get('/pantry')->assertInertia(fn ($p) => $p->has('items', 0));
     $this->actingAs($owner)->deleteJson("/pantry/{$item->id}")->assertNoContent();
 });
+
+test('cook-with ranks recipes by what is already at home', function () {
+    $owner = createAdminUser();
+    $owner->pantryItems()->create(['name' => 'Salt']);
+    $owner->pantryItems()->create(['name' => 'Olive oil']);
+    $mk = fn (string $name, array $ings) => Recipe::factory()->create([
+        'user_id' => $owner->id, 'name' => $name, 'ingredients' => array_map(fn ($i) => ['name' => $i, 'quantity' => '1', 'unit' => null, 'notes' => null], $ings),
+    ]);
+    $mk('Chicken rice', ['Chicken breast', 'Rice', 'Salt']);
+    $mk('Fancy fish', ['Salmon', 'Capers', 'Olive oil']);
+    $mk('Plain pasta', ['Pasta', 'Salt']);
+
+    $res = $this->actingAs($owner)->getJson('/pantry/cook-with?have=chicken,rice')->assertOk()->json();
+    expect($res)->toHaveCount(1)->and($res[0]['name'])->toBe('Chicken rice')->and($res[0]['missing_count'])->toBe(0)->and($res[0]['uses'])->toBe(2);
+
+    // Nothing typed: just what staples alone cover, fewest missing first.
+    $all = $this->actingAs($owner)->getJson('/pantry/cook-with')->assertOk()->json();
+    expect($all[0]['name'])->toBe('Plain pasta')->and($all[0]['missing'])->toBe(['Pasta']);
+
+    // Whole-word matching: "rice" must not match "licorice".
+    $mk('Candy', ['Licorice']);
+    $none = $this->actingAs($owner)->getJson('/pantry/cook-with?have=rice')->json();
+    expect(collect($none)->pluck('name'))->not->toContain('Candy');
+});
+
+test('cook-with does not leak other families\' recipes', function () {
+    $owner = createAdminUser();
+    $other = createAdminUser();
+    Recipe::factory()->create(['user_id' => $other->id, 'name' => 'Theirs', 'ingredients' => [['name' => 'Rice', 'quantity' => '1', 'unit' => null, 'notes' => null]]]);
+
+    expect($this->actingAs($owner)->getJson('/pantry/cook-with?have=rice')->json())->toBe([]);
+});
