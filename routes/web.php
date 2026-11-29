@@ -37,6 +37,7 @@ use App\Http\Controllers\GrowthController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MealPlanController;
+use App\Http\Controllers\MedicationController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
 use App\Http\Controllers\RecipeController;
@@ -163,6 +164,13 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
+
+    // Medications + dose log (growth.* permissions: parents manage, kids view)
+    Route::get('health', [MedicationController::class, 'index'])->middleware('permission:growth.view')->name('health.index');
+    Route::post('health/medications', [MedicationController::class, 'store'])->middleware('permission:growth.create')->name('health.store');
+    Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');
+    Route::delete('health/medications/{medication}', [MedicationController::class, 'destroy'])->middleware('permission:growth.delete')->name('health.destroy');
+    Route::post('health/medications/{medication}/dose', [MedicationController::class, 'dose'])->middleware('permission:growth.create')->name('health.dose');
 
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');

@@ -25,7 +25,7 @@ class MaintenanceTask extends Model
 {
     public const UNITS = ['days', 'weeks', 'months', 'years'];
 
-    public const CATEGORIES = ['home', 'car', 'pet', 'other'];
+    public const CATEGORIES = ['home', 'car', 'pet', 'health', 'other'];
 
     protected $fillable = ['name', 'category', 'notes', 'interval_count', 'interval_unit', 'next_due_on', 'family_member_id'];
 

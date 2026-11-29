@@ -27,6 +27,8 @@ use App\Models\Income;
 use App\Models\MaintenanceTask;
 use App\Models\MealPlanEntry;
 use App\Models\MediaItem;
+use App\Models\Medication;
+use App\Models\MedicationDose;
 use App\Models\PantryItem;
 use App\Models\Recipe;
 use App\Models\Reward;
@@ -48,7 +50,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', Medication::class => 'health', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',

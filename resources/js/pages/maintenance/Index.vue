@@ -54,6 +54,7 @@ const CATEGORIES = [
     ['home', 'Home'],
     ['car', 'Car'],
     ['pet', 'Pet'],
+    ['health', 'Health'],
     ['other', 'Other'],
 ] as const;
 
@@ -77,6 +78,10 @@ const STARTERS: { name: string; category: string; n: number; unit: string }[] =
         { name: 'HVAC service', category: 'home', n: 1, unit: 'years' },
         { name: 'Oil change', category: 'car', n: 6, unit: 'months' },
         { name: 'Rotate tires', category: 'car', n: 6, unit: 'months' },
+        { name: 'Dentist checkup', category: 'health', n: 6, unit: 'months' },
+        { name: 'Eye exam', category: 'health', n: 1, unit: 'years' },
+        { name: 'Annual physical', category: 'health', n: 1, unit: 'years' },
+        { name: 'Flu shot', category: 'health', n: 1, unit: 'years' },
         { name: 'Vet checkup', category: 'pet', n: 1, unit: 'years' },
         {
             name: 'Flea & tick treatment',
