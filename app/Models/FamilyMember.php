@@ -25,10 +25,13 @@ class FamilyMember extends Model
         'role',
         'color',
         'linked_user_id',
+        'birthdate',
+        'sex',
     ];
 
     protected $casts = [
         'role' => FamilyRole::class,
+        'birthdate' => 'date:Y-m-d',
     ];
 
     protected function displayName(): Attribute
@@ -52,6 +55,12 @@ class FamilyMember extends Model
     {
         return $this->belongsToMany(Event::class, 'event_family_member')
             ->withTimestamps();
+    }
+
+    /** @return HasMany<GrowthMeasurement, $this> */
+    public function growthMeasurements(): HasMany
+    {
+        return $this->hasMany(GrowthMeasurement::class);
     }
 
     public function choreCompletions(): HasMany

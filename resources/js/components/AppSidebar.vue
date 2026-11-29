@@ -8,6 +8,7 @@ import {
     Dices,
     Gamepad2,
     Images,
+    Ruler,
     Sparkles,
     Gift,
     LayoutGrid,
@@ -135,6 +136,13 @@ const allNavItems: NavItemWithPermission[] = [
         href: '/gallery',
         icon: Images,
         permission: 'gallery.view',
+        group: 'Family',
+    },
+    {
+        title: 'Growth',
+        href: '/growth',
+        icon: Ruler,
+        permission: 'growth.view',
         group: 'Family',
     },
     {

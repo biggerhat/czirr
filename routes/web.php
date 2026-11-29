@@ -29,6 +29,7 @@ use App\Http\Controllers\GalleryShareController;
 use App\Http\Controllers\GalleryTagController;
 use App\Http\Controllers\GalleryToolsController;
 use App\Http\Controllers\GridGameController;
+use App\Http\Controllers\GrowthController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MyDayController;
@@ -153,6 +154,13 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
+
+    // Growth tracking (height / weight vs. CDC reference curves)
+    Route::get('growth', [GrowthController::class, 'index'])->middleware('permission:growth.view')->name('growth.index');
+    Route::post('growth', [GrowthController::class, 'store'])->middleware('permission:growth.create')->name('growth.store');
+    Route::put('growth/{measurement}', [GrowthController::class, 'update'])->middleware('permission:growth.edit')->name('growth.update');
+    Route::delete('growth/{measurement}', [GrowthController::class, 'destroy'])->middleware('permission:growth.delete')->name('growth.destroy');
+    Route::patch('growth/members/{familyMember}', [GrowthController::class, 'profile'])->middleware('permission:growth.edit')->name('growth.profile');
 
     // Chores
     Route::get('chores', [ChoreController::class, 'index'])->name('chores.index');
