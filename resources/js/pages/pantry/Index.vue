@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { Plus, X } from 'lucide-vue-next';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ChefHat, Plus, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +52,31 @@ const suggestions = computed(() =>
 
 const reload = () => router.reload({ only: ['items'] });
 
+// "What can I cook?" — rank recipes by what's already at home plus what you type.
+interface Match {
+    id: number;
+    name: string;
+    total: number;
+    uses: number;
+    missing: string[];
+    missing_count: number;
+    minutes: number;
+}
+const fridge = ref('');
+const matches = ref<Match[] | null>(null);
+const searching = ref(false);
+async function findRecipes() {
+    searching.value = true;
+    const res = await fetch(
+        `/pantry/cook-with?have=${encodeURIComponent(fridge.value)}`,
+        {
+            headers: { Accept: 'application/json' },
+        },
+    );
+    matches.value = res.ok ? await res.json() : [];
+    searching.value = false;
+}
+
 async function add(names: string[]) {
     if (busy.value || names.length === 0) return;
     busy.value = true;
@@ -71,7 +96,9 @@ async function remove(item: Item) {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
             <div>
-                <h1 class="text-xl font-semibold tracking-tight">Pantry staples</h1>
+                <h1 class="text-xl font-semibold tracking-tight">
+                    Pantry staples
+                </h1>
                 <p class="text-sm text-muted-foreground">
                     Things you always have at home. When you build a grocery
                     list from the meal plan, these are left off. Matching is
@@ -119,6 +146,60 @@ async function remove(item: Item) {
                     </button>
                 </Badge>
             </div>
+
+            <section
+                class="space-y-3 rounded-lg border p-4"
+                aria-labelledby="cook-h"
+            >
+                <h2 id="cook-h" class="flex items-center gap-2 font-semibold">
+                    <ChefHat class="h-4 w-4" aria-hidden="true" /> What can I
+                    cook?
+                </h2>
+                <form class="flex gap-2" @submit.prevent="findRecipes">
+                    <Input
+                        v-model="fridge"
+                        maxlength="500"
+                        placeholder="What's in the fridge? e.g. chicken, rice, broccoli"
+                        aria-label="Ingredients you have today"
+                    />
+                    <Button type="submit" :disabled="searching">Find</Button>
+                </form>
+                <p class="text-xs text-muted-foreground">
+                    Counts your pantry staples too. Leave it empty to see what
+                    the staples alone get you close to.
+                </p>
+                <p
+                    v-if="matches && matches.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
+                    No matching recipes yet.
+                </p>
+                <ul v-if="matches?.length" class="divide-y">
+                    <li v-for="m in matches" :key="m.id" class="py-2 text-sm">
+                        <Link
+                            :href="`/recipes/${m.id}`"
+                            class="font-medium underline-offset-2 hover:underline"
+                        >
+                            {{ m.name }}
+                        </Link>
+                        <span v-if="m.minutes" class="text-muted-foreground">
+                            · {{ m.minutes }} min</span
+                        >
+                        <div
+                            v-if="m.missing_count === 0"
+                            class="text-emerald-700 dark:text-emerald-400"
+                        >
+                            You have everything!
+                        </div>
+                        <div v-else class="text-muted-foreground">
+                            Need {{ m.missing_count }}: {{ m.missing.join(', ')
+                            }}<span v-if="m.missing_count > m.missing.length"
+                                >…</span
+                            >
+                        </div>
+                    </li>
+                </ul>
+            </section>
 
             <div v-if="can.edit && suggestions.length" class="space-y-2">
                 <div class="flex items-center justify-between">

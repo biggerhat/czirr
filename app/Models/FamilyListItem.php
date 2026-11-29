@@ -18,6 +18,8 @@ class FamilyListItem extends Model
         'notes',
         'category',
         'position',
+        'assigned_member_id',
+        'due_on',
     ];
 
     protected static function booted(): void
@@ -32,9 +34,17 @@ class FamilyListItem extends Model
         return [
             'is_completed' => 'boolean',
             'position' => 'integer',
+            'due_on' => 'date:Y-m-d',
         ];
     }
 
+    /** @return BelongsTo<FamilyMember, $this> */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(FamilyMember::class, 'assigned_member_id');
+    }
+
+    /** @return BelongsTo<FamilyList, $this> */
     public function familyList(): BelongsTo
     {
         return $this->belongsTo(FamilyList::class);

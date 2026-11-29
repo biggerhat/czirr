@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BonusObjective;
 use App\Models\ChoreAssignment;
+use App\Models\ChoreAssignmentHolder;
 use App\Models\ChoreCompletion;
 use App\Models\FamilyMember;
 use App\Models\StreakBonus;
@@ -159,7 +160,10 @@ class ChoreScoreService
     }
 
     /**
-     * Batch-calculate streaks for all given members using only 2 queries.
+     * Batch-calculate streaks for all given members using only 3 queries.
+     *
+     * A rotating chore changes hands, so "who was expected on that day" is answered per date from the
+     * holder history (chore_assignment_holders) rather than from today's assignments alone.
      *
      * @return array<int, int> member_id => streak days
      */
@@ -167,15 +171,21 @@ class ChoreScoreService
     {
         $memberIds = $members->pluck('id');
 
-        // 1 query: all active assignments for this family
-        $assignments = ChoreAssignment::whereIn('family_member_id', $memberIds)
-            ->whereHas('chore', fn ($q) => $q->where('user_id', $ownerId)->where('is_active', true))
+        // 1 query: every active assignment in this family (not just these members': a rotating
+        // chore may have belonged to one of them in the past).
+        $assignments = ChoreAssignment::whereHas('chore', fn ($q) => $q->where('user_id', $ownerId)->where('is_active', true))
             ->get(['id', 'family_member_id', 'day_of_week']);
 
-        // Group: member_id → day_of_week → [assignment_ids]
-        $assignmentMap = [];
+        // 1 query: who held rotated assignments before each hand-over, oldest hand-over first.
+        $history = [];
+        foreach (ChoreAssignmentHolder::whereIn('chore_assignment_id', $assignments->pluck('id'))->orderBy('held_until')->get() as $h) {
+            $history[$h->chore_assignment_id][] = [$h->held_until->toDateString(), $h->family_member_id];
+        }
+
+        // day_of_week → [[assignment id, current member id, history], …]
+        $byDow = [];
         foreach ($assignments as $a) {
-            $assignmentMap[$a->family_member_id][$a->day_of_week][] = $a->id;
+            $byDow[$a->day_of_week][] = [$a->id, $a->family_member_id, $history[$a->id] ?? []];
         }
 
         // 1 query: all completions from last 365 days
@@ -194,7 +204,8 @@ class ChoreScoreService
         $streaks = [];
         foreach ($members as $member) {
             $streaks[$member->id] = $this->calculateStreakFromMaps(
-                $assignmentMap[$member->id] ?? [],
+                $member->id,
+                $byDow,
                 $completionMap[$member->id] ?? [],
             );
         }
@@ -204,15 +215,32 @@ class ChoreScoreService
 
     /**
      * Compute streak from pre-loaded data — no database queries.
+     *
+     * @param  array<int, list<array{0: int, 1: int, 2: list<array{0: string, 1: int}>}>>  $assignmentsByDow
+     * @param  array<string, list<int>>  $completionsByDate
      */
-    private function calculateStreakFromMaps(array $assignmentsByDow, array $completionsByDate): int
+    private function calculateStreakFromMaps(int $memberId, array $assignmentsByDow, array $completionsByDate): int
     {
         $date = Carbon::yesterday();
         $streak = 0;
 
         for ($i = 0; $i < 365; $i++) {
-            $dow = $date->dayOfWeek;
-            $expectedIds = $assignmentsByDow[$dow] ?? [];
+            $dateStr = $date->format('Y-m-d');
+
+            // Assignments this member held on this weekday, on this date.
+            $expectedIds = [];
+            foreach ($assignmentsByDow[$date->dayOfWeek] ?? [] as [$id, $current, $past]) {
+                $holder = $current;
+                foreach ($past as [$until, $who]) {
+                    if ($dateStr < $until) {
+                        $holder = $who;
+                        break;
+                    }
+                }
+                if ($holder === $memberId) {
+                    $expectedIds[] = $id;
+                }
+            }
 
             if (empty($expectedIds)) {
                 $date->subDay();
@@ -220,7 +248,6 @@ class ChoreScoreService
                 continue;
             }
 
-            $dateStr = $date->format('Y-m-d');
             $completedIds = $completionsByDate[$dateStr] ?? [];
 
             // Check all expected assignments were completed

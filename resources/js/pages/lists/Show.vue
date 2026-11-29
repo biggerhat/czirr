@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { router, usePage, usePoll } from '@inertiajs/vue3';
-import { Check, Pencil, Pin, PinOff, Plus, Trash2, X } from 'lucide-vue-next';
-import { ref, computed, watch } from 'vue';
+import {
+    Check,
+    Pencil,
+    Pin,
+    PinOff,
+    Plus,
+    Smartphone,
+    Trash2,
+    X,
+} from 'lucide-vue-next';
+import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import ListModal from '@/components/lists/ListModal.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -80,6 +89,42 @@ const completedCount = computed(
 );
 const totalCount = computed(() => items.value.length);
 
+// Keep the screen awake while shopping (the phone otherwise sleeps mid-aisle).
+type WakeLockHandle = { release: () => Promise<void> };
+const wakeSupported =
+    typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+const keepAwake = ref(false);
+let wakeLock: WakeLockHandle | null = null;
+async function acquireWake() {
+    try {
+        wakeLock = await (
+            navigator as unknown as {
+                wakeLock: { request: (t: 'screen') => Promise<WakeLockHandle> };
+            }
+        ).wakeLock.request('screen');
+    } catch {
+        keepAwake.value = false;
+    }
+}
+async function toggleAwake() {
+    keepAwake.value = !keepAwake.value;
+    if (keepAwake.value) await acquireWake();
+    else {
+        await wakeLock?.release();
+        wakeLock = null;
+    }
+}
+// The browser drops the lock when the tab is hidden; take it back on return.
+const rewake = () => {
+    if (keepAwake.value && document.visibilityState === 'visible')
+        void acquireWake();
+};
+onMounted(() => document.addEventListener('visibilitychange', rewake));
+onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', rewake);
+    void wakeLock?.release();
+});
+
 // Inline add
 const newItemName = ref('');
 const newItemQty = ref('');
@@ -90,6 +135,28 @@ const editingItemId = ref<number | null>(null);
 const editName = ref('');
 const editQty = ref('');
 const editNotes = ref('');
+const editAssignee = ref('');
+const editDue = ref('');
+
+// Grocery / shopping lists stay simple; to-do style lists can assign items and set due dates.
+const canAssign = computed(() => !isShopping.value);
+const memberLabel = (id: number | null) => {
+    const m = props.familyMembers.find((x) => x.id === id);
+
+    return m ? (m.nickname ?? m.name) : null;
+};
+const todayIso = () => {
+    const d = new Date();
+
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const isOverdue = (item: FamilyListItem) =>
+    !!item.due_on && !item.is_completed && item.due_on < todayIso();
+const dueLabel = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+    });
 const editCategory = ref('');
 
 // List edit modal
@@ -149,6 +216,8 @@ function startEdit(item: FamilyListItem) {
     editQty.value = item.quantity ?? '';
     editNotes.value = item.notes ?? '';
     editCategory.value = item.category ?? '';
+    editAssignee.value = item.assigned_member_id ? String(item.assigned_member_id) : '';
+    editDue.value = item.due_on ?? '';
 }
 
 function cancelEdit() {
@@ -164,6 +233,14 @@ async function saveEdit(item: FamilyListItem) {
             quantity: editQty.value.trim() || null,
             notes: editNotes.value.trim() || null,
             category: editCategory.value || null,
+            ...(canAssign.value
+                ? {
+                      assigned_member_id: editAssignee.value
+                          ? Number(editAssignee.value)
+                          : null,
+                      due_on: editDue.value || null,
+                  }
+                : {}),
         }),
     });
     editingItemId.value = null;
@@ -247,6 +324,16 @@ function onListSaved() {
                         @click="showClearDialog = true"
                     >
                         Clear Checked
+                    </Button>
+                    <Button
+                        v-if="isShopping && wakeSupported"
+                        size="sm"
+                        :variant="keepAwake ? 'default' : 'outline'"
+                        :aria-pressed="keepAwake"
+                        @click="toggleAwake"
+                    >
+                        <Smartphone class="mr-1 h-3.5 w-3.5" />
+                        {{ keepAwake ? 'Screen stays on' : 'Keep screen on' }}
                     </Button>
                     <Button size="sm" variant="outline" @click="togglePin">
                         <Pin v-if="!list.is_pinned" class="mr-1 h-3.5 w-3.5" />
@@ -353,6 +440,28 @@ function onListSaved() {
                                         >
                                             {{ item.notes }}
                                         </p>
+                                        <div
+                                            v-if="item.assigned_member_id || item.due_on"
+                                            class="mt-1 flex flex-wrap gap-1.5 text-xs"
+                                        >
+                                            <span
+                                                v-if="item.assigned_member_id"
+                                                class="rounded-full bg-secondary px-2 py-0.5"
+                                            >
+                                                {{ memberLabel(item.assigned_member_id) }}
+                                            </span>
+                                            <span
+                                                v-if="item.due_on"
+                                                class="rounded-full px-2 py-0.5"
+                                                :class="
+                                                    isOverdue(item)
+                                                        ? 'bg-destructive/10 font-medium text-destructive'
+                                                        : 'bg-secondary'
+                                                "
+                                            >
+                                                {{ isOverdue(item) ? 'Overdue · ' : 'Due ' }}{{ dueLabel(item.due_on) }}
+                                            </span>
+                                        </div>
                                     </div>
                                     <Button
                                         aria-label="Edit"
@@ -409,6 +518,28 @@ function onListSaved() {
                                                 {{ a }}
                                             </option>
                                         </select>
+                                        <div v-if="canAssign" class="flex flex-wrap gap-2">
+                                            <select
+                                                v-model="editAssignee"
+                                                aria-label="Assigned to"
+                                                class="h-8 rounded-md border bg-background px-2 text-sm"
+                                            >
+                                                <option value="">Anyone</option>
+                                                <option
+                                                    v-for="m in familyMembers"
+                                                    :key="m.id"
+                                                    :value="String(m.id)"
+                                                >
+                                                    {{ m.nickname ?? m.name }}
+                                                </option>
+                                            </select>
+                                            <Input
+                                                v-model="editDue"
+                                                type="date"
+                                                aria-label="Due date"
+                                                class="h-8 w-auto text-sm"
+                                            />
+                                        </div>
                                         <Input
                                             v-model="editNotes"
                                             placeholder="Notes (optional)"

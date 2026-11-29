@@ -41,6 +41,12 @@ class ChoreCompletionController extends Controller
             abort(422, 'That date is outside the allowed window for completing chores.');
         }
 
+        // A rotating chore has changed hands since then: crediting last week's chore to this week's
+        // assignee would be wrong, so that window closes at each rotation.
+        if ($chore->rotates_weekly && $chore->last_rotated_on && $date->lt($chore->last_rotated_on)) {
+            abort(422, 'This chore rotated to someone else since then.');
+        }
+
         $canManage = $user->can('chores.edit');
 
         // Without chores.edit (e.g. kids) you can only complete your own chores.
@@ -97,6 +103,48 @@ class ChoreCompletionController extends Controller
             'status' => $completion->status,
             'points_earned' => $needsApproval ? 0 : $completion->points_earned,
         ]);
+    }
+
+    /** Attach (or replace) a photo as proof that a chore was done. Doers add it; parents can too. */
+    public function storeProof(Request $request, int $completion): JsonResponse
+    {
+        $record = $this->completionFor($request, $completion);
+        abort_unless($record->status === ChoreCompletion::PENDING || $request->user()->can('chores.edit'), 422, 'Photos can only be added while a chore is awaiting approval.');
+
+        $request->validate(['photo' => \App\Support\PrivatePhoto::RULES]);
+
+        $old = $record->proof_path;
+        $record->update(['proof_path' => \App\Support\PrivatePhoto::store($request->file('photo'), 'proofs/'.$request->user()->familyOwnerId())]);
+        \App\Support\PrivatePhoto::delete($old);
+
+        return response()->json(['proof_url' => "/chore-completions/{$record->id}/proof"], 201);
+    }
+
+    /** The photo itself — streamed through the app so it's never publicly addressable. */
+    public function showProof(Request $request, int $completion): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $record = $this->completionFor($request, $completion, requireOwner: false);
+
+        return \App\Support\PrivatePhoto::response($record->proof_path);
+    }
+
+    /**
+     * A completion in this family. Without chores.edit you may only touch your own
+     * (when `$requireOwner`); anyone in the family may view.
+     */
+    private function completionFor(Request $request, int $id, bool $requireOwner = true): ChoreCompletion
+    {
+        $user = $request->user();
+        $record = ChoreCompletion::withoutGlobalScope('approved')->with('assignment.chore')->findOrFail($id);
+        $ownerId = $user->familyOwnerId();
+        abort_unless($record->assignment->chore->user_id === $ownerId, 403);
+
+        if ($requireOwner && ! $user->can('chores.edit')) {
+            $own = FamilyMember::where('user_id', $ownerId)->where('linked_user_id', $user->id)->value('id');
+            abort_unless($own !== null && $record->family_member_id === $own, 403);
+        }
+
+        return $record;
     }
 
     /** Approve or reject a pending completion (parents / chores.edit only). */

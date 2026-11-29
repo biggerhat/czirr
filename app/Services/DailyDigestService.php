@@ -8,6 +8,7 @@ use App\Models\ChoreCompletion;
 use App\Models\Contact;
 use App\Models\Event;
 use App\Models\Expense;
+use App\Models\FamilyMember;
 use App\Models\MealPlanEntry;
 use App\Models\User;
 use Carbon\Carbon;
@@ -19,7 +20,7 @@ class DailyDigestService
     /**
      * Build the digest sections for a user's "today" (in their own timezone).
      *
-     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>}
+     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays: list<array>}
      */
     public function build(User $user, ?Carbon $now = null): array
     {
@@ -33,7 +34,7 @@ class DailyDigestService
             'meals' => $user->can('meal-plans.view') ? $this->meals($ownerId, $today) : [],
             'events' => $user->can('events.view') ? $this->events($ownerId, $today, $timezone) : [],
             'bills' => $user->can('budgeting.view') ? $this->bills($user, $ownerId, $today) : [],
-            'birthdays' => $user->can('contacts.view') ? $this->birthdays($ownerId, $today) : [],
+            'birthdays' => $user->can('events.view') ? $this->birthdays($ownerId, $today) : [],
         ];
     }
 
@@ -49,20 +50,27 @@ class DailyDigestService
      */
     private function birthdays(int $ownerId, Carbon $today): array
     {
-        return Contact::where('user_id', $ownerId)
+        $people = Contact::where('user_id', $ownerId)
             ->whereNotNull('date_of_birth')
             ->get()
-            ->map(function (Contact $c) use ($today) {
-                $next = $c->date_of_birth->copy()->year($today->year)->startOfDay();
+            ->map(fn (Contact $c) => ['name' => trim($c->first_name.' '.$c->last_name), 'dob' => $c->date_of_birth])
+            ->concat(
+                FamilyMember::where('user_id', $ownerId)->whereNotNull('birthdate')->get()
+                    ->map(fn (FamilyMember $m) => ['name' => $m->display_name, 'dob' => $m->birthdate])
+            );
+
+        return $people
+            ->map(function (array $p) use ($today) {
+                $next = $p['dob']->copy()->year($today->year)->startOfDay();
                 if ($next->lt($today)) {
                     $next->addYear();
                 }
 
                 return [
                     'days' => \App\Support\CalendarDate::daysBetween($today, $next),
-                    'name' => trim($c->first_name.' '.$c->last_name),
+                    'name' => $p['name'],
                     'when' => $next->format('D, M j'),
-                    'age' => $c->date_of_birth->year > 1900 ? $next->year - $c->date_of_birth->year : null,
+                    'age' => $p['dob']->year > 1900 ? $next->year - $p['dob']->year : null,
                 ];
             })
             ->filter(fn ($b) => $b['days'] >= 1 && $b['days'] <= 7)

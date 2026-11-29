@@ -69,11 +69,11 @@
         </style>
     </head>
     <body>
-        <div class="container">
+        <main class="container">
             <div class="icon">&#x1F4F6;</div>
             <h1>You're offline</h1>
             <p>It looks like you've lost your internet connection. Please check your connection and try again.</p>
             <button onclick="window.location.reload()">Try again</button>
-        </div>
+        </main>
     </body>
 </html>

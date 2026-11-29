@@ -74,6 +74,12 @@ enum Permission: string
     case GalleryEdit = 'gallery.edit';
     case GalleryDelete = 'gallery.delete';
 
+    // Growth tracking
+    case GrowthView = 'growth.view';
+    case GrowthCreate = 'growth.create';
+    case GrowthEdit = 'growth.edit';
+    case GrowthDelete = 'growth.delete';
+
     // Roles
     case RolesManage = 'roles.manage';
 

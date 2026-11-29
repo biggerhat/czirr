@@ -16,6 +16,7 @@ export interface MediaItem {
     album_id: number | null;
     tags: string[];
     member_ids: number[];
+    person_ids: number[];
     uploader: string | null;
     sort_order: number;
     latitude: number | null;
@@ -32,6 +33,9 @@ export interface Album {
     description: string | null;
     count: number;
     cover_url: string | null;
+    restricted: boolean;
+    can_manage_privacy: boolean;
+    member_ids: number[];
 }
 
 export interface GalleryFilters {
@@ -43,6 +47,7 @@ export interface GalleryFilters {
     recipe: number | null;
     located: boolean;
     person: number | null;
+    guest: number | null;
     favorites: boolean;
     from: string | null;
     to: string | null;
@@ -50,6 +55,11 @@ export interface GalleryFilters {
     sort: string;
 }
 
+export interface GalleryPerson {
+    id: number;
+    name: string;
+    count: number;
+}
 export interface GalleryMember {
     id: number;
     name: string;

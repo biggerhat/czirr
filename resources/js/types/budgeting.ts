@@ -35,6 +35,7 @@ export type Expense = {
     bill_id: number | null;
     budget_category_id: number;
     category: BudgetCategory;
+    has_receipt?: boolean;
 };
 
 export type Income = {

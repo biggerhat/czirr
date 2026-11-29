@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminHealthController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BonusObjectiveController;
@@ -14,22 +15,29 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CookbookController;
 use App\Http\Controllers\CuisineController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisplayController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventTypeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseImportController;
+use App\Http\Controllers\ExpenseReceiptController;
+use App\Http\Controllers\FamilyInfoController;
 use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
 use App\Http\Controllers\FamilyListItemController;
 use App\Http\Controllers\FamilyMemberController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GalleryEngagementController;
+use App\Http\Controllers\GalleryPersonController;
 use App\Http\Controllers\GalleryShareController;
 use App\Http\Controllers\GalleryTagController;
 use App\Http\Controllers\GalleryToolsController;
 use App\Http\Controllers\GridGameController;
+use App\Http\Controllers\GrowthController;
 use App\Http\Controllers\IncomeController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MealPlanController;
+use App\Http\Controllers\MedicationController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
 use App\Http\Controllers\RecipeController;
@@ -37,10 +45,12 @@ use App\Http\Controllers\RecipeImportController;
 use App\Http\Controllers\RecipeRatingController;
 use App\Http\Controllers\RecipeTagController;
 use App\Http\Controllers\RewardController;
+use App\Http\Controllers\RideController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\ScoreboardController;
 use App\Http\Controllers\ScoreGameController;
+use App\Http\Controllers\TripController;
 use App\Http\Controllers\YahtzeeGameController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -77,12 +87,16 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'family'])->name('dashboard');
 
 Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(function () {
+    // Wall-tablet display (read-only; sections shown depend on the viewer's permissions)
+    Route::get('display', [DisplayController::class, 'index'])->name('display');
+
     // Calendar (no specific permission — all authenticated family members can view)
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
 
     // Events
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::post('events', [EventController::class, 'store'])->middleware('permission:events.create')->name('events.store');
+    Route::patch('events/{event}/move', [EventController::class, 'move'])->middleware('permission:events.edit')->name('events.move');
     Route::put('events/{event}', [EventController::class, 'update'])->middleware('permission:events.edit')->name('events.update');
     Route::delete('events/{event}', [EventController::class, 'destroy'])->middleware('permission:events.delete')->name('events.destroy');
 
@@ -93,6 +107,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('lists', [FamilyListController::class, 'index'])->name('lists.index');
     Route::get('lists/{familyList}', [FamilyListController::class, 'show'])->name('lists.show');
     Route::post('lists', [FamilyListController::class, 'store'])->middleware('permission:lists.create');
+    Route::post('trips', [TripController::class, 'store'])->middleware(['permission:lists.create', 'throttle:20,1'])->name('trips.store');
     Route::put('lists/{familyList}', [FamilyListController::class, 'update'])->middleware('permission:lists.edit');
     Route::delete('lists/{familyList}', [FamilyListController::class, 'destroy'])->middleware('permission:lists.delete');
     Route::patch('lists/{familyList}/pin', [FamilyListController::class, 'togglePin'])->middleware('permission:lists.edit');
@@ -106,6 +121,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     // Family board
     Route::get('board', [BoardController::class, 'index'])->middleware('permission:lists.view')->name('board.index');
     Route::post('board', [BoardController::class, 'store'])->middleware(['permission:lists.create', 'throttle:20,1'])->name('board.store');
+    Route::post('board/{post}/vote', [BoardController::class, 'vote'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('board.vote');
     Route::patch('board/{post}/pin', [BoardController::class, 'togglePin'])->middleware('permission:family.edit')->name('board.pin');
     Route::delete('board/{post}', [BoardController::class, 'destroy'])->middleware('permission:lists.view')->name('board.destroy');
 
@@ -149,8 +165,43 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
 
     // Pantry staples (skipped when generating grocery lists)
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
+    Route::get('pantry/cook-with', [PantryController::class, 'cookWith'])->middleware('permission:recipes.view')->name('pantry.cook-with');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
+
+    // Medications + dose log (growth.* permissions: parents manage, kids view)
+    Route::get('health', [MedicationController::class, 'index'])->middleware('permission:growth.view')->name('health.index');
+    Route::post('health/medications', [MedicationController::class, 'store'])->middleware('permission:growth.create')->name('health.store');
+    Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');
+    Route::delete('health/medications/{medication}', [MedicationController::class, 'destroy'])->middleware('permission:growth.delete')->name('health.destroy');
+    Route::post('health/medications/{medication}/dose', [MedicationController::class, 'dose'])->middleware('permission:growth.create')->name('health.dose');
+
+    // Carpool / pickup schedule
+    Route::get('rides', [RideController::class, 'index'])->middleware('permission:events.view')->name('rides.index');
+    Route::post('rides', [RideController::class, 'store'])->middleware('permission:events.create')->name('rides.store');
+    Route::put('rides/{ride}', [RideController::class, 'update'])->middleware('permission:events.edit')->name('rides.update');
+    Route::delete('rides/{ride}', [RideController::class, 'destroy'])->middleware('permission:events.delete')->name('rides.destroy');
+    Route::put('rides/{ride}/driver', [RideController::class, 'driver'])->middleware(['permission:events.view', 'throttle:60,1'])->name('rides.driver');
+
+    // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
+    Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');
+    Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
+    Route::put('info/{entry}', [FamilyInfoController::class, 'update'])->middleware('permission:family.edit')->name('info.update');
+    Route::delete('info/{entry}', [FamilyInfoController::class, 'destroy'])->middleware('permission:family.delete')->name('info.destroy');
+
+    // Home / car / pet maintenance (reads: chores.view, writes: chores.edit)
+    Route::get('maintenance', [MaintenanceController::class, 'index'])->middleware('permission:chores.view')->name('maintenance.index');
+    Route::post('maintenance', [MaintenanceController::class, 'store'])->middleware('permission:chores.edit')->name('maintenance.store');
+    Route::put('maintenance/{task}', [MaintenanceController::class, 'update'])->middleware('permission:chores.edit')->name('maintenance.update');
+    Route::delete('maintenance/{task}', [MaintenanceController::class, 'destroy'])->middleware('permission:chores.edit')->name('maintenance.destroy');
+    Route::post('maintenance/{task}/done', [MaintenanceController::class, 'complete'])->middleware('permission:chores.edit')->name('maintenance.done');
+
+    // Growth tracking (height / weight vs. CDC reference curves)
+    Route::get('growth', [GrowthController::class, 'index'])->middleware('permission:growth.view')->name('growth.index');
+    Route::post('growth', [GrowthController::class, 'store'])->middleware('permission:growth.create')->name('growth.store');
+    Route::put('growth/{measurement}', [GrowthController::class, 'update'])->middleware('permission:growth.edit')->name('growth.update');
+    Route::delete('growth/{measurement}', [GrowthController::class, 'destroy'])->middleware('permission:growth.delete')->name('growth.destroy');
+    Route::patch('growth/members/{familyMember}', [GrowthController::class, 'profile'])->middleware('permission:growth.edit')->name('growth.profile');
 
     // Chores
     Route::get('chores', [ChoreController::class, 'index'])->name('chores.index');
@@ -159,6 +210,8 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::delete('chores/{chore}', [ChoreController::class, 'destroy'])->middleware('permission:chores.delete');
     Route::post('chore-assignments/toggle', [ChoreAssignmentController::class, 'toggle'])->middleware('permission:chores.assign');
     Route::post('chore-completions/toggle', [ChoreCompletionController::class, 'toggle'])->middleware('permission:chores.view');
+    Route::post('chore-completions/{completion}/proof', [ChoreCompletionController::class, 'storeProof'])->middleware(['permission:chores.view', 'throttle:30,1'])->name('chore-completions.proof.store');
+    Route::get('chore-completions/{completion}/proof', [ChoreCompletionController::class, 'showProof'])->middleware('permission:chores.view')->name('chore-completions.proof.show');
     Route::patch('chore-completions/{completion}', [ChoreCompletionController::class, 'resolve'])->middleware('permission:chores.edit')->name('chore-completions.resolve');
 
     // Bonus Objectives
@@ -171,6 +224,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('savings', [SavingsController::class, 'index'])->middleware('permission:chores.view')->name('savings.index');
     Route::post('savings', [SavingsController::class, 'store'])->middleware(['permission:family.edit', 'throttle:60,1'])->name('savings.store');
     Route::delete('savings/{entry}', [SavingsController::class, 'destroy'])->middleware('permission:family.edit')->name('savings.destroy');
+    Route::put('savings/{familyMember}/allowance', [SavingsController::class, 'allowance'])->middleware('permission:family.edit')->name('savings.allowance');
+    Route::post('savings/goals', [SavingsController::class, 'storeGoal'])->middleware(['permission:chores.view', 'throttle:30,1'])->name('savings.goals.store');
+    Route::delete('savings/goals/{goal}', [SavingsController::class, 'destroyGoal'])->middleware('permission:chores.view')->name('savings.goals.destroy');
 
     // Scoreboard
     Route::get('my-day', [MyDayController::class, 'index'])->middleware('permission:chores.view')->name('my-day.index');
@@ -210,12 +266,19 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('games/{scoreGame}/finish', [ScoreGameController::class, 'finish'])->middleware('permission:lists.create')->name('games.finish');
     Route::delete('games/{scoreGame}', [ScoreGameController::class, 'destroy'])->middleware('permission:lists.delete')->name('games.destroy');
 
+    Route::get('notifications', [\App\Http\Controllers\NotificationCenterController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read', [\App\Http\Controllers\NotificationCenterController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/{id}/read', [\App\Http\Controllers\NotificationCenterController::class, 'read'])->name('notifications.read');
+    Route::get('year-in-review', \App\Http\Controllers\YearInReviewController::class)->name('year-in-review');
+    Route::get('search', \App\Http\Controllers\SearchController::class)->middleware('throttle:60,1')->name('search');
+
     // Photo & video gallery
     Route::middleware('permission:gallery.view')->group(function () {
         Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
         Route::get('gallery/items', [GalleryController::class, 'items'])->name('gallery.items');
         Route::get('gallery/download', [GalleryToolsController::class, 'download'])->name('gallery.download');
         Route::get('gallery/storage', [GalleryToolsController::class, 'storage'])->name('gallery.storage');
+        Route::get('gallery/people', [GalleryPersonController::class, 'index'])->name('gallery.people.index');
         Route::get('gallery/linkables', [GalleryToolsController::class, 'linkables'])->name('gallery.linkables');
         Route::get('gallery/items/{mediaItem}/engagement', [GalleryEngagementController::class, 'show'])->name('gallery.engagement');
         Route::post('gallery/items/{mediaItem}/comments', [GalleryEngagementController::class, 'comment'])->middleware('throttle:60,1')->name('gallery.comments.store');
@@ -233,6 +296,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
         Route::post('gallery/reorder', [GalleryController::class, 'reorder'])->name('gallery.reorder');
         Route::patch('gallery/items/{mediaItem}', [GalleryController::class, 'update'])->name('gallery.update');
         Route::post('gallery/auto-albums', [GalleryToolsController::class, 'autoAlbums'])->name('gallery.auto-albums');
+        Route::post('gallery/people', [GalleryPersonController::class, 'store'])->name('gallery.people.store');
+        Route::patch('gallery/people/{person}', [GalleryPersonController::class, 'update'])->name('gallery.people.update');
+        Route::delete('gallery/people/{person}', [GalleryPersonController::class, 'destroy'])->name('gallery.people.destroy');
         Route::patch('gallery/tags/{tag}', [GalleryTagController::class, 'update'])->name('gallery.tags.update');
         Route::delete('gallery/tags/{tag}', [GalleryTagController::class, 'destroy'])->name('gallery.tags.destroy');
         Route::post('gallery/shares', [GalleryShareController::class, 'store'])->name('gallery.shares.store');
@@ -260,6 +326,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
     Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:budgeting.create');
     Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:budgeting.delete');
+    Route::get('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'show'])->middleware('permission:budgeting.view')->name('expenses.receipt.show');
+    Route::post('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'store'])->middleware(['permission:budgeting.create', 'throttle:30,1'])->name('expenses.receipt.store');
+    Route::delete('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'destroy'])->middleware('permission:budgeting.delete')->name('expenses.receipt.destroy');
 
     Route::post('incomes', [IncomeController::class, 'store'])->middleware('permission:budgeting.create');
     Route::put('incomes/{income}', [IncomeController::class, 'update'])->middleware('permission:budgeting.edit');
@@ -277,6 +346,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::delete('family/{familyMember}', [FamilyMemberController::class, 'destroy'])->middleware('permission:family.delete');
 
     // Role management
+    Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
+
     Route::middleware('permission:roles.manage')->group(function () {
         Route::get('family/roles', [RoleController::class, 'index'])->name('roles.index');
         Route::post('family/roles', [RoleController::class, 'store'])->name('roles.store');

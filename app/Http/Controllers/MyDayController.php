@@ -48,7 +48,8 @@ class MyDayController extends Controller
             $done = ChoreCompletion::withoutGlobalScope('approved')
                 ->whereIn('chore_assignment_id', $assignments->pluck('id'))
                 ->whereDate('completed_date', $today->toDateString())
-                ->pluck('status', 'chore_assignment_id');
+                ->get(['id', 'chore_assignment_id', 'status', 'proof_path'])
+                ->keyBy('chore_assignment_id');
 
             $chores = $assignments->map(fn ($a) => [
                 'assignment_id' => $a->id,
@@ -56,7 +57,9 @@ class MyDayController extends Controller
                 'description' => $a->chore->description,
                 'points' => $a->chore->points,
                 'completed' => $done->has($a->id),
-                'pending' => $done->get($a->id) === ChoreCompletion::PENDING,
+                'pending' => $done->get($a->id)?->status === ChoreCompletion::PENDING,
+                'completion_id' => $done->get($a->id)?->id,
+                'proof_url' => $done->get($a->id)?->proof_path ? '/chore-completions/'.$done->get($a->id)->id.'/proof' : null,
             ])->values();
 
             $weekly = $this->scores->getWeeklyScores($ownerId)->firstWhere('family_member_id', $member->id);

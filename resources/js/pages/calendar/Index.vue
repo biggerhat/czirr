@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import CalendarAgendaView from '@/components/calendar/CalendarAgendaView.vue';
 import CalendarDayView from '@/components/calendar/CalendarDayView.vue';
 import CalendarEventDetail from '@/components/calendar/CalendarEventDetail.vue';
@@ -8,12 +8,19 @@ import type { EntryType } from '@/components/calendar/CalendarEventModal.vue';
 import CalendarMonthView from '@/components/calendar/CalendarMonthView.vue';
 import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/composables/useCalendar';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
 import { toLocalDateString } from '@/lib/calendar';
 import type { BreadcrumbItem } from '@/types';
 import type { BudgetCategory } from '@/types/budgeting';
-import type { FamilyMember, CalendarEvent, EditMode, EventType } from '@/types/calendar';
+import type {
+    FamilyMember,
+    CalendarEvent,
+    EditMode,
+    EventType,
+} from '@/types/calendar';
 
 defineProps<{
     familyMembers: FamilyMember[];
@@ -21,9 +28,8 @@ defineProps<{
     eventTypes: EventType[];
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Calendar' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Calendar' }];
+const firstLoadDone = ref(false);
 
 const {
     view,
@@ -54,6 +60,10 @@ const {
     toggleEventType,
 } = useCalendar();
 
+watch(isLoading, (loading) => {
+    if (!loading) firstLoadDone.value = true;
+});
+
 const defaultEntryType = ref<EntryType>('event');
 
 function handleSelectDate(date: string) {
@@ -66,7 +76,11 @@ function handleNewEvent() {
     openCreateModal();
 }
 
-function handleEditFromDetail(event: CalendarEvent, mode: EditMode | null, occStart: string | null) {
+function handleEditFromDetail(
+    event: CalendarEvent,
+    mode: EditMode | null,
+    occStart: string | null,
+) {
     showEventDetail.value = false;
     setTimeout(() => {
         defaultEntryType.value = 'event';
@@ -95,6 +109,12 @@ function handleAddIncome() {
     }, 350);
 }
 
+// Drag an event onto another day (month view).
+async function handleMoveEvent(id: number, date: string) {
+    const res = await api('PATCH', `/events/${id}/move`, { date, timezone });
+    if (res.ok) loadEvents();
+}
+
 function handleBudgetSaved() {
     // Reload calendar events since bills/incomes create linked events
     loadEvents();
@@ -119,11 +139,20 @@ function handleBudgetSaved() {
                 @toggle-event-type="toggleEventType"
             />
 
-            <div v-if="isLoading" class="flex items-center justify-center py-12">
-                <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <!-- First load shows a grid-shaped placeholder; later reloads (drag, save) keep the calendar on screen. -->
+            <div
+                v-if="isLoading && !firstLoadDone"
+                class="space-y-2"
+                aria-busy="true"
+                aria-label="Loading calendar"
+            >
+                <Skeleton class="h-8 w-full" />
+                <div class="grid grid-cols-7 gap-1">
+                    <Skeleton v-for="n in 35" :key="n" class="h-20 sm:h-28" />
+                </div>
             </div>
 
-            <template v-else>
+            <div v-else :class="{ 'opacity-60 transition-opacity': isLoading }">
                 <CalendarMonthView
                     v-if="view === 'month'"
                     :current-date="currentDate"
@@ -131,6 +160,7 @@ function handleBudgetSaved() {
                     :timezone="timezone"
                     @select-event="openEventDetail"
                     @select-date="handleSelectDate"
+                    @move-event="handleMoveEvent"
                 />
 
                 <CalendarWeekView
@@ -158,7 +188,7 @@ function handleBudgetSaved() {
                     :timezone="timezone"
                     @select-event="openEventDetail"
                 />
-            </template>
+            </div>
 
             <CalendarEventModal
                 :event="editingEvent"

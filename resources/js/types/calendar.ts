@@ -42,6 +42,7 @@ export type CalendarEvent = {
     rrule?: string | null;
     source?: 'bill' | 'income' | null;
     event_type_id?: number | null;
+    reminder_minutes?: number | null;
     event_type?: EventType | null;
     is_occurrence?: boolean;
     is_exception?: boolean;

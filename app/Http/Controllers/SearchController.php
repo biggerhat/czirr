@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Chore;
+use App\Models\Contact;
+use App\Models\Event;
+use App\Models\FamilyList;
+use App\Models\MediaItem;
+use App\Models\Recipe;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** One search box (Ctrl+K) across the app. Each section only appears if the user may view it. */
+class SearchController extends Controller
+{
+    private const LIMIT = 5;
+
+    public function __invoke(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['sections' => []]);
+        }
+
+        $user = $request->user();
+        $owner = $user->familyOwnerId();
+        $like = '%'.addcslashes(mb_substr($q, 0, 60), '%_\\').'%';
+        $sections = [];
+
+        if ($user->can('recipes.view')) {
+            $rows = Recipe::where('user_id', $owner)->where('name', 'like', $like)->orderBy('name')->limit(self::LIMIT)->get(['id', 'name']);
+            $sections[] = ['key' => 'recipes', 'label' => 'Recipes', 'items' => $rows->map(fn ($r) => [
+                'title' => $r->name, 'href' => "/recipes/{$r->id}",
+            ])->all()];
+        }
+
+        if ($user->can('lists.view')) {
+            $rows = FamilyList::visibleTo($user)->where('name', 'like', $like)->orderBy('name')->limit(self::LIMIT)->get(['id', 'name']);
+            $sections[] = ['key' => 'lists', 'label' => 'Lists', 'items' => $rows->map(fn ($l) => [
+                'title' => $l->name, 'href' => "/lists/{$l->id}",
+            ])->all()];
+        }
+
+        if ($user->can('events.view')) {
+            $rows = Event::where('user_id', $owner)->whereNull('recurring_event_id')->where('title', 'like', $like)
+                ->orderByDesc('starts_at')->limit(self::LIMIT)->get(['id', 'title', 'starts_at', 'is_all_day']);
+            $sections[] = ['key' => 'events', 'label' => 'Events', 'items' => $rows->map(fn ($e) => [
+                'title' => $e->title,
+                'hint' => $e->starts_at->setTimezone($user->timezone ?: 'UTC')->format('M j, Y'),
+                'href' => '/calendar?date='.$e->starts_at->setTimezone($user->timezone ?: 'UTC')->toDateString(),
+            ])->all()];
+        }
+
+        if ($user->can('chores.view')) {
+            $rows = Chore::where('user_id', $owner)->where('name', 'like', $like)->orderBy('name')->limit(self::LIMIT)->get(['id', 'name']);
+            $sections[] = ['key' => 'chores', 'label' => 'Chores', 'items' => $rows->map(fn ($c) => [
+                'title' => $c->name, 'href' => '/chores',
+            ])->all()];
+        }
+
+        if ($user->can('contacts.view')) {
+            // Every word must match the first or last name ("jo smi" finds Jo Smith) — portable across MySQL/SQLite.
+            $words = array_filter(preg_split('/\s+/', mb_substr($q, 0, 60)) ?: []);
+            $query = Contact::where('user_id', $owner);
+            foreach ($words as $w) {
+                $wl = '%'.addcslashes($w, '%_\\').'%';
+                $query->where(fn ($x) => $x->where('first_name', 'like', $wl)->orWhere('last_name', 'like', $wl));
+            }
+            $rows = $query->orderBy('first_name')->limit(self::LIMIT)->get(['id', 'first_name', 'last_name']);
+            $sections[] = ['key' => 'contacts', 'label' => 'Contacts', 'items' => $rows->map(fn ($c) => [
+                'title' => trim($c->first_name.' '.$c->last_name), 'href' => '/contacts',
+            ])->all()];
+        }
+
+        if ($user->can('gallery.view')) {
+            $base = MediaItem::where('user_id', $owner)->ready()->where(fn ($w) => $w->where('caption', 'like', $like)
+                ->orWhere('original_name', 'like', $like)
+                ->orWhereHas('tags', fn ($t) => $t->where('name', 'like', $like))
+                ->orWhereHas('people', fn ($p) => $p->where('name', 'like', $like)));
+            $count = (clone $base)->count();
+            $sections[] = ['key' => 'gallery', 'label' => 'Photos & videos', 'items' => $count ? [[
+                'title' => "$count matching ".($count === 1 ? 'item' : 'items'),
+                'href' => '/gallery?q='.rawurlencode($q),
+            ]] : []];
+        }
+
+        return response()->json(['sections' => array_values(array_filter($sections, fn (array $s) => count($s['items']) > 0))]);
+    }
+}

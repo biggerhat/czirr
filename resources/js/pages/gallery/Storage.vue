@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
+import { Download, Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -23,7 +23,7 @@ const props = defineProps<{
     byPerson: { name: string; count: number; bytes: number }[];
     largest: Big[];
     unfinished: number;
-    can: { delete: boolean };
+    can: { delete: boolean; edit: boolean };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -56,9 +56,16 @@ async function remove(item: Big) {
     <Head title="Gallery storage" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold tracking-tight">
-                Gallery storage
-            </h1>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h1 class="text-xl font-semibold tracking-tight">
+                    Gallery storage
+                </h1>
+                <Button v-if="totalCount && can.edit" variant="outline" size="sm" as-child>
+                    <a href="/gallery/download?backup=1">
+                        <Download class="size-4" /> Download full backup
+                    </a>
+                </Button>
+            </div>
 
             <div class="grid gap-3 sm:grid-cols-3">
                 <Card>

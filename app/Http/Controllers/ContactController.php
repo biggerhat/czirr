@@ -131,7 +131,7 @@ class ContactController extends Controller
         if ($existing) {
             $existing->update($data);
         } else {
-            $contact->birthdayEvent()->create($data);
+            $contact->birthdayEvent()->create([...$data, 'reminder_minutes' => 1440]);
         }
     }
 }

@@ -28,6 +28,10 @@ export default defineConfig({
             registerType: 'autoUpdate',
             injectRegister: false,
             buildBase: '/',
+            // The worker is served from /sw.js (copied there by the build script) and must
+            // control the whole site, not just /build/ (the Vite base).
+            base: '/',
+            scope: '/',
             manifest: {
                 name: 'Czirr Family',
                 short_name: 'Czirr',
@@ -36,6 +40,17 @@ export default defineConfig({
                 background_color: '#ffffff',
                 display: 'standalone',
                 start_url: '/',
+                // Lets the installed app receive photos/videos from the phone's Share sheet.
+                share_target: {
+                    action: '/share-target',
+                    method: 'POST',
+                    enctype: 'multipart/form-data',
+                    params: {
+                        files: [
+                            { name: 'media', accept: ['image/*', 'video/*'] },
+                        ],
+                    },
+                },
                 scope: '/',
                 icons: [
                     {
@@ -63,32 +78,28 @@ export default defineConfig({
             },
             workbox: {
                 importScripts: ['/push-sw.js'],
-                navigateFallback: '/offline',
-                navigateFallbackDenylist: [/^\/api/, /^\/sanctum/, /^\/_ignition/, /^\/telescope/],
+                // Keep importScripts at the top level of the worker: inside Workbox's async
+                // module loader it is silently refused, so push-sw.js would never load.
+                inlineWorkboxRuntime: true,
+                navigateFallback: null,
+                // The offline page is served by push-sw.js when a navigation fails, so precache it.
+                // Don't use navigateFallback (it serves that page for *every* navigation) and
+                // don't cache pages / Inertia JSON: they're per-user and must not outlive a logout.
+                // Precache URLs are relative to /sw.js but the assets live under /build/.
+                manifestTransforms: [
+                    async (entries) => ({
+                        manifest: entries.map((e) =>
+                            e.url.startsWith('/')
+                                ? e
+                                : { ...e, url: `/build/${e.url}` },
+                        ),
+                        warnings: [],
+                    }),
+                ],
+                additionalManifestEntries: [
+                    { url: '/offline', revision: String(Date.now()) },
+                ],
                 runtimeCaching: [
-                    {
-                        urlPattern: ({ request }) => request.mode === 'navigate',
-                        handler: 'NetworkFirst',
-                        options: {
-                            cacheName: 'pages',
-                            networkTimeoutSeconds: 3,
-                            expiration: {
-                                maxAgeSeconds: 24 * 60 * 60,
-                            },
-                        },
-                    },
-                    {
-                        urlPattern: ({ request }) =>
-                            request.headers.get('X-Inertia') === 'true',
-                        handler: 'NetworkFirst',
-                        options: {
-                            cacheName: 'inertia-responses',
-                            networkTimeoutSeconds: 3,
-                            expiration: {
-                                maxAgeSeconds: 60 * 60,
-                            },
-                        },
-                    },
                     {
                         urlPattern: /^https:\/\/fonts\.bunny\.net\/css/,
                         handler: 'CacheFirst',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MediaComment;
 use App\Models\MediaItem;
 use App\Models\MediaReaction;
+use App\Notifications\PushAlert;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,17 @@ class GalleryEngagementController extends Controller
         $comment->media_item_id = $mediaItem->id;
         $comment->author_id = $request->user()->id;
         $comment->save();
+
+        // Tell whoever uploaded it (unless they wrote the comment themselves).
+        $uploader = $mediaItem->uploader;
+        if ($uploader && $uploader->id !== $request->user()->id) {
+            $uploader->notify(new PushAlert(
+                "{$request->user()->name} commented on your ".($mediaItem->type === 'video' ? 'video' : 'photo'),
+                mb_strimwidth($comment->body, 0, 100, '…'),
+                '/gallery',
+                'gallery-comment-'.$mediaItem->id,
+            ));
+        }
 
         return response()->json($this->payload($request, $mediaItem), 201);
     }

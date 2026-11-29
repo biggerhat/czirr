@@ -25,10 +25,13 @@ class FamilyMember extends Model
         'role',
         'color',
         'linked_user_id',
+        'birthdate',
+        'sex',
     ];
 
     protected $casts = [
         'role' => FamilyRole::class,
+        'birthdate' => 'date:Y-m-d',
     ];
 
     protected function displayName(): Attribute
@@ -52,6 +55,46 @@ class FamilyMember extends Model
     {
         return $this->belongsToMany(Event::class, 'event_family_member')
             ->withTimestamps();
+    }
+
+    /** @return BelongsToMany<MediaItem, $this> Gallery photos/videos this person is tagged in. */
+    public function mediaItems(): BelongsToMany
+    {
+        return $this->belongsToMany(MediaItem::class, 'family_member_media_item');
+    }
+
+    /** @return HasMany<GrowthMeasurement, $this> */
+    public function growthMeasurements(): HasMany
+    {
+        return $this->hasMany(GrowthMeasurement::class);
+    }
+
+    /** Keeps a yearly all-day "X's Birthday" calendar event (with a 1-day-before reminder) in step with the birth date. */
+    public function syncBirthdayEvent(): void
+    {
+        $existing = Event::where('family_member_id', $this->id)->first();
+
+        if (! $this->birthdate) {
+            $existing?->delete();
+
+            return;
+        }
+
+        $dob = $this->birthdate;
+        $startsAt = \Illuminate\Support\Carbon::create($dob->year, $dob->month, $dob->day, 12, 0, 0, 'UTC');
+        $data = [
+            'title' => "{$this->display_name}'s Birthday",
+            'starts_at' => $startsAt,
+            'ends_at' => $startsAt->copy(),
+            'is_all_day' => true,
+            'rrule' => 'FREQ=YEARLY',
+        ];
+
+        if ($existing) {
+            $existing->update($data);
+        } else {
+            Event::create([...$data, 'user_id' => $this->user_id, 'family_member_id' => $this->id, 'reminder_minutes' => 1440]);
+        }
     }
 
     public function choreCompletions(): HasMany

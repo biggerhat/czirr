@@ -6,6 +6,7 @@ import {
     FolderPlus,
     Image as ImageIcon,
     Link2,
+    Lock,
     MapPin,
     Play,
     Star,
@@ -15,6 +16,7 @@ import {
     X,
 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AlbumPrivacyDialog from '@/components/gallery/AlbumPrivacyDialog.vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
 import ShareDialog from '@/components/gallery/ShareDialog.vue';
 import TagManager from '@/components/gallery/TagManager.vue';
@@ -28,6 +30,7 @@ import type {
     Album,
     GalleryFilters,
     GalleryMember,
+    GalleryPerson,
     GalleryShareInfo,
     GalleryTagInfo,
     MediaItem,
@@ -41,6 +44,7 @@ const props = defineProps<{
     albums: Album[];
     tags: GalleryTagInfo[];
     members: GalleryMember[];
+    people: GalleryPerson[];
     counts: { total: number; unsorted: number; favorites: number };
     shares: GalleryShareInfo[];
     limits: { maxBytes: number };
@@ -75,6 +79,7 @@ function buildQuery(f: GalleryFilters): Record<string, string | number> {
     if (f.recipe) query.recipe = f.recipe;
     if (f.located) query.located = 1;
     if (f.person) query.person = f.person;
+    if (f.guest) query.guest = f.guest;
     if (f.favorites) query.favorites = 1;
     if (f.from) query.from = f.from;
     if (f.to) query.to = f.to;
@@ -110,6 +115,7 @@ const filtersActive = computed(
             props.filters.recipe ||
             props.filters.located ||
             props.filters.person ||
+            props.filters.guest ||
             props.filters.favorites ||
             props.filters.from ||
             props.filters.to ||
@@ -126,6 +132,7 @@ function clearFilters() {
         recipe: null,
         located: false,
         person: null,
+        guest: null,
         favorites: false,
         from: null,
         to: null,
@@ -339,11 +346,24 @@ async function tagSelected() {
         tagging.value = false;
     }
 }
+function filterPerson(e: Event) {
+    const [kind, raw] = (e.target as HTMLSelectElement).value.split(':');
+    const id = Number(raw) || null;
+    visit({
+        person: kind === 'm' ? id : null,
+        guest: kind === 'g' ? id : null,
+    });
+}
 async function peopleSelected(e: Event) {
     const el = e.target as HTMLSelectElement;
-    const id = Number(el.value);
+    const [kind, raw] = el.value.split(':');
+    const id = Number(raw);
     el.value = '';
-    if (id) await bulk('people_add', { member_ids: [id] });
+    if (!id) return;
+    await bulk(
+        'people_add',
+        kind === 'g' ? { person_ids: [id] } : { member_ids: [id] },
+    );
 }
 
 // ── Lightbox ─────────────────────────────────────────────────────────────────────────
@@ -427,6 +447,7 @@ async function autoAlbums() {
 // ── Albums ───────────────────────────────────────────────────────────────────────────
 const newAlbum = ref(false);
 const albumName = ref('');
+const privacyOpen = ref(false);
 const renaming = ref(false);
 const renameDraft = ref('');
 const currentAlbum = computed(() =>
@@ -569,6 +590,36 @@ function picked(e: Event) {
     if (el.files?.length) upload.add(el.files);
     el.value = '';
 }
+// Photos shared from the phone's Share sheet arrive via the service worker
+// (public/push-sw.js), which parks them in a cache and sends us here with ?shared=N.
+onMounted(async () => {
+    if (!new URLSearchParams(window.location.search).has('shared')) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (!props.can.upload || !('caches' in window)) return;
+    try {
+        const cache = await caches.open('share-target');
+        const files: File[] = [];
+        for (const req of await cache.keys()) {
+            const res = await cache.match(req);
+            if (!res) continue;
+            const blob = await res.blob();
+            files.push(
+                new File(
+                    [blob],
+                    decodeURIComponent(
+                        res.headers.get('X-Filename') ?? 'shared',
+                    ),
+                    { type: blob.type, lastModified: Date.now() },
+                ),
+            );
+            await cache.delete(req);
+        }
+        if (files.length) upload.add(files);
+    } catch {
+        /* nothing to import */
+    }
+});
+
 const activeUploads = computed(
     () =>
         upload.jobs.filter((j) =>
@@ -745,6 +796,11 @@ const SORTS = [
                         <ImageIcon class="size-4 text-muted-foreground" />
                     </span>
                     {{ a.name }}
+                    <Lock
+                        v-if="a.restricted"
+                        class="size-3.5 text-muted-foreground"
+                        aria-label="Private album"
+                    />
                     <span class="text-muted-foreground">{{ a.count }}</span>
                 </button>
                 <template v-if="can.edit">
@@ -812,6 +868,15 @@ const SORTS = [
                         "
                         >Rename album</Button
                     >
+                    <Button
+                        v-if="currentAlbum.can_manage_privacy"
+                        variant="ghost"
+                        size="sm"
+                        @click="privacyOpen = true"
+                    >
+                        <Lock class="size-4" />
+                        {{ currentAlbum.restricted ? 'Private' : 'Privacy' }}
+                    </Button>
                     <Button variant="ghost" size="sm" @click="openShare(true)">
                         <Link2 class="size-4" /> Share
                     </Button>
@@ -882,23 +947,37 @@ const SORTS = [
                     <Star class="size-4" /> Favorites
                 </Button>
                 <select
-                    v-if="members.length"
-                    :value="filters.person ?? ''"
+                    v-if="members.length || people.length"
+                    :value="
+                        filters.person
+                            ? `m:${filters.person}`
+                            : filters.guest
+                              ? `g:${filters.guest}`
+                              : ''
+                    "
                     class="h-9 rounded-md border bg-background px-2 text-sm"
                     aria-label="Filter by person"
-                    @change="
-                        visit({
-                            person:
-                                Number(
-                                    ($event.target as HTMLSelectElement).value,
-                                ) || null,
-                        })
-                    "
+                    @change="filterPerson"
                 >
                     <option value="">Everyone</option>
-                    <option v-for="m in members" :key="m.id" :value="m.id">
-                        {{ m.name }}
-                    </option>
+                    <optgroup v-if="members.length" label="Family">
+                        <option
+                            v-for="m in members"
+                            :key="`m${m.id}`"
+                            :value="`m:${m.id}`"
+                        >
+                            {{ m.name }}
+                        </option>
+                    </optgroup>
+                    <optgroup v-if="people.length" label="Friends & others">
+                        <option
+                            v-for="p in people"
+                            :key="`g${p.id}`"
+                            :value="`g:${p.id}`"
+                        >
+                            {{ p.name }} ({{ p.count }})
+                        </option>
+                    </optgroup>
                 </select>
                 <Button
                     size="sm"
@@ -1153,16 +1232,31 @@ const SORTS = [
                     <Tag class="size-4" /> Tag
                 </Button>
                 <select
-                    v-if="members.length"
+                    v-if="members.length || people.length"
                     class="h-9 rounded-md border bg-background px-2 text-sm"
                     aria-label="Mark who is in the selected items"
                     :disabled="!selected.size"
                     @change="peopleSelected"
                 >
                     <option value="">Who's in it…</option>
-                    <option v-for="m in members" :key="m.id" :value="m.id">
-                        {{ m.name }}
-                    </option>
+                    <optgroup v-if="members.length" label="Family">
+                        <option
+                            v-for="m in members"
+                            :key="`m${m.id}`"
+                            :value="`m:${m.id}`"
+                        >
+                            {{ m.name }}
+                        </option>
+                    </optgroup>
+                    <optgroup v-if="people.length" label="Friends & others">
+                        <option
+                            v-for="p in people"
+                            :key="`g${p.id}`"
+                            :value="`g:${p.id}`"
+                        >
+                            {{ p.name }}
+                        </option>
+                    </optgroup>
                 </select>
                 <Button
                     v-if="can.edit"
@@ -1246,6 +1340,11 @@ const SORTS = [
                 >
                     Auto-sort into monthly albums
                 </Button>
+                <Link
+                    href="/gallery/people"
+                    class="text-muted-foreground underline-offset-2 hover:underline"
+                    >People</Link
+                >
                 <Link
                     href="/gallery/storage"
                     class="text-muted-foreground underline-offset-2 hover:underline"
@@ -1413,7 +1512,18 @@ const SORTS = [
             </p>
         </div>
 
-        <TagManager v-model:open="tagManager" :tags="tags" @changed="refresh" />
+        <TagManager
+            v-model:open="tagManager"
+            :tags="tags"
+            :people="people"
+            @changed="refresh"
+        />
+        <AlbumPrivacyDialog
+            v-model:open="privacyOpen"
+            :album="currentAlbum ?? null"
+            :members="members"
+            @changed="refresh"
+        />
         <ShareDialog
             v-model:open="shareOpen"
             :album-id="shareAlbumMode ? (currentAlbum?.id ?? null) : null"
@@ -1429,6 +1539,7 @@ const SORTS = [
             :items="items"
             :albums="albums"
             :members="members"
+            :people="people"
             :can-edit="can.edit"
             :can-delete="can.delete"
             :tag-suggestions="tagSuggestions"
@@ -1437,6 +1548,7 @@ const SORTS = [
             @patch="patchItem"
             @remove="removeItem"
             @cover="setCover"
+            @people-changed="refresh"
         />
 
         <!-- Upload progress -->

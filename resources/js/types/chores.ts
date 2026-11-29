@@ -28,6 +28,10 @@ export type Chore = {
     is_active: boolean;
     points: number;
     requires_approval?: boolean;
+    rotates_weekly?: boolean;
+    rotation_paused?: boolean;
+    /** The rotation pool, in rotation order. */
+    rotation_members?: { id: number }[];
     assignments: ChoreAssignment[];
 };
 
@@ -47,6 +51,7 @@ export type PendingApproval = {
     color: FamilyMember['color'];
     date: string;
     points: number;
+    proof_url: string | null;
 };
 
 export type BonusObjective = {

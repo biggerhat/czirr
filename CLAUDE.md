@@ -75,6 +75,34 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `RecipeImporter` fetches user-supplied URLs — keep its SSRF guards (public IPs only, pinned resolve, manual redirects) intact.
 
+### Chores: weekly rotation
+
+`chores.rotates_weekly` + an ordered pool (`chore_rotation_members`). `chores:rotate` (hourly, `ChoreRotationService`) moves every assignment held by a pool member to the **next pool member**, once per local week (`last_rotated_on`; a missed Monday is caught up). Rows are updated **in place** (completions hang off them) and the previous holder is written to `chore_assignment_holders` (`held_until`) — `ChoreScoreService` streaks read that history, so **anything judging a past day must go through it, never today's assignments alone**. Completions dated before `last_rotated_on` are refused on rotating chores (they'd be credited to the new holder). Turning rotation on/resuming sets `last_rotated_on` to today so it never rotates immediately.
+
+### PWA / service worker
+
+`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
+
+### Event reminders & birthdays
+
+`events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.
+
+### Backups & health
+
+`db:backup` (nightly 03:15) writes every table as JSON lines (gzip) to the gallery disk under `backups/` (keep 14) via `DatabaseBackup`; `db:restore [path]` loads one (clears all tables first, then inserts — never clear a parent after loading children). `/admin/health` (roles.manage) reports scheduler heartbeat (cache key `scheduler:heartbeat`, written every minute by the scheduler), queue, backups and config smells. Eloquent `date` casts store `Y-m-d H:i:s` in SQLite, so query dates with `whereDate`.
+
+### Reminders & schedules (scheduler commands)
+
+`events:remind` (5 min), `medications:remind` (5 min, due + "still not given" at +30), `rides:remind` (5 min, 30 min before; unassigned → parents), `maintenance:remind` / `lists:remind` / `allowance:pay` (hourly, fire at local 9 / 9 / 7 am). All dedupe through `Cache::add`. "My family member" for a user who may be the owner is `FamilyMember::where('linked_user_id', $u->id)->where('user_id', $u->familyOwnerId())` — `User::linkedFamilyMember()` deliberately excludes an owner's own entry.
+
+### Money: allowance & goals
+
+`allowances` (weekly amount + per-chore-point rate, pay day, `last_paid_on`) → `allowance:pay` writes a `SavingsEntry`; a new allowance is never retroactive. `savings_goals` are measured against the savings balance; `SavingsService::checkGoals` celebrates once and re-arms after a payout (call it after any savings write).
+
+### Growth tracking
+
+`growth_measurements` (owner `user_id`, `family_member_id`, always **metric**: cm/kg) + `family_members.birthdate/sex`. `GrowthReference` reads the public-domain CDC 2000 LMS tables in `resources/growth-data/` (infant tables <24 mo, 2–20 y tables after; head circumference to 36 mo; BMI from age 2) and returns percentile + median per measurement and monthly curves for the chart; nothing exists past age 20 (adults get a trend line). Percentiles are computed server-side in `GrowthController::present`; units (ft/lb vs cm/kg) are converted in the browser (`lib/growth.ts`). Permissions `growth.*` (kids: view only). Birth date/sex are edited from the Growth page (`growth/members/{member}`).
+
 ### Chores: approval & limits
 
 - `ChoreCompletion` has a global scope `approved` — **pending completions are invisible to every points/streak/digest query by default**. Use `withoutGlobalScope('approved')` only where pending ones must be seen (the approval queue, My Day, the toggle itself).

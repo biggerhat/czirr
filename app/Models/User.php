@@ -240,6 +240,48 @@ class User extends Authenticatable
         return $this->hasMany(ScoreGame::class);
     }
 
+    /** @return HasMany<Ride, $this> */
+    public function rides(): HasMany
+    {
+        return $this->hasMany(Ride::class);
+    }
+
+    /** @return HasMany<Allowance, $this> */
+    public function allowances(): HasMany
+    {
+        return $this->hasMany(Allowance::class);
+    }
+
+    /** @return HasMany<SavingsGoal, $this> */
+    public function savingsGoals(): HasMany
+    {
+        return $this->hasMany(SavingsGoal::class);
+    }
+
+    /** @return HasMany<Medication, $this> */
+    public function medications(): HasMany
+    {
+        return $this->hasMany(Medication::class);
+    }
+
+    /** @return HasMany<FamilyInfoEntry, $this> */
+    public function familyInfoEntries(): HasMany
+    {
+        return $this->hasMany(FamilyInfoEntry::class);
+    }
+
+    /** @return HasMany<MaintenanceTask, $this> */
+    public function maintenanceTasks(): HasMany
+    {
+        return $this->hasMany(MaintenanceTask::class);
+    }
+
+    /** @return HasMany<GrowthMeasurement, $this> */
+    public function growthMeasurements(): HasMany
+    {
+        return $this->hasMany(GrowthMeasurement::class);
+    }
+
     public function pantryItems(): HasMany
     {
         return $this->hasMany(PantryItem::class);

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\GalleryVisibility;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -34,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int|null $event_id
  * @property int|null $recipe_id
  */
+#[ScopedBy([GalleryVisibility::class])]
 class MediaItem extends Model
 {
     protected $fillable = [
@@ -69,6 +72,12 @@ class MediaItem extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(FamilyMember::class, 'family_member_media_item');
+    }
+
+    /** @return BelongsToMany<GalleryPerson, $this> */
+    public function people(): BelongsToMany
+    {
+        return $this->belongsToMany(GalleryPerson::class, 'gallery_person_media_item');
     }
 
     /** @return \Illuminate\Database\Eloquent\Relations\HasMany<MediaComment, $this> */

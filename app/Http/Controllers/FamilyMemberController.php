@@ -148,6 +148,7 @@ class FamilyMemberController extends Controller
 
         $oldRole = $familyMember->role?->value;
         $familyMember->update($validated);
+        $familyMember->syncBirthdayEvent();
 
         // Sync spatie role when family role changes on linked member
         if ($familyMember->linked_user_id && $oldRole !== $validated['role']) {

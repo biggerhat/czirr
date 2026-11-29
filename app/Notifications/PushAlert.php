@@ -23,9 +23,16 @@ class PushAlert extends Notification implements ShouldQueue
     /** @return list<string> */
     public function via(object $notifiable): array
     {
+        // Always lands in the in-app notification centre; web push is on top when enabled.
         return $notifiable->notificationPreference('alerts_push') && $notifiable->pushSubscriptions()->exists()
-            ? [WebPushChannel::class]
-            : [];
+            ? ['database', WebPushChannel::class]
+            : ['database'];
+    }
+
+    /** @return array{title: string, body: string, url: string} */
+    public function toArray(object $notifiable): array
+    {
+        return ['title' => $this->title, 'body' => $this->body, 'url' => $this->url];
     }
 
     public function toWebPush(object $notifiable, mixed $notification = null): WebPushMessage

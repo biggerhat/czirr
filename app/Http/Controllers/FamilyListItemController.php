@@ -6,6 +6,7 @@ use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class FamilyListItemController extends Controller
 {
@@ -18,6 +19,7 @@ class FamilyListItemController extends Controller
             'quantity' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:50'],
+            ...$this->assignmentRules($familyList),
         ]);
 
         $maxPosition = $familyList->items()->max('position') ?? -1;
@@ -27,6 +29,8 @@ class FamilyListItemController extends Controller
             'quantity' => $validated['quantity'] ?? null,
             'notes' => $validated['notes'] ?? null,
             'category' => $validated['category'] ?? null,
+            'assigned_member_id' => $validated['assigned_member_id'] ?? null,
+            'due_on' => $validated['due_on'] ?? null,
             'position' => $maxPosition + 1,
         ]);
 
@@ -43,6 +47,7 @@ class FamilyListItemController extends Controller
             'notes' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:50'],
             'position' => ['nullable', 'integer', 'min:0'],
+            ...$this->assignmentRules($familyListItem->familyList),
         ]);
 
         $familyListItem->update($validated);
@@ -77,6 +82,15 @@ class FamilyListItemController extends Controller
         $familyListItem->delete();
 
         return response()->json(null, 204);
+    }
+
+    /** Who it's for and by when. `sometimes` so a plain rename never clears them. */
+    private function assignmentRules(FamilyList $list): array
+    {
+        return [
+            'assigned_member_id' => ['sometimes', 'nullable', 'integer', Rule::exists('family_members', 'id')->where('user_id', $list->user_id)],
+            'due_on' => ['sometimes', 'nullable', 'date'],
+        ];
     }
 
     private function authorizeListAccess(Request $request, FamilyList $familyList): void

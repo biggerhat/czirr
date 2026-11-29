@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Carbon\Carbon $starts_at
  * @property \Carbon\Carbon $ends_at
  * @property \Carbon\Carbon|null $original_start
+ * @property int|null $reminder_minutes
  */
 class Event extends Model
 {
@@ -32,6 +33,8 @@ class Event extends Model
         'recurrence_exceptions',
         'source',
         'event_type_id',
+        'reminder_minutes',
+        'family_member_id',
     ];
 
     protected function casts(): array
@@ -45,6 +48,7 @@ class Event extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

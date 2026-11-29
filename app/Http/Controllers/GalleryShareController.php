@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryShare;
 use App\Models\MediaItem;
+use App\Rules\VisibleGalleryAlbum;
 use App\Services\GalleryStorage;
 use App\Services\GalleryZip;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -26,7 +26,7 @@ class GalleryShareController extends Controller
 
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:80'],
-            'album_id' => ['nullable', 'integer', Rule::exists('gallery_albums', 'id')->where('user_id', $owner->id)],
+            'album_id' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
             'ids' => ['nullable', 'array', 'min:1', 'max:'.self::MAX_ITEMS],
             'ids.*' => ['integer'],
             'expires_days' => ['nullable', 'integer', 'min:1', 'max:365'],

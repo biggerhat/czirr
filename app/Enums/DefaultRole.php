@@ -39,6 +39,9 @@ enum DefaultRole: string
                 // Kids can browse and add photos/videos, not reorganise or delete them
                 Permission::GalleryView->value,
                 Permission::GalleryCreate->value,
+
+                // Kids can look at the charts, parents record the numbers
+                Permission::GrowthView->value,
             ],
         };
     }

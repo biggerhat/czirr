@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { ClipboardList, Pencil, Pin, PinOff, Plus, ShoppingCart, ShoppingBag, CheckSquare, Heart, List, Trash2 } from 'lucide-vue-next';
+import { ClipboardList, Pencil, Pin, PinOff, Plane, Plus, ShoppingCart, ShoppingBag, CheckSquare, Heart, List, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ListModal from '@/components/lists/ListModal.vue';
+import TripDialog from '@/components/lists/TripDialog.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +38,7 @@ const typeIcons: Record<ListType, typeof ShoppingCart> = {
 };
 
 const showModal = ref(false);
+const showTrip = ref(false);
 const editingList = ref<FamilyList | null>(null);
 
 function openCreate() {
@@ -100,10 +102,16 @@ async function togglePin(list: FamilyList) {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <h1 class="text-xl font-semibold tracking-tight">Lists</h1>
-                <Button size="sm" @click="openCreate">
-                    <Plus class="h-4 w-4 mr-1" />
-                    New List
-                </Button>
+                <div class="flex gap-2">
+                    <Button size="sm" variant="outline" @click="showTrip = true">
+                        <Plane class="h-4 w-4 mr-1" />
+                        Plan a trip
+                    </Button>
+                    <Button size="sm" @click="openCreate">
+                        <Plus class="h-4 w-4 mr-1" />
+                        New List
+                    </Button>
+                </div>
             </div>
 
             <!-- Empty state -->
@@ -190,6 +198,8 @@ async function togglePin(list: FamilyList) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <TripDialog v-model:open="showTrip" :family-members="familyMembers" />
 
             <!-- Modal -->
             <ListModal

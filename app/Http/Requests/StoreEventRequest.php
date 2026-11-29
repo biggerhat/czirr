@@ -48,6 +48,7 @@ class StoreEventRequest extends FormRequest
             'family_member_ids' => ['nullable', 'array'],
             'family_member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $ownerId)],
             'rrule' => ['nullable', 'string', 'max:1000'],
+            'reminder_minutes' => ['nullable', 'integer', 'min:0', 'max:20160'],
             'event_type_id' => ['nullable', 'integer', Rule::exists('event_types', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
         ];
     }
