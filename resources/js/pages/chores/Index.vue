@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Grid3X3, List, Pencil, Plus, Printer, Star, Trash2 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import CellPicker from '@/components/chores/CellPicker.vue';
@@ -383,6 +383,8 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
 </script>
 
 <template>
+    <Head title="Chores" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full" section="chores" data-print-hide>
             <!-- Header -->

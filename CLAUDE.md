@@ -155,6 +155,12 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **`PageShell`** is the one page container (`p-4 sm:p-6`, width presets `sm|md|lg|xl|2xl|full`); page titles are `text-2xl font-semibold tracking-tight`. Don't hand-roll container classes on new pages.
 - Sidebar items are active on their own path and anything beneath it (`/recipes/12` keeps Recipes lit). On phones `MobileTabBar` gives Home / Calendar / My Day / Lists / More (opens the sidebar drawer); the dashboard's **Heads up** card (`App\Services\HeadsUp`) surfaces overdue maintenance, waiting doses, driverless rides, your due tasks and birthdays — add new "needs a person" signals there.
 
+### UI conventions (feedback, titles, accessibility)
+
+- **Never use `window.confirm`/`alert`.** `const { confirm } = useConfirm(); if (!(await confirm('Delete this?'))) return;` shows the styled dialog (wording with "delete/remove" gets the red button). `ConfirmHost` and `Toaster` are mounted once in `AppSidebarLayout`.
+- **Feedback:** `api()` toasts failures the user can't otherwise see (network, 403, 419, 429, 5xx; 422 stays inline) and accepts `{ toast: 'Deleted' }` as a 4th argument for success messages; use `toast.success()/error()` from `composables/useToast` elsewhere.
+- Every page needs a `<Head title>` and exactly one `<h1>` (visible, or `sr-only` when the layout already shows the title). The layout provides a skip-to-content link (`#main-content`).
+
 ### Frontend Structure
 
 - Pages: `resources/js/pages/{Feature}/` — Inertia page components

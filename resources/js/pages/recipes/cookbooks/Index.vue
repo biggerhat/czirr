@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
@@ -81,6 +81,8 @@ async function confirmDelete() {
 </script>
 
 <template>
+    <Head title="Cookbooks" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
             <!-- Header -->

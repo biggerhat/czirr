@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Deferred, router } from '@inertiajs/vue3';
+import { Head, Deferred, router } from '@inertiajs/vue3';
 import {
     CalendarRange,
     Check,
@@ -298,8 +298,11 @@ function getCategoryDotClass(category: BudgetCategory): string {
 </script>
 
 <template>
+    <Head title="Budget" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
+            <h1 class="sr-only">Budget</h1>
             <!-- Header: nav + title + date range toggle -->
             <div class="flex items-center gap-2">
                 <Button aria-label="Previous" variant="outline" size="icon" @click="navigateMonth(-1)">

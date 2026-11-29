@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     ChevronRight,
@@ -228,6 +228,8 @@ function streakFlameColor(streak: number): string {
 </script>
 
 <template>
+    <Head title="Scoreboard" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full" section="chores">
             <!-- Header -->

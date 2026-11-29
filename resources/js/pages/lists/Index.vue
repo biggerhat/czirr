@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ClipboardList, Pencil, Pin, PinOff, Plane, Plus, ShoppingCart, ShoppingBag, CheckSquare, Heart, List, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ListModal from '@/components/lists/ListModal.vue';
@@ -98,6 +98,8 @@ async function togglePin(list: FamilyList) {
 </script>
 
 <template>
+    <Head title="Lists" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
             <!-- Header -->

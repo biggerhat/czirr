@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     ChevronRight,
@@ -389,6 +389,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
 </script>
 
 <template>
+    <Head title="Meal plans" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full" data-print-hide>
             <!-- Header -->

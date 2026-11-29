@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Dices, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
@@ -80,6 +80,8 @@ async function deleteGame() {
 </script>
 
 <template>
+    <Head title="Yahtzee" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="lg" section="games">
             <div class="flex items-center justify-between gap-2">

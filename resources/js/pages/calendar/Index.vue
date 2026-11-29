@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import CalendarAgendaView from '@/components/calendar/CalendarAgendaView.vue';
 import CalendarDayView from '@/components/calendar/CalendarDayView.vue';
@@ -122,8 +123,11 @@ function handleBudgetSaved() {
 </script>
 
 <template>
+    <Head title="Calendar" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-2 sm:p-4">
+            <h1 class="sr-only">Calendar</h1>
             <CalendarToolbar
                 :title="calendarTitle"
                 :view="view"

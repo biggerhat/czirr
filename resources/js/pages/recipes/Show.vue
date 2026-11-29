@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import {
     BookOpen,
     ChefHat,
@@ -87,6 +87,8 @@ const hasFooterContent = computed(
 </script>
 
 <template>
+    <Head :title="recipe.name" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div
             class="mx-auto flex h-full w-full max-w-4xl flex-1 flex-col gap-6 p-4"
@@ -102,7 +104,7 @@ const hasFooterContent = computed(
                     @error="($event.target as HTMLImageElement).style.display = 'none'"
                 />
                 <CardHeader>
-                    <h2 class="text-2xl leading-none font-semibold">{{ recipe.name }}</h2>
+                    <h1 class="text-2xl leading-none font-semibold">{{ recipe.name }}</h1>
                     <CardDescription v-if="recipe.description">{{
                         recipe.description
                     }}</CardDescription>

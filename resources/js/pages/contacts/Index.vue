@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { Mail, MapPin, Pencil, Phone, Plus, Search, Trash2, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ContactModal from '@/components/contacts/ContactModal.vue';
@@ -99,6 +99,8 @@ function formatLocation(contact: Contact): string {
 </script>
 
 <template>
+    <Head title="Contacts" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
             <!-- Header -->

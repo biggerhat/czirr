@@ -55,6 +55,12 @@ onMounted(async () => {
 
 <template>
     <AppShell variant="sidebar">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-md focus:border focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow-md"
+        >
+            Skip to content
+        </a>
         <AppSidebar />
         <!-- pb-16 on phones keeps the last row clear of the bottom tab bar -->
         <AppContent variant="sidebar" class="overflow-x-hidden pb-16 md:pb-0">

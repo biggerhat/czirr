@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage, usePoll } from '@inertiajs/vue3';
+import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import {
     Check,
     Pencil,
@@ -284,8 +284,11 @@ function onListSaved() {
 </script>
 
 <template>
+    <Head :title="list.name" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
+            <h1 class="sr-only">{{ list.name }}</h1>
             <!-- One-off note from the server (e.g. pantry staples left off a generated list) -->
             <div
                 v-if="notice"

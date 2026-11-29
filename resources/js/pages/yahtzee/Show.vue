@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     Circle,
@@ -224,8 +224,11 @@ const upperRemaining = computed(() => {
 </script>
 
 <template>
+    <Head title="Yahtzee" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
+            <h1 class="sr-only">Yahtzee</h1>
             <div class="flex items-center justify-between gap-2">
                 <Link
                     href="/yahtzee"

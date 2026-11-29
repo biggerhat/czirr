@@ -1,19 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import {
-    AlertTriangle,
-    Calendar,
-    CheckCircle2,
-    ChevronRight,
-    Info,
-    ClipboardList,
-    CookingPot,
-    Flame,
-    ListChecks,
-    Medal,
-    Trophy,
-    UtensilsCrossed,
-} from 'lucide-vue-next';
+import { AlertTriangle, ChevronRight, Info, CookingPot, Flame, Medal, Trophy } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
 import InstallPrompt from '@/components/InstallPrompt.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -166,7 +153,7 @@ function pinnedListProgress(list: FamilyList): string {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
             <div>
-                <h2 class="text-xl font-semibold tracking-tight">{{ greeting }}</h2>
+                <h1 class="text-2xl font-semibold tracking-tight">{{ greeting }}</h1>
                 <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
             </div>
 
@@ -245,11 +232,8 @@ function pinnedListProgress(list: FamilyList): string {
             <div class="grid gap-4 md:grid-cols-2">
                 <!-- Today's Bills -->
                 <div v-if="can.viewBills" class="rounded-lg border p-4 space-y-3">
-                    <h3 class="text-sm font-semibold">Today's Bills</h3>
-                    <div v-if="todaysBills.length === 0" class="rounded-lg border border-dashed p-3 text-center">
-                        <CheckCircle2 class="mx-auto mb-1 h-5 w-5 text-muted-foreground/60" />
-                        <p class="text-sm text-muted-foreground">No bills due today.</p>
-                    </div>
+                    <h2 class="text-sm font-semibold">Today's Bills</h2>
+                    <p v-if="todaysBills.length === 0" class="text-sm text-muted-foreground">No bills due today.</p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="bill in todaysBills"
@@ -274,14 +258,11 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Events -->
                 <div v-if="can.viewEvents" class="rounded-lg border p-4 space-y-3">
-                    <h3 class="text-sm font-semibold">Today's Events</h3>
+                    <h2 class="text-sm font-semibold">Today's Events</h2>
                     <div v-if="eventsLoading" class="flex items-center justify-center py-6">
                         <Spinner class="size-5" />
                     </div>
-                    <div v-else-if="events.length === 0" class="rounded-lg border border-dashed p-3 text-center">
-                        <Calendar class="mx-auto mb-1 h-5 w-5 text-muted-foreground/60" />
-                        <p class="text-sm text-muted-foreground">No events today.</p>
-                    </div>
+                    <p v-else-if="events.length === 0" class="text-sm text-muted-foreground">No events today.</p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="event in events"
@@ -304,11 +285,8 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Meals -->
                 <div v-if="can.viewMeals" class="rounded-lg border p-4 space-y-3">
-                    <h3 class="text-sm font-semibold">Today's Meals</h3>
-                    <div v-if="todaysMeals.length === 0" class="rounded-lg border border-dashed p-3 text-center">
-                        <UtensilsCrossed class="mx-auto mb-1 h-5 w-5 text-muted-foreground/60" />
-                        <p class="text-sm text-muted-foreground">No meals planned for today.</p>
-                    </div>
+                    <h2 class="text-sm font-semibold">Today's Meals</h2>
+                    <p v-if="todaysMeals.length === 0" class="text-sm text-muted-foreground">No meals planned for today.</p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="meal in todaysMeals"
@@ -332,11 +310,8 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Chores -->
                 <div v-if="can.viewChores" class="rounded-lg border p-4 space-y-3">
-                    <h3 class="text-sm font-semibold">Today's Chores</h3>
-                    <div v-if="todaysChores.length === 0" class="rounded-lg border border-dashed p-3 text-center">
-                        <ClipboardList class="mx-auto mb-1 h-5 w-5 text-muted-foreground/60" />
-                        <p class="text-sm text-muted-foreground">No chores scheduled for today.</p>
-                    </div>
+                    <h2 class="text-sm font-semibold">Today's Chores</h2>
+                    <p v-if="todaysChores.length === 0" class="text-sm text-muted-foreground">No chores scheduled for today.</p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="assignment in todaysChores"
@@ -415,10 +390,7 @@ function pinnedListProgress(list: FamilyList): string {
                         </h3>
                         <span class="text-xs text-muted-foreground">{{ pinnedListProgress(list) }} done</span>
                     </div>
-                    <div v-if="!list.items || list.items.length === 0" class="rounded-lg border border-dashed p-3 text-center">
-                        <ListChecks class="mx-auto mb-1 h-5 w-5 text-muted-foreground/60" />
-                        <p class="text-sm text-muted-foreground">No items in this list.</p>
-                    </div>
+                    <p v-if="!list.items || list.items.length === 0" class="text-sm text-muted-foreground">No items in this list.</p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="item in list.items!.slice(0, MAX_PINNED_ITEMS)"
