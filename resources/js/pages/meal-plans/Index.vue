@@ -496,6 +496,13 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                     >{{ copyMessage }}</span
                 >
             </div>
+            <p
+                v-if="can.create && entries.length === 0"
+                class="rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground"
+            >
+                Nothing planned for these two weeks yet. Tap any “+” to add a
+                meal, copy last week, or ask for dinner ideas.
+            </p>
             <DinnerIdeasDialog
                 v-model:open="showIdeas"
                 :default-date="startDate"
@@ -757,9 +764,11 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                             </div>
 
                             <!-- Add button -->
-                            <button aria-label="Add add entry"
+                            <button
                                 v-if="can.create"
-                                class="mt-0.5 flex min-h-[20px] w-full flex-1 items-center justify-center rounded border border-dashed border-transparent text-xs text-muted-foreground/0 transition-colors group-hover:border-border group-hover:text-muted-foreground hover:!bg-accent"
+                                type="button"
+                                :aria-label="`Add ${mt} on ${formatDetailDate(date)}`"
+                                class="mt-0.5 flex min-h-[20px] w-full flex-1 items-center justify-center rounded border border-dashed border-transparent text-xs text-muted-foreground/40 transition-colors group-hover:border-border group-hover:text-muted-foreground hover:!bg-accent focus-visible:border-border focus-visible:text-foreground"
                                 @click="openAddEntry(date, mt)"
                             >
                                 <Plus class="h-3 w-3" />
