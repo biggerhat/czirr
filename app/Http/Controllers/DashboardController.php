@@ -145,6 +145,7 @@ class DashboardController extends Controller
         }
 
         return Inertia::render('Dashboard', [
+            'getStarted' => app(\App\Services\GetStarted::class)->for($user),
             'headsUp' => app(\App\Services\HeadsUp::class)->for($user),
             'onThisDay' => $onThisDay,
             'pendingApprovals' => $pendingApprovals,

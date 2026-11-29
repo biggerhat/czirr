@@ -177,7 +177,7 @@ async function remove(m: Med) {
         <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Medications</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Medications</h1>
                     <p class="text-sm text-muted-foreground">
                         Tick off each dose so nobody gives it twice. Reminders
                         go to the grown-ups.

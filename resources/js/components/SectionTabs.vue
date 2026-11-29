@@ -20,6 +20,7 @@ const tabs = computed(() =>
     <nav
         v-if="tabs.length > 1"
         :aria-label="`${SECTIONS[section].label} sections`"
+        data-print-hide
         class="-mx-1 overflow-x-auto"
     >
         <ul class="flex w-max min-w-full gap-1 border-b px-1">

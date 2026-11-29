@@ -29,7 +29,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="2xl">
             <div>
-                <h1 class="text-2xl font-semibold">People</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">People</h1>
                 <p class="text-sm text-muted-foreground">
                     Everyone tagged in your photos and videos. Tap a face to see
                     all of theirs.

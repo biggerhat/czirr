@@ -9,7 +9,7 @@ import {
     Printer,
     Trash2,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -107,7 +107,18 @@ async function copy(e: Entry) {
     }
 }
 
-const print = () => window.print();
+// Passwords and codes print as dots unless you say otherwise — paper is easy to leave lying around.
+async function print() {
+    const secrets = props.entries.filter((e) => e.is_secret);
+    const before = new Set(revealed.value);
+    if (secrets.length && (await ask('Include the hidden passwords and codes on the printout?', { title: 'Print', confirmText: 'Include them', destructive: false }))) {
+        revealed.value = new Set(secrets.map((e) => e.id));
+    }
+    await nextTick();
+    window.print();
+    revealed.value = before;
+}
+const printedOn = new Date().toLocaleDateString(undefined, { dateStyle: 'long' });
 
 const open = ref(false);
 const editingId = ref<number | null>(null);
@@ -173,7 +184,8 @@ const missing = (section: string) =>
         <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Family info</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Family info</h1>
+                    <p class="hidden text-xs text-muted-foreground print:block">Printed {{ printedOn }}</p>
                     <p class="text-sm text-muted-foreground">
                         The cheat sheet for babysitters and grandparents —
                         Wi-Fi, doctors, allergies, codes.

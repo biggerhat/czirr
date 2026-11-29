@@ -346,7 +346,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
         <PageShell width="2xl" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Growth</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Growth</h1>
                     <p class="text-sm text-muted-foreground">
                         Height, weight and more over time, compared with CDC
                         averages for age.

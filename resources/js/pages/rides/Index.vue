@@ -210,7 +210,7 @@ const memberName = (id: number | null) =>
         <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Rides</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Rides</h1>
                     <p class="text-sm text-muted-foreground">
                         Who's driving whom, the next two weeks. Swap a single
                         day without changing the weekly plan.

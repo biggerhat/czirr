@@ -247,7 +247,7 @@ const starters = computed(() =>
         <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Maintenance</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Maintenance</h1>
                     <p class="text-sm text-muted-foreground">
                         Furnace filters, oil changes, vet visits — we'll remind
                         you when they're due.

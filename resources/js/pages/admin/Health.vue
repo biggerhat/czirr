@@ -64,7 +64,7 @@ const when = (iso: string) =>
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="lg">
             <div>
-                <h1 class="text-2xl font-semibold">System health</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">System health</h1>
                 <p class="text-sm text-muted-foreground">
                     A quick check that the things running quietly in the
                     background still are.

@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { AlertTriangle, ChevronRight, Info, CookingPot, Flame, Medal, Trophy } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
+import GetStartedCard from '@/components/GetStartedCard.vue';
 import InstallPrompt from '@/components/InstallPrompt.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +26,7 @@ type DashboardMeal = {
 };
 
 const props = defineProps<{
+    getStarted: { steps: { key: string; label: string; hint: string; href: string; done: boolean }[]; done: number; total: number } | null;
     headsUp: { key: string; text: string; href: string; tone: 'danger' | 'warn' | 'info' }[];
     pendingApprovals: number;
     mySavings: number | null;
@@ -156,6 +158,8 @@ function pinnedListProgress(list: FamilyList): string {
                 <h1 class="text-2xl font-semibold tracking-tight">{{ greeting }}</h1>
                 <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
             </div>
+
+            <GetStartedCard v-if="getStarted" :data="getStarted" />
 
             <InstallPrompt />
 
