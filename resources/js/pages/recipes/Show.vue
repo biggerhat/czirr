@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import {
     BookOpen,
+    ChefHat,
     Clock,
     ExternalLink,
     Pencil,
@@ -10,6 +11,7 @@ import {
     Users,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import CookingMode from '@/components/recipes/CookingMode.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,6 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const rating = ref<Rating>({ ...props.rating });
+const cooking = ref(false);
 
 async function rate(value: number) {
     // Tapping your current rating clears it.
@@ -63,6 +66,16 @@ const instructionSteps = computed(() =>
         .split(/\n\n+/)
         .map((s) => s.trim())
         .filter(Boolean),
+);
+
+// Cooking mode wants one action per screen: fall back to one line per step.
+const cookingSteps = computed(() =>
+    instructionSteps.value.length > 1
+        ? instructionSteps.value
+        : (instructionSteps.value[0] ?? '')
+              .split(/\n/)
+              .map((l) => l.trim())
+              .filter(Boolean),
 );
 
 const hasFooterContent = computed(
@@ -133,6 +146,12 @@ const hasFooterContent = computed(
                         >
                             {{ photoCount }} photo{{ photoCount === 1 ? '' : 's' }}
                         </Link>
+                    </div>
+                    <div v-if="cookingSteps.length" class="mt-1">
+                        <Button size="sm" @click="cooking = true">
+                            <ChefHat class="mr-1 h-4 w-4" />
+                            Start cooking
+                        </Button>
                     </div>
                     <CardAction v-if="can.edit">
                         <Link :href="`/recipes/${recipe.id}/edit`">
@@ -358,5 +377,11 @@ const hasFooterContent = computed(
                 </CardContent>
             </Card>
         </div>
+        <CookingMode
+            v-if="cookingSteps.length"
+            v-model:open="cooking"
+            :recipe="recipe"
+            :steps="cookingSteps"
+        />
     </AppLayout>
 </template>
