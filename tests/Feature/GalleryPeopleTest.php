@@ -94,3 +94,48 @@ test('the full backup files photos by album with an index, and is for editors on
     FamilyMember::factory()->create(['user_id' => $user->id, 'name' => 'Kid', 'linked_user_id' => $kid->id]);
     $this->actingAs($kid)->get('/gallery/download?backup=1')->assertForbidden();
 });
+
+test('the people page counts each person\'s ready items and links into the filtered gallery', function () {
+    $owner = createAdminUser();
+    $sam = \App\Models\FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Sam', 'nickname' => null]);
+    $sue = new \App\Models\GalleryPerson(['name' => 'Grandma Sue']);
+    $sue->user_id = $owner->id;
+    $sue->save();
+
+    $mk = function (string $status) use ($owner) {
+        $i = $owner->mediaItems()->create([
+            'type' => 'image', 'status' => $status, 'original_name' => 'a.jpg', 'path' => 'gallery/'.uniqid().'.jpg',
+            'thumb_path' => 'gallery/t'.uniqid().'.jpg', 'mime' => 'image/jpeg', 'size' => 10, 'taken_at' => now(),
+        ]);
+
+        return $i;
+    };
+    $a = $mk('ready');
+    $b = $mk('ready');
+    $pending = $mk('pending');
+    foreach ([$a, $b, $pending] as $i) {
+        $i->members()->attach($sam->id);
+    }
+    $a->people()->attach($sue->id);
+
+    $res = $this->actingAs($owner)->get('/gallery/people');
+    $res->assertOk();
+    $cards = collect($res->viewData('page')['props']['people']);
+    $samCard = $cards->firstWhere('name', 'Sam');
+    $sueCard = $cards->firstWhere('name', 'Grandma Sue');
+
+    expect($samCard['count'])->toBe(2)->and($samCard['href'])->toBe("/gallery?person={$sam->id}")->and($samCard['cover'])->not->toBeNull()
+        ->and($sueCard['count'])->toBe(1)->and($sueCard['href'])->toBe("/gallery?guest={$sue->id}")
+        ->and($cards->first()['name'])->toBe('Sam'); // most photos first
+});
+
+test('the people page is for the family only', function () {
+    $owner = createAdminUser();
+    $other = createAdminUser();
+    \App\Models\FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Sam', 'nickname' => null]);
+
+    $names = collect($this->actingAs($other)->get('/gallery/people')->viewData('page')['props']['people'])->pluck('name');
+    expect($names)->not->toContain('Sam');
+    auth()->logout();
+    $this->get('/gallery/people')->assertRedirect('/login');
+});

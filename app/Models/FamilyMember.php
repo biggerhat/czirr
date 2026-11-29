@@ -57,6 +57,12 @@ class FamilyMember extends Model
             ->withTimestamps();
     }
 
+    /** @return BelongsToMany<MediaItem, $this> Gallery photos/videos this person is tagged in. */
+    public function mediaItems(): BelongsToMany
+    {
+        return $this->belongsToMany(MediaItem::class, 'family_member_media_item');
+    }
+
     /** @return HasMany<GrowthMeasurement, $this> */
     public function growthMeasurements(): HasMany
     {

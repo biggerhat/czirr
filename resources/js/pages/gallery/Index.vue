@@ -1341,6 +1341,11 @@ const SORTS = [
                     Auto-sort into monthly albums
                 </Button>
                 <Link
+                    href="/gallery/people"
+                    class="text-muted-foreground underline-offset-2 hover:underline"
+                    >People</Link
+                >
+                <Link
                     href="/gallery/storage"
                     class="text-muted-foreground underline-offset-2 hover:underline"
                     >Storage &amp; large files</Link

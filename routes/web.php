@@ -278,6 +278,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
         Route::get('gallery/items', [GalleryController::class, 'items'])->name('gallery.items');
         Route::get('gallery/download', [GalleryToolsController::class, 'download'])->name('gallery.download');
         Route::get('gallery/storage', [GalleryToolsController::class, 'storage'])->name('gallery.storage');
+        Route::get('gallery/people', [GalleryPersonController::class, 'index'])->name('gallery.people.index');
         Route::get('gallery/linkables', [GalleryToolsController::class, 'linkables'])->name('gallery.linkables');
         Route::get('gallery/items/{mediaItem}/engagement', [GalleryEngagementController::class, 'show'])->name('gallery.engagement');
         Route::post('gallery/items/{mediaItem}/comments', [GalleryEngagementController::class, 'comment'])->middleware('throttle:60,1')->name('gallery.comments.store');
