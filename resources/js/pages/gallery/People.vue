@@ -44,7 +44,6 @@ const breadcrumbs: BreadcrumbItem[] = [
                     <Link
                         :href="p.href"
                         class="group block overflow-hidden rounded-lg border transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
-                        :class="p.count === 0 ? 'opacity-60' : ''"
                     >
                         <div class="relative aspect-square bg-muted">
                             <img

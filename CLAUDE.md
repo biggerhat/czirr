@@ -87,6 +87,18 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.
 
+### Backups & health
+
+`db:backup` (nightly 03:15) writes every table as JSON lines (gzip) to the gallery disk under `backups/` (keep 14) via `DatabaseBackup`; `db:restore [path]` loads one (clears all tables first, then inserts — never clear a parent after loading children). `/admin/health` (roles.manage) reports scheduler heartbeat (cache key `scheduler:heartbeat`, written every minute by the scheduler), queue, backups and config smells. Eloquent `date` casts store `Y-m-d H:i:s` in SQLite, so query dates with `whereDate`.
+
+### Reminders & schedules (scheduler commands)
+
+`events:remind` (5 min), `medications:remind` (5 min, due + "still not given" at +30), `rides:remind` (5 min, 30 min before; unassigned → parents), `maintenance:remind` / `lists:remind` / `allowance:pay` (hourly, fire at local 9 / 9 / 7 am). All dedupe through `Cache::add`. "My family member" for a user who may be the owner is `FamilyMember::where('linked_user_id', $u->id)->where('user_id', $u->familyOwnerId())` — `User::linkedFamilyMember()` deliberately excludes an owner's own entry.
+
+### Money: allowance & goals
+
+`allowances` (weekly amount + per-chore-point rate, pay day, `last_paid_on`) → `allowance:pay` writes a `SavingsEntry`; a new allowance is never retroactive. `savings_goals` are measured against the savings balance; `SavingsService::checkGoals` celebrates once and re-arms after a payout (call it after any savings write).
+
 ### Growth tracking
 
 `growth_measurements` (owner `user_id`, `family_member_id`, always **metric**: cm/kg) + `family_members.birthdate/sex`. `GrowthReference` reads the public-domain CDC 2000 LMS tables in `resources/growth-data/` (infant tables <24 mo, 2–20 y tables after; head circumference to 36 mo; BMI from age 2) and returns percentile + median per measurement and monthly curves for the chart; nothing exists past age 20 (adults get a trend line). Percentiles are computed server-side in `GrowthController::present`; units (ft/lb vs cm/kg) are converted in the browser (`lib/growth.ts`). Permissions `growth.*` (kids: view only). Birth date/sex are edited from the Growth page (`growth/members/{member}`).
