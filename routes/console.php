@@ -18,6 +18,7 @@ Schedule::command('maintenance:remind')->hourly()->withoutOverlapping();
 Schedule::command('lists:remind')->hourly()->withoutOverlapping();
 Schedule::command('medications:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('allowance:pay')->hourly()->withoutOverlapping();
+Schedule::command('rides:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('chores:rotate')->hourly()->withoutOverlapping();
 Schedule::command('gallery:prune-pending')->daily();
 

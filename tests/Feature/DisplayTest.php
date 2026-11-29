@@ -51,3 +51,14 @@ test('the wall display shows the latest poll with its tallies, and polls are not
         ->where('post.body', 'Remember the dentist')
         ->where('poll.question', 'Dinner?')->where('poll.total', 1)->where('poll.options.1.votes', 1));
 });
+
+test('the wall display lists today\'s rides and who is driving', function () {
+    $owner = createAdminUser();
+    $owner->forceFill(['timezone' => 'UTC'])->save();
+    $me = FamilyMember::where('linked_user_id', $owner->id)->first();
+    $owner->rides()->create(['title' => 'Soccer', 'kind' => 'pickup', 'day_of_week' => 3, 'time' => '15:30', 'driver_member_id' => $me->id, 'starts_on' => '2026-06-01']);
+    $owner->rides()->create(['title' => 'Piano', 'kind' => 'dropoff', 'day_of_week' => 3, 'time' => '17:00', 'starts_on' => '2026-06-01']);
+
+    $this->actingAs($owner)->get('/display')->assertInertia(fn ($p) => $p
+        ->where('rides.0.title', 'Soccer')->where('rides.0.driver', $me->display_name)->where('rides.1.driver', null));
+});

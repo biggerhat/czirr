@@ -16,6 +16,12 @@ const props = defineProps<{
     date: string;
     events: { title: string; time: string }[];
     tomorrowEvents: { title: string; time: string }[];
+    rides: {
+        time: string;
+        title: string;
+        kind: string;
+        driver: string | null;
+    }[];
     meals: { type: string; name: string }[];
     tomorrowMeals: { type: string; name: string }[];
     birthdays: { name: string; when: string; age: number | null }[];
@@ -50,6 +56,15 @@ onBeforeUnmount(() => {
     clearInterval(clock);
     clearInterval(slides);
 });
+
+const clock12 = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+};
 
 const time = computed(() =>
     now.value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
@@ -172,6 +187,29 @@ async function fullscreen() {
                             <span>{{ e.title }}</span>
                         </li>
                     </ul>
+                    <div v-if="rides.length" class="pt-4">
+                        <h3
+                            class="mb-1 text-sm font-semibold tracking-widest text-white/60 uppercase"
+                        >
+                            Rides today
+                        </h3>
+                        <ul class="space-y-1 text-lg">
+                            <li v-for="(r, i) in rides" :key="i">
+                                <span class="text-white/60 tabular-nums">{{
+                                    clock12(r.time)
+                                }}</span>
+                                {{ r.title }} —
+                                <span :class="r.driver ? '' : 'text-amber-300'">
+                                    {{
+                                        r.driver
+                                            ? `${r.driver} drives`
+                                            : 'nobody yet'
+                                    }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
                     <div v-if="tomorrowEvents.length" class="pt-4">
                         <h3
                             class="mb-1 text-sm font-semibold tracking-widest text-white/60 uppercase"

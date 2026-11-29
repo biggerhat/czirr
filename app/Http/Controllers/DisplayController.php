@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\BoardPost;
 use App\Models\ChoreAssignment;
 use App\Models\ChoreCompletion;
+use App\Models\FamilyMember;
 use App\Models\MediaItem;
 use App\Services\DailyDigestService;
 use App\Services\GalleryStorage;
+use App\Services\RideSchedule;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,6 +32,7 @@ class DisplayController extends Controller
             'date' => $today->toDateString(),
             'events' => $now['events'],
             'tomorrowEvents' => $tomorrow['events'],
+            'rides' => $user->can('events.view') ? $this->rides($ownerId, $today) : [],
             'meals' => $now['meals'],
             'tomorrowMeals' => $tomorrow['meals'],
             'birthdays' => $now['birthdays'],
@@ -61,6 +64,19 @@ class DisplayController extends Controller
                 'items' => $rows->map(fn ($a) => ['name' => $a->chore->name, 'done' => $done->has($a->id)])->values()->all(),
             ])
             ->sortBy('name')->values()->all();
+    }
+
+    /** @return list<array{time: string, title: string, driver: string|null, kind: string}> */
+    private function rides(int $ownerId, \Carbon\Carbon $today): array
+    {
+        $names = FamilyMember::where('user_id', $ownerId)->get()->keyBy('id');
+
+        return app(RideSchedule::class)->occurrences($ownerId, $today, 1)->map(fn ($o) => [
+            'time' => $o['time'],
+            'title' => $o['ride']->title,
+            'kind' => $o['ride']->kind,
+            'driver' => $o['driver_member_id'] ? $names->get($o['driver_member_id'])?->display_name : null,
+        ])->values()->all();
     }
 
     /**

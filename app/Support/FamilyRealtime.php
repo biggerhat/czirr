@@ -33,6 +33,8 @@ use App\Models\PantryItem;
 use App\Models\Recipe;
 use App\Models\Reward;
 use App\Models\RewardRedemption;
+use App\Models\Ride;
+use App\Models\RideOverride;
 use App\Models\SavingsEntry;
 use App\Models\ScoreGame;
 use App\Models\YahtzeeGame;
@@ -50,7 +52,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', Medication::class => 'health', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',
@@ -90,6 +92,7 @@ class FamilyRealtime
         $id = match (true) {
             $model instanceof FamilyListItem => FamilyList::whereKey($model->getAttribute('family_list_id'))->value('user_id'),
             $model instanceof BoardPollVote => BoardPost::whereKey($model->getAttribute('board_post_id'))->value('user_id'),
+            $model instanceof RideOverride => Ride::whereKey($model->getAttribute('ride_id'))->value('user_id'),
             $model instanceof ChoreAssignment => Chore::whereKey($model->getAttribute('chore_id'))->value('user_id'),
             $model instanceof ChoreCompletion => FamilyMember::whereKey($model->getAttribute('family_member_id'))->value('user_id'),
             default => $model->getAttribute('user_id'),

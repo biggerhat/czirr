@@ -45,6 +45,7 @@ use App\Http\Controllers\RecipeImportController;
 use App\Http\Controllers\RecipeRatingController;
 use App\Http\Controllers\RecipeTagController;
 use App\Http\Controllers\RewardController;
+use App\Http\Controllers\RideController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\ScoreboardController;
@@ -172,6 +173,13 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');
     Route::delete('health/medications/{medication}', [MedicationController::class, 'destroy'])->middleware('permission:growth.delete')->name('health.destroy');
     Route::post('health/medications/{medication}/dose', [MedicationController::class, 'dose'])->middleware('permission:growth.create')->name('health.dose');
+
+    // Carpool / pickup schedule
+    Route::get('rides', [RideController::class, 'index'])->middleware('permission:events.view')->name('rides.index');
+    Route::post('rides', [RideController::class, 'store'])->middleware('permission:events.create')->name('rides.store');
+    Route::put('rides/{ride}', [RideController::class, 'update'])->middleware('permission:events.edit')->name('rides.update');
+    Route::delete('rides/{ride}', [RideController::class, 'destroy'])->middleware('permission:events.delete')->name('rides.destroy');
+    Route::put('rides/{ride}/driver', [RideController::class, 'driver'])->middleware(['permission:events.view', 'throttle:60,1'])->name('rides.driver');
 
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');

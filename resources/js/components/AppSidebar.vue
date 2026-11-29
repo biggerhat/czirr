@@ -11,6 +11,7 @@ import {
     Pill,
     Ruler,
     Sparkles,
+    Car,
     Gift,
     HeartPulse,
     LayoutGrid,
@@ -62,6 +63,13 @@ const allNavItems: NavItemWithPermission[] = [
         title: 'Wall display',
         href: '/display',
         icon: Tv,
+        group: 'Home',
+    },
+    {
+        title: 'Rides',
+        href: '/rides',
+        icon: Car,
+        permission: 'events.view',
         group: 'Home',
     },
     {
