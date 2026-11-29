@@ -19,6 +19,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventTypeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseImportController;
+use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Controllers\FamilyInfoController;
 use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
@@ -300,6 +301,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
     Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:budgeting.create');
     Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:budgeting.delete');
+    Route::get('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'show'])->middleware('permission:budgeting.view')->name('expenses.receipt.show');
+    Route::post('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'store'])->middleware(['permission:budgeting.create', 'throttle:30,1'])->name('expenses.receipt.store');
+    Route::delete('expenses/{expense}/receipt', [ExpenseReceiptController::class, 'destroy'])->middleware('permission:budgeting.delete')->name('expenses.receipt.destroy');
 
     Route::post('incomes', [IncomeController::class, 'store'])->middleware('permission:budgeting.create');
     Route::put('incomes/{income}', [IncomeController::class, 'update'])->middleware('permission:budgeting.edit');

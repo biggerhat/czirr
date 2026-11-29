@@ -111,23 +111,11 @@ class ChoreCompletionController extends Controller
         $record = $this->completionFor($request, $completion);
         abort_unless($record->status === ChoreCompletion::PENDING || $request->user()->can('chores.edit'), 422, 'Photos can only be added while a chore is awaiting approval.');
 
-        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:8192']]);
+        $request->validate(['photo' => \App\Support\PrivatePhoto::RULES]);
 
-        $disk = app(\App\Services\GalleryStorage::class)->disk();
         $old = $record->proof_path;
-        $path = $request->file('photo')->storeAs(
-            'proofs/'.$request->user()->familyOwnerId(),
-            \Illuminate\Support\Str::uuid().'.'.$request->file('photo')->extension(),
-            config('gallery.disk'),
-        );
-        if (! $path) {
-            abort(500, 'Could not store the photo.');
-        }
-
-        $record->update(['proof_path' => $path]);
-        if ($old) {
-            $disk->delete($old);
-        }
+        $record->update(['proof_path' => \App\Support\PrivatePhoto::store($request->file('photo'), 'proofs/'.$request->user()->familyOwnerId())]);
+        \App\Support\PrivatePhoto::delete($old);
 
         return response()->json(['proof_url' => "/chore-completions/{$record->id}/proof"], 201);
     }
@@ -136,15 +124,8 @@ class ChoreCompletionController extends Controller
     public function showProof(Request $request, int $completion): \Symfony\Component\HttpFoundation\StreamedResponse
     {
         $record = $this->completionFor($request, $completion, requireOwner: false);
-        $path = $record->proof_path;
-        if (! $path) {
-            abort(404);
-        }
 
-        return app(\App\Services\GalleryStorage::class)->disk()->response($path, null, [
-            'Cache-Control' => 'private, max-age=3600',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return \App\Support\PrivatePhoto::response($record->proof_path);
     }
 
     /**

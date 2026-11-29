@@ -11,6 +11,8 @@ import {
     Pencil,
     Plus,
     Receipt,
+    Camera,
+    ReceiptText,
     Trash2,
     X,
 } from 'lucide-vue-next';
@@ -32,10 +34,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS } from '@/lib/calendar';
+import { uploadPhoto } from '@/lib/image';
 import type { BreadcrumbItem } from '@/types';
 import type { Bill, BudgetCategory, Expense, Income } from '@/types/budgeting';
+
+const { can } = usePermissions();
 
 const props = defineProps<{
     categories: BudgetCategory[];
@@ -251,6 +257,15 @@ async function confirmDelete() {
     isDeleting.value = false;
     showDeleteDialog.value = false;
     router.reload();
+}
+
+async function attachReceipt(expense: Expense, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const res = await uploadPhoto(`/expenses/${expense.id}/receipt`, file);
+    if (res.ok) router.reload({ only: ['expenses'] });
 }
 
 async function deleteExpense(expense: Expense) {
@@ -595,6 +610,25 @@ function getCategoryDotClass(category: BudgetCategory): string {
                             <span class="font-semibold tabular-nums sm:ml-auto">{{ formatCurrency(Number(expense.amount)) }}</span>
                         </div>
 
+                        <a
+                            v-if="expense.has_receipt"
+                            :href="`/expenses/${expense.id}/receipt`"
+                            target="_blank"
+                            rel="noopener"
+                            :aria-label="`View receipt for ${expense.name}`"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                        >
+                            <ReceiptText class="h-3.5 w-3.5" />
+                        </a>
+                        <label
+                            v-if="can('budgeting.create')"
+                            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground focus-within:ring-2 hover:bg-accent hover:text-foreground"
+                            :title="expense.has_receipt ? 'Replace receipt photo' : 'Attach receipt photo'"
+                        >
+                            <Camera class="h-3.5 w-3.5" />
+                            <span class="sr-only">{{ expense.has_receipt ? 'Replace' : 'Attach' }} receipt for {{ expense.name }}</span>
+                            <input type="file" accept="image/*" class="sr-only" @change="attachReceipt(expense, $event)" />
+                        </label>
                         <Button aria-label="Delete expense" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click="deleteExpense(expense)">
                             <Trash2 class="h-3.5 w-3.5" />
                         </Button>

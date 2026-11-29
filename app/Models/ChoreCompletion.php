@@ -43,9 +43,7 @@ class ChoreCompletion extends Model
 
         // A rejected / un-ticked completion takes its photo with it.
         static::deleting(function (self $c) {
-            if ($c->proof_path) {
-                app(\App\Services\GalleryStorage::class)->disk()->delete($c->proof_path);
-            }
+            \App\Support\PrivatePhoto::delete($c->proof_path);
         });
     }
 
