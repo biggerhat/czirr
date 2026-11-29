@@ -162,6 +162,10 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **Shortcuts:** `useShortcuts` (mounted in `AppSidebarLayout`) handles `g`+letter navigation and `?` (cheat sheet); add new ones to `NAV_SHORTCUTS` in `composables/useShortcuts.ts`. The first-run checklist is `App\Services\GetStarted` (shown to `family.edit` users until all steps are done) — add a step there when a feature needs setup.
 - Every page needs a `<Head title>` and exactly one `<h1>` (visible, or `sr-only` when the layout already shows the title). The layout provides a skip-to-content link (`#main-content`).
 
+### Accent themes
+
+Per-device accent colour (Settings → Appearance): cookie `accent` (unencrypted, see `bootstrap/app.php`) → `data-accent` on `<html>` (rendered by `app.blade.php`, no flash) → `html[data-accent='…']` / `html.dark[data-accent='…']` blocks at the end of `resources/css/app.css` override the shadcn tokens (primary, ring, accent, sidebar, tinted neutrals). The blocks are **generated** — light primaries are solved to ≥5.8:1 on white so `text-primary` on a `bg-primary/10` tint stays AA; dark ≥6:1. To add or change a colour, regenerate with the same rules and re-run an axe `color-contrast` sweep over every accent × light/dark; also update `ACCENTS` in `composables/useAccent.ts` and `HandleAppearance::ACCENTS`. Use semantic tokens (`bg-primary`, `text-primary`, `border-primary`), never hard-coded greys/blues.
+
 ### Frontend Structure
 
 - Pages: `resources/js/pages/{Feature}/` — Inertia page components

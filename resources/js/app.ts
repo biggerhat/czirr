@@ -3,6 +3,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
+import { initializeAccent } from './composables/useAccent';
 import { initializeTheme } from './composables/useAppearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -26,6 +27,7 @@ createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+initializeAccent();
 
 // Register service worker for PWA support (SSR-safe)
 if (typeof window !== 'undefined') {
