@@ -50,6 +50,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\ScoreboardController;
 use App\Http\Controllers\ScoreGameController;
+use App\Http\Controllers\TripController;
 use App\Http\Controllers\YahtzeeGameController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -106,6 +107,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('lists', [FamilyListController::class, 'index'])->name('lists.index');
     Route::get('lists/{familyList}', [FamilyListController::class, 'show'])->name('lists.show');
     Route::post('lists', [FamilyListController::class, 'store'])->middleware('permission:lists.create');
+    Route::post('trips', [TripController::class, 'store'])->middleware(['permission:lists.create', 'throttle:20,1'])->name('trips.store');
     Route::put('lists/{familyList}', [FamilyListController::class, 'update'])->middleware('permission:lists.edit');
     Route::delete('lists/{familyList}', [FamilyListController::class, 'destroy'])->middleware('permission:lists.delete');
     Route::patch('lists/{familyList}/pin', [FamilyListController::class, 'togglePin'])->middleware('permission:lists.edit');
