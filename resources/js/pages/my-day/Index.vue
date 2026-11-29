@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Check, Coins, Flame, Gift, Star } from 'lucide-vue-next';
+import { Camera, Check, Coins, Flame, Gift, Star } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { uploadPhoto } from '@/lib/image';
 import type { BreadcrumbItem } from '@/types';
 
 interface Member {
@@ -22,6 +23,8 @@ interface DayChore {
     points: number;
     completed: boolean;
     pending?: boolean;
+    completion_id?: number | null;
+    proof_url?: string | null;
 }
 
 const props = defineProps<{
@@ -41,6 +44,21 @@ watch(
 );
 
 const pending = ref<number | null>(null);
+const uploading = ref<number | null>(null);
+
+async function addProof(chore: DayChore, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !chore.completion_id) return;
+    uploading.value = chore.completion_id;
+    const res = await uploadPhoto(
+        `/chore-completions/${chore.completion_id}/proof`,
+        file,
+    );
+    uploading.value = null;
+    if (res.ok) router.reload({ only: ['chores'] });
+}
 
 async function toggle(chore: DayChore) {
     if (pending.value !== null) return;
@@ -164,56 +182,102 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                 </div>
 
                 <div class="flex flex-col gap-3">
-                    <button
+                    <div
                         v-for="chore in chores"
                         :key="chore.assignment_id"
-                        type="button"
-                        class="flex w-full items-center gap-4 rounded-xl border-2 p-5 text-left transition active:scale-[0.98]"
-                        :class="
-                            chore.completed
-                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30'
-                                : 'border-border bg-card hover:border-primary'
-                        "
-                        :aria-pressed="chore.completed"
-                        @click="toggle(chore)"
+                        class="flex flex-col gap-1.5"
                     >
-                        <span
-                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2"
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-4 rounded-xl border-2 p-5 text-left transition active:scale-[0.98]"
                             :class="
                                 chore.completed
-                                    ? 'border-emerald-500 bg-emerald-500 text-white'
-                                    : 'border-muted-foreground/40'
+                                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30'
+                                    : 'border-border bg-card hover:border-primary'
                             "
+                            :aria-pressed="chore.completed"
+                            @click="toggle(chore)"
                         >
-                            <Check v-if="chore.completed" class="h-7 w-7" />
-                        </span>
-                        <span class="min-w-0 flex-1">
                             <span
-                                class="block text-lg font-semibold"
-                                :class="{
-                                    'text-muted-foreground line-through':
-                                        chore.completed,
-                                }"
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2"
+                                :class="
+                                    chore.completed
+                                        ? 'border-emerald-500 bg-emerald-500 text-white'
+                                        : 'border-muted-foreground/40'
+                                "
                             >
-                                {{ chore.name }}
+                                <Check v-if="chore.completed" class="h-7 w-7" />
                             </span>
+                            <span class="min-w-0 flex-1">
+                                <span
+                                    class="block text-lg font-semibold"
+                                    :class="{
+                                        'text-muted-foreground line-through':
+                                            chore.completed,
+                                    }"
+                                >
+                                    {{ chore.name }}
+                                </span>
+                                <span
+                                    v-if="chore.description"
+                                    class="block truncate text-sm text-muted-foreground"
+                                >
+                                    {{ chore.description }}
+                                </span>
+                            </span>
+                            <Badge
+                                v-if="chore.pending"
+                                variant="outline"
+                                class="text-amber-700 dark:text-amber-400"
+                                >awaiting approval</Badge
+                            >
+                            <Badge v-else variant="secondary"
+                                >+{{ chore.points }}</Badge
+                            >
+                        </button>
+                        <div
+                            v-if="chore.pending && chore.completion_id"
+                            class="flex items-center gap-3 px-2 text-sm"
+                        >
+                            <a
+                                v-if="chore.proof_url"
+                                :href="chore.proof_url"
+                                target="_blank"
+                                rel="noopener"
+                                class="shrink-0"
+                            >
+                                <img
+                                    :src="chore.proof_url"
+                                    :alt="`Photo of ${chore.name}`"
+                                    class="h-12 w-12 rounded-md object-cover"
+                                />
+                            </a>
+                            <label
+                                class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 hover:bg-accent"
+                            >
+                                <Camera class="h-4 w-4" />
+                                {{
+                                    chore.proof_url
+                                        ? 'Change photo'
+                                        : 'Add a photo'
+                                }}
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    class="sr-only"
+                                    :disabled="
+                                        uploading === chore.completion_id
+                                    "
+                                    @change="addProof(chore, $event)"
+                                />
+                            </label>
                             <span
-                                v-if="chore.description"
-                                class="block truncate text-sm text-muted-foreground"
+                                v-if="uploading === chore.completion_id"
+                                class="text-muted-foreground"
+                                >Uploading…</span
                             >
-                                {{ chore.description }}
-                            </span>
-                        </span>
-                        <Badge
-                            v-if="chore.pending"
-                            variant="outline"
-                            class="text-amber-700 dark:text-amber-400"
-                            >awaiting approval</Badge
-                        >
-                        <Badge v-else variant="secondary"
-                            >+{{ chore.points }}</Badge
-                        >
-                    </button>
+                        </div>
+                    </div>
                 </div>
 
                 <Button as-child variant="outline" size="lg">

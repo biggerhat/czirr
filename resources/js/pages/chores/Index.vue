@@ -436,6 +436,9 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         <span class="font-medium">{{ item.chore }}</span>
                         <Badge variant="secondary" class="text-xs">+{{ item.points }}</Badge>
                         <span class="text-xs text-muted-foreground">{{ item.date }}</span>
+                        <a v-if="item.proof_url" :href="item.proof_url" target="_blank" rel="noopener" :aria-label="`Photo of ${item.chore}`">
+                            <img :src="item.proof_url" alt="" class="h-10 w-10 rounded object-cover" />
+                        </a>
                         <div class="ml-auto flex gap-2">
                             <Button size="sm" variant="outline" :disabled="resolving === item.id" @click="resolveApproval(item, 'rejected')">Not yet</Button>
                             <Button size="sm" :disabled="resolving === item.id" @click="resolveApproval(item, 'approved')">Approve</Button>

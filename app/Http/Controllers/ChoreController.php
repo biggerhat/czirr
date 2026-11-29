@@ -49,6 +49,7 @@ class ChoreController extends Controller
                     'color' => $c->familyMember->color,
                     'date' => $c->completed_date->toDateString(),
                     'points' => $c->points_earned,
+                    'proof_url' => $c->proof_path ? "/chore-completions/{$c->id}/proof" : null,
                 ])->values()
             : [];
 

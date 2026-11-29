@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property \Carbon\Carbon $completed_date
  * @property string $status
  * @property int $points_earned
+ * @property string|null $proof_path
  */
 class ChoreCompletion extends Model
 {
@@ -24,6 +25,7 @@ class ChoreCompletion extends Model
         'status',
         'approved_by',
         'approved_at',
+        'proof_path',
     ];
 
     public const PENDING = 'pending';
@@ -38,6 +40,13 @@ class ChoreCompletion extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('approved', fn (Builder $q) => $q->where('chore_completions.status', self::APPROVED));
+
+        // A rejected / un-ticked completion takes its photo with it.
+        static::deleting(function (self $c) {
+            if ($c->proof_path) {
+                app(\App\Services\GalleryStorage::class)->disk()->delete($c->proof_path);
+            }
+        });
     }
 
     protected function casts(): array

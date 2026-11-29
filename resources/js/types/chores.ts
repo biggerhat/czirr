@@ -51,6 +51,7 @@ export type PendingApproval = {
     color: FamilyMember['color'];
     date: string;
     points: number;
+    proof_url: string | null;
 };
 
 export type BonusObjective = {

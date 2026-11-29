@@ -188,6 +188,8 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::delete('chores/{chore}', [ChoreController::class, 'destroy'])->middleware('permission:chores.delete');
     Route::post('chore-assignments/toggle', [ChoreAssignmentController::class, 'toggle'])->middleware('permission:chores.assign');
     Route::post('chore-completions/toggle', [ChoreCompletionController::class, 'toggle'])->middleware('permission:chores.view');
+    Route::post('chore-completions/{completion}/proof', [ChoreCompletionController::class, 'storeProof'])->middleware(['permission:chores.view', 'throttle:30,1'])->name('chore-completions.proof.store');
+    Route::get('chore-completions/{completion}/proof', [ChoreCompletionController::class, 'showProof'])->middleware('permission:chores.view')->name('chore-completions.proof.show');
     Route::patch('chore-completions/{completion}', [ChoreCompletionController::class, 'resolve'])->middleware('permission:chores.edit')->name('chore-completions.resolve');
 
     // Bonus Objectives
