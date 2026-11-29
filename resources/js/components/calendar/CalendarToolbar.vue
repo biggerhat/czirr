@@ -119,18 +119,19 @@ const views: { label: string; value: CalendarView }[] = [
         </div>
 
         <!-- Mobile second row: title + view toggle -->
-        <div class="flex items-center justify-between gap-2 sm:hidden">
+        <div class="flex flex-col gap-2 sm:hidden">
             <h2 class="text-sm font-semibold">{{ title }}</h2>
-            <div class="flex rounded-lg border border-border overflow-hidden">
+            <div class="grid grid-cols-4 overflow-hidden rounded-lg border border-border" role="group" aria-label="Calendar view">
                 <button
                     v-for="v in views"
                     :key="v.value"
                     :class="[
-                        'px-2 py-1 text-xs font-medium transition-colors',
+                        'min-h-10 px-2 py-2 text-sm font-medium transition-colors',
                         view === v.value
                             ? 'bg-primary text-primary-foreground'
                             : 'hover:bg-muted text-muted-foreground',
                     ]"
+                    :aria-pressed="view === v.value"
                     @click="$emit('update:view', v.value)"
                 >
                     {{ v.label }}

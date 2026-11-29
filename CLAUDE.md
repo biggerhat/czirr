@@ -162,6 +162,13 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **Shortcuts:** `useShortcuts` (mounted in `AppSidebarLayout`) handles `g`+letter navigation and `?` (cheat sheet); add new ones to `NAV_SHORTCUTS` in `composables/useShortcuts.ts`. The first-run checklist is `App\Services\GetStarted` (shown to `family.edit` users until all steps are done) — add a step there when a feature needs setup.
 - Every page needs a `<Head title>` and exactly one `<h1>` (visible, or `sr-only` when the layout already shows the title). The layout provides a skip-to-content link (`#main-content`).
 
+### Mobile conventions (audited at 390px and 360px)
+
+- Phones are the primary device. Verify new pages at 360×640: no horizontal overflow, content not hidden behind `MobileTabBar` (AppContent has `pb-16 md:pb-0`), tap targets ≥ 40px.
+- `app.css` has an unlayered `@media (pointer: coarse)` block: form fields are forced to 16px (iOS zooms the page on focus below that), 32px icon buttons get a 40px hit area, checkboxes/breadcrumbs get enlarged hit zones. Don't fight it with `text-xs` on inputs.
+- **Dialogs and sheets scroll** (`max-h-[calc(100dvh-1.5rem)] overflow-y-auto` in the shared components) so tall forms stay reachable with the keyboard open — keep new modals inside `Dialog`/`Sheet`, not hand-rolled overlays.
+- Don't put more than ~3 controls in a row at phone width; use a full-width row (see the calendar view switcher) instead of shrinking text below 12px.
+
 ### Accent themes
 
 Per-device accent colour (Settings → Appearance): cookie `accent` (unencrypted, see `bootstrap/app.php`) → `data-accent` on `<html>` (rendered by `app.blade.php`, no flash) → `html[data-accent='…']` / `html.dark[data-accent='…']` blocks at the end of `resources/css/app.css` override the shadcn tokens (primary, ring, accent, sidebar, tinted neutrals). The blocks are **generated** — light primaries are solved to ≥5.8:1 on white so `text-primary` on a `bg-primary/10` tint stays AA; dark ≥6:1. To add or change a colour, regenerate with the same rules and re-run an axe `color-contrast` sweep over every accent × light/dark; also update `ACCENTS` in `composables/useAccent.ts` and `HandleAppearance::ACCENTS`. Use semantic tokens (`bg-primary`, `text-primary`, `border-primary`), never hard-coded greys/blues.

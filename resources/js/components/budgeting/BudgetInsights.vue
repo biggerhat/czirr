@@ -98,7 +98,7 @@ const hasData = computed(() =>
                             {{ t.label }}
                         </span>
                         <span
-                            class="text-[10px] leading-none tabular-nums text-muted-foreground"
+                            class="text-[11px] leading-none tabular-nums text-muted-foreground"
                             aria-hidden="true"
                         >
                             {{ compact(t.spent) }}
