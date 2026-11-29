@@ -16,9 +16,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Reward {
     id: number;
@@ -111,8 +114,8 @@ async function save() {
 }
 
 async function remove(reward: Reward) {
-    if (!confirm(`Delete "${reward.name}"?`)) return;
-    await api('DELETE', `/rewards/${reward.id}`);
+    if (!(await ask(`Delete "${reward.name}"?`))) return;
+    await api('DELETE', `/rewards/${reward.id}`, undefined, { toast: 'Deleted' });
     router.reload();
 }
 </script>

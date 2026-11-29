@@ -5,9 +5,12 @@ import { reactive, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Entry {
     id: number;
@@ -142,13 +145,13 @@ async function addGoal(a: Account) {
     } else error.value = res.message ?? 'Could not add that goal.';
 }
 async function removeGoal(g: Goal) {
-    if (!window.confirm(`Remove the goal "${g.name}"?`)) return;
-    if ((await api('DELETE', `/savings/goals/${g.id}`)).ok)
+    if (!(await ask(`Remove the goal "${g.name}"?`))) return;
+    if ((await api('DELETE', `/savings/goals/${g.id}`, undefined, { toast: 'Deleted' })).ok)
         router.reload({ only: ['accounts'] });
 }
 
 async function remove(entry: Entry) {
-    if ((await api('DELETE', `/savings/${entry.id}`)).ok) {
+    if ((await api('DELETE', `/savings/${entry.id}`, undefined, { toast: 'Deleted' })).ok) {
         router.reload({ only: ['accounts'] });
     }
 }

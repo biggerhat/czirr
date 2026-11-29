@@ -24,9 +24,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Entry = {
     id: number;
@@ -137,6 +141,7 @@ async function save() {
         : await api('POST', '/info', form.value);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         router.reload({ only: ['entries'] });
     } else {
@@ -145,8 +150,8 @@ async function save() {
 }
 
 async function remove(e: Entry) {
-    if (!window.confirm(`Delete "${e.label}"?`)) return;
-    if ((await api('DELETE', `/info/${e.id}`)).ok)
+    if (!(await ask(`Delete "${e.label}"?`))) return;
+    if ((await api('DELETE', `/info/${e.id}`, undefined, { toast: 'Deleted' })).ok)
         router.reload({ only: ['entries'] });
 }
 

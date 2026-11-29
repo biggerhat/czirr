@@ -16,9 +16,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Slot = {
     time: string;
@@ -146,6 +150,7 @@ async function save() {
         : await api('POST', '/health/medications', body);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         reload();
     } else {
@@ -156,12 +161,12 @@ async function save() {
 
 async function remove(m: Med) {
     if (
-        !window.confirm(
+        !(await ask(
             `Delete ${m.name} for ${m.member} and its dose history?`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/health/medications/${m.id}`)).ok) reload();
+    if ((await api('DELETE', `/health/medications/${m.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 </script>
 

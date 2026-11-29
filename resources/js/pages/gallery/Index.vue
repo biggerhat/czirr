@@ -22,6 +22,7 @@ import ShareDialog from '@/components/gallery/ShareDialog.vue';
 import TagManager from '@/components/gallery/TagManager.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { useGalleryUpload } from '@/composables/useGalleryUpload';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
@@ -35,6 +36,8 @@ import type {
     GalleryTagInfo,
     MediaItem,
 } from '@/types/gallery';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     items: MediaItem[];
@@ -331,7 +334,7 @@ async function favoriteSelected() {
 }
 async function deleteSelected() {
     const n = selected.value.size;
-    if (!window.confirm(`Delete ${n} item${n === 1 ? '' : 's'} permanently?`))
+    if (!(await ask(`Delete ${n} item${n === 1 ? '' : 's'} permanently?`)))
         return;
     if (await bulk('delete')) clearSelection();
 }
@@ -380,8 +383,8 @@ async function patchItem(id: number, changes: Record<string, unknown>) {
     }
 }
 async function removeItem(id: number) {
-    if (!window.confirm('Delete this item permanently?')) return;
-    if ((await api('DELETE', `/gallery/items/${id}`)).ok) {
+    if (!(await ask('Delete this item permanently?'))) return;
+    if ((await api('DELETE', `/gallery/items/${id}`, undefined, { toast: 'Deleted' })).ok) {
         const idx = items.value.findIndex((i) => i.id === id);
         items.value.splice(idx, 1);
         if (!items.value.length) openIndex.value = null;
@@ -429,9 +432,9 @@ function downloadSelected() {
 const autoMessage = ref<string | null>(null);
 async function autoAlbums() {
     if (
-        !window.confirm(
+        !(await ask(
             'File every unsorted photo and video into an album for the month it was taken?',
-        )
+        ))
     )
         return;
     const res = await api<{ albums_created: number; items_moved: number }>(
@@ -478,12 +481,12 @@ async function deleteAlbum() {
     const a = currentAlbum.value;
     if (
         !a ||
-        !window.confirm(
+        !(await ask(
             `Delete the album "${a.name}"? Its photos are kept in Unsorted.`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/albums/${a.id}`)).ok)
+    if ((await api('DELETE', `/gallery/albums/${a.id}`, undefined, { toast: 'Deleted' })).ok)
         visit({ album: null });
 }
 

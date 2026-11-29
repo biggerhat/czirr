@@ -5,7 +5,9 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import ConfirmHost from '@/components/ConfirmHost.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
+import Toaster from '@/components/Toaster.vue';
 import { useRealtime } from '@/composables/useRealtime';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
@@ -60,5 +62,7 @@ onMounted(async () => {
             <slot />
         </AppContent>
         <MobileTabBar />
+        <ConfirmHost />
+        <Toaster />
     </AppShell>
 </template>

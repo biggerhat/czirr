@@ -9,8 +9,11 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useConfirm } from '@/composables/useConfirm';
 import { api } from '@/lib/api';
 import type { GalleryShareInfo } from '@/types/gallery';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     open: boolean;
@@ -71,12 +74,12 @@ async function copy() {
 
 async function revoke(s: GalleryShareInfo) {
     if (
-        !window.confirm(
+        !(await ask(
             `Turn off the link “${s.name}”? Anyone who has it will lose access.`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/shares/${s.id}`)).ok) emit('changed');
+    if ((await api('DELETE', `/gallery/shares/${s.id}`, undefined, { toast: 'Deleted' })).ok) emit('changed');
 }
 
 const when = (iso: string) =>

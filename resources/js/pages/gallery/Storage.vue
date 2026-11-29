@@ -4,9 +4,12 @@ import { Download, Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Big {
     id: number;
@@ -44,12 +47,12 @@ const share = (b: number) =>
 
 async function remove(item: Big) {
     if (
-        !window.confirm(
+        !(await ask(
             `Delete “${item.name}” (${pretty(item.size)}) permanently?`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/items/${item.id}`)).ok) router.reload();
+    if ((await api('DELETE', `/gallery/items/${item.id}`, undefined, { toast: 'Deleted' })).ok) router.reload();
 }
 </script>
 

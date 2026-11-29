@@ -88,7 +88,7 @@ async function add(names: string[]) {
 }
 
 async function remove(item: Item) {
-    if ((await api('DELETE', `/pantry/${item.id}`)).ok) reload();
+    if ((await api('DELETE', `/pantry/${item.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 </script>
 

@@ -54,7 +54,7 @@ async function rate(value: number) {
     // Tapping your current rating clears it.
     const clearing = rating.value.mine === value;
     const res = clearing
-        ? await api<Rating>('DELETE', `/recipes/${props.recipe.id}/rating`)
+        ? await api<Rating>('DELETE', `/recipes/${props.recipe.id}/rating`, undefined, { toast: 'Deleted' })
         : await api<Rating>('PUT', `/recipes/${props.recipe.id}/rating`, {
               rating: value,
           });

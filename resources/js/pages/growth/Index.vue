@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import {
@@ -37,6 +39,8 @@ import type {
     GrowthMember,
     GrowthMetric,
 } from '@/types/growth';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     members: GrowthMember[];
@@ -309,6 +313,7 @@ async function save() {
         : await api('POST', '/growth', body);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         dialogOpen.value = false;
         router.reload();
     } else {
@@ -318,9 +323,9 @@ async function save() {
 }
 
 async function remove(m: GrowthMeasurement) {
-    if (!window.confirm(`Delete the ${formatDate(m.measured_on)} measurement?`))
+    if (!(await ask(`Delete the ${formatDate(m.measured_on)} measurement?`)))
         return;
-    const res = await api('DELETE', `/growth/${m.id}`);
+    const res = await api('DELETE', `/growth/${m.id}`, undefined, { toast: 'Deleted' });
     if (res.ok) router.reload();
 }
 

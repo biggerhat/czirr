@@ -7,9 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Post {
     id: number;
@@ -92,8 +95,8 @@ async function pin(post: Post) {
 }
 
 async function remove(post: Post) {
-    if (!window.confirm('Delete this post?')) return;
-    if ((await api('DELETE', `/board/${post.id}`)).ok) reload();
+    if (!(await ask('Delete this post?'))) return;
+    if ((await api('DELETE', `/board/${post.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 
 const when = (iso: string) =>

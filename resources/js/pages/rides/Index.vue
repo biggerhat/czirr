@@ -15,9 +15,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Occurrence = {
     ride_id: number;
@@ -183,6 +187,7 @@ async function save() {
         : await api('POST', '/rides', body);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         reload();
     } else
@@ -190,9 +195,9 @@ async function save() {
             res.message ?? 'Could not save — check the time and dates.';
 }
 async function remove(r: RideDef) {
-    if (!window.confirm(`Delete "${r.title}" and all its future rides?`))
+    if (!(await ask(`Delete "${r.title}" and all its future rides?`)))
         return;
-    if ((await api('DELETE', `/rides/${r.id}`)).ok) reload();
+    if ((await api('DELETE', `/rides/${r.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 const memberName = (id: number | null) =>
     props.members.find((m) => m.id === id)?.name ?? null;

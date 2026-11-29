@@ -4,9 +4,12 @@ import { Trash2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     game: {
@@ -69,8 +72,8 @@ async function play(index: number) {
 }
 
 async function remove() {
-    if (!window.confirm('Delete this game?')) return;
-    if ((await api('DELETE', `/games/duels/${props.game.id}`)).ok)
+    if (!(await ask('Delete this game?'))) return;
+    if ((await api('DELETE', `/games/duels/${props.game.id}`, undefined, { toast: 'Deleted' })).ok)
         router.visit('/games/duels');
 }
 

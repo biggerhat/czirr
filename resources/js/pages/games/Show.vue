@@ -7,9 +7,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Game {
     id: number;
@@ -57,15 +60,15 @@ async function submitRound() {
 }
 
 async function undo() {
-    if ((await api('DELETE', `/games/${props.game.id}/rounds`)).ok) reload();
+    if ((await api('DELETE', `/games/${props.game.id}/rounds`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 async function finish() {
-    if (!window.confirm('End the game and crown the leader?')) return;
+    if (!(await ask('End the game and crown the leader?'))) return;
     if ((await api('POST', `/games/${props.game.id}/finish`)).ok) reload();
 }
 async function remove() {
-    if (!window.confirm('Delete this game?')) return;
-    if ((await api('DELETE', `/games/${props.game.id}`)).ok)
+    if (!(await ask('Delete this game?'))) return;
+    if ((await api('DELETE', `/games/${props.game.id}`, undefined, { toast: 'Deleted' })).ok)
         router.visit('/games');
 }
 </script>
