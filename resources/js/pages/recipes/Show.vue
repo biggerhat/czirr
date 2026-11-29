@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import {
     BookOpen,
     ChefHat,
@@ -54,7 +54,7 @@ async function rate(value: number) {
     // Tapping your current rating clears it.
     const clearing = rating.value.mine === value;
     const res = clearing
-        ? await api<Rating>('DELETE', `/recipes/${props.recipe.id}/rating`)
+        ? await api<Rating>('DELETE', `/recipes/${props.recipe.id}/rating`, undefined, { toast: 'Deleted' })
         : await api<Rating>('PUT', `/recipes/${props.recipe.id}/rating`, {
               rating: value,
           });
@@ -87,6 +87,8 @@ const hasFooterContent = computed(
 </script>
 
 <template>
+    <Head :title="recipe.name" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div
             class="mx-auto flex h-full w-full max-w-4xl flex-1 flex-col gap-6 p-4"
@@ -102,7 +104,7 @@ const hasFooterContent = computed(
                     @error="($event.target as HTMLImageElement).style.display = 'none'"
                 />
                 <CardHeader>
-                    <h2 class="text-2xl leading-none font-semibold">{{ recipe.name }}</h2>
+                    <h1 class="text-2xl leading-none font-semibold">{{ recipe.name }}</h1>
                     <CardDescription v-if="recipe.description">{{
                         recipe.description
                     }}</CardDescription>

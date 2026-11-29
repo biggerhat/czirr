@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Camera, Check, Coins, Flame, Gift, Star } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -94,7 +95,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
 <template>
     <Head title="My Day" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
+        <PageShell width="md">
             <div v-if="!member" class="py-16 text-center text-muted-foreground">
                 Your account isn't linked to a family member yet. Ask a parent
                 to link you on the Family page.
@@ -286,6 +287,6 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                     >
                 </Button>
             </template>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

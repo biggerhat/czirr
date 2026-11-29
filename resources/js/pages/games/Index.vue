@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Gamepad2, Plus, Trophy } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -92,9 +93,9 @@ const standings = (g: Game) =>
 <template>
     <Head title="Game night" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <PageShell width="lg" section="games">
             <div class="flex items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold tracking-tight">Game night</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Game night</h1>
                 <Button v-if="canCreate" size="sm" @click="showNew = !showNew">
                     <Plus class="size-4" /> New game
                 </Button>
@@ -239,6 +240,6 @@ const standings = (g: Game) =>
                     {{ standings(g) }}
                 </p>
             </Link>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

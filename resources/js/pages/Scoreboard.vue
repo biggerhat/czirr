@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     ChevronRight,
@@ -12,6 +12,7 @@ import {
     Trophy,
 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -60,7 +61,7 @@ const props = defineProps<{
     };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Scoreboard' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Chores', href: '/chores' }, { title: 'Scoreboard' }];
 
 const medalColors = ['text-yellow-500', 'text-gray-400', 'text-amber-700'];
 const rankBgClasses = [
@@ -227,8 +228,10 @@ function streakFlameColor(streak: number): string {
 </script>
 
 <template>
+    <Head title="Scoreboard" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full" section="chores">
             <!-- Header -->
             <div class="flex items-center justify-between gap-2">
                 <h1
@@ -971,6 +974,6 @@ function streakFlameColor(streak: number): string {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

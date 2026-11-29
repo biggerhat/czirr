@@ -96,10 +96,21 @@ export default defineConfig({
                         warnings: [],
                     }),
                 ],
+                // Precache only the shell. Page chunks are content-hashed and immutable, so they are
+                // cached the first time they're used (below) instead of all ~140 up front.
+                globPatterns: ['assets/app-*.js', 'assets/*.css', '**/*.woff2'],
                 additionalManifestEntries: [
                     { url: '/offline', revision: String(Date.now()) },
                 ],
                 runtimeCaching: [
+                    {
+                        urlPattern: ({ url }) => url.pathname.startsWith('/build/assets/'),
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'build-assets',
+                            expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 },
+                        },
+                    },
                     {
                         urlPattern: /^https:\/\/fonts\.bunny\.net\/css/,
                         handler: 'CacheFirst',

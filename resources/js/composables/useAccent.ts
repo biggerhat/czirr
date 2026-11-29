@@ -1,0 +1,71 @@
+import { ref } from 'vue';
+
+export const ACCENTS = [
+    { key: 'blue', label: 'Blue', swatch: 'hsl(221 83% 49%)' },
+    { key: 'indigo', label: 'Indigo', swatch: 'hsl(243 75% 60%)' },
+    { key: 'violet', label: 'Violet', swatch: 'hsl(262 83% 57%)' },
+    { key: 'rose', label: 'Rose', swatch: 'hsl(346 77% 43%)' },
+    { key: 'orange', label: 'Orange', swatch: 'hsl(21 90% 36%)' },
+    { key: 'green', label: 'Green', swatch: 'hsl(142 72% 26%)' },
+    { key: 'teal', label: 'Teal', swatch: 'hsl(173 80% 24%)' },
+    { key: 'graphite', label: 'Graphite', swatch: 'hsl(0 0% 12%)' },
+] as const;
+
+export type AccentKey = (typeof ACCENTS)[number]['key'];
+
+const DEFAULT: AccentKey = 'blue';
+const valid = (v: string | null): v is AccentKey => ACCENTS.some((a) => a.key === v);
+
+const accent = ref<AccentKey>(DEFAULT);
+
+function apply(key: AccentKey) {
+    document.documentElement.setAttribute('data-accent', key);
+
+    // Tint the phone's browser bar / installed-app title bar to match.
+    const swatch = ACCENTS.find((a) => a.key === key)?.swatch;
+    if (swatch) {
+        let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.appendChild(meta);
+        }
+        meta.content = swatch;
+    }
+}
+
+/** Pick up the saved choice (the server already rendered it into <html>, so this is only for consistency). */
+export function initializeAccent(): void {
+    if (typeof window === 'undefined') return;
+    try {
+        const saved = localStorage.getItem('accent');
+        if (valid(saved)) {
+            accent.value = saved;
+            apply(saved);
+        } else {
+            const current = document.documentElement.getAttribute('data-accent');
+            if (valid(current)) {
+                accent.value = current;
+                apply(current);
+            }
+        }
+    } catch {
+        /* storage unavailable */
+    }
+}
+
+export function useAccent() {
+    function setAccent(key: AccentKey) {
+        accent.value = key;
+        apply(key);
+        try {
+            localStorage.setItem('accent', key);
+        } catch {
+            /* ignore */
+        }
+        // Cookie so the server renders the right colour on first paint (no flash).
+        document.cookie = `accent=${key};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
+    }
+
+    return { accent, setAccent };
+}

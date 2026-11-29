@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { Plus, Trash2, X } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
@@ -264,8 +264,11 @@ async function save() {
 </script>
 
 <template>
+    <Head title="New recipe" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col items-center gap-4 p-4">
+            <h1 class="sr-only">New recipe</h1>
             <form @submit.prevent="save" class="w-full max-w-2xl space-y-6">
                 <h2 class="text-lg font-semibold">New Recipe</h2>
 

@@ -81,7 +81,7 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 ### PWA / service worker
 
-`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
+`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). Only the shell (`app-*.js`, CSS, fonts, `/offline`) is precached; hashed page chunks are cached on first use (`build-assets` CacheFirst), so don't add broad `globPatterns`. `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
 
 ### Event reminders & birthdays
 
@@ -148,6 +148,30 @@ Gallery extras: multi-tag filters (`tags=1,2&tag_mode=any|all`), tag rename/merg
 ### Realtime (Reverb websockets)
 
 Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, `App\Support\FamilyRealtime` pings `FamilyDataChanged` on the private `family.{ownerId}` channel whenever a family model in `FamilyRealtime::MODELS` is saved/deleted (add new models there). The ping carries **no data**: `useRealtime()` (mounted in `AppSidebarLayout`) answers it with an Inertia `router.reload()` of the current page, mapping resource → page prefixes in `useRealtime.ts`, so permissions/visibility are still enforced by the controllers. Pages that used polling (`lists/Show`, Yahtzee, duels) only poll when `page.props.realtime` is null. Needs `reverb:start`, a queue worker (events are queued) and the `REVERB_*`/`VITE_REVERB_*` env vars (see `.env.example`). Lazy loading is prevented outside production, so use eager loads / direct queries in observers.
+
+### Navigation & page layout
+
+- **Hub sections** (`resources/js/lib/sections.ts`): Chores (Chores/Scoreboard/Rewards/Savings), Game night (Scorekeeper/Yahtzee/Duels/Memory) and Family (Members/Info/Growth/Medications) each have ONE sidebar entry and a shared tab bar (`SectionTabs`). To add a page to a hub, add a tab there (regex `match` + optional `permission`) and render the page inside `<PageShell section="…">`; the sidebar entry's active state comes from the same regexes. Breadcrumbs for hub pages are `Hub › Page`.
+- **`PageShell`** is the one page container (`p-4 sm:p-6`, width presets `sm|md|lg|xl|2xl|full`); page titles are `text-2xl font-semibold tracking-tight`. Don't hand-roll container classes on new pages.
+- Sidebar items are active on their own path and anything beneath it (`/recipes/12` keeps Recipes lit). On phones `MobileTabBar` gives Home / Calendar / My Day / Lists / More (opens the sidebar drawer); the dashboard's **Heads up** card (`App\Services\HeadsUp`) surfaces overdue maintenance, waiting doses, driverless rides, your due tasks and birthdays — add new "needs a person" signals there.
+
+### UI conventions (feedback, titles, accessibility)
+
+- **Never use `window.confirm`/`alert`.** `const { confirm } = useConfirm(); if (!(await confirm('Delete this?'))) return;` shows the styled dialog (wording with "delete/remove" gets the red button). `ConfirmHost` and `Toaster` are mounted once in `AppSidebarLayout`.
+- **Feedback:** `api()` toasts failures the user can't otherwise see (network, 403, 419, 429, 5xx; 422 stays inline) and accepts `{ toast: 'Deleted' }` as a 4th argument for success messages; use `toast.success()/error()` from `composables/useToast` elsewhere.
+- **Shortcuts:** `useShortcuts` (mounted in `AppSidebarLayout`) handles `g`+letter navigation and `?` (cheat sheet); add new ones to `NAV_SHORTCUTS` in `composables/useShortcuts.ts`. The first-run checklist is `App\Services\GetStarted` (shown to `family.edit` users until all steps are done) — add a step there when a feature needs setup.
+- Every page needs a `<Head title>` and exactly one `<h1>` (visible, or `sr-only` when the layout already shows the title). The layout provides a skip-to-content link (`#main-content`).
+
+### Mobile conventions (audited at 390px and 360px)
+
+- Phones are the primary device. Verify new pages at 360×640: no horizontal overflow, content not hidden behind `MobileTabBar` (AppContent has `pb-16 md:pb-0`), tap targets ≥ 40px.
+- `app.css` has an unlayered `@media (pointer: coarse)` block: form fields are forced to 16px (iOS zooms the page on focus below that), 32px icon buttons get a 40px hit area, checkboxes/breadcrumbs get enlarged hit zones. Don't fight it with `text-xs` on inputs.
+- **Dialogs and sheets scroll** (`max-h-[calc(100dvh-1.5rem)] overflow-y-auto` in the shared components) so tall forms stay reachable with the keyboard open — keep new modals inside `Dialog`/`Sheet`, not hand-rolled overlays.
+- Don't put more than ~3 controls in a row at phone width; use a full-width row (see the calendar view switcher) instead of shrinking text below 12px.
+
+### Accent themes
+
+Per-device accent colour (Settings → Appearance): cookie `accent` (unencrypted, see `bootstrap/app.php`) → `data-accent` on `<html>` (rendered by `app.blade.php`, no flash) → `html[data-accent='…']` / `html.dark[data-accent='…']` blocks at the end of `resources/css/app.css` override the shadcn tokens (primary, ring, accent, sidebar, tinted neutrals). The blocks are **generated** — light primaries are solved to ≥5.8:1 on white so `text-primary` on a `bg-primary/10` tint stays AA; dark ≥6:1. To add or change a colour, regenerate with the same rules and re-run an axe `color-contrast` sweep over every accent × light/dark; also update `ACCENTS` in `composables/useAccent.ts` and `HandleAppearance::ACCENTS`. Use semantic tokens (`bg-primary`, `text-primary`, `border-primary`), never hard-coded greys/blues.
 
 ### Frontend Structure
 

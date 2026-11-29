@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     Circle,
@@ -35,6 +35,7 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Game night', href: '/games' },
     { title: 'Yahtzee', href: '/yahtzee' },
     { title: `${props.game.player_one.name} vs ${props.game.player_two.name}` },
 ];
@@ -223,8 +224,11 @@ const upperRemaining = computed(() => {
 </script>
 
 <template>
+    <Head title="Yahtzee" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
+            <h1 class="sr-only">Yahtzee</h1>
             <div class="flex items-center justify-between gap-2">
                 <Link
                     href="/yahtzee"

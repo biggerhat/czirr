@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Car, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,9 +15,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Occurrence = {
     ride_id: number;
@@ -182,6 +187,7 @@ async function save() {
         : await api('POST', '/rides', body);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         reload();
     } else
@@ -189,9 +195,9 @@ async function save() {
             res.message ?? 'Could not save — check the time and dates.';
 }
 async function remove(r: RideDef) {
-    if (!window.confirm(`Delete "${r.title}" and all its future rides?`))
+    if (!(await ask(`Delete "${r.title}" and all its future rides?`)))
         return;
-    if ((await api('DELETE', `/rides/${r.id}`)).ok) reload();
+    if ((await api('DELETE', `/rides/${r.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 const memberName = (id: number | null) =>
     props.members.find((m) => m.id === id)?.name ?? null;
@@ -201,10 +207,10 @@ const memberName = (id: number | null) =>
     <Head title="Rides" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Rides</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Rides</h1>
                     <p class="text-sm text-muted-foreground">
                         Who's driving whom, the next two weeks. Swap a single
                         day without changing the weekly plan.
@@ -381,7 +387,7 @@ const memberName = (id: number | null) =>
                     </li>
                 </ul>
             </section>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

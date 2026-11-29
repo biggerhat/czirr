@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Images, User } from 'lucide-vue-next';
+import PageShell from '@/components/PageShell.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -26,9 +27,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     <Head title="People in photos" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-5xl flex-col gap-5 p-3 sm:p-6">
+        <PageShell width="2xl">
             <div>
-                <h1 class="text-2xl font-semibold">People</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">People</h1>
                 <p class="text-sm text-muted-foreground">
                     Everyone tagged in your photos and videos. Tap a face to see
                     all of theirs.
@@ -76,6 +77,6 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </Link>
                 </li>
             </ul>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

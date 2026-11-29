@@ -5,7 +5,12 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import ConfirmHost from '@/components/ConfirmHost.vue';
+import MobileTabBar from '@/components/MobileTabBar.vue';
+import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
+import Toaster from '@/components/Toaster.vue';
 import { useRealtime } from '@/composables/useRealtime';
+import { useShortcuts } from '@/composables/useShortcuts';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 
@@ -22,6 +27,7 @@ withDefaults(defineProps<Props>(), {
 // timezone that was chosen on purpose).
 const page = usePage();
 useRealtime();
+useShortcuts();
 
 onMounted(async () => {
     try {
@@ -52,10 +58,21 @@ onMounted(async () => {
 
 <template>
     <AppShell variant="sidebar">
+        <a
+            href="#main-content"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-md focus:border focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:shadow-md"
+        >
+            Skip to content
+        </a>
         <AppSidebar />
-        <AppContent variant="sidebar" class="overflow-x-hidden">
+        <!-- pb-16 on phones keeps the last row clear of the bottom tab bar -->
+        <AppContent variant="sidebar" class="overflow-x-hidden pb-16 md:pb-0">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
+        <MobileTabBar />
+        <ConfirmHost />
+        <ShortcutsDialog />
+        <Toaster />
     </AppShell>
 </template>

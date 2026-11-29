@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { Download, Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Big {
     id: number;
@@ -43,21 +47,21 @@ const share = (b: number) =>
 
 async function remove(item: Big) {
     if (
-        !window.confirm(
+        !(await ask(
             `Delete “${item.name}” (${pretty(item.size)}) permanently?`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/items/${item.id}`)).ok) router.reload();
+    if ((await api('DELETE', `/gallery/items/${item.id}`, undefined, { toast: 'Deleted' })).ok) router.reload();
 }
 </script>
 
 <template>
     <Head title="Gallery storage" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-semibold tracking-tight">
                     Gallery storage
                 </h1>
                 <Button v-if="totalCount && can.edit" variant="outline" size="sm" as-child>
@@ -215,6 +219,6 @@ async function remove(item: Big) {
                     </p>
                 </CardContent>
             </Card>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

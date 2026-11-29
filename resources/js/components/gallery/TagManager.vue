@@ -10,8 +10,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { api } from '@/lib/api';
 import type { GalleryPerson, GalleryTagInfo } from '@/types/gallery';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     open: boolean;
@@ -55,12 +58,12 @@ async function rename(tag: GalleryTagInfo) {
 
 async function remove(tag: GalleryTagInfo) {
     if (
-        !window.confirm(
+        !(await ask(
             `Delete the tag “${tag.name}”? The photos stay, they just lose this tag.`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/tags/${tag.id}`)).ok) {
+    if ((await api('DELETE', `/gallery/tags/${tag.id}`, undefined, { toast: 'Deleted' })).ok) {
         message.value = `Deleted “${tag.name}”.`;
         emit('changed');
     }
@@ -84,12 +87,12 @@ async function renamePerson(person: GalleryPerson) {
 
 async function removePerson(person: GalleryPerson) {
     if (
-        !window.confirm(
+        !(await ask(
             `Remove “${person.name}”? The photos stay, they just lose this person.`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/people/${person.id}`)).ok) {
+    if ((await api('DELETE', `/gallery/people/${person.id}`, undefined, { toast: 'Deleted' })).ok) {
         message.value = `Removed “${person.name}”.`;
         emit('changed');
     }

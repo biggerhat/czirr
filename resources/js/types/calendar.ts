@@ -29,6 +29,8 @@ export type FamilyMember = {
         email: string;
     } | null;
     spatie_role?: string | null;
+    birthdate?: string | null;
+    sex?: 'male' | 'female' | null;
 };
 
 export type CalendarEvent = {

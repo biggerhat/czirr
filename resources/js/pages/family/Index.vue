@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Pencil, Trash2, Plus, Check, X, Link as LinkIcon, Unlink as UnlinkIcon, Lock, Shield, Users, UserPlus } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import InviteDialog from '@/components/family/InviteDialog.vue';
 import Heading from '@/components/Heading.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -22,6 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS } from '@/lib/calendar';
 import type { BreadcrumbItem } from '@/types';
@@ -69,6 +71,10 @@ const roleNames = computed(() => roles.value.map(r => r.name));
 // Add form state
 const newName = ref('');
 const newNickname = ref('');
+const newBirthdate = ref('');
+const newSex = ref<string>('none');
+const editBirthdate = ref('');
+const editSex = ref<string>('none');
 const showAdd = ref(props.familyMembers.length === 0);
 const newVisibility = ref<'parent' | 'child'>('child');
 const newSpatieRole = ref<string>('child');
@@ -119,6 +125,22 @@ function updateAvailableUsers(oldLinkedUserId: number | null, newLinkedId: numbe
     }
 }
 
+const todayIso = new Date().toISOString().slice(0, 10);
+const { can: userCan } = usePermissions();
+const hasGrowth = computed(() => userCan('growth.view'));
+
+function ageLabel(iso: string): string {
+    const b = new Date(`${iso}T00:00:00`);
+    const now = new Date();
+    let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+    if (now.getDate() < b.getDate()) months -= 1;
+    if (months < 24) return `${Math.max(0, months)} months old`;
+
+    return `${Math.floor(months / 12)} years old`;
+}
+const bornLabel = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
 async function addMember() {
     if (!newName.value.trim()) return;
     isAdding.value = true;
@@ -140,6 +162,8 @@ async function addMember() {
                 role: newVisibility.value,
                 color: newColor.value,
                 linked_user_id: linkedId,
+                birthdate: newBirthdate.value || null,
+                sex: newSex.value === 'none' ? null : newSex.value,
             }),
         });
 
@@ -161,6 +185,8 @@ async function addMember() {
             newName.value = '';
             showAdd.value = false;
             newNickname.value = '';
+            newBirthdate.value = '';
+            newSex.value = 'none';
             newVisibility.value = 'child';
             newSpatieRole.value = 'child';
             newColor.value = 'blue';
@@ -178,6 +204,8 @@ function startEdit(member: FamilyMember) {
     editVisibility.value = member.role;
     editColor.value = member.color;
     editLinkedUserId.value = member.linked_user_id ? String(member.linked_user_id) : 'none';
+    editBirthdate.value = member.birthdate ?? '';
+    editSex.value = member.sex ?? 'none';
     saveError.value = null;
 }
 
@@ -206,6 +234,8 @@ async function saveEdit(member: FamilyMember) {
                 role: editVisibility.value,
                 color: editColor.value,
                 linked_user_id: newLinkedId,
+                birthdate: editBirthdate.value || null,
+                sex: editSex.value === 'none' ? null : editSex.value,
             }),
         });
 
@@ -455,13 +485,14 @@ function formatModuleName(module: string): string {
     <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Family" />
 
-        <div class="px-4 py-6">
-            <div class="mx-auto max-w-xl space-y-6">
-                <Heading
-                    variant="small"
-                    title="Family Members"
-                    description="Manage family members that can be assigned to calendar events. Link them to user accounts so they can log in."
-                />
+        <PageShell width="md" section="family">
+            <div class="space-y-6">
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight">Family members</h1>
+                    <p class="text-sm text-muted-foreground">
+                        Everyone who can be assigned to events, chores and more. Link a person to an account so they can log in.
+                    </p>
+                </div>
 
                 <!-- Actions -->
                 <div v-if="can.create" class="flex flex-wrap gap-2">
@@ -491,6 +522,23 @@ function formatModuleName(module: string): string {
                                 placeholder="Nickname (optional)"
                                 @keydown.enter="addMember"
                             />
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="new-birthdate" class="text-sm text-muted-foreground">Birth date</label>
+                            <Input id="new-birthdate" v-model="newBirthdate" type="date" :max="todayIso" />
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-sm text-muted-foreground">Sex <span class="text-xs">(for growth charts)</span></label>
+                            <Select v-model="newSex">
+                                <SelectTrigger aria-label="Sex">
+                                    <SelectValue placeholder="Not set" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">Not set</SelectItem>
+                                    <SelectItem value="male">Male</SelectItem>
+                                    <SelectItem value="female">Female</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div class="space-y-1.5">
                             <label class="text-sm text-muted-foreground">Role</label>
@@ -592,6 +640,25 @@ function formatModuleName(module: string): string {
                                         @keydown.escape="cancelEdit"
                                     />
                                 </div>
+                                <div class="grid grid-cols-2 gap-3 pl-6">
+                                    <div class="space-y-1.5">
+                                        <label :for="`edit-birth-${member.id}`" class="text-sm text-muted-foreground">Birth date</label>
+                                        <Input :id="`edit-birth-${member.id}`" v-model="editBirthdate" type="date" class="h-8" :max="todayIso" />
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-sm text-muted-foreground">Sex</label>
+                                        <Select v-model="editSex">
+                                            <SelectTrigger class="h-8" aria-label="Sex">
+                                                <SelectValue placeholder="Not set" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">Not set</SelectItem>
+                                                <SelectItem value="male">Male</SelectItem>
+                                                <SelectItem value="female">Female</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                </div>
                                 <div class="pl-6 space-y-1.5">
                                     <label class="text-sm text-muted-foreground">Role</label>
                                     <Select v-model="editVisibility">
@@ -677,6 +744,16 @@ function formatModuleName(module: string): string {
                                         </Button>
                                     </div>
                                 </div>
+                                <p v-if="member.birthdate" class="pl-6 text-xs text-muted-foreground">
+                                    {{ ageLabel(member.birthdate) }} · born {{ bornLabel(member.birthdate) }}
+                                    <template v-if="hasGrowth">
+                                        ·
+                                        <Link :href="`/growth?member=${member.id}`" class="underline underline-offset-2 hover:text-foreground">growth</Link>
+                                    </template>
+                                </p>
+                                <p v-else-if="can.edit" class="pl-6 text-xs text-muted-foreground">
+                                    No birth date set
+                                </p>
                                 <!-- Line 2: badges -->
                                 <div class="flex flex-wrap items-center gap-1 pl-6">
                                     <span v-if="member.spatie_role" class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded bg-primary/10 text-primary">
@@ -861,7 +938,7 @@ function formatModuleName(module: string): string {
                     </Dialog>
                 </template>
             </div>
-        </div>
+        </PageShell>
         <InviteDialog v-model:open="showInvite" :member="inviteMember" />
     </AppLayout>
 </template>

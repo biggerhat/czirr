@@ -6,12 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useConfirm } from '@/composables/useConfirm';
 import { usePushNotifications } from '@/composables/usePushNotifications';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { api } from '@/lib/api';
 import { edit, update } from '@/routes/notifications';
 import { type BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     timezone: string;
@@ -50,9 +53,9 @@ const copied = ref(false);
 async function rotateFeed() {
     if (
         feedUrl.value &&
-        !confirm(
+        !(await ask(
             'Create a new link? Calendars using the old link will stop updating.',
-        )
+        ))
     )
         return;
     const res = await api<{ url: string }>('POST', '/settings/calendar-feed');
@@ -60,7 +63,7 @@ async function rotateFeed() {
 }
 
 async function disableFeed() {
-    const res = await api('DELETE', '/settings/calendar-feed');
+    const res = await api('DELETE', '/settings/calendar-feed', undefined, { toast: 'Deleted' });
     if (res.ok) feedUrl.value = null;
 }
 

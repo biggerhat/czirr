@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Coins, Gift, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,9 +16,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Reward {
     id: number;
@@ -49,7 +53,10 @@ const props = defineProps<{
     can: { manage: boolean };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Rewards' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Chores', href: '/chores' },
+    { title: 'Rewards' },
+];
 
 const selectedMember = ref<number | null>(
     props.myMemberId ?? props.members[0]?.id ?? null,
@@ -107,8 +114,8 @@ async function save() {
 }
 
 async function remove(reward: Reward) {
-    if (!confirm(`Delete "${reward.name}"?`)) return;
-    await api('DELETE', `/rewards/${reward.id}`);
+    if (!(await ask(`Delete "${reward.name}"?`))) return;
+    await api('DELETE', `/rewards/${reward.id}`, undefined, { toast: 'Deleted' });
     router.reload();
 }
 </script>
@@ -116,9 +123,11 @@ async function remove(reward: Reward) {
 <template>
     <Head title="Rewards" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
+        <PageShell width="lg" section="chores">
             <div class="flex items-center justify-between">
-                <h1 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
+                <h1
+                    class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+                >
                     <Gift class="h-6 w-6" /> Rewards
                 </h1>
                 <Button v-if="can.manage" @click="startEdit(null)">
@@ -200,14 +209,16 @@ async function remove(reward: Reward) {
                                 <Badge v-if="!r.is_active" variant="outline"
                                     >Hidden</Badge
                                 >
-                                <Button aria-label="Edit"
+                                <Button
+                                    aria-label="Edit"
                                     size="icon"
                                     variant="ghost"
                                     @click="startEdit(r)"
                                 >
                                     <Pencil class="h-4 w-4" />
                                 </Button>
-                                <Button aria-label="Delete"
+                                <Button
+                                    aria-label="Delete"
                                     size="icon"
                                     variant="ghost"
                                     @click="remove(r)"
@@ -279,7 +290,7 @@ async function remove(reward: Reward) {
                     </div>
                 </CardContent>
             </Card>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent>

@@ -1,20 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import {
-    Check,
-    Download,
-    FolderPlus,
-    Image as ImageIcon,
-    Link2,
-    Lock,
-    MapPin,
-    Play,
-    Star,
-    Tag,
-    Trash2,
-    Upload,
-    X,
-} from 'lucide-vue-next';
+import { Check, Download, FolderPlus, Image as ImageIcon, Link2, Lock, MapPin, Play, Star, Tag, Trash2, Upload, X, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AlbumPrivacyDialog from '@/components/gallery/AlbumPrivacyDialog.vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
@@ -22,6 +8,7 @@ import ShareDialog from '@/components/gallery/ShareDialog.vue';
 import TagManager from '@/components/gallery/TagManager.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import { useGalleryUpload } from '@/composables/useGalleryUpload';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
@@ -35,6 +22,8 @@ import type {
     GalleryTagInfo,
     MediaItem,
 } from '@/types/gallery';
+
+const { confirm: ask } = useConfirm();
 
 const props = defineProps<{
     items: MediaItem[];
@@ -55,7 +44,17 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Gallery' }];
 
 // ── Filters (kept in the URL through Inertia, so views are shareable) ──────────────
 const search = ref(props.filters.q ?? '');
-const showMore = ref(!!(props.filters.from || props.filters.to));
+// Secondary filters (favorites, person, location, dates) live in a panel that opens by itself
+// when one of them is active, so the toolbar stays calm the rest of the time.
+const secondaryCount = computed(
+    () =>
+        (props.filters.favorites ? 1 : 0) +
+        (props.filters.person || props.filters.guest ? 1 : 0) +
+        (props.filters.located ? 1 : 0) +
+        (props.filters.from ? 1 : 0) +
+        (props.filters.to ? 1 : 0),
+);
+const showFilters = ref(secondaryCount.value > 0);
 const PARTIAL = [
     'items',
     'total',
@@ -331,7 +330,7 @@ async function favoriteSelected() {
 }
 async function deleteSelected() {
     const n = selected.value.size;
-    if (!window.confirm(`Delete ${n} item${n === 1 ? '' : 's'} permanently?`))
+    if (!(await ask(`Delete ${n} item${n === 1 ? '' : 's'} permanently?`)))
         return;
     if (await bulk('delete')) clearSelection();
 }
@@ -380,8 +379,8 @@ async function patchItem(id: number, changes: Record<string, unknown>) {
     }
 }
 async function removeItem(id: number) {
-    if (!window.confirm('Delete this item permanently?')) return;
-    if ((await api('DELETE', `/gallery/items/${id}`)).ok) {
+    if (!(await ask('Delete this item permanently?'))) return;
+    if ((await api('DELETE', `/gallery/items/${id}`, undefined, { toast: 'Deleted' })).ok) {
         const idx = items.value.findIndex((i) => i.id === id);
         items.value.splice(idx, 1);
         if (!items.value.length) openIndex.value = null;
@@ -429,9 +428,9 @@ function downloadSelected() {
 const autoMessage = ref<string | null>(null);
 async function autoAlbums() {
     if (
-        !window.confirm(
+        !(await ask(
             'File every unsorted photo and video into an album for the month it was taken?',
-        )
+        ))
     )
         return;
     const res = await api<{ albums_created: number; items_moved: number }>(
@@ -478,12 +477,12 @@ async function deleteAlbum() {
     const a = currentAlbum.value;
     if (
         !a ||
-        !window.confirm(
+        !(await ask(
             `Delete the album "${a.name}"? Its photos are kept in Unsorted.`,
-        )
+        ))
     )
         return;
-    if ((await api('DELETE', `/gallery/albums/${a.id}`)).ok)
+    if ((await api('DELETE', `/gallery/albums/${a.id}`, undefined, { toast: 'Deleted' })).ok)
         visit({ album: null });
 }
 
@@ -661,7 +660,7 @@ const SORTS = [
 
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-xl font-semibold tracking-tight">
+                    <h1 class="text-2xl font-semibold tracking-tight">
                         Gallery
                     </h1>
                     <p class="text-sm text-muted-foreground">
@@ -940,100 +939,19 @@ const SORTS = [
                 </div>
                 <Button
                     size="sm"
-                    :variant="filters.favorites ? 'default' : 'outline'"
-                    :aria-pressed="filters.favorites"
-                    @click="visit({ favorites: !filters.favorites })"
-                >
-                    <Star class="size-4" /> Favorites
-                </Button>
-                <select
-                    v-if="members.length || people.length"
-                    :value="
-                        filters.person
-                            ? `m:${filters.person}`
-                            : filters.guest
-                              ? `g:${filters.guest}`
-                              : ''
-                    "
-                    class="h-9 rounded-md border bg-background px-2 text-sm"
-                    aria-label="Filter by person"
-                    @change="filterPerson"
-                >
-                    <option value="">Everyone</option>
-                    <optgroup v-if="members.length" label="Family">
-                        <option
-                            v-for="m in members"
-                            :key="`m${m.id}`"
-                            :value="`m:${m.id}`"
-                        >
-                            {{ m.name }}
-                        </option>
-                    </optgroup>
-                    <optgroup v-if="people.length" label="Friends & others">
-                        <option
-                            v-for="p in people"
-                            :key="`g${p.id}`"
-                            :value="`g:${p.id}`"
-                        >
-                            {{ p.name }} ({{ p.count }})
-                        </option>
-                    </optgroup>
-                </select>
-                <Button
-                    size="sm"
-                    :variant="filters.located ? 'default' : 'outline'"
-                    :aria-pressed="filters.located"
-                    @click="visit({ located: !filters.located })"
-                >
-                    <MapPin class="size-4" /> Has location
-                </Button>
-                <Button
                     variant="outline"
-                    size="sm"
-                    class="sm:hidden"
-                    :aria-expanded="showMore"
-                    @click="showMore = !showMore"
-                    >{{ showMore ? 'Hide dates' : 'Dates' }}</Button
+                    :aria-expanded="showFilters"
+                    aria-controls="gallery-filter-panel"
+                    @click="showFilters = !showFilters"
                 >
-                <div
-                    :class="showMore ? 'flex' : 'hidden sm:flex'"
-                    class="flex-wrap items-center gap-2"
-                >
-                    <label
-                        class="flex items-center gap-1 text-sm text-muted-foreground"
+                    <SlidersHorizontal class="size-4" />
+                    Filters
+                    <span
+                        v-if="secondaryCount"
+                        class="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
+                        >{{ secondaryCount }}</span
                     >
-                        From
-                        <input
-                            type="date"
-                            :value="filters.from ?? ''"
-                            class="h-9 rounded-md border bg-background px-2 text-foreground"
-                            @change="
-                                visit({
-                                    from:
-                                        ($event.target as HTMLInputElement)
-                                            .value || null,
-                                })
-                            "
-                        />
-                    </label>
-                    <label
-                        class="flex items-center gap-1 text-sm text-muted-foreground"
-                    >
-                        To
-                        <input
-                            type="date"
-                            :value="filters.to ?? ''"
-                            class="h-9 rounded-md border bg-background px-2 text-foreground"
-                            @change="
-                                visit({
-                                    to:
-                                        ($event.target as HTMLInputElement)
-                                            .value || null,
-                                })
-                            "
-                        />
-                    </label>
-                </div>
+                </Button>
                 <select
                     :value="filters.sort"
                     class="h-9 rounded-md border bg-background px-2 text-sm"
@@ -1084,6 +1002,98 @@ const SORTS = [
                     @click="clearFilters"
                     >Clear filters</Button
                 >
+            </div>
+
+            <div
+                v-if="showFilters"
+                id="gallery-filter-panel"
+                class="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2"
+            >
+                <Button
+                    size="sm"
+                    :variant="filters.favorites ? 'default' : 'outline'"
+                    :aria-pressed="filters.favorites"
+                    @click="visit({ favorites: !filters.favorites })"
+                >
+                    <Star class="size-4" /> Favorites
+                </Button>
+                <select
+                    v-if="members.length || people.length"
+                    :value="
+                        filters.person
+                            ? `m:${filters.person}`
+                            : filters.guest
+                              ? `g:${filters.guest}`
+                              : ''
+                    "
+                    class="h-9 rounded-md border bg-background px-2 text-sm"
+                    aria-label="Filter by person"
+                    @change="filterPerson"
+                >
+                    <option value="">Everyone</option>
+                    <optgroup v-if="members.length" label="Family">
+                        <option
+                            v-for="m in members"
+                            :key="`m${m.id}`"
+                            :value="`m:${m.id}`"
+                        >
+                            {{ m.name }}
+                        </option>
+                    </optgroup>
+                    <optgroup v-if="people.length" label="Friends & others">
+                        <option
+                            v-for="p in people"
+                            :key="`g${p.id}`"
+                            :value="`g:${p.id}`"
+                        >
+                            {{ p.name }} ({{ p.count }})
+                        </option>
+                    </optgroup>
+                </select>
+                <Button
+                    size="sm"
+                    :variant="filters.located ? 'default' : 'outline'"
+                    :aria-pressed="filters.located"
+                    @click="visit({ located: !filters.located })"
+                >
+                    <MapPin class="size-4" /> Has location
+                </Button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label
+                        class="flex items-center gap-1 text-sm text-muted-foreground"
+                    >
+                        From
+                        <input
+                            type="date"
+                            :value="filters.from ?? ''"
+                            class="h-9 rounded-md border bg-background px-2 text-foreground"
+                            @change="
+                                visit({
+                                    from:
+                                        ($event.target as HTMLInputElement)
+                                            .value || null,
+                                })
+                            "
+                        />
+                    </label>
+                    <label
+                        class="flex items-center gap-1 text-sm text-muted-foreground"
+                    >
+                        To
+                        <input
+                            type="date"
+                            :value="filters.to ?? ''"
+                            class="h-9 rounded-md border bg-background px-2 text-foreground"
+                            @change="
+                                visit({
+                                    to:
+                                        ($event.target as HTMLInputElement)
+                                            .value || null,
+                                })
+                            "
+                        />
+                    </label>
+                </div>
             </div>
 
             <!-- Tags: click to filter, several at once -->

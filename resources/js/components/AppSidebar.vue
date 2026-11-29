@@ -4,29 +4,22 @@ import {
     BookUser,
     CalendarDays,
     ClipboardList,
-    CookingPot,
-    Dices,
-    Gamepad2,
-    Images,
-    Pill,
-    Ruler,
-    Sparkles,
     Car,
-    Gift,
+    CookingPot,
+    Gamepad2,
     HeartPulse,
+    Images,
     LayoutGrid,
-    MessagesSquare,
-    PiggyBank,
-    Sun,
     ListChecks,
+    MessagesSquare,
     Refrigerator,
-    NotebookText,
-    Wrench,
+    Sparkles,
+    Sun,
     Tv,
-    Trophy,
     UtensilsCrossed,
     Users,
     Wallet,
+    Wrench,
 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -42,189 +35,49 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { usePermissions } from '@/composables/usePermissions';
-import { index as calendarIndex } from '@/routes/calendar';
+import { SECTIONS } from '@/lib/sections';
 import { type NavItem } from '@/types';
 import AppLogo from './AppLogo.vue';
 
-const { can } = usePermissions();
+const { can, canAny } = usePermissions();
 
-type NavItemWithPermission = NavItem & { permission?: string; group: string };
+type NavItemWithPermission = NavItem & {
+    permission?: string;
+    /** Show when the user has ANY of these (hubs whose tabs have different permissions). */
+    anyPermission?: string[];
+    group: string;
+};
 
-const groupOrder = ['Home', 'Food', 'Chores & fun', 'Family'];
+const groupOrder = ['Home', 'Food', 'Chores & fun', 'Family', 'Admin'];
+
+// Hub entries (Chores, Game night, Family) cover several pages; their tabs live in lib/sections.ts.
+const hubMatch = (key: keyof typeof SECTIONS) => (path: string) =>
+    SECTIONS[key].tabs.some((t) => t.match.test(path));
 
 const allNavItems: NavItemWithPermission[] = [
-    {
-        title: 'Dashboard',
-        href: '/',
-        icon: LayoutGrid,
-        group: 'Home',
-    },
-    {
-        title: 'Wall display',
-        href: '/display',
-        icon: Tv,
-        group: 'Home',
-    },
-    {
-        title: 'Rides',
-        href: '/rides',
-        icon: Car,
-        permission: 'events.view',
-        group: 'Home',
-    },
-    {
-        title: 'Calendar',
-        href: calendarIndex(),
-        icon: CalendarDays,
-        group: 'Home',
-    },
-    {
-        title: 'Board',
-        href: '/board',
-        icon: MessagesSquare,
-        permission: 'lists.view',
-        group: 'Home',
-    },
-    {
-        title: 'My Day',
-        href: '/my-day',
-        icon: Sun,
-        permission: 'chores.view',
-        group: 'Home',
-    },
-    {
-        title: 'Lists',
-        href: '/lists',
-        icon: ListChecks,
-        group: 'Food',
-    },
-    {
-        title: 'Recipes',
-        href: '/recipes',
-        icon: CookingPot,
-        group: 'Food',
-    },
-    {
-        title: 'Meal Plans',
-        href: '/meal-plans',
-        icon: UtensilsCrossed,
-        group: 'Food',
-    },
-    {
-        title: 'Pantry',
-        href: '/pantry',
-        icon: Refrigerator,
-        permission: 'meal-plans.view',
-        group: 'Food',
-    },
-    {
-        title: 'Maintenance',
-        href: '/maintenance',
-        icon: Wrench,
-        permission: 'chores.view',
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Chores',
-        href: '/chores',
-        icon: ClipboardList,
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Scoreboard',
-        href: '/scoreboard',
-        icon: Trophy,
-        permission: 'chores.view',
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Savings',
-        href: '/savings',
-        icon: PiggyBank,
-        permission: 'chores.view',
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Rewards',
-        href: '/rewards',
-        icon: Gift,
-        permission: 'chores.view',
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Yahtzee',
-        href: '/yahtzee',
-        icon: Dices,
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Gallery',
-        href: '/gallery',
-        icon: Images,
-        permission: 'gallery.view',
-        group: 'Family',
-    },
-    {
-        title: 'Growth',
-        href: '/growth',
-        icon: Ruler,
-        permission: 'growth.view',
-        group: 'Family',
-    },
-    {
-        title: 'Medications',
-        href: '/health',
-        icon: Pill,
-        permission: 'growth.view',
-        group: 'Family',
-    },
-    {
-        title: 'Year in review',
-        href: '/year-in-review',
-        icon: Sparkles,
-        group: 'Family',
-    },
-    {
-        title: 'Game night',
-        href: '/games',
-        icon: Gamepad2,
-        permission: 'lists.view',
-        group: 'Chores & fun',
-    },
-    {
-        title: 'Contacts',
-        href: '/contacts',
-        icon: BookUser,
-        group: 'Family',
-    },
-    {
-        title: 'Budget',
-        href: '/budgeting',
-        icon: Wallet,
-        permission: 'budgeting.view',
-        group: 'Family',
-    },
-    {
-        title: 'Family info',
-        href: '/info',
-        icon: NotebookText,
-        permission: 'family.view',
-        group: 'Family',
-    },
-    {
-        title: 'System health',
-        href: '/admin/health',
-        icon: HeartPulse,
-        permission: 'roles.manage',
-        group: 'Family',
-    },
-    {
-        title: 'Family',
-        href: '/family',
-        icon: Users,
-        permission: 'family.view',
-        group: 'Family',
-    },
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid, group: 'Home' },
+    { title: 'Calendar', href: '/calendar', icon: CalendarDays, group: 'Home' },
+    { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view', group: 'Home' },
+    { title: 'Board', href: '/board', icon: MessagesSquare, permission: 'lists.view', group: 'Home' },
+    { title: 'Lists', href: '/lists', icon: ListChecks, group: 'Home' },
+    { title: 'Rides', href: '/rides', icon: Car, permission: 'events.view', group: 'Home' },
+    { title: 'Wall display', href: '/display', icon: Tv, group: 'Home' },
+
+    { title: 'Meal Plans', href: '/meal-plans', icon: UtensilsCrossed, group: 'Food' },
+    { title: 'Recipes', href: '/recipes', icon: CookingPot, group: 'Food' },
+    { title: 'Pantry', href: '/pantry', icon: Refrigerator, permission: 'meal-plans.view', group: 'Food' },
+
+    { title: 'Chores', href: '/chores', icon: ClipboardList, group: 'Chores & fun', active: hubMatch('chores') },
+    { title: 'Game night', href: '/games', icon: Gamepad2, anyPermission: ['lists.view'], group: 'Chores & fun', active: hubMatch('games') },
+
+    { title: 'Family', href: '/family', icon: Users, anyPermission: ['family.view', 'growth.view'], group: 'Family', active: hubMatch('family') },
+    { title: 'Contacts', href: '/contacts', icon: BookUser, group: 'Family' },
+    { title: 'Gallery', href: '/gallery', icon: Images, permission: 'gallery.view', group: 'Family' },
+    { title: 'Budget', href: '/budgeting', icon: Wallet, permission: 'budgeting.view', group: 'Family' },
+    { title: 'Maintenance', href: '/maintenance', icon: Wrench, permission: 'chores.view', group: 'Family' },
+    { title: 'Year in review', href: '/year-in-review', icon: Sparkles, group: 'Family' },
+
+    { title: 'System health', href: '/admin/health', icon: HeartPulse, permission: 'roles.manage', group: 'Admin' },
 ];
 
 const navGroups = computed(() =>
@@ -234,7 +87,8 @@ const navGroups = computed(() =>
             items: allNavItems.filter(
                 (item) =>
                     item.group === label &&
-                    (!item.permission || can(item.permission)),
+                    (!item.permission || can(item.permission)) &&
+                    (!item.anyPermission || canAny(item.anyPermission)),
             ),
         }))
         .filter((g) => g.items.length > 0),

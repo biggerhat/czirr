@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { Mail, MapPin, Pencil, Phone, Plus, Search, Trash2, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ContactModal from '@/components/contacts/ContactModal.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -98,11 +99,13 @@ function formatLocation(contact: Contact): string {
 </script>
 
 <template>
+    <Head title="Contacts" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <h1 class="text-xl font-semibold tracking-tight">Address Book</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Address Book</h1>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <div class="relative flex-1 sm:flex-initial">
                         <Search class="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -194,6 +197,6 @@ function formatLocation(contact: Contact): string {
                 @update:open="showModal = $event"
                 @saved="onSaved"
             />
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

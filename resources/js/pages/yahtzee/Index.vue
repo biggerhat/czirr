@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Dices, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -31,7 +32,7 @@ const props = defineProps<{
     playerColors: Record<number, EventColor>;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Yahtzee' }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Game night', href: '/games' }, { title: 'Yahtzee' }];
 
 const opponentId = ref<string>('');
 const isStarting = ref(false);
@@ -79,10 +80,12 @@ async function deleteGame() {
 </script>
 
 <template>
+    <Head title="Yahtzee" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="lg" section="games">
             <div class="flex items-center justify-between gap-2">
-                <h1 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
+                <h1 class="flex items-center gap-2 text-2xl font-semibold tracking-tight">
                     <Dices class="h-5 w-5" />
                     Yahtzee
                 </h1>
@@ -208,6 +211,6 @@ async function deleteGame() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

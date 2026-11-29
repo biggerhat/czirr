@@ -2,11 +2,15 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Flag, PiggyBank, Settings2, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 interface Entry {
     id: number;
@@ -39,7 +43,10 @@ interface Account {
 
 defineProps<{ accounts: Account[]; can: { manage: boolean } }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Savings' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Chores', href: '/chores' },
+    { title: 'Savings' },
+];
 
 const money = (n: number) =>
     new Intl.NumberFormat(undefined, {
@@ -138,13 +145,13 @@ async function addGoal(a: Account) {
     } else error.value = res.message ?? 'Could not add that goal.';
 }
 async function removeGoal(g: Goal) {
-    if (!window.confirm(`Remove the goal "${g.name}"?`)) return;
-    if ((await api('DELETE', `/savings/goals/${g.id}`)).ok)
+    if (!(await ask(`Remove the goal "${g.name}"?`))) return;
+    if ((await api('DELETE', `/savings/goals/${g.id}`, undefined, { toast: 'Deleted' })).ok)
         router.reload({ only: ['accounts'] });
 }
 
 async function remove(entry: Entry) {
-    if ((await api('DELETE', `/savings/${entry.id}`)).ok) {
+    if ((await api('DELETE', `/savings/${entry.id}`, undefined, { toast: 'Deleted' })).ok) {
         router.reload({ only: ['accounts'] });
     }
 }
@@ -153,9 +160,9 @@ async function remove(entry: Entry) {
 <template>
     <Head title="Savings" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
+        <PageShell width="lg" section="chores">
             <div>
-                <h1 class="text-xl font-semibold tracking-tight">Savings</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Savings</h1>
                 <p class="text-sm text-muted-foreground">
                     Money owed to or saved for each family member. Add allowance
                     or earnings, and record payouts when it's paid or spent.
@@ -427,6 +434,6 @@ async function remove(entry: Entry) {
                     Nothing recorded yet.
                 </p>
             </section>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

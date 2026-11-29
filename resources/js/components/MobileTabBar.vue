@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { CalendarDays, LayoutGrid, ListChecks, Menu, Sun } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { useSidebar } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { usePermissions } from '@/composables/usePermissions';
+
+/** Thumb-reach navigation on phones: the four most-used places, and "More" for everything else. */
+const { toggleSidebar } = useSidebar();
+const { currentUrl } = useCurrentUrl();
+const { can } = usePermissions();
+
+const tabs = computed(() =>
+    [
+        { title: 'Home', href: '/dashboard', icon: LayoutGrid },
+        { title: 'Calendar', href: '/calendar', icon: CalendarDays },
+        { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
+        { title: 'Lists', href: '/lists', icon: ListChecks },
+    ].filter((t) => !t.permission || can(t.permission)),
+);
+
+const isActive = (href: string) =>
+    currentUrl.value === href || currentUrl.value.startsWith(`${href}/`);
+</script>
+
+<template>
+    <nav
+        aria-label="Quick navigation"
+        class="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden"
+    >
+        <ul class="mx-auto flex max-w-lg items-stretch justify-around">
+            <li v-for="t in tabs" :key="t.href" class="flex-1">
+                <Link
+                    :href="t.href"
+                    class="flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+                    :class="isActive(t.href) ? 'text-primary' : 'text-muted-foreground'"
+                    :aria-current="isActive(t.href) ? 'page' : undefined"
+                >
+                    <component :is="t.icon" class="size-5" aria-hidden="true" />
+                    {{ t.title }}
+                </Link>
+            </li>
+            <li class="flex-1">
+                <button
+                    type="button"
+                    class="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+                    @click="toggleSidebar"
+                >
+                    <Menu class="size-5" aria-hidden="true" />
+                    More
+                </button>
+            </li>
+        </ul>
+    </nav>
+</template>

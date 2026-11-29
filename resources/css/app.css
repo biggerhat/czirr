@@ -220,3 +220,339 @@
         border-radius: 0 !important;
     }
 }
+
+/* ── Accent colour themes ───────────────────────────────────────────────────
+   Picked per device in Settings → Appearance (cookie + localStorage, read by app.blade.php).
+   Light primaries are >= 5.8:1 on white (so `text-primary` on a `bg-primary/10` tint stays >= 4.5:1);
+   dark ones >= 6:1. Neutrals (sidebar frame, muted, secondary, borders) carry a faint tint of the
+   hue. "graphite" = the neutral defaults above. Regenerate rather than hand-editing. */
+html[data-accent='indigo'] {
+    --primary: hsl(243 75% 60%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(243 75% 60%);
+    --accent: hsl(243 60% 95%);
+    --accent-foreground: hsl(243 50% 20%);
+    --secondary: hsl(243 35% 95%);
+    --secondary-foreground: hsl(243 45% 18%);
+    --muted: hsl(243 28% 96%);
+    --border: hsl(243 22% 90%);
+    --input: hsl(243 22% 88%);
+    --sidebar: hsl(243 50% 96%);
+    --sidebar-background: hsl(243 50% 96%);
+    --sidebar-primary: hsl(243 75% 60%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(243 60% 91%);
+    --sidebar-accent-foreground: hsl(243 55% 20%);
+    --sidebar-border: hsl(243 30% 89%);
+    --sidebar-ring: hsl(243 75% 60%);
+}
+html.dark[data-accent='indigo'] {
+    --primary: hsl(243 75% 73%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(243 75% 73%);
+    --accent: hsl(243 30% 18%);
+    --accent-foreground: hsl(243 40% 96%);
+    --secondary: hsl(243 18% 17%);
+    --secondary-foreground: hsl(243 30% 96%);
+    --muted: hsl(243 14% 17%);
+    --border: hsl(243 16% 19%);
+    --input: hsl(243 16% 19%);
+    --sidebar: hsl(243 28% 9%);
+    --sidebar-background: hsl(243 28% 9%);
+    --sidebar-primary: hsl(243 75% 73%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(243 30% 20%);
+    --sidebar-accent-foreground: hsl(243 40% 96%);
+    --sidebar-border: hsl(243 18% 18%);
+    --sidebar-ring: hsl(243 75% 73%);
+}
+html[data-accent='blue'] {
+    --primary: hsl(221 83% 49%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(221 83% 49%);
+    --accent: hsl(221 60% 95%);
+    --accent-foreground: hsl(221 50% 20%);
+    --secondary: hsl(221 35% 95%);
+    --secondary-foreground: hsl(221 45% 18%);
+    --muted: hsl(221 28% 96%);
+    --border: hsl(221 22% 90%);
+    --input: hsl(221 22% 88%);
+    --sidebar: hsl(221 50% 96%);
+    --sidebar-background: hsl(221 50% 96%);
+    --sidebar-primary: hsl(221 83% 49%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(221 60% 91%);
+    --sidebar-accent-foreground: hsl(221 55% 20%);
+    --sidebar-border: hsl(221 30% 89%);
+    --sidebar-ring: hsl(221 83% 49%);
+}
+html.dark[data-accent='blue'] {
+    --primary: hsl(221 83% 67%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(221 83% 67%);
+    --accent: hsl(221 30% 18%);
+    --accent-foreground: hsl(221 40% 96%);
+    --secondary: hsl(221 18% 17%);
+    --secondary-foreground: hsl(221 30% 96%);
+    --muted: hsl(221 14% 17%);
+    --border: hsl(221 16% 19%);
+    --input: hsl(221 16% 19%);
+    --sidebar: hsl(221 28% 9%);
+    --sidebar-background: hsl(221 28% 9%);
+    --sidebar-primary: hsl(221 83% 67%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(221 30% 20%);
+    --sidebar-accent-foreground: hsl(221 40% 96%);
+    --sidebar-border: hsl(221 18% 18%);
+    --sidebar-ring: hsl(221 83% 67%);
+}
+html[data-accent='teal'] {
+    --primary: hsl(173 80% 24%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(173 80% 24%);
+    --accent: hsl(173 60% 95%);
+    --accent-foreground: hsl(173 50% 20%);
+    --secondary: hsl(173 35% 95%);
+    --secondary-foreground: hsl(173 45% 18%);
+    --muted: hsl(173 28% 96%);
+    --border: hsl(173 22% 90%);
+    --input: hsl(173 22% 88%);
+    --sidebar: hsl(173 50% 96%);
+    --sidebar-background: hsl(173 50% 96%);
+    --sidebar-primary: hsl(173 80% 24%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(173 60% 91%);
+    --sidebar-accent-foreground: hsl(173 55% 20%);
+    --sidebar-border: hsl(173 30% 89%);
+    --sidebar-ring: hsl(173 80% 24%);
+}
+html.dark[data-accent='teal'] {
+    --primary: hsl(173 80% 45%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(173 80% 45%);
+    --accent: hsl(173 30% 18%);
+    --accent-foreground: hsl(173 40% 96%);
+    --secondary: hsl(173 18% 17%);
+    --secondary-foreground: hsl(173 30% 96%);
+    --muted: hsl(173 14% 17%);
+    --border: hsl(173 16% 19%);
+    --input: hsl(173 16% 19%);
+    --sidebar: hsl(173 28% 9%);
+    --sidebar-background: hsl(173 28% 9%);
+    --sidebar-primary: hsl(173 80% 45%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(173 30% 20%);
+    --sidebar-accent-foreground: hsl(173 40% 96%);
+    --sidebar-border: hsl(173 18% 18%);
+    --sidebar-ring: hsl(173 80% 45%);
+}
+html[data-accent='green'] {
+    --primary: hsl(142 72% 26%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(142 72% 26%);
+    --accent: hsl(142 60% 95%);
+    --accent-foreground: hsl(142 50% 20%);
+    --secondary: hsl(142 35% 95%);
+    --secondary-foreground: hsl(142 45% 18%);
+    --muted: hsl(142 28% 96%);
+    --border: hsl(142 22% 90%);
+    --input: hsl(142 22% 88%);
+    --sidebar: hsl(142 50% 96%);
+    --sidebar-background: hsl(142 50% 96%);
+    --sidebar-primary: hsl(142 72% 26%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(142 60% 91%);
+    --sidebar-accent-foreground: hsl(142 55% 20%);
+    --sidebar-border: hsl(142 30% 89%);
+    --sidebar-ring: hsl(142 72% 26%);
+}
+html.dark[data-accent='green'] {
+    --primary: hsl(142 72% 45%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(142 72% 45%);
+    --accent: hsl(142 30% 18%);
+    --accent-foreground: hsl(142 40% 96%);
+    --secondary: hsl(142 18% 17%);
+    --secondary-foreground: hsl(142 30% 96%);
+    --muted: hsl(142 14% 17%);
+    --border: hsl(142 16% 19%);
+    --input: hsl(142 16% 19%);
+    --sidebar: hsl(142 28% 9%);
+    --sidebar-background: hsl(142 28% 9%);
+    --sidebar-primary: hsl(142 72% 45%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(142 30% 20%);
+    --sidebar-accent-foreground: hsl(142 40% 96%);
+    --sidebar-border: hsl(142 18% 18%);
+    --sidebar-ring: hsl(142 72% 45%);
+}
+html[data-accent='orange'] {
+    --primary: hsl(21 90% 36%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(21 90% 36%);
+    --accent: hsl(21 60% 95%);
+    --accent-foreground: hsl(21 50% 20%);
+    --secondary: hsl(21 35% 95%);
+    --secondary-foreground: hsl(21 45% 18%);
+    --muted: hsl(21 28% 96%);
+    --border: hsl(21 22% 90%);
+    --input: hsl(21 22% 88%);
+    --sidebar: hsl(21 50% 96%);
+    --sidebar-background: hsl(21 50% 96%);
+    --sidebar-primary: hsl(21 90% 36%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(21 60% 91%);
+    --sidebar-accent-foreground: hsl(21 55% 20%);
+    --sidebar-border: hsl(21 30% 89%);
+    --sidebar-ring: hsl(21 90% 36%);
+}
+html.dark[data-accent='orange'] {
+    --primary: hsl(21 90% 54%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(21 90% 54%);
+    --accent: hsl(21 30% 18%);
+    --accent-foreground: hsl(21 40% 96%);
+    --secondary: hsl(21 18% 17%);
+    --secondary-foreground: hsl(21 30% 96%);
+    --muted: hsl(21 14% 17%);
+    --border: hsl(21 16% 19%);
+    --input: hsl(21 16% 19%);
+    --sidebar: hsl(21 28% 9%);
+    --sidebar-background: hsl(21 28% 9%);
+    --sidebar-primary: hsl(21 90% 54%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(21 30% 20%);
+    --sidebar-accent-foreground: hsl(21 40% 96%);
+    --sidebar-border: hsl(21 18% 18%);
+    --sidebar-ring: hsl(21 90% 54%);
+}
+html[data-accent='rose'] {
+    --primary: hsl(346 77% 43%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(346 77% 43%);
+    --accent: hsl(346 60% 95%);
+    --accent-foreground: hsl(346 50% 20%);
+    --secondary: hsl(346 35% 95%);
+    --secondary-foreground: hsl(346 45% 18%);
+    --muted: hsl(346 28% 96%);
+    --border: hsl(346 22% 90%);
+    --input: hsl(346 22% 88%);
+    --sidebar: hsl(346 50% 96%);
+    --sidebar-background: hsl(346 50% 96%);
+    --sidebar-primary: hsl(346 77% 43%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(346 60% 91%);
+    --sidebar-accent-foreground: hsl(346 55% 20%);
+    --sidebar-border: hsl(346 30% 89%);
+    --sidebar-ring: hsl(346 77% 43%);
+}
+html.dark[data-accent='rose'] {
+    --primary: hsl(346 77% 67%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(346 77% 67%);
+    --accent: hsl(346 30% 18%);
+    --accent-foreground: hsl(346 40% 96%);
+    --secondary: hsl(346 18% 17%);
+    --secondary-foreground: hsl(346 30% 96%);
+    --muted: hsl(346 14% 17%);
+    --border: hsl(346 16% 19%);
+    --input: hsl(346 16% 19%);
+    --sidebar: hsl(346 28% 9%);
+    --sidebar-background: hsl(346 28% 9%);
+    --sidebar-primary: hsl(346 77% 67%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(346 30% 20%);
+    --sidebar-accent-foreground: hsl(346 40% 96%);
+    --sidebar-border: hsl(346 18% 18%);
+    --sidebar-ring: hsl(346 77% 67%);
+}
+html[data-accent='violet'] {
+    --primary: hsl(262 83% 57%);
+    --primary-foreground: hsl(0 0% 100%);
+    --ring: hsl(262 83% 57%);
+    --accent: hsl(262 60% 95%);
+    --accent-foreground: hsl(262 50% 20%);
+    --secondary: hsl(262 35% 95%);
+    --secondary-foreground: hsl(262 45% 18%);
+    --muted: hsl(262 28% 96%);
+    --border: hsl(262 22% 90%);
+    --input: hsl(262 22% 88%);
+    --sidebar: hsl(262 50% 96%);
+    --sidebar-background: hsl(262 50% 96%);
+    --sidebar-primary: hsl(262 83% 57%);
+    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-accent: hsl(262 60% 91%);
+    --sidebar-accent-foreground: hsl(262 55% 20%);
+    --sidebar-border: hsl(262 30% 89%);
+    --sidebar-ring: hsl(262 83% 57%);
+}
+html.dark[data-accent='violet'] {
+    --primary: hsl(262 83% 72%);
+    --primary-foreground: hsl(222 47% 9%);
+    --ring: hsl(262 83% 72%);
+    --accent: hsl(262 30% 18%);
+    --accent-foreground: hsl(262 40% 96%);
+    --secondary: hsl(262 18% 17%);
+    --secondary-foreground: hsl(262 30% 96%);
+    --muted: hsl(262 14% 17%);
+    --border: hsl(262 16% 19%);
+    --input: hsl(262 16% 19%);
+    --sidebar: hsl(262 28% 9%);
+    --sidebar-background: hsl(262 28% 9%);
+    --sidebar-primary: hsl(262 83% 72%);
+    --sidebar-primary-foreground: hsl(222 47% 9%);
+    --sidebar-accent: hsl(262 30% 20%);
+    --sidebar-accent-foreground: hsl(262 40% 96%);
+    --sidebar-border: hsl(262 18% 18%);
+    --sidebar-ring: hsl(262 83% 72%);
+}
+
+/* ── Touch ergonomics ───────────────────────────────────────────────────────
+   Unlayered on purpose: it must beat Tailwind's layered utilities (text-sm, h-8…).
+   • iOS Safari zooms the whole page when a field with a font-size under 16px gets focus.
+   • Dense icon buttons (32px) are too small for thumbs; give them a 40px hit area on touch screens. */
+@media (pointer: coarse) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    button[class*='h-7'],
+    button[class*='h-8'],
+    button[class*='size-7'],
+    button[class*='size-8'],
+    [data-slot='button'][class*='h-8'],
+    [data-sidebar='trigger'] {
+        min-height: 2.5rem;
+    }
+
+    button[class*='w-7'],
+    button[class*='w-8'],
+    button[class*='size-7'],
+    button[class*='size-8'],
+    [data-sidebar='trigger'] {
+        min-width: 2.5rem;
+    }
+
+    /* Checkboxes are 16–20px; widen the tappable area without changing the layout. */
+    [role='checkbox'] {
+        position: relative;
+    }
+    [role='checkbox']::after {
+        content: '';
+        position: absolute;
+        inset: -0.6rem;
+    }
+
+    /* Filter chips (tags, albums) are pill-shaped buttons; keep them thumb-friendly. */
+    [role='button'][class*='rounded-full'] {
+        min-height: 2.25rem;
+    }
+
+    /* Breadcrumb links are text-height; give them a thumb-sized band. */
+    nav[aria-label='breadcrumb'] a {
+        display: inline-block;
+        padding-block: 0.6rem;
+    }
+}

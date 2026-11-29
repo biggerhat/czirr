@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Check, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,9 +16,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Log = {
     id: number;
@@ -209,6 +214,7 @@ async function save() {
         : await api('POST', '/maintenance', body);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         reload();
     } else {
@@ -217,12 +223,12 @@ async function save() {
 }
 
 async function remove(t: Task) {
-    if (!window.confirm(`Delete "${t.name}" and its history?`)) return;
-    if ((await api('DELETE', `/maintenance/${t.id}`)).ok) reload();
+    if (!(await ask(`Delete "${t.name}" and its history?`))) return;
+    if ((await api('DELETE', `/maintenance/${t.id}`, undefined, { toast: 'Deleted' })).ok) reload();
 }
 
 async function done(t: Task) {
-    if ((await api('POST', `/maintenance/${t.id}/done`, {})).ok) reload();
+    if ((await api('POST', `/maintenance/${t.id}/done`, {}, { toast: 'Marked done' })).ok) reload();
 }
 
 const expanded = ref<number | null>(null);
@@ -238,10 +244,10 @@ const starters = computed(() =>
     <Head title="Maintenance" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-5 p-3 sm:p-6">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Maintenance</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Maintenance</h1>
                     <p class="text-sm text-muted-foreground">
                         Furnace filters, oil changes, vet visits — we'll remind
                         you when they're due.
@@ -387,7 +393,7 @@ const starters = computed(() =>
                     </ul>
                 </section>
             </template>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

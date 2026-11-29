@@ -9,7 +9,8 @@ import {
     Printer,
     Trash2,
 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -23,9 +24,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
+
+const { confirm: ask } = useConfirm();
 
 type Entry = {
     id: number;
@@ -41,7 +46,10 @@ const props = defineProps<{
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Family info' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Family', href: '/family' },
+    { title: 'Info' },
+];
 
 const SUGGESTIONS: Record<string, { label: string; secret?: boolean }[]> = {
     emergency: [
@@ -99,7 +107,18 @@ async function copy(e: Entry) {
     }
 }
 
-const print = () => window.print();
+// Passwords and codes print as dots unless you say otherwise — paper is easy to leave lying around.
+async function print() {
+    const secrets = props.entries.filter((e) => e.is_secret);
+    const before = new Set(revealed.value);
+    if (secrets.length && (await ask('Include the hidden passwords and codes on the printout?', { title: 'Print', confirmText: 'Include them', destructive: false }))) {
+        revealed.value = new Set(secrets.map((e) => e.id));
+    }
+    await nextTick();
+    window.print();
+    revealed.value = before;
+}
+const printedOn = new Date().toLocaleDateString(undefined, { dateStyle: 'long' });
 
 const open = ref(false);
 const editingId = ref<number | null>(null);
@@ -133,6 +152,7 @@ async function save() {
         : await api('POST', '/info', form.value);
     saving.value = false;
     if (res.ok) {
+        toast.success('Saved');
         open.value = false;
         router.reload({ only: ['entries'] });
     } else {
@@ -141,8 +161,8 @@ async function save() {
 }
 
 async function remove(e: Entry) {
-    if (!window.confirm(`Delete "${e.label}"?`)) return;
-    if ((await api('DELETE', `/info/${e.id}`)).ok)
+    if (!(await ask(`Delete "${e.label}"?`))) return;
+    if ((await api('DELETE', `/info/${e.id}`, undefined, { toast: 'Deleted' })).ok)
         router.reload({ only: ['entries'] });
 }
 
@@ -161,10 +181,11 @@ const missing = (section: string) =>
     <Head title="Family info" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold">Family info</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">Family info</h1>
+                    <p class="hidden text-xs text-muted-foreground print:block">Printed {{ printedOn }}</p>
                     <p class="text-sm text-muted-foreground">
                         The cheat sheet for babysitters and grandparents —
                         Wi-Fi, doctors, allergies, codes.
@@ -284,7 +305,7 @@ const missing = (section: string) =>
                     </button>
                 </div>
             </section>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

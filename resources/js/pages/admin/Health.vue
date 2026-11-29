@@ -7,6 +7,7 @@ import {
     XCircle,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
@@ -61,9 +62,9 @@ const when = (iso: string) =>
     <Head title="System health" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg">
             <div>
-                <h1 class="text-2xl font-semibold">System health</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">System health</h1>
                 <p class="text-sm text-muted-foreground">
                     A quick check that the things running quietly in the
                     background still are.
@@ -157,6 +158,6 @@ const when = (iso: string) =>
                     </p>
                 </details>
             </section>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

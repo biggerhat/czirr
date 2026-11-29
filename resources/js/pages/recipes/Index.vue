@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { BookOpen, CookingPot, Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import RecipeCard from '@/components/recipes/RecipeCard.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -202,11 +203,13 @@ async function confirmDelete() {
 </script>
 
 <template>
+    <Head title="Recipes" />
+
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header -->
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-semibold tracking-tight">Recipes</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Recipes</h1>
                 <div class="flex items-center gap-2">
                     <Link href="/cookbooks">
                         <Button variant="outline" size="sm">
@@ -339,7 +342,7 @@ async function confirmDelete() {
                             v-for="recipe in group.recipes"
                             :key="recipe.id"
                             :href="`/recipes/${recipe.id}`"
-                            class="overflow-hidden rounded-lg border hover:border-primary/50 transition-colors"
+                            class="group relative overflow-hidden rounded-lg border hover:border-primary/50 transition-colors"
                         >
                             <img
                                 v-if="recipe.image_url && /^https?:\/\//i.test(recipe.image_url)"
@@ -350,11 +353,14 @@ async function confirmDelete() {
                                 class="h-36 w-full object-cover"
                                 @error="($event.target as HTMLImageElement).style.display = 'none'"
                             />
-                            <div class="flex items-start p-4 justify-between gap-2">
-                                <div class="flex-1 min-w-0">
-                                    <RecipeCard :recipe="recipe" />
-                                </div>
-                                <div v-if="can.edit || can.delete" class="flex items-center gap-1 shrink-0">
+                            <div class="p-4">
+                                <RecipeCard :recipe="recipe" />
+                            </div>
+                            <!-- Actions float over the corner: hover/focus on desktop, always shown on touch -->
+                            <div
+                                v-if="can.edit || can.delete"
+                                class="absolute top-2 right-2 flex items-center gap-0.5 rounded-md border bg-background/95 p-0.5 opacity-0 shadow-sm transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+                            >
                                     <Link v-if="can.edit" :href="`/recipes/${recipe.id}/edit`" :aria-label="`Edit ${recipe.name}`" @click.stop>
                                         <Button aria-label="Edit" variant="ghost" size="icon" class="h-8 w-8">
                                             <Pencil class="h-3.5 w-3.5" />
@@ -363,7 +369,6 @@ async function confirmDelete() {
                                     <Button aria-label="Delete" v-if="can.delete" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-muted-foreground hover:text-destructive" @click.prevent="openDelete(recipe)">
                                         <Trash2 class="h-3.5 w-3.5" />
                                     </Button>
-                                </div>
                             </div>
                         </Link>
                     </div>
@@ -387,6 +392,6 @@ async function confirmDelete() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

@@ -6,6 +6,7 @@ import {
     ListChecks,
     UtensilsCrossed,
 } from 'lucide-vue-next';
+import PageShell from '@/components/PageShell.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -45,7 +46,7 @@ const n = (v: number) => v.toLocaleString();
 <template>
     <Head title="Year in review" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">
+        <PageShell width="xl">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h1 class="text-2xl font-semibold tracking-tight">
                     {{ year }} in review
@@ -206,6 +207,6 @@ const n = (v: number) => v.toLocaleString();
                     </CardContent>
                 </Card>
             </div>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>
