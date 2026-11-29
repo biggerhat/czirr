@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\FamilyMember;
 use App\Models\User;
@@ -28,10 +29,12 @@ class SendListReminders extends Command
                 return;
             }
 
+            $visibleListIds = FamilyList::visibleTo($user)->pluck('id');
+
             $items = FamilyListItem::where('assigned_member_id', $member->id)
+                ->whereIn('family_list_id', $visibleListIds)
                 ->where('is_completed', false)
                 ->whereDate('due_on', '<=', $now->toDateString())
-                ->whereHas('familyList', fn ($q) => $q->visibleTo($user))
                 ->orderBy('due_on')->get();
 
             if ($items->isEmpty() || ! Cache::add("list-reminder:{$user->id}:{$now->toDateString()}", 1, now()->addDay())) {

@@ -44,6 +44,7 @@ class FamilyListItem extends Model
         return $this->belongsTo(FamilyMember::class, 'assigned_member_id');
     }
 
+    /** @return BelongsTo<FamilyList, $this> */
     public function familyList(): BelongsTo
     {
         return $this->belongsTo(FamilyList::class);
