@@ -240,6 +240,12 @@ class User extends Authenticatable
         return $this->hasMany(ScoreGame::class);
     }
 
+    /** @return HasMany<FamilyInfoEntry, $this> */
+    public function familyInfoEntries(): HasMany
+    {
+        return $this->hasMany(FamilyInfoEntry::class);
+    }
+
     /** @return HasMany<MaintenanceTask, $this> */
     public function maintenanceTasks(): HasMany
     {

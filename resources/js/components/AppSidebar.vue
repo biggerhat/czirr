@@ -17,6 +17,7 @@ import {
     Sun,
     ListChecks,
     Refrigerator,
+    NotebookText,
     Wrench,
     Tv,
     Trophy,
@@ -184,6 +185,13 @@ const allNavItems: NavItemWithPermission[] = [
         href: '/budgeting',
         icon: Wallet,
         permission: 'budgeting.view',
+        group: 'Family',
+    },
+    {
+        title: 'Family info',
+        href: '/info',
+        icon: NotebookText,
+        permission: 'family.view',
         group: 'Family',
     },
     {

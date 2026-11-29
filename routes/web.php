@@ -19,6 +19,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventTypeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseImportController;
+use App\Http\Controllers\FamilyInfoController;
 use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
 use App\Http\Controllers\FamilyListItemController;
@@ -159,6 +160,12 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
+
+    // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
+    Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');
+    Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
+    Route::put('info/{entry}', [FamilyInfoController::class, 'update'])->middleware('permission:family.edit')->name('info.update');
+    Route::delete('info/{entry}', [FamilyInfoController::class, 'destroy'])->middleware('permission:family.delete')->name('info.destroy');
 
     // Home / car / pet maintenance (reads: chores.view, writes: chores.edit)
     Route::get('maintenance', [MaintenanceController::class, 'index'])->middleware('permission:chores.view')->name('maintenance.index');

@@ -12,6 +12,7 @@ use App\Models\Contact;
 use App\Models\Cookbook;
 use App\Models\Event;
 use App\Models\Expense;
+use App\Models\FamilyInfoEntry;
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\FamilyMember;
@@ -46,7 +47,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',
