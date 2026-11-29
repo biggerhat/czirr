@@ -1,0 +1,300 @@
+<script setup lang="ts">
+import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
+import { Check, Cake, Maximize2, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+
+type Chore = { name: string; done: boolean };
+type Person = { id: number; name: string; color: string; items: Chore[] };
+type Photo = {
+    id: number;
+    url: string;
+    caption: string | null;
+    years_ago: number | null;
+};
+
+const props = defineProps<{
+    date: string;
+    events: { title: string; time: string }[];
+    tomorrowEvents: { title: string; time: string }[];
+    meals: { type: string; name: string }[];
+    tomorrowMeals: { type: string; name: string }[];
+    birthdays: { name: string; when: string; age: number | null }[];
+    chores: Person[];
+    post: { body: string; author: string | null } | null;
+    photos: Photo[];
+}>();
+
+// Refresh the data every minute (the realtime ping handles instant updates when enabled).
+usePoll(60_000, {}, { autoStart: !usePage().props.realtime });
+
+// --- clock -----------------------------------------------------------------
+const now = ref(new Date());
+let clock: ReturnType<typeof setInterval>;
+let slides: ReturnType<typeof setInterval>;
+const photoIndex = ref(0);
+
+onMounted(() => {
+    clock = setInterval(() => (now.value = new Date()), 15_000);
+    slides = setInterval(() => {
+        if (props.photos.length > 1) {
+            photoIndex.value = (photoIndex.value + 1) % props.photos.length;
+        }
+    }, 20_000);
+});
+onBeforeUnmount(() => {
+    clearInterval(clock);
+    clearInterval(slides);
+});
+
+const time = computed(() =>
+    now.value.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+);
+const dateLabel = computed(() =>
+    now.value.toLocaleDateString([], {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+    }),
+);
+const photo = computed(
+    () => props.photos[photoIndex.value % (props.photos.length || 1)] ?? null,
+);
+
+const dots: Record<string, string> = {
+    rose: 'bg-rose-500',
+    orange: 'bg-orange-500',
+    amber: 'bg-amber-500',
+    emerald: 'bg-emerald-500',
+    cyan: 'bg-cyan-500',
+    blue: 'bg-blue-500',
+    violet: 'bg-violet-500',
+    pink: 'bg-pink-500',
+};
+
+async function fullscreen() {
+    try {
+        await document.documentElement.requestFullscreen();
+    } catch {
+        /* not allowed / unsupported */
+    }
+}
+</script>
+
+<template>
+    <Head title="Today" />
+
+    <div
+        class="relative min-h-screen overflow-hidden bg-neutral-950 text-white"
+    >
+        <!-- Slideshow behind everything, dimmed so text stays readable -->
+        <transition-group name="fade">
+            <img
+                v-if="photo"
+                :key="photo.id"
+                :src="photo.url"
+                alt=""
+                class="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+        </transition-group>
+        <div
+            class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"
+        />
+
+        <div class="relative z-10 flex min-h-screen flex-col gap-6 p-6 lg:p-10">
+            <header class="flex items-start justify-between gap-4">
+                <div>
+                    <div
+                        class="text-6xl font-semibold tabular-nums lg:text-8xl"
+                    >
+                        {{ time }}
+                    </div>
+                    <div class="text-2xl text-white/80 lg:text-3xl">
+                        {{ dateLabel }}
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button
+                        type="button"
+                        class="rounded-full bg-white/10 p-3 hover:bg-white/20"
+                        aria-label="Full screen"
+                        @click="fullscreen"
+                    >
+                        <Maximize2 class="size-5" />
+                    </button>
+                    <Link
+                        href="/dashboard"
+                        class="rounded-full bg-white/10 p-3 hover:bg-white/20"
+                        aria-label="Leave display"
+                    >
+                        <X class="size-5" />
+                    </Link>
+                </div>
+            </header>
+
+            <p
+                v-if="post"
+                class="max-w-3xl rounded-2xl bg-white/10 px-5 py-3 text-xl lg:text-2xl"
+            >
+                {{ post.body }}
+                <span v-if="post.author" class="text-base text-white/60">
+                    — {{ post.author }}
+                </span>
+            </p>
+
+            <main
+                class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3"
+                aria-label="Today"
+            >
+                <section class="space-y-3">
+                    <h2
+                        class="text-sm font-semibold tracking-widest text-white/60 uppercase"
+                    >
+                        Today
+                    </h2>
+                    <p v-if="events.length === 0" class="text-xl text-white/60">
+                        Nothing on the calendar.
+                    </p>
+                    <ul class="space-y-2">
+                        <li
+                            v-for="(e, i) in events"
+                            :key="i"
+                            class="flex gap-3 text-2xl"
+                        >
+                            <span
+                                class="w-24 shrink-0 text-white/60 tabular-nums"
+                                >{{ e.time }}</span
+                            >
+                            <span>{{ e.title }}</span>
+                        </li>
+                    </ul>
+                    <div v-if="tomorrowEvents.length" class="pt-4">
+                        <h3
+                            class="mb-1 text-sm font-semibold tracking-widest text-white/60 uppercase"
+                        >
+                            Tomorrow
+                        </h3>
+                        <ul class="space-y-1 text-lg text-white/80">
+                            <li
+                                v-for="(e, i) in tomorrowEvents.slice(0, 4)"
+                                :key="i"
+                            >
+                                <span class="text-white/50">{{ e.time }}</span>
+                                {{ e.title }}
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="space-y-3">
+                    <h2
+                        class="text-sm font-semibold tracking-widest text-white/60 uppercase"
+                    >
+                        Chores
+                    </h2>
+                    <p v-if="chores.length === 0" class="text-xl text-white/60">
+                        No chores today.
+                    </p>
+                    <div
+                        v-for="p in chores"
+                        :key="p.id"
+                        class="rounded-2xl bg-white/10 p-4"
+                    >
+                        <div
+                            class="mb-1 flex items-center gap-2 text-xl font-medium"
+                        >
+                            <span
+                                class="size-3 rounded-full"
+                                :class="dots[p.color] ?? 'bg-white'"
+                            />
+                            {{ p.name }}
+                        </div>
+                        <ul class="space-y-1 text-lg">
+                            <li
+                                v-for="(c, i) in p.items"
+                                :key="i"
+                                class="flex items-center gap-2"
+                                :class="
+                                    c.done ? 'text-white/40 line-through' : ''
+                                "
+                            >
+                                <Check
+                                    v-if="c.done"
+                                    class="size-4 text-emerald-400"
+                                />
+                                <span
+                                    v-else
+                                    class="size-4 rounded-full border border-white/40"
+                                />
+                                {{ c.name }}
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="space-y-3">
+                    <h2
+                        class="text-sm font-semibold tracking-widest text-white/60 uppercase"
+                    >
+                        Meals
+                    </h2>
+                    <p v-if="meals.length === 0" class="text-xl text-white/60">
+                        Nothing planned.
+                    </p>
+                    <ul class="space-y-1 text-2xl">
+                        <li v-for="(m, i) in meals" :key="i">
+                            <span class="text-white/60">{{ m.type }}:</span>
+                            {{ m.name }}
+                        </li>
+                    </ul>
+                    <div
+                        v-if="tomorrowMeals.length"
+                        class="pt-2 text-lg text-white/70"
+                    >
+                        Tomorrow:
+                        {{ tomorrowMeals.map((m) => m.name).join(' · ') }}
+                    </div>
+
+                    <div v-if="birthdays.length" class="pt-4">
+                        <h3
+                            class="mb-1 text-sm font-semibold tracking-widest text-white/60 uppercase"
+                        >
+                            Coming up
+                        </h3>
+                        <ul class="space-y-1 text-xl">
+                            <li
+                                v-for="(b, i) in birthdays"
+                                :key="i"
+                                class="flex items-center gap-2"
+                            >
+                                <Cake class="size-5 text-pink-300" />
+                                {{ b.name }}
+                                <span class="text-white/60">
+                                    {{ b.when
+                                    }}<template v-if="b.age">
+                                        · turns {{ b.age }}</template
+                                    >
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </main>
+
+            <p v-if="photo?.years_ago" class="text-right text-sm text-white/60">
+                {{ photo.years_ago }}
+                {{ photo.years_ago === 1 ? 'year' : 'years' }} ago today
+            </p>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 1.5s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+</style>

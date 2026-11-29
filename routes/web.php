@@ -14,6 +14,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CookbookController;
 use App\Http\Controllers\CuisineController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisplayController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventTypeController;
 use App\Http\Controllers\ExpenseController;
@@ -79,6 +80,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'family'])->name('dashboard');
 
 Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(function () {
+    // Wall-tablet display (read-only; sections shown depend on the viewer's permissions)
+    Route::get('display', [DisplayController::class, 'index'])->name('display');
+
     // Calendar (no specific permission — all authenticated family members can view)
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
 

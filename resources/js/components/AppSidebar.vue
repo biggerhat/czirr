@@ -17,6 +17,7 @@ import {
     Sun,
     ListChecks,
     Refrigerator,
+    Tv,
     Trophy,
     UtensilsCrossed,
     Users,
@@ -51,6 +52,12 @@ const allNavItems: NavItemWithPermission[] = [
         title: 'Dashboard',
         href: '/',
         icon: LayoutGrid,
+        group: 'Home',
+    },
+    {
+        title: 'Wall display',
+        href: '/display',
+        icon: Tv,
         group: 'Home',
     },
     {
