@@ -81,7 +81,7 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 ### PWA / service worker
 
-`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
+`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). Only the shell (`app-*.js`, CSS, fonts, `/offline`) is precached; hashed page chunks are cached on first use (`build-assets` CacheFirst), so don't add broad `globPatterns`. `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
 
 ### Event reminders & birthdays
 
