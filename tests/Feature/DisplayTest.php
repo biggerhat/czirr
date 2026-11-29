@@ -39,3 +39,15 @@ test('sections the viewer may not see stay empty', function () {
 test('guests are sent to log in', function () {
     $this->get('/display')->assertRedirect('/login');
 });
+
+test('the wall display shows the latest poll with its tallies, and polls are not used as the board note', function () {
+    $owner = createAdminUser();
+    $this->actingAs($owner)->postJson('/board', ['body' => 'Remember the dentist', 'is_pinned' => false]);
+    $this->actingAs($owner)->postJson('/board', ['body' => 'Dinner?', 'poll_options' => ['Pizza', 'Tacos']]);
+    $poll = \App\Models\BoardPost::whereNotNull('poll_options')->first();
+    $this->actingAs($owner)->postJson("/board/{$poll->id}/vote", ['option' => 1]);
+
+    $this->actingAs($owner)->get('/display')->assertInertia(fn ($p) => $p
+        ->where('post.body', 'Remember the dentist')
+        ->where('poll.question', 'Dinner?')->where('poll.total', 1)->where('poll.options.1.votes', 1));
+});

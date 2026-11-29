@@ -21,6 +21,11 @@ const props = defineProps<{
     birthdays: { name: string; when: string; age: number | null }[];
     chores: Person[];
     post: { body: string; author: string | null } | null;
+    poll: {
+        question: string;
+        options: { label: string; votes: number }[];
+        total: number;
+    } | null;
     photos: Photo[];
 }>();
 
@@ -252,6 +257,27 @@ async function fullscreen() {
                     >
                         Tomorrow:
                         {{ tomorrowMeals.map((m) => m.name).join(' · ') }}
+                    </div>
+
+                    <div v-if="poll" class="pt-4">
+                        <h3
+                            class="mb-1 text-sm font-semibold tracking-widest text-white/60 uppercase"
+                        >
+                            Family poll
+                        </h3>
+                        <p class="mb-1 text-xl">{{ poll.question }}</p>
+                        <ul class="space-y-1 text-lg">
+                            <li
+                                v-for="(o, i) in poll.options"
+                                :key="i"
+                                class="flex justify-between gap-4"
+                            >
+                                <span>{{ o.label }}</span>
+                                <span class="text-white/70 tabular-nums">{{
+                                    o.votes
+                                }}</span>
+                            </li>
+                        </ul>
                     </div>
 
                     <div v-if="birthdays.length" class="pt-4">

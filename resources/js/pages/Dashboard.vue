@@ -12,6 +12,7 @@ import {
     UtensilsCrossed,
 } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
+import InstallPrompt from '@/components/InstallPrompt.vue';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
@@ -163,6 +164,8 @@ function pinnedListProgress(list: FamilyList): string {
                 <h2 class="text-xl font-semibold tracking-tight">{{ greeting }}</h2>
                 <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
             </div>
+
+            <InstallPrompt />
 
             <div v-if="pendingApprovals > 0 || latestPost || mySavings !== null" class="grid gap-2 sm:grid-cols-2">
                 <Link v-if="mySavings !== null" href="/savings" class="rounded-lg border p-3 text-sm hover:bg-accent">

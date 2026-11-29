@@ -35,6 +35,7 @@ class DisplayController extends Controller
             'birthdays' => $now['birthdays'],
             'chores' => $user->can('chores.view') ? $this->chores($ownerId, $today) : [],
             'post' => $user->can('lists.view') ? $this->pinnedPost($ownerId) : null,
+            'poll' => $user->can('lists.view') ? $this->latestPoll($ownerId) : null,
             'photos' => $user->can('gallery.view') ? $this->photos($ownerId, $today) : [],
         ]);
     }
@@ -62,11 +63,33 @@ class DisplayController extends Controller
             ->sortBy('name')->values()->all();
     }
 
+    /**
+     * The newest poll from the last two weeks, so the family can see (and answer, on the board) what's being decided.
+     *
+     * @return array{question: string, options: list<array{label: string, votes: int}>, total: int}|null
+     */
+    private function latestPoll(int $ownerId): ?array
+    {
+        $post = BoardPost::where('user_id', $ownerId)->whereNotNull('poll_options')
+            ->where('created_at', '>=', now()->subDays(14))->with('votes')->latest()->first();
+        if (! $post || ! $post->poll_options) {
+            return null;
+        }
+
+        return [
+            'question' => \Illuminate\Support\Str::limit($post->body, 120),
+            'options' => collect($post->poll_options)->map(fn (string $label, int $i) => [
+                'label' => $label, 'votes' => $post->votes->where('option_index', $i)->count(),
+            ])->values()->all(),
+            'total' => $post->votes->count(),
+        ];
+    }
+
     /** @return array{body: string, author: string|null}|null */
     private function pinnedPost(int $ownerId): ?array
     {
         $post = BoardPost::where('user_id', $ownerId)->with('author:id,name')
-            ->orderByDesc('is_pinned')->latest()->first();
+            ->whereNull('poll_options')->orderByDesc('is_pinned')->latest()->first();
 
         return $post ? ['body' => \Illuminate\Support\Str::limit($post->body, 220), 'author' => $post->author?->name] : null;
     }
