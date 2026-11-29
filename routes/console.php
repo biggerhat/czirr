@@ -12,6 +12,7 @@ Schedule::command('digest:send')->hourly()->withoutOverlapping();
 Schedule::command('recap:send')->hourly()->withoutOverlapping();
 Schedule::command('events:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('maintenance:remind')->hourly()->withoutOverlapping();
+Schedule::command('lists:remind')->hourly()->withoutOverlapping();
 Schedule::command('chores:rotate')->hourly()->withoutOverlapping();
 Schedule::command('gallery:prune-pending')->daily();
 

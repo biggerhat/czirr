@@ -12,6 +12,8 @@ export type FamilyListItem = {
     notes: string | null;
     category: string | null;
     position: number;
+    assigned_member_id: number | null;
+    due_on: string | null;
     created_at: string;
     updated_at: string;
 };
