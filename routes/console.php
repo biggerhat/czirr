@@ -8,6 +8,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Heartbeat so the admin health page can tell whether cron is actually running.
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put('scheduler:heartbeat', now()->timestamp, 3600))->everyMinute()->name('scheduler-heartbeat');
+Schedule::command('db:backup')->dailyAt('03:15')->withoutOverlapping();
 Schedule::command('digest:send')->hourly()->withoutOverlapping();
 Schedule::command('recap:send')->hourly()->withoutOverlapping();
 Schedule::command('events:remind')->everyFiveMinutes()->withoutOverlapping();

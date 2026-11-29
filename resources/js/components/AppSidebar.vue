@@ -11,6 +11,7 @@ import {
     Ruler,
     Sparkles,
     Gift,
+    HeartPulse,
     LayoutGrid,
     MessagesSquare,
     PiggyBank,
@@ -192,6 +193,13 @@ const allNavItems: NavItemWithPermission[] = [
         href: '/info',
         icon: NotebookText,
         permission: 'family.view',
+        group: 'Family',
+    },
+    {
+        title: 'System health',
+        href: '/admin/health',
+        icon: HeartPulse,
+        permission: 'roles.manage',
         group: 'Family',
     },
     {

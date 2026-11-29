@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminHealthController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BonusObjectiveController;
@@ -322,6 +323,9 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::delete('family/{familyMember}', [FamilyMemberController::class, 'destroy'])->middleware('permission:family.delete');
 
     // Role management
+    Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
+
     Route::middleware('permission:roles.manage')->group(function () {
         Route::get('family/roles', [RoleController::class, 'index'])->name('roles.index');
         Route::post('family/roles', [RoleController::class, 'store'])->name('roles.store');
