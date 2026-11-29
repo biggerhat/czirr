@@ -79,6 +79,14 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `chores.rotates_weekly` + an ordered pool (`chore_rotation_members`). `chores:rotate` (hourly, `ChoreRotationService`) moves every assignment held by a pool member to the **next pool member**, once per local week (`last_rotated_on`; a missed Monday is caught up). Rows are updated **in place** (completions hang off them) and the previous holder is written to `chore_assignment_holders` (`held_until`) — `ChoreScoreService` streaks read that history, so **anything judging a past day must go through it, never today's assignments alone**. Completions dated before `last_rotated_on` are refused on rotating chores (they'd be credited to the new holder). Turning rotation on/resuming sets `last_rotated_on` to today so it never rotates immediately.
 
+### PWA / service worker
+
+`public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
+
+### Event reminders & birthdays
+
+`events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.
+
 ### Growth tracking
 
 `growth_measurements` (owner `user_id`, `family_member_id`, always **metric**: cm/kg) + `family_members.birthdate/sex`. `GrowthReference` reads the public-domain CDC 2000 LMS tables in `resources/growth-data/` (infant tables <24 mo, 2–20 y tables after; head circumference to 36 mo; BMI from age 2) and returns percentile + median per measurement and monthly curves for the chart; nothing exists past age 20 (adults get a trend line). Percentiles are computed server-side in `GrowthController::present`; units (ft/lb vs cm/kg) are converted in the browser (`lib/growth.ts`). Permissions `growth.*` (kids: view only). Birth date/sex are edited from the Growth page (`growth/members/{member}`).

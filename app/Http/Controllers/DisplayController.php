@@ -91,6 +91,6 @@ class DisplayController extends Controller
             'caption' => $m->caption,
             'years_ago' => $m->taken_at && $m->taken_at->month === $today->month && $m->taken_at->day === $today->day && $m->taken_at->year < $today->year
                 ? $today->year - $m->taken_at->year : null,
-        ])->filter(fn ($p) => $p['url'])->values()->all();
+        ])->filter(fn ($p) => (bool) $p['url'])->values()->all();
     }
 }

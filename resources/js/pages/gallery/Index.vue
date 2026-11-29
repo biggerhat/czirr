@@ -590,6 +590,36 @@ function picked(e: Event) {
     if (el.files?.length) upload.add(el.files);
     el.value = '';
 }
+// Photos shared from the phone's Share sheet arrive via the service worker
+// (public/push-sw.js), which parks them in a cache and sends us here with ?shared=N.
+onMounted(async () => {
+    if (!new URLSearchParams(window.location.search).has('shared')) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (!props.can.upload || !('caches' in window)) return;
+    try {
+        const cache = await caches.open('share-target');
+        const files: File[] = [];
+        for (const req of await cache.keys()) {
+            const res = await cache.match(req);
+            if (!res) continue;
+            const blob = await res.blob();
+            files.push(
+                new File(
+                    [blob],
+                    decodeURIComponent(
+                        res.headers.get('X-Filename') ?? 'shared',
+                    ),
+                    { type: blob.type, lastModified: Date.now() },
+                ),
+            );
+            await cache.delete(req);
+        }
+        if (files.length) upload.add(files);
+    } catch {
+        /* nothing to import */
+    }
+});
+
 const activeUploads = computed(
     () =>
         upload.jobs.filter((j) =>

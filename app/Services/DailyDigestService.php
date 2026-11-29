@@ -20,7 +20,7 @@ class DailyDigestService
     /**
      * Build the digest sections for a user's "today" (in their own timezone).
      *
-     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>}
+     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays: list<array>}
      */
     public function build(User $user, ?Carbon $now = null): array
     {
