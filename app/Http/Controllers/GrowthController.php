@@ -112,6 +112,7 @@ class GrowthController extends Controller
             'sex' => ['nullable', Rule::in(['male', 'female'])],
         ]);
         $familyMember->update($data);
+        $familyMember->syncBirthdayEvent();
 
         return response()->json(['birthdate' => $familyMember->birthdate?->toDateString(), 'sex' => $familyMember->sex]);
     }

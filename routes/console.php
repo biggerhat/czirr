@@ -10,6 +10,7 @@ Artisan::command('inspire', function () {
 
 Schedule::command('digest:send')->hourly()->withoutOverlapping();
 Schedule::command('recap:send')->hourly()->withoutOverlapping();
+Schedule::command('events:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('chores:rotate')->hourly()->withoutOverlapping();
 Schedule::command('gallery:prune-pending')->daily();
 

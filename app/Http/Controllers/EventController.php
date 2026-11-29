@@ -105,7 +105,7 @@ class EventController extends Controller
 
         /** @var Event $event */
         $event = $owner->events()->create($request->safe()->only([
-            'title', 'description', 'starts_at', 'ends_at', 'is_all_day', 'rrule', 'event_type_id',
+            'title', 'description', 'starts_at', 'ends_at', 'is_all_day', 'rrule', 'event_type_id', 'reminder_minutes',
         ]));
 
         $event->attendees()->sync($validated['attendee_ids'] ?? []);
@@ -153,7 +153,7 @@ class EventController extends Controller
         $occurrenceStart = $validated['occurrence_start'] ?? null;
 
         $data = $request->safe()->only([
-            'title', 'description', 'starts_at', 'ends_at', 'is_all_day', 'rrule', 'event_type_id',
+            'title', 'description', 'starts_at', 'ends_at', 'is_all_day', 'rrule', 'event_type_id', 'reminder_minutes',
         ]);
 
         $familyMemberIds = $validated['family_member_ids'] ?? [];

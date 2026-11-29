@@ -65,6 +65,28 @@ const isAllDay = ref(false);
 const familyMemberIds = ref<number[]>([]);
 const recurrenceConfig = ref<RecurrenceConfig>(defaultRecurrenceConfig());
 const eventTypeId = ref('none');
+const reminder = ref('none');
+const reminderOptions = computed(() =>
+    isAllDay.value
+        ? [
+              ['0', 'On the day (9 am)'],
+              ['1440', '1 day before'],
+              ['2880', '2 days before'],
+              ['10080', '1 week before'],
+          ]
+        : [
+              ['0', 'At start time'],
+              ['5', '5 minutes before'],
+              ['15', '15 minutes before'],
+              ['30', '30 minutes before'],
+              ['60', '1 hour before'],
+              ['120', '2 hours before'],
+              ['1440', '1 day before'],
+          ],
+);
+watch(isAllDay, () => {
+    if (!reminderOptions.value.some(([v]) => v === reminder.value)) reminder.value = 'none';
+});
 const allEventTypes = ref<EventType[]>([]);
 const newTypeName = ref('');
 const isCreatingType = ref(false);
@@ -176,6 +198,7 @@ watch(() => props.open, (open) => {
         familyMemberIds.value = (props.event.family_members ?? []).map(fm => fm.id);
         recurrenceConfig.value = parseRRuleString(props.event.rrule);
         eventTypeId.value = props.event.event_type_id ? String(props.event.event_type_id) : 'none';
+        reminder.value = props.event.reminder_minutes != null ? String(props.event.reminder_minutes) : 'none';
 
         const start = new Date(props.event.starts_at);
         const end = new Date(props.event.ends_at);
@@ -200,6 +223,7 @@ watch(() => props.open, (open) => {
         familyMemberIds.value = [];
         recurrenceConfig.value = defaultRecurrenceConfig();
         eventTypeId.value = 'none';
+        reminder.value = 'none';
 
         // Budget defaults
         budgetName.value = '';
@@ -286,6 +310,7 @@ async function saveEvent() {
         timezone: props.timezone,
         rrule,
         event_type_id: eventTypeId.value !== 'none' ? parseInt(eventTypeId.value) : null,
+        reminder_minutes: reminder.value !== 'none' ? parseInt(reminder.value) : null,
     };
 
     if (props.editMode) {
@@ -493,6 +518,21 @@ async function save() {
                                     {{ isCreatingType ? 'Adding...' : 'Add' }}
                                 </Button>
                             </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="event-reminder">Remind me</Label>
+                            <Select v-model="reminder">
+                                <SelectTrigger id="event-reminder" class="w-full">
+                                    <SelectValue placeholder="No reminder" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="none">No reminder</SelectItem>
+                                    <SelectItem v-for="[v, label] in reminderOptions" :key="v" :value="v">
+                                        {{ label }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div class="flex items-center gap-2">
