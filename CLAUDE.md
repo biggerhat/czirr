@@ -149,6 +149,12 @@ Gallery extras: multi-tag filters (`tags=1,2&tag_mode=any|all`), tag rename/merg
 
 Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, `App\Support\FamilyRealtime` pings `FamilyDataChanged` on the private `family.{ownerId}` channel whenever a family model in `FamilyRealtime::MODELS` is saved/deleted (add new models there). The ping carries **no data**: `useRealtime()` (mounted in `AppSidebarLayout`) answers it with an Inertia `router.reload()` of the current page, mapping resource → page prefixes in `useRealtime.ts`, so permissions/visibility are still enforced by the controllers. Pages that used polling (`lists/Show`, Yahtzee, duels) only poll when `page.props.realtime` is null. Needs `reverb:start`, a queue worker (events are queued) and the `REVERB_*`/`VITE_REVERB_*` env vars (see `.env.example`). Lazy loading is prevented outside production, so use eager loads / direct queries in observers.
 
+### Navigation & page layout
+
+- **Hub sections** (`resources/js/lib/sections.ts`): Chores (Chores/Scoreboard/Rewards/Savings), Game night (Scorekeeper/Yahtzee/Duels/Memory) and Family (Members/Info/Growth/Medications) each have ONE sidebar entry and a shared tab bar (`SectionTabs`). To add a page to a hub, add a tab there (regex `match` + optional `permission`) and render the page inside `<PageShell section="…">`; the sidebar entry's active state comes from the same regexes. Breadcrumbs for hub pages are `Hub › Page`.
+- **`PageShell`** is the one page container (`p-4 sm:p-6`, width presets `sm|md|lg|xl|2xl|full`); page titles are `text-2xl font-semibold tracking-tight`. Don't hand-roll container classes on new pages.
+- Sidebar items are active on their own path and anything beneath it (`/recipes/12` keeps Recipes lit). On phones `MobileTabBar` gives Home / Calendar / My Day / Lists / More (opens the sidebar drawer); the dashboard's **Heads up** card (`App\Services\HeadsUp`) surfaces overdue maintenance, waiting doses, driverless rides, your due tasks and birthdays — add new "needs a person" signals there.
+
 ### Frontend Structure
 
 - Pages: `resources/js/pages/{Feature}/` — Inertia page components

@@ -2,6 +2,7 @@
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { Trash2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
@@ -91,8 +92,8 @@ onBeforeUnmount(() => timer && clearInterval(timer));
 <template>
     <Head :title="game.kind === 'connect4' ? 'Connect Four' : 'Tic-tac-toe'" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold tracking-tight">
+        <PageShell width="sm">
+            <h1 class="text-2xl font-semibold tracking-tight">
                 {{ game.player_one.name }}
                 <span class="text-red-600 dark:text-red-400">●</span> vs
                 {{ game.player_two.name }}
@@ -138,6 +139,6 @@ onBeforeUnmount(() => timer && clearInterval(timer));
                 @click="remove"
                 ><Trash2 class="size-4" /> Delete game</Button
             >
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

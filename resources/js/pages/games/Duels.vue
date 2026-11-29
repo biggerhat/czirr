@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Brain, Grid3x3, Swords } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,8 +62,8 @@ async function start() {
 <template>
     <Head title="Duels" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold tracking-tight">Duels</h1>
+        <PageShell width="lg" section="games">
+            <h1 class="text-2xl font-semibold tracking-tight">Duels</h1>
             <div class="flex flex-wrap gap-2 text-sm">
                 <Link
                     href="/games"
@@ -146,6 +147,6 @@ async function start() {
                     >{{ state(g) }}</Badge
                 >
             </Link>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

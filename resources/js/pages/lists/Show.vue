@@ -12,6 +12,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import ListModal from '@/components/lists/ListModal.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -284,7 +285,7 @@ function onListSaved() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- One-off note from the server (e.g. pantry staples left off a generated list) -->
             <div
                 v-if="notice"
@@ -655,6 +656,6 @@ function onListSaved() {
                 @update:open="showListModal = $event"
                 @saved="onListSaved"
             />
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Flag, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -72,10 +73,10 @@ async function remove() {
 <template>
     <Head :title="game.title" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-xl font-semibold tracking-tight">
+                    <h1 class="text-2xl font-semibold tracking-tight">
                         {{ game.title }}
                     </h1>
                     <p class="text-sm text-muted-foreground">
@@ -235,6 +236,6 @@ async function remove() {
                     ><Trash2 class="size-4" /> Delete</Button
                 >
             </div>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

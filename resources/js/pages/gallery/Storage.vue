@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { Download, Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -55,9 +56,9 @@ async function remove(item: Big) {
 <template>
     <Head title="Gallery storage" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-semibold tracking-tight">
                     Gallery storage
                 </h1>
                 <Button v-if="totalCount && can.edit" variant="outline" size="sm" as-child>
@@ -215,6 +216,6 @@ async function remove(item: Big) {
                     </p>
                 </CardContent>
             </Card>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

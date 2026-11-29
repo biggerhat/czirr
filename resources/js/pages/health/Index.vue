@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Check, Pencil, Pill, Plus, Trash2, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -48,7 +49,10 @@ const props = defineProps<{
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Medications' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Family', href: '/family' },
+    { title: 'Medications' },
+];
 const reload = () => router.reload({ only: ['medications'] });
 
 const dueToday = computed(() => props.medications.filter((m) => m.due_today));
@@ -165,7 +169,7 @@ async function remove(m: Med) {
     <Head title="Medications" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-semibold">Medications</h1>
@@ -331,7 +335,7 @@ async function remove(m: Med) {
                     >Maintenance</Link
                 >.
             </p>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

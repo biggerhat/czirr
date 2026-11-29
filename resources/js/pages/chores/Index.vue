@@ -4,6 +4,7 @@ import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Clipboard
 import { ref, computed } from 'vue';
 import CellPicker from '@/components/chores/CellPicker.vue';
 import ChoreModal from '@/components/chores/ChoreModal.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -383,7 +384,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4" data-print-hide>
+        <PageShell width="full" section="chores" data-print-hide>
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <h2 class="text-lg font-semibold">Chore Chart</h2>
@@ -926,7 +927,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                 @update:open="showChoreModal = $event"
                 @saved="onSaved"
             />
-        </div>
+        </PageShell>
         <!-- ===== PRINT-ONLY CONTENT ===== -->
         <div class="print-only">
             <h1 class="text-2xl font-bold text-center mb-6">Weekly Chore Chart</h1>

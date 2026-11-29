@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import CookbookModal from '@/components/recipes/CookbookModal.vue';
 import RecipeCard from '@/components/recipes/RecipeCard.vue';
 import { Badge } from '@/components/ui/badge';
@@ -102,7 +103,7 @@ async function removeRecipe(recipe: Recipe) {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header -->
             <div class="flex items-start justify-between gap-4">
                 <div class="space-y-1">
@@ -202,6 +203,6 @@ async function removeRecipe(recipe: Recipe) {
                 @update:open="showCookbookModal = $event"
                 @saved="onCookbookSaved"
             />
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

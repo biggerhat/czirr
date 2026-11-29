@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import CookbookModal from '@/components/recipes/CookbookModal.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -81,10 +82,10 @@ async function confirmDelete() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header -->
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-semibold tracking-tight">Cookbooks</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Cookbooks</h1>
                 <Button v-if="can.create" size="sm" @click="openCreate">
                     <Plus class="h-4 w-4 mr-1" />
                     New Cookbook
@@ -155,6 +156,6 @@ async function confirmDelete() {
                 @update:open="showModal = $event"
                 @saved="onSaved"
             />
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { RotateCcw } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
@@ -108,8 +109,8 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
 <template>
     <Head title="Memory match" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-            <h1 class="text-xl font-semibold tracking-tight">Memory match</h1>
+        <PageShell width="sm" section="games">
+            <h1 class="text-2xl font-semibold tracking-tight">Memory match</h1>
             <div class="flex flex-wrap items-center gap-2">
                 <Button
                     v-for="(_, l) in sizes"
@@ -154,6 +155,6 @@ onBeforeUnmount(() => timer && clearTimeout(timer));
                     <span v-else aria-hidden="true">?</span>
                 </button>
             </div>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

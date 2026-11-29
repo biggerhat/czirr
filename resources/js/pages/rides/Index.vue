@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Car, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -201,7 +202,7 @@ const memberName = (id: number | null) =>
     <Head title="Rides" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-semibold">Rides</h1>
@@ -381,7 +382,7 @@ const memberName = (id: number | null) =>
                     </li>
                 </ul>
             </section>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

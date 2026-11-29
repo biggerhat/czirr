@@ -10,6 +10,7 @@ import {
     Trash2,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -41,7 +42,10 @@ const props = defineProps<{
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Family info' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Family', href: '/family' },
+    { title: 'Info' },
+];
 
 const SUGGESTIONS: Record<string, { label: string; secret?: boolean }[]> = {
     emergency: [
@@ -161,7 +165,7 @@ const missing = (section: string) =>
     <Head title="Family info" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-3 sm:p-6">
+        <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-semibold">Family info</h1>
@@ -284,7 +288,7 @@ const missing = (section: string) =>
                     </button>
                 </div>
             </section>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

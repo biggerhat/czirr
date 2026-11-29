@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
+    AlertTriangle,
     Calendar,
     CheckCircle2,
+    ChevronRight,
+    Info,
     ClipboardList,
     CookingPot,
     Flame,
@@ -13,6 +16,7 @@ import {
 } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
 import InstallPrompt from '@/components/InstallPrompt.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
@@ -34,6 +38,7 @@ type DashboardMeal = {
 };
 
 const props = defineProps<{
+    headsUp: { key: string; text: string; href: string; tone: 'danger' | 'warn' | 'info' }[];
     pendingApprovals: number;
     mySavings: number | null;
     onThisDay: {
@@ -159,13 +164,44 @@ function pinnedListProgress(list: FamilyList): string {
     <Head title="Dashboard" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <div>
                 <h2 class="text-xl font-semibold tracking-tight">{{ greeting }}</h2>
                 <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
             </div>
 
             <InstallPrompt />
+
+            <section
+                v-if="headsUp.length"
+                aria-labelledby="heads-up"
+                class="rounded-lg border bg-card"
+            >
+                <h2 id="heads-up" class="px-4 pt-3 text-sm font-semibold">Heads up</h2>
+                <ul class="divide-y">
+                    <li v-for="h in headsUp" :key="h.key">
+                        <Link
+                            :href="h.href"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            <component
+                                :is="h.tone === 'info' ? Info : AlertTriangle"
+                                class="size-4 shrink-0"
+                                :class="
+                                    h.tone === 'danger'
+                                        ? 'text-destructive'
+                                        : h.tone === 'warn'
+                                          ? 'text-amber-600 dark:text-amber-400'
+                                          : 'text-muted-foreground'
+                                "
+                                aria-hidden="true"
+                            />
+                            <span class="min-w-0 flex-1">{{ h.text }}</span>
+                            <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        </Link>
+                    </li>
+                </ul>
+            </section>
 
             <div v-if="pendingApprovals > 0 || latestPost || mySavings !== null" class="grid gap-2 sm:grid-cols-2">
                 <Link v-if="mySavings !== null" href="/savings" class="rounded-lg border p-3 text-sm hover:bg-accent">
@@ -412,6 +448,6 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
                 </template>
             </div>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

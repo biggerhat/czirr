@@ -35,6 +35,7 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Game night', href: '/games' },
     { title: 'Yahtzee', href: '/yahtzee' },
     { title: `${props.game.player_one.name} vs ${props.game.player_two.name}` },
 ];

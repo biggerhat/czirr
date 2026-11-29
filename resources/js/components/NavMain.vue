@@ -15,7 +15,16 @@ defineProps<{
     label?: string;
 }>();
 
-const { isCurrentUrl } = useCurrentUrl();
+const { currentUrl } = useCurrentUrl();
+
+// Active on the page itself and on anything beneath it (/recipes/12 keeps Recipes lit).
+function isActive(item: NavItem): boolean {
+    const path = currentUrl.value;
+    if (item.active) return item.active(path);
+    const href = typeof item.href === 'string' ? item.href : item.href.url;
+
+    return path === href || path.startsWith(`${href}/`);
+}
 </script>
 
 <template>
@@ -26,7 +35,7 @@ const { isCurrentUrl } = useCurrentUrl();
                 <SidebarMenuItem v-for="item in items" :key="item.title">
                     <SidebarMenuButton
                         as-child
-                        :is-active="isCurrentUrl(item.href)"
+                        :is-active="isActive(item)"
                         :tooltip="item.title"
                     >
                         <Link :href="item.href" prefetch cache-for="30s">

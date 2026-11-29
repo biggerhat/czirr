@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { BarChart3, Pin, PinOff, Plus, Send, Trash2, X } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -107,9 +108,9 @@ const when = (iso: string) =>
 <template>
     <Head title="Family Board" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <PageShell width="lg">
             <div>
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-semibold tracking-tight">
                     Family board
                 </h1>
                 <p class="text-sm text-muted-foreground">
@@ -290,6 +291,6 @@ const when = (iso: string) =>
                     </div>
                 </CardContent>
             </Card>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

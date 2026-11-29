@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3';
 import { BookOpen, CookingPot, Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import RecipeCard from '@/components/recipes/RecipeCard.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -203,10 +204,10 @@ async function confirmDelete() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header -->
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-semibold tracking-tight">Recipes</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">Recipes</h1>
                 <div class="flex items-center gap-2">
                     <Link href="/cookbooks">
                         <Button variant="outline" size="sm">
@@ -387,6 +388,6 @@ async function confirmDelete() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

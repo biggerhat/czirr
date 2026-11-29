@@ -19,6 +19,7 @@ import {
 import { ref, computed, watch } from 'vue';
 import DinnerIdeasDialog from '@/components/meal-plans/DinnerIdeasDialog.vue';
 import MealPlanEntryModal from '@/components/meal-plans/MealPlanEntryModal.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -389,7 +390,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4" data-print-hide>
+        <PageShell width="full" data-print-hide>
             <!-- Header -->
             <div class="flex items-center justify-between gap-2">
                 <h2 class="shrink-0 text-lg font-semibold">Meal Plans</h2>
@@ -1013,7 +1014,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </div>
+        </PageShell>
 
         <!-- ===== PRINT-ONLY CONTENT ===== -->
         <div class="print-only">

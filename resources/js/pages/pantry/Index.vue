@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChefHat, Plus, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,9 +95,9 @@ async function remove(item: Item) {
 <template>
     <Head title="Pantry" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
+        <PageShell width="lg">
             <div>
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-semibold tracking-tight">
                     Pantry staples
                 </h1>
                 <p class="text-sm text-muted-foreground">
@@ -227,6 +228,6 @@ async function remove(item: Item) {
                     </Button>
                 </div>
             </div>
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

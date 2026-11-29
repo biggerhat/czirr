@@ -23,6 +23,7 @@ import type { Insights } from '@/components/budgeting/BudgetInsights.vue';
 import ExpenseModal from '@/components/budgeting/ExpenseModal.vue';
 import ImportExpensesModal from '@/components/budgeting/ImportExpensesModal.vue';
 import IncomeModal from '@/components/budgeting/IncomeModal.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -298,7 +299,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 p-4">
+        <PageShell width="full">
             <!-- Header: nav + title + date range toggle -->
             <div class="flex items-center gap-2">
                 <Button aria-label="Previous" variant="outline" size="icon" @click="navigateMonth(-1)">
@@ -683,6 +684,6 @@ function getCategoryDotClass(category: BudgetCategory): string {
                 @update:open="showIncomeModal = $event"
                 @saved="onSaved"
             />
-        </div>
+        </PageShell>
     </AppLayout>
 </template>

@@ -96,6 +96,8 @@ class FamilyMemberController extends Controller
             'nickname' => ['nullable', 'string', 'max:255'],
             'role' => ['required', Rule::enum(FamilyRole::class)],
             'color' => ['required', 'string', 'in:rose,orange,amber,emerald,cyan,blue,violet,pink'],
+            'birthdate' => ['sometimes', 'nullable', 'date', 'after:1900-01-01', 'before_or_equal:today'],
+            'sex' => ['sometimes', 'nullable', Rule::in(['male', 'female'])],
             'linked_user_id' => [
                 'nullable',
                 'integer',
@@ -106,6 +108,7 @@ class FamilyMemberController extends Controller
 
         /** @var FamilyMember $member */
         $member = FamilyMember::create([...$validated, 'user_id' => $ownerId]);
+        $member->syncBirthdayEvent();
 
         // Assign matching spatie role to linked user
         if ($member->linked_user_id) {
@@ -134,6 +137,8 @@ class FamilyMemberController extends Controller
             'nickname' => ['nullable', 'string', 'max:255'],
             'role' => ['required', Rule::enum(FamilyRole::class)],
             'color' => ['required', 'string', 'in:rose,orange,amber,emerald,cyan,blue,violet,pink'],
+            'birthdate' => ['sometimes', 'nullable', 'date', 'after:1900-01-01', 'before_or_equal:today'],
+            'sex' => ['sometimes', 'nullable', Rule::in(['male', 'female'])],
             'linked_user_id' => [
                 'nullable',
                 'integer',

@@ -72,7 +72,7 @@ const prettyDuration = (s: number | null) =>
             class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4"
         >
             <div>
-                <h1 class="text-xl font-semibold tracking-tight">
+                <h1 class="text-2xl font-semibold tracking-tight">
                     {{ share.name }}
                 </h1>
                 <p class="text-sm text-muted-foreground">

@@ -11,4 +11,6 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    /** Custom "is this entry active for the current path?" (hub entries covering several pages). */
+    active?: (path: string) => boolean;
 };

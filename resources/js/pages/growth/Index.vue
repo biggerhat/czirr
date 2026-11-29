@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import GrowthChart from '@/components/growth/GrowthChart.vue';
 import type { ChartPoint } from '@/components/growth/GrowthChart.vue';
+import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -47,7 +48,10 @@ const props = defineProps<{
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Growth' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Family', href: '/family' },
+    { title: 'Growth' },
+];
 
 // --- units (per device) ----------------------------------------------------
 const units = ref<Units>('imperial');
@@ -334,7 +338,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
     <Head title="Growth" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto flex w-full max-w-5xl flex-col gap-5 p-3 sm:p-6">
+        <PageShell width="2xl" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-2xl font-semibold">Growth</h1>
@@ -718,7 +722,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
                     number. Talk to your pediatrician about concerns.
                 </p>
             </template>
-        </div>
+        </PageShell>
 
         <Dialog v-model:open="dialogOpen">
             <DialogContent class="sm:max-w-md">

@@ -661,7 +661,7 @@ const SORTS = [
 
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-xl font-semibold tracking-tight">
+                    <h1 class="text-2xl font-semibold tracking-tight">
                         Gallery
                     </h1>
                     <p class="text-sm text-muted-foreground">
