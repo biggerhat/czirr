@@ -22,6 +22,7 @@ use App\Models\GalleryTag;
 use App\Models\GridGame;
 use App\Models\GrowthMeasurement;
 use App\Models\Income;
+use App\Models\MaintenanceTask;
 use App\Models\MealPlanEntry;
 use App\Models\MediaItem;
 use App\Models\PantryItem;
@@ -45,7 +46,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', SavingsEntry::class => 'savings',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',

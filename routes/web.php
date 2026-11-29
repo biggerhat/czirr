@@ -32,6 +32,7 @@ use App\Http\Controllers\GalleryToolsController;
 use App\Http\Controllers\GridGameController;
 use App\Http\Controllers\GrowthController;
 use App\Http\Controllers\IncomeController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
@@ -158,6 +159,13 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
+
+    // Home / car / pet maintenance (reads: chores.view, writes: chores.edit)
+    Route::get('maintenance', [MaintenanceController::class, 'index'])->middleware('permission:chores.view')->name('maintenance.index');
+    Route::post('maintenance', [MaintenanceController::class, 'store'])->middleware('permission:chores.edit')->name('maintenance.store');
+    Route::put('maintenance/{task}', [MaintenanceController::class, 'update'])->middleware('permission:chores.edit')->name('maintenance.update');
+    Route::delete('maintenance/{task}', [MaintenanceController::class, 'destroy'])->middleware('permission:chores.edit')->name('maintenance.destroy');
+    Route::post('maintenance/{task}/done', [MaintenanceController::class, 'complete'])->middleware('permission:chores.edit')->name('maintenance.done');
 
     // Growth tracking (height / weight vs. CDC reference curves)
     Route::get('growth', [GrowthController::class, 'index'])->middleware('permission:growth.view')->name('growth.index');

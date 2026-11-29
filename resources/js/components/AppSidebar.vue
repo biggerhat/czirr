@@ -17,6 +17,7 @@ import {
     Sun,
     ListChecks,
     Refrigerator,
+    Wrench,
     Tv,
     Trophy,
     UtensilsCrossed,
@@ -104,6 +105,13 @@ const allNavItems: NavItemWithPermission[] = [
         icon: Refrigerator,
         permission: 'meal-plans.view',
         group: 'Food',
+    },
+    {
+        title: 'Maintenance',
+        href: '/maintenance',
+        icon: Wrench,
+        permission: 'chores.view',
+        group: 'Chores & fun',
     },
     {
         title: 'Chores',
