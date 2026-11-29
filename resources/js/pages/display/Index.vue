@@ -100,7 +100,10 @@ async function fullscreen() {
             class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"
         />
 
-        <div class="relative z-10 flex min-h-screen flex-col gap-6 p-6 lg:p-10">
+        <main
+            class="relative z-10 flex min-h-screen flex-col gap-6 p-6 lg:p-10"
+            aria-label="Today"
+        >
             <header class="flex items-start justify-between gap-4">
                 <div>
                     <div
@@ -141,10 +144,7 @@ async function fullscreen() {
                 </span>
             </p>
 
-            <main
-                class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3"
-                aria-label="Today"
-            >
+            <div class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
                 <section class="space-y-3">
                     <h2
                         class="text-sm font-semibold tracking-widest text-white/60 uppercase"
@@ -278,13 +278,13 @@ async function fullscreen() {
                         </ul>
                     </div>
                 </section>
-            </main>
+            </div>
 
             <p v-if="photo?.years_ago" class="text-right text-sm text-white/60">
                 {{ photo.years_ago }}
                 {{ photo.years_ago === 1 ? 'year' : 'years' }} ago today
             </p>
-        </div>
+        </main>
     </div>
 </template>
 
