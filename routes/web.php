@@ -116,6 +116,7 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     // Family board
     Route::get('board', [BoardController::class, 'index'])->middleware('permission:lists.view')->name('board.index');
     Route::post('board', [BoardController::class, 'store'])->middleware(['permission:lists.create', 'throttle:20,1'])->name('board.store');
+    Route::post('board/{post}/vote', [BoardController::class, 'vote'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('board.vote');
     Route::patch('board/{post}/pin', [BoardController::class, 'togglePin'])->middleware('permission:family.edit')->name('board.pin');
     Route::delete('board/{post}', [BoardController::class, 'destroy'])->middleware('permission:lists.view')->name('board.destroy');
 
