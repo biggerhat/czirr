@@ -7,8 +7,10 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import ConfirmHost from '@/components/ConfirmHost.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
+import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
 import { useRealtime } from '@/composables/useRealtime';
+import { useShortcuts } from '@/composables/useShortcuts';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 
@@ -25,6 +27,7 @@ withDefaults(defineProps<Props>(), {
 // timezone that was chosen on purpose).
 const page = usePage();
 useRealtime();
+useShortcuts();
 
 onMounted(async () => {
     try {
@@ -69,6 +72,7 @@ onMounted(async () => {
         </AppContent>
         <MobileTabBar />
         <ConfirmHost />
+        <ShortcutsDialog />
         <Toaster />
     </AppShell>
 </template>
