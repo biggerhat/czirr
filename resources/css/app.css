@@ -556,3 +556,21 @@ html.dark[data-accent='violet'] {
         padding-block: 0.6rem;
     }
 }
+
+/* ── Accessibility display preferences (Settings → Appearance) ───────────────
+   Text size scales everything rem-based (the whole UI); motion can be turned off in-app on
+   top of the OS "reduce motion" setting (JS effects check data-motion too). */
+html[data-text='large'] {
+    font-size: 112.5%;
+}
+html[data-text='xlarge'] {
+    font-size: 125%;
+}
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

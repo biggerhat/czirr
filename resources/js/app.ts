@@ -5,6 +5,7 @@ import { createApp, h } from 'vue';
 import '../css/app.css';
 import { initializeAccent } from './composables/useAccent';
 import { initializeTheme } from './composables/useAppearance';
+import { initializeDisplayPrefs } from './composables/useDisplayPrefs';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -28,6 +29,7 @@ createInertiaApp({
 // This will set light / dark mode on page load...
 initializeTheme();
 initializeAccent();
+initializeDisplayPrefs();
 
 // Register service worker for PWA support (SSR-safe)
 if (typeof window !== 'undefined') {

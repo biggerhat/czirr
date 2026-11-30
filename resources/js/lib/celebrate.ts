@@ -4,6 +4,7 @@
  */
 const reduced = () =>
     typeof window === 'undefined' ||
+    document.documentElement.dataset.motion === 'reduced' ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type Origin = { x: number; y: number } | HTMLElement | null | undefined;

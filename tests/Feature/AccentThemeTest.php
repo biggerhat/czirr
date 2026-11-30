@@ -18,3 +18,10 @@ test('every accent the picker offers has a stylesheet block', function () {
         expect($css)->toContain("html[data-accent='{$key}']")->toContain("html.dark[data-accent='{$key}']");
     }
 });
+
+test('text size and motion preferences are rendered from cookies and validated', function () {
+    $this->withUnencryptedCookie('textsize', 'xlarge')->withUnencryptedCookie('motion', 'reduced')->get('/login')
+        ->assertSee('data-text="xlarge"', false)->assertSee('data-motion="reduced"', false);
+    $this->withUnencryptedCookie('textsize', 'huge"><x')->withUnencryptedCookie('motion', 'zzz')->get('/login')
+        ->assertSee('data-text="default"', false)->assertSee('data-motion="system"', false);
+});

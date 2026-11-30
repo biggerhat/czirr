@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import AccentPicker from '@/components/AccentPicker.vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
+import DisplayPrefs from '@/components/DisplayPrefs.vue';
 import Heading from '@/components/Heading.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
@@ -31,6 +32,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 />
                 <AppearanceTabs />
                 <AccentPicker />
+                <DisplayPrefs />
             </div>
         </SettingsLayout>
     </AppLayout>
