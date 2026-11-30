@@ -32,7 +32,7 @@ import { store } from '@/routes/register';
                         type="text"
                         required
                         autofocus
-                        :tabindex="1"
+                       
                         autocomplete="name"
                         name="name"
                         placeholder="Full name"
@@ -46,7 +46,7 @@ import { store } from '@/routes/register';
                         id="email"
                         type="email"
                         required
-                        :tabindex="2"
+                       
                         autocomplete="email"
                         name="email"
                         placeholder="email@example.com"
@@ -60,7 +60,7 @@ import { store } from '@/routes/register';
                         id="password"
                         type="password"
                         required
-                        :tabindex="3"
+                       
                         autocomplete="new-password"
                         name="password"
                         placeholder="Password"
@@ -74,7 +74,7 @@ import { store } from '@/routes/register';
                         id="password_confirmation"
                         type="password"
                         required
-                        :tabindex="4"
+                       
                         autocomplete="new-password"
                         name="password_confirmation"
                         placeholder="Confirm password"
@@ -85,7 +85,7 @@ import { store } from '@/routes/register';
                 <Button
                     type="submit"
                     class="mt-2 w-full"
-                    tabindex="5"
+                   
                     :disabled="processing"
                     data-test="register-user-button"
                 >
@@ -99,7 +99,7 @@ import { store } from '@/routes/register';
                 <TextLink
                     :href="login()"
                     class="underline underline-offset-4"
-                    :tabindex="6"
+                   
                     >Log in</TextLink
                 >
             </div>
