@@ -7,6 +7,7 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import ConfirmHost from '@/components/ConfirmHost.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
+import PullIndicator from '@/components/PullIndicator.vue';
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
 import { useRealtime } from '@/composables/useRealtime';
@@ -71,6 +72,7 @@ onMounted(async () => {
             <slot />
         </AppContent>
         <MobileTabBar />
+        <PullIndicator />
         <ConfirmHost />
         <ShortcutsDialog />
         <Toaster />

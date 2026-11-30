@@ -11,6 +11,7 @@ import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/composables/useCalendar';
+import { useSwipe } from '@/composables/useSwipe';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import { toLocalDateString } from '@/lib/calendar';
@@ -64,6 +65,8 @@ const {
 watch(isLoading, (loading) => {
     if (!loading) firstLoadDone.value = true;
 });
+
+const { onTouchStart: swipeStart, onTouchEnd: swipeEnd } = useSwipe(goNext, goPrev);
 
 const defaultEntryType = ref<EntryType>('event');
 
@@ -156,7 +159,12 @@ function handleBudgetSaved() {
                 </div>
             </div>
 
-            <div v-else :class="{ 'opacity-60 transition-opacity': isLoading }">
+            <div
+                v-else
+                :class="{ 'opacity-60 transition-opacity': isLoading }"
+                @touchstart.passive="swipeStart"
+                @touchend="swipeEnd"
+            >
                 <CalendarMonthView
                     v-if="view === 'month'"
                     :current-date="currentDate"
