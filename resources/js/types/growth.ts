@@ -19,6 +19,7 @@ export type GrowthMember = {
     id: number;
     name: string;
     color: string;
+    avatar_url?: string | null;
     birthdate: string | null;
     sex: 'male' | 'female' | null;
 };

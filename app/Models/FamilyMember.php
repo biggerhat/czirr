@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property-read User|null $linkedUser
  * @property-read string $display_name
+ * @property string|null $avatar_path
+ * @property-read string|null $avatar_url
  */
 class FamilyMember extends Model
 {
@@ -29,10 +31,26 @@ class FamilyMember extends Model
         'sex',
     ];
 
+    /** The raw storage path stays server-side; the page gets `avatar_url` (null → show initials). */
+    protected $hidden = ['avatar_path'];
+
+    protected $appends = ['avatar_url'];
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $m) => \App\Support\PrivatePhoto::delete($m->avatar_path));
+    }
+
     protected $casts = [
         'role' => FamilyRole::class,
         'birthdate' => 'date:Y-m-d',
     ];
+
+    protected function avatarUrl(): Attribute
+    {
+        // The timestamp busts the browser cache when the photo changes.
+        return Attribute::get(fn () => $this->avatar_path ? "/family/{$this->id}/avatar?v=".$this->updated_at->timestamp : null);
+    }
 
     protected function displayName(): Attribute
     {

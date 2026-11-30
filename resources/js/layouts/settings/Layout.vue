@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { Bell, Lock, Palette, ShieldCheck, User } from 'lucide-vue-next';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -15,22 +13,27 @@ import { type NavItem } from '@/types';
 const sidebarNavItems: NavItem[] = [
     {
         title: 'Profile',
+        icon: User,
         href: editProfile(),
     },
     {
         title: 'Password',
+        icon: Lock,
         href: editPassword(),
     },
     {
         title: 'Two-Factor Auth',
+        icon: ShieldCheck,
         href: show(),
     },
     {
         title: 'Notifications',
+        icon: Bell,
         href: editNotifications(),
     },
     {
         title: 'Appearance',
+        icon: Palette,
         href: editAppearance(),
     },
 ];
@@ -39,40 +42,36 @@ const { isCurrentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading
-            title="Settings"
-            description="Manage your profile and account settings"
-        />
+    <div class="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
+        <div>
+            <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
+            <p class="text-sm text-muted-foreground">Manage your profile and account settings</p>
+        </div>
 
-        <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav
-                    class="flex flex-col space-y-1 space-x-0"
-                    aria-label="Settings"
-                >
-                    <Button
-                        v-for="item in sidebarNavItems"
-                        :key="toUrl(item.href)"
-                        variant="ghost"
-                        :class="[
-                            'w-full justify-start',
-                            { 'bg-muted': isCurrentUrl(item.href) },
-                        ]"
-                        as-child
-                    >
-                        <Link :href="item.href">
-                            <component :is="item.icon" class="h-4 w-4" />
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-10">
+            <!-- A scrollable tab strip on phones, a vertical list on desktop -->
+            <nav aria-label="Settings" class="-mx-1 overflow-x-auto lg:mx-0 lg:w-52 lg:shrink-0 lg:overflow-visible" data-print-hide>
+                <ul class="flex w-max min-w-full gap-1 border-b px-1 lg:w-auto lg:min-w-0 lg:flex-col lg:border-b-0 lg:px-0">
+                    <li v-for="item in sidebarNavItems" :key="toUrl(item.href)">
+                        <Link
+                            :href="item.href"
+                            class="-mb-px inline-flex min-h-10 items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:mb-0 lg:w-full lg:rounded-md lg:border-b-0 lg:px-3"
+                            :class="
+                                isCurrentUrl(item.href)
+                                    ? 'border-primary text-foreground lg:bg-accent'
+                                    : 'border-transparent text-muted-foreground hover:text-foreground lg:hover:bg-accent/60'
+                            "
+                            :aria-current="isCurrentUrl(item.href) ? 'page' : undefined"
+                        >
+                            <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
                             {{ item.title }}
                         </Link>
-                    </Button>
-                </nav>
-            </aside>
+                    </li>
+                </ul>
+            </nav>
 
-            <Separator class="my-6 lg:hidden" />
-
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="min-w-0 flex-1">
+                <section class="max-w-xl space-y-10">
                     <slot />
                 </section>
             </div>

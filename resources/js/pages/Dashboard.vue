@@ -2,12 +2,14 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { AlertTriangle, ChevronRight, Info, CookingPot, Flame, Medal, Trophy } from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
+import DashboardCustomize from '@/components/DashboardCustomize.vue';
 import GetStartedCard from '@/components/GetStartedCard.vue';
 import InstallPrompt from '@/components/InstallPrompt.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
+import { useDashboardLayout } from '@/composables/useDashboardLayout';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS, getEventColor, formatEventTime } from '@/lib/calendar';
 import { type BreadcrumbItem } from '@/types';
@@ -24,6 +26,8 @@ type DashboardMeal = {
     name: string;
     recipe_id: number | null;
 };
+
+const layout = useDashboardLayout();
 
 const props = defineProps<{
     getStarted: { steps: { key: string; label: string; hint: string; href: string; done: boolean }[]; done: number; total: number } | null;
@@ -154,9 +158,12 @@ function pinnedListProgress(list: FamilyList): string {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="full">
-            <div>
-                <h1 class="text-2xl font-semibold tracking-tight">{{ greeting }}</h1>
-                <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight">{{ greeting }}</h1>
+                    <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
+                </div>
+                <DashboardCustomize />
             </div>
 
             <GetStartedCard v-if="getStarted" :data="getStarted" />
@@ -215,27 +222,27 @@ function pinnedListProgress(list: FamilyList): string {
                 </Link>
             </div>
 
-            <div v-if="onThisDay.length" class="rounded-lg border p-3">
-                <h3 class="mb-2 text-sm font-semibold">On this day</h3>
-                <div class="flex gap-2 overflow-x-auto pb-1">
-                    <Link
-                        v-for="m in onThisDay"
-                        :key="m.id"
-                        :href="`/gallery?from=${m.date}&to=${m.date}`"
-                        class="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted"
-                        :aria-label="`${m.years_ago} year${m.years_ago === 1 ? '' : 's'} ago`"
-                    >
-                        <img v-if="m.thumb_url" :src="m.thumb_url" alt="" class="size-full object-cover" loading="lazy" />
-                        <span class="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">
-                            {{ m.years_ago }}y ago
-                        </span>
-                    </Link>
-                </div>
-            </div>
 
             <div class="grid gap-4 md:grid-cols-2">
+                <div v-if="onThisDay.length" class="rounded-lg border p-3 md:col-span-2" :class="{ hidden: layout.isHidden('photos') }" :style="layout.orderOf('photos')">
+                    <h3 class="mb-2 text-sm font-semibold">On this day</h3>
+                    <div class="flex gap-2 overflow-x-auto pb-1">
+                        <Link
+                            v-for="m in onThisDay"
+                            :key="m.id"
+                            :href="`/gallery?from=${m.date}&to=${m.date}`"
+                            class="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted"
+                            :aria-label="`${m.years_ago} year${m.years_ago === 1 ? '' : 's'} ago`"
+                        >
+                            <img v-if="m.thumb_url" :src="m.thumb_url" alt="" class="size-full object-cover" loading="lazy" />
+                            <span class="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">
+                                {{ m.years_ago }}y ago
+                            </span>
+                        </Link>
+                    </div>
+                </div>
                 <!-- Today's Bills -->
-                <div v-if="can.viewBills" class="rounded-lg border p-4 space-y-3">
+                <div v-if="can.viewBills" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('bills') }" :style="layout.orderOf('bills')">
                     <h2 class="text-sm font-semibold">Today's Bills</h2>
                     <p v-if="todaysBills.length === 0" class="text-sm text-muted-foreground">No bills due today.</p>
                     <ul v-else class="space-y-2">
@@ -261,7 +268,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Today's Events -->
-                <div v-if="can.viewEvents" class="rounded-lg border p-4 space-y-3">
+                <div v-if="can.viewEvents" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('events') }" :style="layout.orderOf('events')">
                     <h2 class="text-sm font-semibold">Today's Events</h2>
                     <div v-if="eventsLoading" class="flex items-center justify-center py-6">
                         <Spinner class="size-5" />
@@ -288,7 +295,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Today's Meals -->
-                <div v-if="can.viewMeals" class="rounded-lg border p-4 space-y-3">
+                <div v-if="can.viewMeals" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('meals') }" :style="layout.orderOf('meals')">
                     <h2 class="text-sm font-semibold">Today's Meals</h2>
                     <p v-if="todaysMeals.length === 0" class="text-sm text-muted-foreground">No meals planned for today.</p>
                     <ul v-else class="space-y-2">
@@ -313,7 +320,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Today's Chores -->
-                <div v-if="can.viewChores" class="rounded-lg border p-4 space-y-3">
+                <div v-if="can.viewChores" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('chores') }" :style="layout.orderOf('chores')">
                     <h2 class="text-sm font-semibold">Today's Chores</h2>
                     <p v-if="todaysChores.length === 0" class="text-sm text-muted-foreground">No chores scheduled for today.</p>
                     <ul v-else class="space-y-2">
@@ -337,7 +344,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Scoreboard Summary -->
-                <div v-if="can.viewChores && scoreboardSummary.length > 0" class="rounded-lg border p-4 space-y-3">
+                <div v-if="can.viewChores && scoreboardSummary.length > 0" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('scoreboard') }" :style="layout.orderOf('scoreboard')">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold flex items-center gap-2">
                             <Trophy class="h-4 w-4" />
@@ -387,7 +394,7 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Pinned Lists -->
                 <template v-if="can.viewLists">
-                <div v-for="list in pinnedLists" :key="`list-${list.id}`" class="rounded-lg border p-4 space-y-3">
+                <div v-for="list in pinnedLists" :key="`list-${list.id}`" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('lists') }" :style="layout.orderOf('lists')">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-semibold">
                             <a :href="`/lists/${list.id}`" class="hover:underline">{{ list.name }}</a>

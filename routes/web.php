@@ -21,6 +21,7 @@ use App\Http\Controllers\EventTypeController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseImportController;
 use App\Http\Controllers\ExpenseReceiptController;
+use App\Http\Controllers\FamilyAvatarController;
 use App\Http\Controllers\FamilyInfoController;
 use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
@@ -182,6 +183,11 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::put('rides/{ride}', [RideController::class, 'update'])->middleware('permission:events.edit')->name('rides.update');
     Route::delete('rides/{ride}', [RideController::class, 'destroy'])->middleware('permission:events.delete')->name('rides.destroy');
     Route::put('rides/{ride}/driver', [RideController::class, 'driver'])->middleware(['permission:events.view', 'throttle:60,1'])->name('rides.driver');
+
+    // Family member profile photos (any family member can view; parents or the person themself can change)
+    Route::get('family/{familyMember}/avatar', [FamilyAvatarController::class, 'show'])->name('family.avatar.show');
+    Route::post('family/{familyMember}/avatar', [FamilyAvatarController::class, 'store'])->middleware('throttle:20,1')->name('family.avatar.store');
+    Route::delete('family/{familyMember}/avatar', [FamilyAvatarController::class, 'destroy'])->name('family.avatar.destroy');
 
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');

@@ -4,6 +4,8 @@ import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Clipboard
 import { ref, computed } from 'vue';
 import CellPicker from '@/components/chores/CellPicker.vue';
 import ChoreModal from '@/components/chores/ChoreModal.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,9 +20,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useSwipe } from '@/composables/useSwipe';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import { EVENT_COLORS } from '@/lib/calendar';
+import { floatText } from '@/lib/celebrate';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
 import type { Chore, ChoreCompletion, DayOfWeek, PendingApproval } from '@/types/chores';
@@ -118,6 +122,7 @@ async function toggleCompletion(assignmentId: number) {
             if (data.completed) {
                 completionIds.value.add(assignmentId);
                 if (data.status === 'pending') pendingIds.value.add(assignmentId);
+                else if (data.points_earned) floatText(`+${data.points_earned}`, document.activeElement as HTMLElement | null);
             } else {
                 completionIds.value.delete(assignmentId);
                 pendingIds.value.delete(assignmentId);
@@ -128,7 +133,7 @@ async function toggleCompletion(assignmentId: number) {
             router.reload({ only: ['pendingApprovals'] });
         } else {
             const err = await response.json().catch(() => null);
-            if (err?.message) window.alert(err.message);
+            if (err?.message) toast.error(err.message);
         }
     } finally {
         isTogglingCompletion.value = false;
@@ -430,10 +435,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         :key="item.id"
                         class="flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm"
                     >
-                        <span
-                            class="h-2.5 w-2.5 shrink-0 rounded-full"
-                            :class="EVENT_COLORS[item.color]?.dot ?? 'bg-gray-400'"
-                        />
+                        <MemberAvatar :name="item.member" :color="item.color" size="xs" />
                         <span class="font-medium">{{ item.member }}</span>
                         <span class="text-muted-foreground">did</span>
                         <span class="font-medium">{{ item.chore }}</span>
@@ -461,10 +463,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                     <div class="space-y-4">
                         <div v-for="mp in todaysProgress" :key="mp.member.id">
                             <div class="flex items-center gap-2 mb-1.5">
-                                <span
-                                    class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[mp.member.color]?.dot ?? 'bg-gray-400'"
-                                />
+                                <MemberAvatar :name="mp.member.nickname || mp.member.name" :color="mp.member.color" :src="mp.member.avatar_url" size="xs" />
                                 <span class="text-sm font-medium">{{ mp.member.nickname || mp.member.name }}</span>
                                 <span class="text-xs font-medium ml-auto tabular-nums">
                                     <Star class="h-3 w-3 inline -mt-0.5" /> {{ mp.earned }}/{{ mp.possible }} pts
@@ -505,11 +504,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
             </Card>
 
             <!-- Empty state -->
-            <div v-if="chores.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                <ClipboardList class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                <p class="text-sm text-muted-foreground">No chores yet.</p>
-                <p class="mt-1 text-xs text-muted-foreground">Click "Add Chore" to get started.</p>
-            </div>
+            <EmptyState
+                v-if="chores.length === 0"
+                :icon="ClipboardList"
+                title="No chores yet"
+                description="Add a chore, pick the days and who does it, and everyone earns points as they tick them off."
+            >
+                <Button v-if="can.create" @click="openCreateChore">Add a chore</Button>
+            </EmptyState>
 
             <template v-else>
                 <!-- ===== MOBILE DAY VIEW ===== -->
@@ -568,10 +570,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                     :key="member.id"
                                     class="flex items-center gap-1.5 text-sm text-muted-foreground"
                                 >
-                                    <span
-                                        class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                        :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                    />
+                                    <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                     {{ member.nickname || member.name }}
                                 </span>
                             </div>
@@ -586,10 +585,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                             :key="member.id"
                             class="flex items-center gap-1.5"
                         >
-                            <span
-                                class="h-3 w-3 rounded-full"
-                                :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                            />
+                            <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                             {{ member.nickname || member.name }}
                         </span>
                     </div>
@@ -622,10 +618,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 :key="member.id"
                                 class="flex items-center gap-1.5 text-xs text-muted-foreground"
                             >
-                                <span
-                                    class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                />
+                                <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                 {{ member.nickname || member.name }}
                             </span>
                         </div>
@@ -705,10 +698,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         :key="member.id"
                         class="flex items-center gap-1.5"
                     >
-                        <span
-                            class="h-3 w-3 rounded-full"
-                            :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                        />
+                        <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                         {{ member.nickname || member.name }}
                     </span>
                 </div>
@@ -752,10 +742,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                         :key="member.id"
                                         class="flex items-center gap-1.5 text-xs text-muted-foreground"
                                     >
-                                        <span
-                                            class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                            :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                        />
+                                        <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                         {{ member.nickname || member.name }}
                                     </div>
                                 </div>
@@ -788,10 +775,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 :disabled="isTogglingAssignment"
                                 @click="toggleAssignmentFromDetail(detailEntry!.chore.id, member.id, detailDay)"
                             >
-                                <span
-                                    class="h-3 w-3 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                />
+                                <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                 <span class="flex-1 text-left truncate">{{ member.nickname || member.name }}</span>
                                 <Check v-if="detailAssignedIds.has(member.id)" class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                             </button>
@@ -804,10 +788,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 :key="member.id"
                                 class="flex items-center gap-2 text-sm"
                             >
-                                <span
-                                    class="h-3 w-3 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                />
+                                <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                 {{ member.nickname || member.name }}
                             </div>
                         </div>
@@ -864,10 +845,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 :disabled="isTogglingAssignment"
                                 @click="toggleAssignmentFromManage(assignDialogChore!.id, member.id, assignDialogDay)"
                             >
-                                <span
-                                    class="h-3 w-3 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                />
+                                <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                 <span class="flex-1 text-left truncate">{{ member.nickname || member.name }}</span>
                                 <Check v-if="assignDialogAssignedIds.has(member.id)" class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                             </button>
@@ -881,10 +859,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 class="flex items-center gap-2 text-sm"
                                 :class="{ 'text-muted-foreground': !assignDialogAssignedIds.has(member.id) }"
                             >
-                                <span
-                                    class="h-3 w-3 shrink-0 rounded-full"
-                                    :class="EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500'"
-                                />
+                                <MemberAvatar :name="member.nickname || member.name" :color="member.color" :src="member.avatar_url" size="xs" />
                                 {{ member.nickname || member.name }}
                                 <Check v-if="assignDialogAssignedIds.has(member.id)" class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                             </div>

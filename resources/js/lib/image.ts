@@ -57,3 +57,48 @@ export async function uploadPhoto(
         data: await res.json().catch(() => null),
     };
 }
+
+/** Centre-crop to a square and shrink (profile photos: small files, no odd aspect ratios). */
+export async function squareCrop(file: File, size = 320, quality = 0.88): Promise<Blob> {
+    try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const side = Math.min(bitmap.width, bitmap.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = Math.min(size, side);
+        canvas
+            .getContext('2d')
+            ?.drawImage(
+                bitmap,
+                (bitmap.width - side) / 2,
+                (bitmap.height - side) / 2,
+                side,
+                side,
+                0,
+                0,
+                canvas.width,
+                canvas.height,
+            );
+        bitmap.close();
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+
+        return blob ?? file;
+    } catch {
+        return file;
+    }
+}
+
+/** Upload a profile photo (cropped square first). */
+export async function uploadAvatar(url: string, file: File) {
+    const body = new FormData();
+    body.append('photo', await squareCrop(file), 'avatar.jpg');
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''),
+        },
+        body,
+    });
+
+    return { ok: res.ok, status: res.status, data: (await res.json().catch(() => null)) as { avatar_url?: string } | null };
+}

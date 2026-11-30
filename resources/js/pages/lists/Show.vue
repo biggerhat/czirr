@@ -25,7 +25,9 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { vSwipeRow as swipeRowDirective } from '@/lib/swipeRow';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
 import type { FamilyList, FamilyListItem } from '@/types/lists';
@@ -262,6 +264,14 @@ async function clearCompleted() {
     router.reload();
 }
 
+const { confirm: ask } = useConfirm();
+const vSwipeRow = swipeRowDirective;
+
+// Swipe-to-delete asks first: a stray swipe shouldn't remove someone's item.
+async function swipeDelete(item: FamilyListItem) {
+    if (await ask(`Remove "${item.name}" from the list?`)) await deleteItem(item);
+}
+
 async function deleteItem(item: FamilyListItem) {
     await fetch(`/list-items/${item.id}`, {
         method: 'DELETE',
@@ -394,6 +404,11 @@ function onListSaved() {
                             <div
                                 v-for="item in section.items"
                                 :key="item.id"
+                                v-swipe-row="{
+                                    right: () => toggleItem(item),
+                                    left: () => swipeDelete(item),
+                                    disabled: editingItemId === item.id,
+                                }"
                                 class="flex cursor-pointer items-center gap-3 px-4 py-3"
                                 @click="
                                     editingItemId !== item.id &&

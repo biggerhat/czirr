@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ClipboardList, Pencil, Pin, PinOff, Plane, Plus, ShoppingCart, ShoppingBag, CheckSquare, Heart, List, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import ListModal from '@/components/lists/ListModal.vue';
 import TripDialog from '@/components/lists/TripDialog.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -118,11 +119,15 @@ async function togglePin(list: FamilyList) {
             </div>
 
             <!-- Empty state -->
-            <div v-if="lists.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                <ClipboardList class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                <p class="text-sm text-muted-foreground">No lists yet.</p>
-                <p class="mt-1 text-xs text-muted-foreground">Click "New List" to get started.</p>
-            </div>
+            <EmptyState
+                v-if="lists.length === 0"
+                :icon="ClipboardList"
+                title="No lists yet"
+                description="Groceries, to-dos, packing lists, wish lists — everyone can add to them and tick things off."
+            >
+                <Button @click="openCreate">New list</Button>
+                <Button variant="outline" @click="showTrip = true">Plan a trip</Button>
+            </EmptyState>
 
             <!-- Card grid -->
             <div v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Flag, PiggyBank, Settings2, Trash2 } from 'lucide-vue-next';
-import { reactive, ref } from 'vue';
+import { Flag, Settings2, Trash2 } from 'lucide-vue-next';
+import { reactive, ref, watch } from 'vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { confetti } from '@/lib/celebrate';
 import type { BreadcrumbItem } from '@/types';
 
 const { confirm: ask } = useConfirm();
@@ -35,13 +38,30 @@ interface Account {
     id: number;
     name: string;
     color: string;
+    avatar_url: string | null;
     balance: number;
     allowance: Allowance | null;
     goals: Goal[];
     entries: Entry[];
 }
 
-defineProps<{ accounts: Account[]; can: { manage: boolean } }>();
+const props = defineProps<{ accounts: Account[]; can: { manage: boolean } }>();
+
+// Celebrate when a goal flips to "reached" (after a deposit / allowance / reload) — not on first load.
+const reachedBefore = new Set(props.accounts.flatMap((a) => a.goals.filter((g) => g.reached).map((g) => g.id)));
+watch(
+    () => props.accounts,
+    (accounts) => {
+        for (const g of accounts.flatMap((a) => a.goals)) {
+            if (g.reached && !reachedBefore.has(g.id)) {
+                confetti();
+                toast.success(`Goal reached: ${g.name}! 🎉`);
+            }
+            if (g.reached) reachedBefore.add(g.id);
+            else reachedBefore.delete(g.id);
+        }
+    },
+);
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Chores', href: '/chores' },
@@ -187,7 +207,7 @@ async function remove(entry: Entry) {
             >
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 font-semibold">
-                        <PiggyBank class="h-4 w-4 text-muted-foreground" />
+                        <MemberAvatar :name="account.name" :color="account.color" :src="account.avatar_url" size="sm" />
                         {{ account.name }}
                     </h2>
                     <span

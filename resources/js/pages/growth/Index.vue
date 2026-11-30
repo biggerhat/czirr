@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import GrowthChart from '@/components/growth/GrowthChart.vue';
 import type { ChartPoint } from '@/components/growth/GrowthChart.vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -385,7 +386,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
                     v-for="m in members"
                     :key="m.id"
                     type="button"
-                    class="rounded-full border px-3 py-1 text-sm transition-colors"
+                    class="inline-flex items-center gap-2 rounded-full border py-1 pr-3 pl-1.5 text-sm transition-colors"
                     :class="
                         m.id === selectedId
                             ? 'border-primary bg-primary text-primary-foreground'
@@ -394,6 +395,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
                     :aria-pressed="m.id === selectedId"
                     @click="pickMember(m.id)"
                 >
+                    <MemberAvatar :name="m.name" :color="m.color" :src="m.avatar_url" size="xs" />
                     {{ m.name }}
                 </button>
             </div>

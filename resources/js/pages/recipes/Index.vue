@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { BookOpen, CookingPot, Pencil, Plus, Search, Trash2, X } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import RecipeCard from '@/components/recipes/RecipeCard.vue';
 import { Badge } from '@/components/ui/badge';
@@ -315,11 +316,14 @@ async function confirmDelete() {
             </div>
 
             <!-- Empty state -->
-            <div v-if="recipes.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                <CookingPot class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                <p class="text-sm text-muted-foreground">No recipes yet.</p>
-                <p v-if="can.create" class="mt-1 text-xs text-muted-foreground">Click "New Recipe" to get started.</p>
-            </div>
+            <EmptyState
+                v-if="recipes.length === 0"
+                :icon="CookingPot"
+                title="No recipes yet"
+                description="Save the family favourites here — paste a link from a recipe site and we'll import it for you."
+            >
+                <Link v-if="can.create" href="/recipes/create"><Button>New recipe</Button></Link>
+            </EmptyState>
 
             <!-- No results after filtering -->
             <div v-else-if="filteredRecipes.length === 0" class="rounded-lg border border-dashed p-8 text-center">

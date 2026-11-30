@@ -56,6 +56,7 @@ class GrowthController extends Controller
                 'id' => $m->id,
                 'name' => $m->display_name,
                 'color' => $m->color,
+                'avatar_url' => $m->avatar_url,
                 'birthdate' => $m->birthdate?->toDateString(),
                 'sex' => $m->sex,
             ])->values(),

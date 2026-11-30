@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Check, Pencil, Pill, Plus, Trash2, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -328,9 +329,14 @@ async function remove(m: Med) {
                     </li>
                 </ul>
             </section>
-            <p v-else class="text-sm text-muted-foreground">
-                No medications yet.
-            </p>
+            <EmptyState
+                v-else
+                :icon="Pill"
+                title="No medications yet"
+                description="Add a schedule and the grown-ups get a nudge at each dose — and can see when it's been given."
+            >
+                <Button v-if="can.create" @click="openNew">Add a medication</Button>
+            </EmptyState>
 
             <p class="text-xs text-muted-foreground">
                 This is a reminder and log only — follow your doctor's or

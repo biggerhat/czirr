@@ -13,6 +13,10 @@ class HandleAppearance
 
     public const DEFAULT_ACCENT = 'blue';
 
+    public const TEXT_SIZES = ['default', 'large', 'xlarge'];
+
+    public const MOTION = ['system', 'reduced'];
+
     /**
      * Handle an incoming request.
      *
@@ -23,8 +27,16 @@ class HandleAppearance
         View::share('appearance', $request->cookie('appearance') ?? 'system');
 
         // Accent colour theme (see resources/css/app.css). Only known keys reach the page.
-        $accent = $request->cookie('accent');
+        // The signed-in person's saved choice wins (so it follows them across devices);
+        // otherwise this device's cookie; otherwise the default.
+        $accent = $request->user()?->accent ?: $request->cookie('accent');
         View::share('accent', in_array($accent, self::ACCENTS, true) ? $accent : self::DEFAULT_ACCENT);
+
+        // Accessibility display preferences (see resources/css/app.css).
+        $text = $request->cookie('textsize');
+        View::share('textSize', in_array($text, self::TEXT_SIZES, true) ? $text : 'default');
+        $motion = $request->cookie('motion');
+        View::share('motion', in_array($motion, self::MOTION, true) ? $motion : 'system');
 
         return $next($request);
     }

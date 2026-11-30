@@ -2,9 +2,10 @@
 import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
 import { Check, Cake, Maximize2, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 
 type Chore = { name: string; done: boolean };
-type Person = { id: number; name: string; color: string; items: Chore[] };
+type Person = { id: number; name: string; color: string; avatar_url: string | null; items: Chore[] };
 type Photo = {
     id: number;
     url: string;
@@ -79,17 +80,6 @@ const dateLabel = computed(() =>
 const photo = computed(
     () => props.photos[photoIndex.value % (props.photos.length || 1)] ?? null,
 );
-
-const dots: Record<string, string> = {
-    rose: 'bg-rose-500',
-    orange: 'bg-orange-500',
-    amber: 'bg-amber-500',
-    emerald: 'bg-emerald-500',
-    cyan: 'bg-cyan-500',
-    blue: 'bg-blue-500',
-    violet: 'bg-violet-500',
-    pink: 'bg-pink-500',
-};
 
 async function fullscreen() {
     try {
@@ -245,10 +235,7 @@ async function fullscreen() {
                         <div
                             class="mb-1 flex items-center gap-2 text-xl font-medium"
                         >
-                            <span
-                                class="size-3 rounded-full"
-                                :class="dots[p.color] ?? 'bg-white'"
-                            />
+                            <MemberAvatar :name="p.name" :color="p.color" :src="p.avatar_url" size="md" />
                             {{ p.name }}
                         </div>
                         <ul class="space-y-1 text-lg">

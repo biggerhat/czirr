@@ -9,7 +9,7 @@ const { accent, setAccent } = useAccent();
     <fieldset class="space-y-3">
         <legend class="text-sm font-medium">Accent colour</legend>
         <p class="text-sm text-muted-foreground">
-            Colours buttons, links and highlights. It's saved on this device, so your phone and the kitchen tablet can each have their own.
+            Colours buttons, links and highlights. It's saved to your account, so it follows you to every device you log in on.
         </p>
         <div class="grid grid-cols-4 gap-3 sm:grid-cols-8" role="radiogroup" aria-label="Accent colour">
             <button

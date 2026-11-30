@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { BarChart3, Pin, PinOff, Plus, Send, Trash2, X } from 'lucide-vue-next';
+import { BarChart3, Pin, PinOff, Plus, Send, Trash2, X, MessageSquare } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -187,12 +188,12 @@ const when = (iso: string) =>
                 </div>
             </form>
 
-            <p
+            <EmptyState
                 v-if="posts.length === 0"
-                class="py-10 text-center text-muted-foreground"
-            >
-                Nothing here yet.
-            </p>
+                :icon="MessageSquare"
+                title="The board is quiet"
+                description="Post a quick note for the family: who's picking up, what's for dinner, a reminder — or start a poll."
+            />
 
             <Card
                 v-for="post in posts"
