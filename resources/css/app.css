@@ -574,3 +574,36 @@ html[data-motion='reduced'] *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
 }
+
+/* ── Native form controls ───────────────────────────────────────────────────
+   The app uses native <select> and date/time inputs in many places. Make them look like the
+   styled components: our own chevron (instead of each OS's), the accent colour on checkboxes,
+   radios, sliders and date pickers, and native popups that follow light/dark mode.
+   Unlayered so the padding beats utility classes like `px-2` (the chevron needs the room). */
+html {
+    accent-color: var(--primary);
+    color-scheme: light;
+}
+html.dark {
+    color-scheme: dark;
+}
+select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 1rem;
+    padding-right: 2rem;
+    text-overflow: ellipsis;
+}
+select:not([multiple]):not([size]):focus-visible,
+input[type='date']:focus-visible,
+input[type='time']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+}
+input[type='date'],
+input[type='time'] {
+    min-height: 2.25rem;
+}
