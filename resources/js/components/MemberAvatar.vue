@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { EVENT_COLORS } from '@/lib/calendar';
 import { cn } from '@/lib/utils';
-import type { EventColor } from '@/types/calendar';
 
 /**
  * A person: their photo when they have one, otherwise coloured initials (the colour they
@@ -34,7 +32,19 @@ const initials = computed(() => {
     return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[words.length - 1][0]).toUpperCase();
 });
 
-const palette = computed(() => EVENT_COLORS[(props.color as EventColor) ?? 'blue'] ?? EVENT_COLORS.blue);
+// Solid (not translucent) colours: avatars also sit on selected chips and tinted cards, where a
+// see-through background would wash out the initials.
+const SOLID: Record<string, string> = {
+    rose: 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
+    orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-100',
+    amber: 'bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100',
+    emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
+    cyan: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100',
+    blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
+    violet: 'bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-100',
+    pink: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-100',
+};
+const palette = computed(() => SOLID[props.color ?? 'blue'] ?? SOLID.blue);
 
 const sizes = {
     xs: 'size-5 text-[9px]',
@@ -51,7 +61,7 @@ const sizes = {
             cn(
                 'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold select-none',
                 sizes[size],
-                !src || failed ? [palette.bg, palette.text] : 'bg-muted',
+                !src || failed ? palette : 'bg-muted',
                 props.class,
             )
         "

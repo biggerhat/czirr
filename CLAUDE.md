@@ -169,6 +169,16 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **Dialogs and sheets scroll** (`max-h-[calc(100dvh-1.5rem)] overflow-y-auto` in the shared components) so tall forms stay reachable with the keyboard open — keep new modals inside `Dialog`/`Sheet`, not hand-rolled overlays.
 - Don't put more than ~3 controls in a row at phone width; use a full-width row (see the calendar view switcher) instead of shrinking text below 12px.
 
+### UI building blocks (use these, don't re-invent)
+
+- **`MemberAvatar`** wherever a person is identified (initials in their colour, or their photo from `FamilyMember::avatar_url`; photos live privately on the gallery disk, `FamilyAvatarController`). Controllers that serialise members with a column list must include `avatar_path,updated_at` for the photo to show.
+- **`EmptyState`** (icon, title, one-line explanation, action button) instead of a bare "No X yet".
+- **`lib/celebrate.ts`** (`floatText`, `confetti`) for rewarding moments — decorative only, auto-disabled by OS reduce-motion or the in-app Animations setting (`data-motion="reduced"`).
+- **Touch gestures:** `v-swipe-row` (`lib/swipeRow.ts`) for row actions, `useSwipe` for page swipes (it ignores diagonal scrolls), pull-to-refresh is global (`PullIndicator`).
+- **Per-device display prefs** (text size, animations) are cookies rendered into `<html>` like the accent; text size scales the whole rem-based UI, so verify new layouts at 125%.
+- Accent colour is saved on the account (`users.accent`) and wins over the device cookie.
+- **`npm run audit:ui`** crawls the app at phone / phone-dark / desktop and fails on overflow, axe violations, missing title/`<h1>`, sub-16px fields on phones and console errors (needs a running app, a login, and `npx playwright-core install chromium` or `CHROMIUM_PATH`). Run it before shipping UI changes.
+
 ### Accent themes
 
 Per-device accent colour (Settings → Appearance): cookie `accent` (unencrypted, see `bootstrap/app.php`) → `data-accent` on `<html>` (rendered by `app.blade.php`, no flash) → `html[data-accent='…']` / `html.dark[data-accent='…']` blocks at the end of `resources/css/app.css` override the shadcn tokens (primary, ring, accent, sidebar, tinted neutrals). The blocks are **generated** — light primaries are solved to ≥5.8:1 on white so `text-primary` on a `bg-primary/10` tint stays AA; dark ≥6:1. To add or change a colour, regenerate with the same rules and re-run an axe `color-contrast` sweep over every accent × light/dark; also update `ACCENTS` in `composables/useAccent.ts` and `HandleAppearance::ACCENTS`. Use semantic tokens (`bg-primary`, `text-primary`, `border-primary`), never hard-coded greys/blues.

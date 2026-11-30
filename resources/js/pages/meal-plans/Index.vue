@@ -566,7 +566,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                                 class="text-[10px]"
                                 :class="
                                     i === selectedDayIndex
-                                        ? 'text-primary-foreground/80'
+                                        ? 'text-primary-foreground'
                                         : 'text-muted-foreground'
                                 "
                                 >{{ formatDayNumber(date) }}</span

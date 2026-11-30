@@ -546,8 +546,20 @@ html.dark[data-accent='violet'] {
     }
 
     /* Filter chips (tags, albums) are pill-shaped buttons; keep them thumb-friendly. */
-    [role='button'][class*='rounded-full'] {
+    [role='button'][class*='rounded-full'],
+    button[class*='rounded-full'][class*='px-']:not([class*='size-']) {
         min-height: 2.25rem;
+    }
+
+    /* Segmented toggles (units, views) and plain text links in tool rows. */
+    [role='group'] > button[class*='px-'],
+    [role='radiogroup'] > button[class*='px-'] {
+        min-height: 2.25rem;
+    }
+    main a[class*='underline-offset'] {
+        display: inline-flex;
+        min-height: 2.25rem;
+        align-items: center;
     }
 
     /* Breadcrumb links are text-height; give them a thumb-sized band. */
