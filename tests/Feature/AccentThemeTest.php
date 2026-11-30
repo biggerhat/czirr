@@ -25,3 +25,20 @@ test('text size and motion preferences are rendered from cookies and validated',
     $this->withUnencryptedCookie('textsize', 'huge"><x')->withUnencryptedCookie('motion', 'zzz')->get('/login')
         ->assertSee('data-text="default"', false)->assertSee('data-motion="system"', false);
 });
+
+test('a person\'s saved accent follows them to any device and beats the device cookie', function () {
+    $user = createAdminUser();
+
+    $this->actingAs($user)->putJson('/settings/accent', ['accent' => 'rose'])->assertNoContent();
+    expect($user->fresh()->accent)->toBe('rose');
+
+    // A fresh device (no cookie), and even a device with a different cookie, both show rose.
+    $this->actingAs($user)->get('/dashboard')->assertSee('data-accent="rose"', false);
+    $this->actingAs($user)->withUnencryptedCookie('accent', 'teal')->get('/dashboard')->assertSee('data-accent="rose"', false);
+});
+
+test('the accent endpoint validates and needs a login', function () {
+    $this->actingAs(createAdminUser())->putJson('/settings/accent', ['accent' => 'hotpink'])->assertUnprocessable();
+    auth()->logout();
+    $this->putJson('/settings/accent', ['accent' => 'rose'])->assertUnauthorized();
+});

@@ -19,6 +19,13 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::put('settings/accent', function (\Illuminate\Http\Request $request) {
+        $data = $request->validate(['accent' => ['required', \Illuminate\Validation\Rule::in(\App\Http\Middleware\HandleAppearance::ACCENTS)]]);
+        $request->user()->forceFill(['accent' => $data['accent']])->save();
+
+        return response()->noContent();
+    })->middleware('throttle:30,1')->name('accent.update');
+
     Route::get('settings/export', DataExportController::class)->middleware('throttle:5,1')->name('data.export');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('user-password.edit');

@@ -27,7 +27,9 @@ class HandleAppearance
         View::share('appearance', $request->cookie('appearance') ?? 'system');
 
         // Accent colour theme (see resources/css/app.css). Only known keys reach the page.
-        $accent = $request->cookie('accent');
+        // The signed-in person's saved choice wins (so it follows them across devices);
+        // otherwise this device's cookie; otherwise the default.
+        $accent = $request->user()?->accent ?: $request->cookie('accent');
         View::share('accent', in_array($accent, self::ACCENTS, true) ? $accent : self::DEFAULT_ACCENT);
 
         // Accessibility display preferences (see resources/css/app.css).

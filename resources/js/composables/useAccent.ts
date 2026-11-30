@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { api } from '@/lib/api';
 
 export const ACCENTS = [
     { key: 'blue', label: 'Blue', swatch: 'hsl(221 83% 49%)' },
@@ -34,21 +35,15 @@ function apply(key: AccentKey) {
     }
 }
 
-/** Pick up the saved choice (the server already rendered it into <html>, so this is only for consistency). */
+/** The server renders the authoritative choice (account > cookie > default) into <html>; just adopt it. */
 export function initializeAccent(): void {
     if (typeof window === 'undefined') return;
+    const current = document.documentElement.getAttribute('data-accent');
+    if (!valid(current)) return;
+    accent.value = current;
+    apply(current); // also tints the browser bar
     try {
-        const saved = localStorage.getItem('accent');
-        if (valid(saved)) {
-            accent.value = saved;
-            apply(saved);
-        } else {
-            const current = document.documentElement.getAttribute('data-accent');
-            if (valid(current)) {
-                accent.value = current;
-                apply(current);
-            }
-        }
+        localStorage.setItem('accent', current);
     } catch {
         /* storage unavailable */
     }
@@ -65,6 +60,8 @@ export function useAccent() {
         }
         // Cookie so the server renders the right colour on first paint (no flash).
         document.cookie = `accent=${key};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`;
+        // …and on the account, so it follows the person to their other devices.
+        void api('PUT', '/settings/accent', { accent: key }, { quiet: true });
     }
 
     return { accent, setAccent };
