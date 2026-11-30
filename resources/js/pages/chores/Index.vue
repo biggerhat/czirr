@@ -4,6 +4,7 @@ import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, Clipboard
 import { ref, computed } from 'vue';
 import CellPicker from '@/components/chores/CellPicker.vue';
 import ChoreModal from '@/components/chores/ChoreModal.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
@@ -503,11 +504,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
             </Card>
 
             <!-- Empty state -->
-            <div v-if="chores.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                <ClipboardList class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                <p class="text-sm text-muted-foreground">No chores yet.</p>
-                <p class="mt-1 text-xs text-muted-foreground">Click "Add Chore" to get started.</p>
-            </div>
+            <EmptyState
+                v-if="chores.length === 0"
+                :icon="ClipboardList"
+                title="No chores yet"
+                description="Add a chore, pick the days and who does it, and everyone earns points as they tick them off."
+            >
+                <Button v-if="can.create" @click="openCreateChore">Add a chore</Button>
+            </EmptyState>
 
             <template v-else>
                 <!-- ===== MOBILE DAY VIEW ===== -->

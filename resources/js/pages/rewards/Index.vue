@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Coins, Gift, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -162,15 +163,12 @@ async function remove(reward: Reward) {
                 {{ message }}
             </p>
 
-            <div
+            <EmptyState
                 v-if="rewards.length === 0"
-                class="py-10 text-center text-muted-foreground"
-            >
-                No rewards yet.
-                <template v-if="can.manage">
-                    Add things like "30 min screen time" or "Pick dinner".
-                </template>
-            </div>
+                :icon="Gift"
+                title="No rewards yet"
+                :description="can.manage ? 'Add things like “30 min screen time” or “Pick dinner” that points can buy.' : 'Ask a parent to add some rewards you can save up for.'"
+            />
 
             <div class="grid gap-3 sm:grid-cols-2">
                 <Card

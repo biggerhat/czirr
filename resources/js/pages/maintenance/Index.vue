@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Check, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Check, Pencil, Plus, Trash2, Wrench } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -276,9 +277,12 @@ const starters = computed(() =>
                 </div>
             </div>
 
-            <p v-if="tasks.length === 0" class="text-sm text-muted-foreground">
-                Nothing tracked yet.
-            </p>
+            <EmptyState
+                v-if="tasks.length === 0"
+                :icon="Wrench"
+                title="Nothing tracked yet"
+                description="Furnace filters, oil changes, vet visits, dentist recalls — pick a quick start above and we'll remind you when it's due."
+            />
 
             <template v-for="g in groups" :key="g.key">
                 <section
