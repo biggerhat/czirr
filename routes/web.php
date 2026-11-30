@@ -365,4 +365,18 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::put('family/{familyMember}/role', [FamilyMemberController::class, 'updateRole'])->middleware('permission:roles.manage');
 });
 
+// CSP violation reports (see SecurityHeaders): logged so a report-only rollout can be reviewed.
+Route::post('csp-report', function (Illuminate\Http\Request $request) {
+    $report = $request->json()->all();
+    $body = $report['csp-report'] ?? ($report[0]['body'] ?? $report);
+    Illuminate\Support\Facades\Log::warning('CSP violation', [
+        'directive' => $body['effective-directive'] ?? $body['effectiveDirective'] ?? $body['violated-directive'] ?? null,
+        'blocked' => $body['blocked-uri'] ?? $body['blockedURL'] ?? null,
+        'document' => $body['document-uri'] ?? $body['documentURL'] ?? null,
+        'source' => $body['source-file'] ?? $body['sourceFile'] ?? null,
+    ]);
+
+    return response()->noContent();
+})->middleware('throttle:30,1')->name('csp.report');
+
 require __DIR__.'/settings.php';

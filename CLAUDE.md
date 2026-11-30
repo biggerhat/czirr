@@ -137,7 +137,7 @@ Any `exists:` validation rule on a family-owned table must be scoped: `Rule::exi
 
 ### Security headers & rate limiting
 
-`SecurityHeaders` middleware adds baseline headers (no CSP yet — needs browser testing). The authenticated route group uses the `family` rate limiter (300/min per user).
+`SecurityHeaders` middleware adds baseline headers plus a **nonce-based Content-Security-Policy** (`config/security.php`, `CSP_MODE=report-only|enforce|off`, default report-only; violations POST to `/csp-report` and are logged as `CSP violation`). Inline `<script>`/`<style>` in blade views must carry `nonce="{{ Vite::cspNonce() }}"`; scripts load only from self. Images allow any https host (recipe imports), `connect-src` allows Backblaze + Reverb. New external origins (CDN, analytics) must be added to the policy or via `CSP_EXTRA_SCRIPT`/`CSP_EXTRA_CONNECT`. Run `npm run audit:ui` with `CSP_MODE=enforce` after UI changes — violations show up as console errors. The authenticated route group uses the `family` rate limiter (300/min per user).
 
 ### Gallery (photos & videos on Backblaze B2)
 
