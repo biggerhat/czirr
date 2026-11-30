@@ -19,9 +19,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { useSwipe } from '@/composables/useSwipe';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import { EVENT_COLORS } from '@/lib/calendar';
+import { floatText } from '@/lib/celebrate';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
 import type { Chore, ChoreCompletion, DayOfWeek, PendingApproval } from '@/types/chores';
@@ -119,6 +121,7 @@ async function toggleCompletion(assignmentId: number) {
             if (data.completed) {
                 completionIds.value.add(assignmentId);
                 if (data.status === 'pending') pendingIds.value.add(assignmentId);
+                else if (data.points_earned) floatText(`+${data.points_earned}`, document.activeElement as HTMLElement | null);
             } else {
                 completionIds.value.delete(assignmentId);
                 pendingIds.value.delete(assignmentId);
@@ -129,7 +132,7 @@ async function toggleCompletion(assignmentId: number) {
             router.reload({ only: ['pendingApprovals'] });
         } else {
             const err = await response.json().catch(() => null);
-            if (err?.message) window.alert(err.message);
+            if (err?.message) toast.error(err.message);
         }
     } finally {
         isTogglingCompletion.value = false;

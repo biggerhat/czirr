@@ -7,8 +7,10 @@ import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { confetti, floatText } from '@/lib/celebrate';
 import { uploadPhoto } from '@/lib/image';
 import type { BreadcrumbItem } from '@/types';
 
@@ -63,7 +65,8 @@ async function addProof(chore: DayChore, e: Event) {
     if (res.ok) router.reload({ only: ['chores'] });
 }
 
-async function toggle(chore: DayChore) {
+async function toggle(chore: DayChore, e?: Event) {
+    const target = (e?.currentTarget as HTMLElement | null) ?? null;
     if (pending.value !== null) return;
     pending.value = chore.assignment_id;
     const before = { completed: chore.completed, pending: chore.pending };
@@ -77,8 +80,19 @@ async function toggle(chore: DayChore) {
     if (!res.ok) {
         chore.completed = before.completed;
         chore.pending = before.pending;
-        if (res.message) window.alert(res.message);
+        if (res.message) toast.error(res.message);
     } else {
+        // Small reward for ticking it off; the big one when the day's list is done.
+        const data = res.data as { completed?: boolean; status?: string | null; points_earned?: number } | null;
+        if (data?.completed && data.status !== 'pending') {
+            floatText(`+${data.points_earned ?? chore.points}`, target);
+        } else if (data?.completed) {
+            toast.info('Nice! Waiting for a parent to approve it.');
+        }
+        if (chores.value.every((c) => c.completed)) {
+            confetti(target);
+            toast.success('All done for today. Great job! 🎉');
+        }
         router.reload({ only: ['chores', 'stats'] });
     }
     pending.value = null;
@@ -204,7 +218,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                                     : 'border-border bg-card hover:border-primary'
                             "
                             :aria-pressed="chore.completed"
-                            @click="toggle(chore)"
+                            @click="toggle(chore, $event)"
                         >
                             <span
                                 class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2"
