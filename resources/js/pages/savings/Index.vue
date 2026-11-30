@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Flag, PiggyBank, Settings2, Trash2 } from 'lucide-vue-next';
+import { Flag, Settings2, Trash2 } from 'lucide-vue-next';
 import { reactive, ref } from 'vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ interface Account {
     id: number;
     name: string;
     color: string;
+    avatar_url: string | null;
     balance: number;
     allowance: Allowance | null;
     goals: Goal[];
@@ -187,7 +189,7 @@ async function remove(entry: Entry) {
             >
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 font-semibold">
-                        <PiggyBank class="h-4 w-4 text-muted-foreground" />
+                        <MemberAvatar :name="account.name" :color="account.color" :src="account.avatar_url" size="sm" />
                         {{ account.name }}
                     </h2>
                     <span

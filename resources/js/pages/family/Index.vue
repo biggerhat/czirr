@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Pencil, Trash2, Plus, Check, X, Link as LinkIcon, Unlink as UnlinkIcon, Lock, Shield, Users, UserPlus } from 'lucide-vue-next';
+import { Camera, Pencil, Trash2, Plus, Check, X, Link as LinkIcon, Unlink as UnlinkIcon, Lock, Shield, Users, UserPlus } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import InviteDialog from '@/components/family/InviteDialog.vue';
 import Heading from '@/components/Heading.vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,8 +25,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { usePermissions } from '@/composables/usePermissions';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
 import { EVENT_COLORS } from '@/lib/calendar';
+import { uploadAvatar } from '@/lib/image';
 import type { BreadcrumbItem } from '@/types';
 import type { EventColor, FamilyMember } from '@/types/calendar';
 
@@ -140,6 +144,31 @@ function ageLabel(iso: string): string {
 }
 const bornLabel = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+const avatarBusy = ref(false);
+
+async function setAvatar(member: FamilyMember, e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    avatarBusy.value = true;
+    const res = await uploadAvatar(`/family/${member.id}/avatar`, file);
+    avatarBusy.value = false;
+    if (res.ok && res.data?.avatar_url) {
+        member.avatar_url = res.data.avatar_url;
+        toast.success('Photo updated');
+    } else {
+        toast.error('Could not upload that photo. Try a smaller JPG or PNG.');
+    }
+}
+
+async function removeAvatar(member: FamilyMember) {
+    avatarBusy.value = true;
+    const res = await api('DELETE', `/family/${member.id}/avatar`, undefined, { toast: 'Photo removed' });
+    avatarBusy.value = false;
+    if (res.ok) member.avatar_url = null;
+}
 
 async function addMember() {
     if (!newName.value.trim()) return;
@@ -615,7 +644,7 @@ function formatModuleName(module: string): string {
                         <template v-if="editingId === member.id">
                             <div class="space-y-3">
                                 <div class="flex items-center gap-3">
-                                    <div :class="['w-3 h-3 rounded-full shrink-0', EVENT_COLORS[editColor]?.dot ?? 'bg-blue-500']" />
+                                    <MemberAvatar :name="editName || member.name" :color="editColor" :src="member.avatar_url" size="lg" />
                                     <Input
                                         v-model="editName"
                                         class="flex-1 h-8"
@@ -629,6 +658,14 @@ function formatModuleName(module: string): string {
                                     <Button aria-label="Cancel" variant="ghost" size="icon" class="h-8 w-8" @click="cancelEdit">
                                         <X class="h-4 w-4" />
                                     </Button>
+                                </div>
+                                <div v-if="can.edit || member.linked_user_id" class="flex flex-wrap items-center gap-2 pl-6">
+                                    <label class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
+                                        <Camera class="h-4 w-4" aria-hidden="true" />
+                                        {{ member.avatar_url ? 'Change photo' : 'Add photo' }}
+                                        <input type="file" accept="image/*" class="sr-only" :disabled="avatarBusy" @change="setAvatar(member, $event)" />
+                                    </label>
+                                    <Button v-if="member.avatar_url" type="button" variant="ghost" size="sm" :disabled="avatarBusy" @click="removeAvatar(member)">Remove photo</Button>
                                 </div>
                                 <div class="pl-6 space-y-1.5">
                                     <label class="text-sm text-muted-foreground">Nickname</label>
@@ -712,7 +749,7 @@ function formatModuleName(module: string): string {
                             <div class="space-y-1">
                                 <!-- Line 1: color dot + name (left) + actions (right) -->
                                 <div class="flex items-center gap-3">
-                                    <div :class="['w-3 h-3 rounded-full shrink-0', EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500']" />
+                                    <MemberAvatar :name="member.nickname ?? member.name" :color="member.color" :src="member.avatar_url" size="md" />
                                     <div class="flex-1 min-w-0">
                                         <span class="text-sm font-medium">{{ member.nickname ?? member.name }}</span>
                                         <span v-if="member.nickname" class="text-sm text-muted-foreground ml-1.5">({{ member.name }})</span>

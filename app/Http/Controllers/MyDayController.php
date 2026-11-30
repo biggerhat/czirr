@@ -71,8 +71,8 @@ class MyDayController extends Controller
         }
 
         return Inertia::render('my-day/Index', [
-            'member' => $member?->only(['id', 'name', 'nickname', 'color']),
-            'members' => $canManage ? $members->map->only(['id', 'name', 'nickname', 'color'])->values() : [],
+            'member' => $member ? [...$member->only(['id', 'name', 'nickname', 'color']), 'avatar_url' => $member->avatar_url] : null,
+            'members' => $canManage ? $members->map(fn ($m) => [...$m->only(['id', 'name', 'nickname', 'color']), 'avatar_url' => $m->avatar_url])->values() : [],
             'chores' => $chores,
             'stats' => $stats,
             'date' => $today->toDateString(),

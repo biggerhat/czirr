@@ -48,7 +48,7 @@ class DisplayController extends Controller
     {
         $assignments = ChoreAssignment::where('day_of_week', $today->dayOfWeek)
             ->whereHas('chore', fn ($q) => $q->where('user_id', $ownerId)->where('is_active', true))
-            ->with(['chore:id,name', 'familyMember:id,name,nickname,color'])
+            ->with(['chore:id,name', 'familyMember:id,name,nickname,color,avatar_path,updated_at'])
             ->get();
 
         $done = ChoreCompletion::whereIn('chore_assignment_id', $assignments->pluck('id'))
@@ -61,6 +61,7 @@ class DisplayController extends Controller
                 'id' => $rows->first()->familyMember->id,
                 'name' => $rows->first()->familyMember->display_name,
                 'color' => $rows->first()->familyMember->color,
+                'avatar_url' => $rows->first()->familyMember->avatar_url,
                 'items' => $rows->map(fn ($a) => ['name' => $a->chore->name, 'done' => $done->has($a->id)])->values()->all(),
             ])
             ->sortBy('name')->values()->all();

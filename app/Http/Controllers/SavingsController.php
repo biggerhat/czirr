@@ -24,7 +24,7 @@ class SavingsController extends Controller
         $members = FamilyMember::where('user_id', $ownerId)->orderBy('name')
             // Without family.edit you only ever see your own account.
             ->when(! $canManage, fn ($q) => $q->where('linked_user_id', $user->id))
-            ->get(['id', 'name', 'nickname', 'color']);
+            ->get(['id', 'name', 'nickname', 'color', 'avatar_path', 'updated_at']);
 
         $entries = SavingsEntry::where('user_id', $ownerId)
             ->whereIn('family_member_id', $members->pluck('id'))
@@ -40,6 +40,7 @@ class SavingsController extends Controller
                 'id' => $m->id,
                 'name' => $m->display_name,
                 'color' => $m->color,
+                'avatar_url' => $m->avatar_url,
                 'balance' => $balance = round((float) ($entries[$m->id] ?? collect())->sum('amount'), 2),
                 'allowance' => ($al = $allowances->get($m->id)) ? [
                     'weekly_amount' => (float) $al->weekly_amount, 'per_point' => (float) $al->per_point,

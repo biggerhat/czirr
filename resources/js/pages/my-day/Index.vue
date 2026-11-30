@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Camera, Check, Coins, Flame, Gift, Star } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ interface Member {
     name: string;
     nickname: string | null;
     color: string | null;
+    avatar_url?: string | null;
 }
 interface DayChore {
     assignment_id: number;
@@ -108,13 +110,17 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                         :key="m.id"
                         size="sm"
                         :variant="m.id === member.id ? 'default' : 'outline'"
+                        class="gap-2"
                         @click="switchMember(m.id)"
                     >
+                        <MemberAvatar :name="name(m)" :color="m.color" :src="m.avatar_url" size="xs" />
                         {{ name(m) }}
                     </Button>
                 </div>
 
-                <div>
+                <div class="flex items-center gap-4">
+                    <MemberAvatar :name="name(member)" :color="member.color" :src="member.avatar_url" size="lg" />
+                    <div>
                     <h1 class="text-3xl font-bold">
                         Hi {{ name(member) }}! 👋
                     </h1>
@@ -138,6 +144,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                             left today
                         </template>
                     </p>
+                    </div>
                 </div>
 
                 <div v-if="stats" class="grid grid-cols-3 gap-3">
