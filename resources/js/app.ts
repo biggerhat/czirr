@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
@@ -22,8 +22,20 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#4B5563',
+        // Matches the person's accent colour (the bar's stylesheet is injected at runtime).
+        color: '#2563eb',
+        showSpinner: false,
     },
+});
+
+// A slow navigation gently dims the page (after 200ms, so quick ones don't flicker).
+let dimTimer: ReturnType<typeof setTimeout> | undefined;
+router.on('start', () => {
+    dimTimer = setTimeout(() => document.getElementById('main-content')?.classList.add('is-loading'), 200);
+});
+router.on('finish', () => {
+    clearTimeout(dimTimer);
+    document.getElementById('main-content')?.classList.remove('is-loading');
 });
 
 // This will set light / dark mode on page load...

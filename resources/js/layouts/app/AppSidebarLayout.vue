@@ -7,6 +7,7 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import ConfirmHost from '@/components/ConfirmHost.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
+import OfflineBanner from '@/components/OfflineBanner.vue';
 import PullIndicator from '@/components/PullIndicator.vue';
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
@@ -71,6 +72,7 @@ onMounted(async () => {
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <slot />
         </AppContent>
+        <OfflineBanner />
         <MobileTabBar />
         <PullIndicator />
         <ConfirmHost />

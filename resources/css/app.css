@@ -607,3 +607,20 @@ input[type='date'],
 input[type='time'] {
     min-height: 2.25rem;
 }
+
+/* Page content dims while a slow navigation is in flight (see app.ts). */
+#main-content {
+    transition: opacity 0.2s ease;
+}
+#main-content.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+/* Inertia's progress bar uses the accent colour. */
+#nprogress .bar {
+    background: var(--primary) !important;
+    height: 3px;
+}
+#nprogress .peg {
+    box-shadow: 0 0 10px var(--primary), 0 0 5px var(--primary) !important;
+}
