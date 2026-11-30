@@ -82,3 +82,21 @@ test('push alerts only use web push for opted-in subscribed users', function () 
     $user->update(['notification_preferences' => ['alerts_push' => false]]);
     expect($alert->via($user->fresh()))->toBe(['database']);
 });
+
+test('weekly recap also covers goals reached, photos and what is coming up next week', function () {
+    Notification::fake();
+    $this->travelTo(now()->startOfWeek()->addDays(2)->setHour(12));
+    $user = createAdminUser();
+    $member = FamilyMember::where('linked_user_id', $user->id)->first();
+
+    $goal = $user->savingsGoals()->create(['family_member_id' => $member->id, 'name' => 'Bike', 'target' => 50]);
+    $goal->forceFill(['reached_at' => now()])->save();
+    $user->events()->create([
+        'title' => 'Soccer practice', 'starts_at' => now()->next('Tuesday')->setHour(17), 'ends_at' => now()->next('Tuesday')->setHour(18),
+    ]);
+
+    $this->artisan('recap:send --force')->assertSuccessful();
+
+    Notification::assertSentTo($user, WeeklyRecap::class, fn ($n) => $n->recap['goals_reached'][0]['goal'] === 'Bike'
+        && collect($n->recap['ahead'])->contains('title', 'Soccer practice'));
+});

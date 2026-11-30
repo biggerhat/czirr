@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { CalendarDays, LayoutGrid, ListChecks, Menu, Sun } from 'lucide-vue-next';
+import { Link, usePage } from '@inertiajs/vue3';
+import { CalendarDays, Gamepad2, Gift, Images, LayoutGrid, ListChecks, Menu, Sun } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
@@ -11,13 +11,23 @@ const { toggleSidebar } = useSidebar();
 const { currentUrl } = useCurrentUrl();
 const { can } = usePermissions();
 
+const page = usePage();
+const kidMode = computed(() => (page.props as { kidMode?: boolean }).kidMode === true);
+
+const kidTabs = [
+    { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
+    { title: 'Rewards', href: '/rewards', icon: Gift, permission: 'chores.view' },
+    { title: 'Games', href: '/games', icon: Gamepad2, permission: 'lists.view' },
+    { title: 'Photos', href: '/gallery', icon: Images, permission: 'gallery.view' },
+];
+
 const tabs = computed(() =>
-    [
+    (kidMode.value ? kidTabs : [
         { title: 'Home', href: '/dashboard', icon: LayoutGrid },
         { title: 'Calendar', href: '/calendar', icon: CalendarDays },
         { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
         { title: 'Lists', href: '/lists', icon: ListChecks },
-    ].filter((t) => !t.permission || can(t.permission)),
+    ]).filter((t) => !t.permission || can(t.permission)),
 );
 
 const isActive = (href: string) =>

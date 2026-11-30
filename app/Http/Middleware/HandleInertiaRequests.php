@@ -58,6 +58,10 @@ class HandleInertiaRequests extends Middleware
             'permissions' => fn () => $user
                 ? $user->getAllPermissions()->pluck('name')->toArray()
                 : [],
+            // Kid mode: accounts holding the "child" role get a trimmed-down navigation
+            // (My Day, Rewards, Games, Gallery, Calendar). Presentation only — permissions are unchanged.
+            // A parent switches a teen back to the full app by giving them another role.
+            'kidMode' => fn () => $user ? $user->hasRole('child') : false,
             'userRole' => fn () => $user
                 ? $user->getRoleNames()->first()
                 : null,

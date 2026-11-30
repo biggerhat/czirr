@@ -4,15 +4,18 @@ namespace App\Services;
 
 use App\Models\ChoreCompletion;
 use App\Models\Expense;
+use App\Models\FamilyMember;
 use App\Models\MealPlanEntry;
+use App\Models\MediaItem;
+use App\Models\SavingsGoal;
 use App\Models\User;
 use Carbon\Carbon;
 
 class WeeklyRecapService
 {
-    public function __construct(private ChoreScoreService $scores) {}
+    public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -40,6 +43,32 @@ class WeeklyRecapService
             : null;
 
         $nextMonday = $weekStart->copy()->addWeek();
+        $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
+        $timezone = $user->timezone ?: 'UTC';
+
+        $goals = [];
+        if ($canChores) {
+            $reached = SavingsGoal::where('user_id', $ownerId)
+                ->whereBetween('reached_at', [$weekStart->copy()->utc(), $weekEnd->copy()->endOfDay()->utc()])
+                ->get();
+            $names = FamilyMember::whereIn('id', $reached->pluck('family_member_id'))->get()->keyBy('id');
+            $goals = $reached->map(fn ($g) => [
+                'who' => $names->get($g->family_member_id)->display_name ?? 'Someone',
+                'goal' => $g->name,
+            ])->all();
+        }
+
+        $ahead = [];
+        $birthdays = [];
+        if ($user->can('events.view')) {
+            for ($d = 0; $d < 7 && count($ahead) < 8; $d++) {
+                $day = $nextMonday->copy()->addDays($d);
+                foreach ($this->digest->events($ownerId, $day, $timezone) as $e) {
+                    $ahead[] = ['day' => $day->format('D'), 'title' => $e['title'], 'time' => $e['time']];
+                }
+            }
+            $birthdays = $this->digest->birthdays($ownerId, $nextMonday->copy()->subDay());
+        }
 
         return [
             'leaders' => $leaders,
@@ -51,11 +80,20 @@ class WeeklyRecapService
                     ->whereBetween('date', [$nextMonday->toDateString(), $nextMonday->copy()->addDays(6)->toDateString()])
                     ->count()
                 : 0,
+            'goals_reached' => $goals,
+            'photos_added' => $user->can('gallery.view')
+                ? MediaItem::ready()->where('user_id', $ownerId)
+                    ->whereBetween('created_at', [$weekStart->copy()->utc(), $weekEnd->copy()->endOfDay()->utc()])
+                    ->count()
+                : 0,
+            'ahead' => array_slice($ahead, 0, 8),
+            'birthdays' => $birthdays,
         ];
     }
 
     public function isEmpty(array $recap): bool
     {
-        return $recap['leaders'] === [] && $recap['chores_done'] === 0 && $recap['bills_paid'] === 0;
+        return $recap['leaders'] === [] && $recap['chores_done'] === 0 && $recap['bills_paid'] === 0
+            && $recap['goals_reached'] === [] && $recap['photos_added'] === 0 && $recap['ahead'] === [] && $recap['birthdays'] === [];
     }
 }

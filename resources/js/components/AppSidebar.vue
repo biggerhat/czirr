@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     BookUser,
     CalendarDays,
@@ -80,6 +80,11 @@ const allNavItems: NavItemWithPermission[] = [
     { title: 'System health', href: '/admin/health', icon: HeartPulse, permission: 'roles.manage', group: 'Admin' },
 ];
 
+const page = usePage();
+const kidMode = computed(() => (page.props as { kidMode?: boolean }).kidMode === true);
+// Kid mode keeps the places a child actually uses, flat and friendly.
+const KID_TITLES = ['My Day', 'Calendar', 'Chores', 'Game night', 'Gallery', 'Lists'];
+
 const navGroups = computed(() =>
     groupOrder
         .map((label) => ({
@@ -87,6 +92,7 @@ const navGroups = computed(() =>
             items: allNavItems.filter(
                 (item) =>
                     item.group === label &&
+                    (!kidMode.value || KID_TITLES.includes(item.title)) &&
                     (!item.permission || can(item.permission)) &&
                     (!item.anyPermission || canAny(item.anyPermission)),
             ),

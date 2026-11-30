@@ -48,7 +48,7 @@ class DailyDigestService
      *
      * @return list<array{name: string, when: string, age: int|null}>
      */
-    private function birthdays(int $ownerId, Carbon $today): array
+    public function birthdays(int $ownerId, Carbon $today): array
     {
         $people = Contact::where('user_id', $ownerId)
             ->whereNotNull('date_of_birth')
@@ -115,7 +115,7 @@ class DailyDigestService
             ->all();
     }
 
-    private function events(int $ownerId, Carbon $today, string $timezone): array
+    public function events(int $ownerId, Carbon $today, string $timezone): array
     {
         $start = $today->copy()->utc();
         $end = $today->copy()->endOfDay()->utc();
