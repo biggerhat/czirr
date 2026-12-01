@@ -349,8 +349,8 @@ async function confirmDelete() {
                             class="group relative overflow-hidden rounded-lg border hover:border-primary/50 transition-colors"
                         >
                             <img
-                                v-if="recipe.image_url && /^https?:\/\//i.test(recipe.image_url)"
-                                :src="recipe.image_url"
+                                v-if="recipe.photo_url || (recipe.image_url && /^https?:\/\//i.test(recipe.image_url))"
+                                :src="recipe.photo_url ?? recipe.image_url ?? undefined"
                                 :alt="recipe.name"
                                 loading="lazy"
                                 referrerpolicy="no-referrer"

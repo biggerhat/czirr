@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { toLocalDateString, getLocalHour, getLocalMinute, EVENT_COLORS, getEventColor } from '@/lib/calendar';
+import { htmlToText } from '@/lib/richtext';
 import type { CalendarEvent } from '@/types/calendar';
 import CalendarEventChip from './CalendarEventChip.vue';
 
@@ -119,7 +120,7 @@ function formatHour(h: number): string {
                         @click.stop="$emit('select-event', event)"
                     >
                         <div class="truncate font-semibold">{{ event.title }}</div>
-                        <div v-if="event.description" class="truncate text-[10px] opacity-75">{{ event.description }}</div>
+                        <div v-if="event.description" class="truncate text-[10px] opacity-75">{{ htmlToText(event.description) }}</div>
                     </div>
                 </div>
             </div>

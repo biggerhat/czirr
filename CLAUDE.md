@@ -87,6 +87,14 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `WeeklyRecapService` (Sunday 18:00 local, `recap:send`) covers the week's chore leaders, bills paid, **savings goals reached, photos added** and **next week's events/birthdays** (reusing the public `DailyDigestService::events/birthdays`) plus meals planned; each section respects the reader's permissions. **Kid mode** = the Spatie `child` role (shared Inertia prop `kidMode`): the sidebar/`MobileTabBar` show only My Day, Rewards, Games, Photos (+ Calendar/Lists/Chores in the drawer) and `/dashboard` redirects to `/my-day`. It is presentation only — permissions are untouched; give a teen another role to restore the full app.
 
+### Rich text (TipTap)
+
+Rich text fields — recipe `instructions`/`notes`, event `description`, maintenance and contact `notes` — store the editor's **sanitised HTML**. `RichTextCast` (→ `App\Support\RichText::sanitize`) rebuilds the markup from an allowlist on every write (p, br, hr, strong/em/u/s, h2/h3, lists, blockquote, `a` with http/https/mailto/tel only, forced `rel`/`target`); nothing from the input tree is copied through, so `v-html` of stored values is safe. A value that doesn't start with a tag is **legacy plain text** and is stored untouched (the UI escapes it via `lib/richtext.ts: asHtml`). Anything that can't show markup (ICS feed, push, previews) uses `RichText::text()/excerpt()` — never echo the raw HTML. Validate rich fields with `max:20000+` (markup eats length) and reject "empty" HTML (`RichText::text($v) === ''`) before it sanitises to null on a NOT NULL column. Frontend: `<RichTextEditor v-model>` (lazy-loads TipTap; v-model is HTML or `null` when empty; toolbar buttons use `@mousedown.prevent` to keep editor focus) and `<RichText :value>` for display (`.rich` styles in `app.css`, `steps` variant = numbered badges). Add a field by giving the model the cast, swapping the Textarea, and rendering with `RichText`.
+
+### Recipe extras
+
+`recipes.photo_path` is the family's own photo (private, streamed by `RecipePhotoController`; `photo_url` is appended, `photo_path` hidden) and wins over the imported `image_url`. `RecipeActionsController`: **save a copy** (`recipes/{id}/duplicate`, redirects to edit) and **add to list** (client sends already-scaled ingredients; server skips pantry staples and items already waiting on the list). The recipe page scales ingredients with a servings stepper (`lib/cooking.ts: scaleText`) and prints cleanly (`print:hidden` on controls).
+
 ### Event reminders & birthdays
 
 `events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.

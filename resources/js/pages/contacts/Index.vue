@@ -4,6 +4,7 @@ import { Mail, MapPin, Pencil, Phone, Plus, Search, Trash2, Users } from 'lucide
 import { ref } from 'vue';
 import ContactModal from '@/components/contacts/ContactModal.vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -168,6 +169,7 @@ function formatLocation(contact: Contact): string {
                             <MapPin class="h-3.5 w-3.5 shrink-0" />
                             {{ formatLocation(contact) }}
                         </div>
+                        <RichText v-if="contact.notes" :value="contact.notes" class="line-clamp-4 pt-1 text-xs" />
                     </div>
                 </div>
             </div>

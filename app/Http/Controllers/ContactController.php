@@ -55,7 +55,7 @@ class ContactController extends Controller
             'state' => ['nullable', 'string', 'max:255'],
             'zip' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string', 'max:20000'],
         ]);
 
         $owner = $request->user()->familyOwner();
@@ -83,7 +83,7 @@ class ContactController extends Controller
             'state' => ['nullable', 'string', 'max:255'],
             'zip' => ['nullable', 'string', 'max:255'],
             'date_of_birth' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string', 'max:20000'],
         ]);
 
         $contact->update($validated);

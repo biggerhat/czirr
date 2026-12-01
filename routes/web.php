@@ -41,8 +41,10 @@ use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MedicationController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
+use App\Http\Controllers\RecipeActionsController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeImportController;
+use App\Http\Controllers\RecipePhotoController;
 use App\Http\Controllers\RecipeRatingController;
 use App\Http\Controllers\RecipeTagController;
 use App\Http\Controllers\RewardController;
@@ -137,6 +139,11 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('recipes', [RecipeController::class, 'store'])->middleware('permission:recipes.create');
     Route::put('recipes/{recipe}', [RecipeController::class, 'update'])->middleware('permission:recipes.edit');
     Route::delete('recipes/{recipe}', [RecipeController::class, 'destroy'])->middleware('permission:recipes.delete');
+    Route::get('recipes/{recipe}/photo', [RecipePhotoController::class, 'show'])->name('recipes.photo.show');
+    Route::post('recipes/{recipe}/photo', [RecipePhotoController::class, 'store'])->middleware(['permission:recipes.edit', 'throttle:30,1'])->name('recipes.photo.store');
+    Route::delete('recipes/{recipe}/photo', [RecipePhotoController::class, 'destroy'])->middleware('permission:recipes.edit')->name('recipes.photo.destroy');
+    Route::post('recipes/{recipe}/duplicate', [RecipeActionsController::class, 'duplicate'])->middleware(['permission:recipes.create', 'throttle:30,1'])->name('recipes.duplicate');
+    Route::post('recipes/{recipe}/add-to-list', [RecipeActionsController::class, 'addToList'])->middleware(['permission:lists.edit', 'throttle:30,1'])->name('recipes.add-to-list');
 
     // Cuisines
     Route::post('cuisines', [CuisineController::class, 'store'])->middleware('permission:cuisines.create');

@@ -55,8 +55,14 @@ class RecipeController extends Controller
             'photoCount' => $user->can('gallery.view')
                 ? \App\Models\MediaItem::where('user_id', $user->familyOwnerId())->ready()->where('recipe_id', $recipe->id)->count()
                 : null,
+            'groceryLists' => $user->can('lists.edit')
+                ? \App\Models\FamilyList::visibleTo($user)->where('type', \App\Enums\ListType::Grocery)
+                    ->orderByDesc('updated_at')->limit(15)->get(['id', 'name'])
+                : [],
             'can' => [
                 'edit' => $canEdit,
+                'create' => $user->can('recipes.create'),
+                'shop' => $user->can('lists.edit'),
                 'delete' => $user->can('recipes.delete'),
             ],
         ]);
@@ -97,7 +103,7 @@ class RecipeController extends Controller
             'ingredients.*.quantity' => ['nullable', 'string', 'max:100'],
             'ingredients.*.unit' => ['nullable', 'string', 'max:50'],
             'ingredients.*.notes' => ['nullable', 'string', 'max:255'],
-            'instructions' => ['required', 'string'],
+            'instructions' => ['required', 'string', 'max:40000', fn ($a, $v, $fail) => \App\Support\RichText::text($v) === '' ? $fail('The instructions field is required.') : null],
             'prep_time' => ['required', 'integer', 'min:0'],
             'cook_time' => ['required', 'integer', 'min:0'],
             'servings' => ['required', 'integer', 'min:1'],
@@ -107,7 +113,7 @@ class RecipeController extends Controller
             'difficulty' => ['required', 'string', Rule::in(array_column(\App\Enums\RecipeDifficulty::cases(), 'value'))],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer', Rule::exists('recipe_tags', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string', 'max:40000'],
         ]);
 
         $tagIds = $validated['tag_ids'] ?? [];
@@ -138,7 +144,7 @@ class RecipeController extends Controller
             'ingredients.*.quantity' => ['nullable', 'string', 'max:100'],
             'ingredients.*.unit' => ['nullable', 'string', 'max:50'],
             'ingredients.*.notes' => ['nullable', 'string', 'max:255'],
-            'instructions' => ['required', 'string'],
+            'instructions' => ['required', 'string', 'max:40000', fn ($a, $v, $fail) => \App\Support\RichText::text($v) === '' ? $fail('The instructions field is required.') : null],
             'prep_time' => ['required', 'integer', 'min:0'],
             'cook_time' => ['required', 'integer', 'min:0'],
             'servings' => ['required', 'integer', 'min:1'],
@@ -148,7 +154,7 @@ class RecipeController extends Controller
             'difficulty' => ['required', 'string', Rule::in(array_column(\App\Enums\RecipeDifficulty::cases(), 'value'))],
             'tag_ids' => ['nullable', 'array'],
             'tag_ids.*' => ['integer', Rule::exists('recipe_tags', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'notes' => ['nullable', 'string'],
+            'notes' => ['nullable', 'string', 'max:40000'],
         ]);
 
         $tagIds = $validated['tag_ids'] ?? [];

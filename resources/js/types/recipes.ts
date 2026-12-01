@@ -33,6 +33,7 @@ export type Recipe = {
     cook_time: number;
     servings: number;
     image_url: string | null;
+    photo_url?: string | null;
     source_url: string | null;
     cuisine_id: number | null;
     cuisine?: Cuisine | null;

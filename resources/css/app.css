@@ -636,3 +636,31 @@ input[type='time'] {
 #nprogress .peg {
     box-shadow: 0 0 10px var(--primary), 0 0 5px var(--primary) !important;
 }
+
+
+/* ── Rich text (display + TipTap editor) ─────────────────────────────────────
+   Unlayered so it beats Tailwind's preflight list/heading resets. */
+.rich { line-height: 1.55; overflow-wrap: anywhere; }
+.rich > * + * { margin-top: 0.6em; }
+.rich p { margin: 0; }
+.rich p + p { margin-top: 0.6em; }
+.rich h2 { font-size: 1.15em; font-weight: 650; margin-top: 1em; }
+.rich h3 { font-size: 1.03em; font-weight: 650; margin-top: 0.9em; }
+.rich ul { list-style: disc; padding-left: 1.4em; }
+.rich ol { list-style: decimal; padding-left: 1.5em; }
+.rich li > p { margin: 0; }
+.rich li + li { margin-top: 0.3em; }
+.rich blockquote { border-left: 3px solid var(--border); padding-left: 0.9em; color: var(--muted-foreground); }
+.rich a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.rich hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+.rich u { text-underline-offset: 2px; }
+/* Recipe steps: numbered badges instead of plain numbers */
+.rich-steps ol { list-style: none; padding-left: 0; counter-reset: step; }
+.rich-steps ol > li { counter-increment: step; display: flex; gap: 0.75rem; align-items: flex-start; }
+.rich-steps ol > li + li { margin-top: 1rem; }
+.rich-steps ol > li::before { content: counter(step); flex: none; display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; margin-top: 0.1rem; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.75rem; font-weight: 600; }
+.rich-steps ol > li > * { flex: 1; min-width: 0; }
+/* Editor */
+.rich-editor-content { outline: none; min-height: inherit; }
+.rich-editor-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }
+@media print { .rich a { color: inherit; text-decoration: none; } }
