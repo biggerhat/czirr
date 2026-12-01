@@ -29,6 +29,22 @@ class Recipe extends Model
         'notes',
     ];
 
+    /** The stored file path stays server-side; clients get {@see getPhotoUrlAttribute()}. */
+    protected $hidden = ['photo_path'];
+
+    protected $appends = ['photo_url'];
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (Recipe $recipe) => \App\Support\PrivatePhoto::delete($recipe->photo_path));
+    }
+
+    /** Own uploaded photo (private, streamed by RecipePhotoController); the imported `image_url` is separate. */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        return $this->photo_path ? "/recipes/{$this->id}/photo?v=".$this->updated_at->timestamp : null;
+    }
+
     protected function casts(): array
     {
         return [

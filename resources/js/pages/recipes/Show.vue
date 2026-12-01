@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     BookOpen,
+    Camera,
     ChefHat,
     Clock,
+    Copy,
     ExternalLink,
+    Minus,
     Pencil,
+    Plus,
+    Printer,
+    ShoppingCart,
     Star,
     Timer,
+    Trash2,
     Users,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
@@ -23,9 +30,20 @@ import {
     CardDescription,
     CardAction,
 } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { scaleText } from '@/lib/cooking';
+import { uploadPhoto } from '@/lib/image';
 import { instructionsHtml, stepsFromHtml } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 import type { Recipe, Cookbook } from '@/types/recipes';
@@ -38,8 +56,11 @@ const props = defineProps<{
     cookbooks: Cookbook[];
     rating: Rating;
     photoCount: number | null;
+    groceryLists: { id: number; name: string }[];
     can: {
         edit: boolean;
+        create: boolean;
+        shop: boolean;
         delete: boolean;
     };
 }>();
@@ -51,6 +72,74 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const rating = ref<Rating>({ ...props.rating });
 const cooking = ref(false);
+
+// ── servings: scales the ingredient list (and what goes on the shopping list) ──
+const servings = ref(props.recipe.servings);
+const factor = computed(() => servings.value / props.recipe.servings);
+const scaled = (quantity: string | null) => scaleText(quantity, factor.value);
+const step = (delta: number) => {
+    servings.value = Math.min(100, Math.max(1, servings.value + delta));
+};
+
+// ── photo: our own upload wins over an imported image link ──
+const heroImage = computed(
+    () =>
+        props.recipe.photo_url ??
+        (props.recipe.image_url && /^https?:\/\//i.test(props.recipe.image_url)
+            ? props.recipe.image_url
+            : null),
+);
+const uploading = ref(false);
+
+async function addPhoto(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    uploading.value = true;
+    const res = await uploadPhoto(`/recipes/${props.recipe.id}/photo`, file);
+    uploading.value = false;
+    if (res.ok) router.reload({ only: ['recipe'] });
+    else toast.error('Could not upload that photo.');
+}
+
+async function removePhoto() {
+    const res = await api('DELETE', `/recipes/${props.recipe.id}/photo`);
+    if (res.ok) router.reload({ only: ['recipe'] });
+}
+
+const print = () => window.print();
+const duplicate = () => router.post(`/recipes/${props.recipe.id}/duplicate`);
+
+// ── shopping list ──
+const listDialog = ref(false);
+const listChoice = ref<string>(String(props.groceryLists[0]?.id ?? 'new'));
+const adding = ref(false);
+
+async function addToList() {
+    adding.value = true;
+    const res = await api<{
+        list_id: number;
+        list_name: string;
+        added: number;
+        skipped: string[];
+    }>('POST', `/recipes/${props.recipe.id}/add-to-list`, {
+        list_id: listChoice.value === 'new' ? null : Number(listChoice.value),
+        items: props.recipe.ingredients.map((i) => ({
+            name: i.name,
+            quantity:
+                [scaled(i.quantity), i.unit].filter(Boolean).join(' ') || null,
+        })),
+    });
+    adding.value = false;
+    if (!res.ok || !res.data) return;
+    listDialog.value = false;
+    const { added, skipped, list_name } = res.data;
+    toast.success(
+        `Added ${added} item${added === 1 ? '' : 's'} to “${list_name}”` +
+            (skipped.length ? ` (left off pantry staples: ${skipped.join(', ')})` : ''),
+    );
+}
 
 async function rate(value: number) {
     // Tapping your current rating clears it.
@@ -85,14 +174,33 @@ const hasFooterContent = computed(
         >
             <!-- Hero header card -->
             <Card class="overflow-hidden">
-                <img
-                    v-if="recipe.image_url && /^https?:\/\//i.test(recipe.image_url)"
-                    :src="recipe.image_url"
-                    :alt="recipe.name"
-                    referrerpolicy="no-referrer"
-                    class="max-h-72 w-full object-cover"
-                    @error="($event.target as HTMLImageElement).style.display = 'none'"
-                />
+                <div v-if="heroImage" class="relative aspect-video max-h-72 w-full overflow-hidden bg-muted sm:aspect-[21/9]">
+                    <img
+                        :src="heroImage"
+                        :alt="recipe.name"
+                        referrerpolicy="no-referrer"
+                        class="h-full w-full object-cover"
+                        @error="($event.target as HTMLImageElement).style.display = 'none'"
+                    />
+                    <div v-if="can.edit" class="absolute right-2 top-2 flex gap-1 print:hidden">
+                        <label class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md bg-background/90 px-3 text-sm shadow hover:bg-background">
+                            <Camera class="h-4 w-4" />
+                            {{ uploading ? 'Uploading…' : recipe.photo_url ? 'Change photo' : 'Use my own photo' }}
+                            <input type="file" accept="image/*" class="sr-only" :disabled="uploading" @change="addPhoto" />
+                        </label>
+                        <button v-if="recipe.photo_url" type="button" class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md bg-background/90 shadow hover:bg-background" aria-label="Remove photo" @click="removePhoto">
+                            <Trash2 class="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
+                <label
+                    v-else-if="can.edit"
+                    class="flex min-h-11 cursor-pointer items-center justify-center gap-2 border-b border-dashed bg-muted/30 px-3 text-sm text-muted-foreground hover:bg-muted/50 print:hidden"
+                >
+                    <Camera class="h-4 w-4" />
+                    {{ uploading ? 'Uploading…' : 'Add a photo' }}
+                    <input type="file" accept="image/*" class="sr-only" :disabled="uploading" @change="addPhoto" />
+                </label>
                 <CardHeader>
                     <h1 class="text-2xl leading-none font-semibold">{{ recipe.name }}</h1>
                     <CardDescription v-if="recipe.description">{{
@@ -139,13 +247,25 @@ const hasFooterContent = computed(
                             {{ photoCount }} photo{{ photoCount === 1 ? '' : 's' }}
                         </Link>
                     </div>
-                    <div v-if="cookingSteps.length" class="mt-1">
-                        <Button size="sm" @click="cooking = true">
+                    <div class="col-span-full mt-1 flex flex-wrap gap-2 print:hidden">
+                        <Button v-if="cookingSteps.length" size="sm" @click="cooking = true">
                             <ChefHat class="mr-1 h-4 w-4" />
                             Start cooking
                         </Button>
+                        <Button v-if="can.shop" variant="outline" size="sm" @click="listDialog = true">
+                            <ShoppingCart class="mr-1 h-4 w-4" />
+                            Add to list
+                        </Button>
+                        <Button variant="outline" size="sm" @click="print">
+                            <Printer class="mr-1 h-4 w-4" />
+                            Print
+                        </Button>
+                        <Button v-if="can.create" variant="outline" size="sm" @click="duplicate">
+                            <Copy class="mr-1 h-4 w-4" />
+                            Save a copy
+                        </Button>
                     </div>
-                    <CardAction v-if="can.edit">
+                    <CardAction v-if="can.edit" class="print:hidden">
                         <Link :href="`/recipes/${recipe.id}/edit`">
                             <Button variant="outline" size="sm">
                                 <Pencil class="mr-1 h-3.5 w-3.5" />
@@ -238,6 +358,12 @@ const hasFooterContent = computed(
                 <Card>
                     <CardHeader>
                         <CardTitle class="text-lg">Ingredients</CardTitle>
+                        <div class="mt-1 flex items-center gap-1 text-sm">
+                            <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-md border hover:bg-accent disabled:opacity-40 sm:h-8 sm:w-8 print:hidden" aria-label="Fewer servings" :disabled="servings <= 1" @click="step(-1)"><Minus class="h-3.5 w-3.5" /></button>
+                            <span class="min-w-24 text-center" aria-live="polite">{{ servings }} serving{{ servings === 1 ? '' : 's' }}</span>
+                            <button type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-md border hover:bg-accent sm:h-8 sm:w-8 print:hidden" aria-label="More servings" @click="step(1)"><Plus class="h-3.5 w-3.5" /></button>
+                            <button v-if="servings !== recipe.servings" type="button" class="ml-1 text-xs text-muted-foreground underline underline-offset-2 print:hidden" @click="servings = recipe.servings">reset</button>
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <ul class="space-y-2">
@@ -264,7 +390,7 @@ const hasFooterContent = computed(
                                     class="shrink-0 text-right text-muted-foreground"
                                 >
                                     <span v-if="ingredient.quantity">{{
-                                        ingredient.quantity
+                                        scaled(ingredient.quantity)
                                     }}</span>
                                     <span v-if="ingredient.unit">{{
                                         ' ' + ingredient.unit
@@ -352,6 +478,29 @@ const hasFooterContent = computed(
                 </CardContent>
             </Card>
         </div>
+        <Dialog :open="listDialog" @update:open="listDialog = $event">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Add to a shopping list</DialogTitle>
+                    <DialogDescription>
+                        Adds the ingredients for {{ servings }} serving{{ servings === 1 ? '' : 's' }}.
+                        Pantry staples and items already on the list are left off.
+                    </DialogDescription>
+                </DialogHeader>
+                <label class="block space-y-1 text-sm">
+                    <span class="font-medium">List</span>
+                    <select v-model="listChoice" class="w-full rounded-md border bg-background px-3 py-2">
+                        <option v-for="l in groceryLists" :key="l.id" :value="String(l.id)">{{ l.name }}</option>
+                        <option value="new">A new “Groceries” list</option>
+                    </select>
+                </label>
+                <DialogFooter class="gap-2">
+                    <Button variant="outline" @click="listDialog = false">Cancel</Button>
+                    <Button :disabled="adding" @click="addToList">{{ adding ? 'Adding…' : 'Add ingredients' }}</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
         <CookingMode
             v-if="cookingSteps.length"
             v-model:open="cooking"

@@ -55,8 +55,14 @@ class RecipeController extends Controller
             'photoCount' => $user->can('gallery.view')
                 ? \App\Models\MediaItem::where('user_id', $user->familyOwnerId())->ready()->where('recipe_id', $recipe->id)->count()
                 : null,
+            'groceryLists' => $user->can('lists.edit')
+                ? \App\Models\FamilyList::visibleTo($user)->where('type', \App\Enums\ListType::Grocery)
+                    ->orderByDesc('updated_at')->limit(15)->get(['id', 'name'])
+                : [],
             'can' => [
                 'edit' => $canEdit,
+                'create' => $user->can('recipes.create'),
+                'shop' => $user->can('lists.edit'),
                 'delete' => $user->can('recipes.delete'),
             ],
         ]);
