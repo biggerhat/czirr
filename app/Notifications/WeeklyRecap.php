@@ -13,7 +13,7 @@ class WeeklyRecap extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int} $recap */
+    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>} $recap */
     public function __construct(public array $recap) {}
 
     /** @return list<string> */
@@ -45,9 +45,25 @@ class WeeklyRecap extends Notification implements ShouldQueue
         if ($r['bills_paid']) {
             $mail->line("**{$r['bills_paid']}** bills paid (\$".number_format($r['bills_total'], 2).').');
         }
+        foreach ($r['goals_reached'] ?? [] as $g) {
+            $mail->line("🎉 **{$g['who']}** reached the savings goal “{$g['goal']}”!");
+        }
+        if (($r['photos_added'] ?? 0) > 0) {
+            $mail->line("**{$r['photos_added']}** new photo".($r['photos_added'] === 1 ? '' : 's').' added to the gallery.');
+        }
         $mail->line($r['meals_next_week']
             ? "**{$r['meals_next_week']}** meals are planned for next week."
             : 'Nothing is planned for next week yet — a good time to plan meals!');
+
+        if (! empty($r['ahead']) || ! empty($r['birthdays'])) {
+            $mail->line('**Coming up next week**');
+            foreach ($r['ahead'] ?? [] as $e) {
+                $mail->line("{$e['day']} — {$e['title']} ({$e['time']})");
+            }
+            foreach ($r['birthdays'] ?? [] as $b) {
+                $mail->line("🎂 {$b['name']} — {$b['when']}".($b['age'] ? " (turns {$b['age']})" : ''));
+            }
+        }
 
         return $mail->action('Open dashboard', url('/dashboard'));
     }
@@ -63,6 +79,8 @@ class WeeklyRecap extends Notification implements ShouldQueue
             ->body(implode(' · ', array_filter([
                 $top ? "{$top['name']} led with {$top['points']} pts" : null,
                 "{$r['chores_done']} chores done",
+                ! empty($r['goals_reached']) ? count($r['goals_reached']).' savings goal'.(count($r['goals_reached']) === 1 ? '' : 's').' reached' : null,
+                ! empty($r['ahead']) ? count($r['ahead']).' things coming up' : null,
                 $r['meals_next_week'] ? null : 'plan next week’s meals',
             ])))
             ->tag('weekly-recap')

@@ -83,6 +83,10 @@ Spendable balance = all-time chore + bonus points − pending/approved redemptio
 
 `public/sw.js` is generated (Workbox via vite-plugin-pwa, copied there by `npm run build`) and **must control scope `/`**. Gotchas learned the hard way: `importScripts` only works at the worker's top level (hence `inlineWorkboxRuntime: true`), precache URLs are rewritten to `/build/…`, `/offline` is precached, and `navigateFallback` must stay `null` (it would serve the offline page for every navigation). Pages/Inertia JSON are deliberately **not** cached (per-user data). Only the shell (`app-*.js`, CSS, fonts, `/offline`) is precached; hashed page chunks are cached on first use (`build-assets` CacheFirst), so don't add broad `globPatterns`. `public/push-sw.js` holds the push handler, the offline fallback for failed navigations and the **share target** (`POST /share-target` → files parked in the `share-target` cache → `/gallery?shared=N` uploads them).
 
+### Weekly recap & kid mode
+
+`WeeklyRecapService` (Sunday 18:00 local, `recap:send`) covers the week's chore leaders, bills paid, **savings goals reached, photos added** and **next week's events/birthdays** (reusing the public `DailyDigestService::events/birthdays`) plus meals planned; each section respects the reader's permissions. **Kid mode** = the Spatie `child` role (shared Inertia prop `kidMode`): the sidebar/`MobileTabBar` show only My Day, Rewards, Games, Photos (+ Calendar/Lists/Chores in the drawer) and `/dashboard` redirects to `/my-day`. It is presentation only — permissions are untouched; give a teen another role to restore the full app.
+
 ### Event reminders & birthdays
 
 `events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.
@@ -137,7 +141,7 @@ Any `exists:` validation rule on a family-owned table must be scoped: `Rule::exi
 
 ### Security headers & rate limiting
 
-`SecurityHeaders` middleware adds baseline headers (no CSP yet — needs browser testing). The authenticated route group uses the `family` rate limiter (300/min per user).
+`SecurityHeaders` middleware adds baseline headers plus a **nonce-based Content-Security-Policy** (`config/security.php`, `CSP_MODE=report-only|enforce|off`, default report-only; violations POST to `/csp-report` and are logged as `CSP violation`). Inline `<script>`/`<style>` in blade views must carry `nonce="{{ Vite::cspNonce() }}"`; scripts load only from self. Images allow any https host (recipe imports), `connect-src` allows Backblaze + Reverb. New external origins (CDN, analytics) must be added to the policy or via `CSP_EXTRA_SCRIPT`/`CSP_EXTRA_CONNECT`. Run `npm run audit:ui` with `CSP_MODE=enforce` after UI changes — violations show up as console errors. The authenticated route group uses the `family` rate limiter (300/min per user).
 
 ### Gallery (photos & videos on Backblaze B2)
 

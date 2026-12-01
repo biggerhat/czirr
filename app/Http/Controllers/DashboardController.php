@@ -11,14 +11,20 @@ use App\Models\FamilyList;
 use App\Models\MealPlanEntry;
 use App\Services\ChoreScoreService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
+        // Kid mode: children land on their own day, not the grown-ups' dashboard.
+        if ($request->user()->hasRole('child') && $request->user()->can('chores.view') && $request->user()->linkedFamilyMember()) {
+            return redirect('/my-day');
+        }
+
         $today = $request->user()->localNow()->startOfDay();
         $user = $request->user();
         $ownerId = $user->familyOwnerId();

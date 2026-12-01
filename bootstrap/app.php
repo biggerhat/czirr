@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'accent', 'textsize', 'motion', 'sidebar_state']);
 
+        // Browsers post CSP violation reports without a CSRF token.
+        $middleware->validateCsrfTokens(except: ['csp-report']);
+
         $middleware->web(append: [
             SecurityHeaders::class,
             HandleAppearance::class,
