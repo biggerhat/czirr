@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\RichTextCast;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +32,10 @@ class MaintenanceTask extends Model
 
     protected function casts(): array
     {
-        return ['last_done_on' => 'date', 'next_due_on' => 'date'];
+        return [
+            'last_done_on' => 'date', 'next_due_on' => 'date',
+            'notes' => RichTextCast::class,
+        ];
     }
 
     /** @return BelongsTo<FamilyMember, $this> */

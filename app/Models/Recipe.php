@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\RichTextCast;
 use App\Enums\RecipeDifficulty;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,6 +37,8 @@ class Recipe extends Model
             'cook_time' => 'integer',
             'servings' => 'integer',
             'difficulty' => RecipeDifficulty::class,
+            'instructions' => RichTextCast::class,
+            'notes' => RichTextCast::class,
         ];
     }
 

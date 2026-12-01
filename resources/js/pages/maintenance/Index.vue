@@ -4,6 +4,8 @@ import { Check, Pencil, Plus, Trash2, Wrench } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,7 +18,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -149,7 +150,7 @@ const editingId = ref<number | null>(null);
 const form = ref({
     name: '',
     category: 'home',
-    notes: '',
+    notes: '' as string | null,
     interval_count: 3,
     interval_unit: 'months',
     next_due_on: '',
@@ -340,12 +341,7 @@ const starters = computed(() =>
                                             {{ fmt(t.last_done_on) }}</span
                                         >
                                     </div>
-                                    <p
-                                        v-if="t.notes"
-                                        class="text-xs text-muted-foreground"
-                                    >
-                                        {{ t.notes }}
-                                    </p>
+                                    <RichText v-if="t.notes" :value="t.notes" class="text-xs text-muted-foreground" />
                                 </div>
                                 <div
                                     v-if="can.edit"
@@ -492,12 +488,7 @@ const starters = computed(() =>
                     </div>
                     <div class="space-y-1">
                         <Label for="mt-notes">Notes</Label>
-                        <Textarea
-                            id="mt-notes"
-                            v-model="form.notes"
-                            rows="2"
-                            placeholder="Filter size 16x25x1, brand…"
-                        />
+                        <RichTextEditor id="mt-notes" v-model="form.notes" label="Notes" placeholder="Filter size 16x25x1, brand…" min-height="5rem" />
                     </div>
                     <p v-if="error" class="text-sm text-destructive">
                         {{ error }}

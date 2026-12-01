@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Pencil, Trash2, Clock, Users, Repeat, Tag } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import RecurrenceEditModeDialog from '@/components/calendar/RecurrenceEditModeDialog.vue';
+import RichText from '@/components/RichText.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -137,8 +138,8 @@ async function handleDelete(deleteMode: string) {
                     <div :class="['w-3 h-3 rounded-full shrink-0', colors.dot]" />
                     <SheetTitle class="text-lg">{{ event?.title }}</SheetTitle>
                 </div>
-                <SheetDescription v-if="event?.description">
-                    {{ event.description }}
+                <SheetDescription v-if="event?.description" as-child>
+                    <RichText :value="event.description" class="text-sm text-muted-foreground" />
                 </SheetDescription>
             </SheetHeader>
 

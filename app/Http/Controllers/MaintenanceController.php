@@ -116,7 +116,7 @@ class MaintenanceController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'category' => ['required', Rule::in(MaintenanceTask::CATEGORIES)],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:20000'],
             'interval_count' => ['required', 'integer', 'min:1', 'max:120'],
             'interval_unit' => ['required', Rule::in(MaintenanceTask::UNITS)],
             'next_due_on' => ['required', 'date'],

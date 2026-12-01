@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\RichTextCast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,7 @@ class Event extends Model
             'is_all_day' => 'boolean',
             'original_start' => 'datetime',
             'recurrence_exceptions' => 'array',
+            'description' => RichTextCast::class,
         ];
     }
 

@@ -89,7 +89,7 @@ class CalendarFeedService
 
         $lines[] = 'SUMMARY:'.$this->escape($e->title);
         if ($e->description) {
-            $lines[] = 'DESCRIPTION:'.$this->escape($e->description);
+            $lines[] = 'DESCRIPTION:'.$this->escape(\App\Support\RichText::text($e->description));
         }
 
         if ($e->isRecurring()) {

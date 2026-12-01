@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { CalendarDays, FileText, DollarSign, Receipt, Check, Plus } from 'lucide-vue-next';
 import { ref, computed, watch, nextTick } from 'vue';
 import RecurrenceEditor from '@/components/calendar/RecurrenceEditor.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -56,7 +57,7 @@ const errors = ref<Record<string, string[]>>({});
 
 // --- Event fields ---
 const title = ref('');
-const description = ref('');
+const description = ref<string | null>('');
 const startDate = ref('');
 const startTime = ref('09:00');
 const endDate = ref('');
@@ -482,7 +483,7 @@ async function save() {
 
                         <div class="space-y-2">
                             <Label for="description">Description</Label>
-                            <Textarea id="description" v-model="description" placeholder="Optional description" rows="2" />
+                            <RichTextEditor id="description" v-model="description" label="Description" placeholder="Optional description" min-height="6rem" />
                         </div>
 
                         <div class="space-y-2">

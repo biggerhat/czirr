@@ -157,7 +157,7 @@ class RecipeImporter
                 fn ($line) => $this->parseIngredient($this->text($line)),
                 array_values(array_filter((array) ($r['recipeIngredient'] ?? []), 'is_string')),
             ),
-            'instructions' => implode("\n\n", $this->instructions($r['recipeInstructions'] ?? [])),
+            'instructions' => $this->instructionsHtml($this->instructions($r['recipeInstructions'] ?? [])),
             'prep_time' => $this->minutes($r['prepTime'] ?? null),
             'cook_time' => $this->minutes($r['cookTime'] ?? null),
             'servings' => $this->servings($r['recipeYield'] ?? null),
@@ -172,6 +172,16 @@ class RecipeImporter
     }
 
     /** @return list<string> */
+    /** @param list<string> $steps */
+    private function instructionsHtml(array $steps): string
+    {
+        if ($steps === []) {
+            return '';
+        }
+
+        return '<ol>'.implode('', array_map(fn ($s) => '<li><p>'.e($s).'</p></li>', $steps)).'</ol>';
+    }
+
     private function instructions(mixed $v): array
     {
         if (is_string($v)) {

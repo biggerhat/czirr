@@ -91,7 +91,7 @@ test('importer parses schema.org recipe json-ld', function () {
         ->and($r['prep_time'])->toBe(15)->and($r['cook_time'])->toBe(65)->and($r['servings'])->toBe(4)
         ->and($r['ingredients'][0])->toMatchArray(['quantity' => '2', 'unit' => 'cups', 'name' => 'flour'])
         ->and($r['ingredients'][3]['name'])->toBe('milk')
-        ->and($r['instructions'])->toBe("Mix.\n\nCook.")
+        ->and($r['instructions'])->toBe('<ol><li><p>Mix.</p></li><li><p>Cook.</p></li></ol>')
         ->and($r['image_url'])->toBe('https://img.example.com/a.jpg');
 });
 
@@ -114,4 +114,25 @@ test('import endpoint requires permission and reports failures', function () {
 
     $this->actingAs($user)->postJson(route('recipes.import'), ['url' => 'http://127.0.0.1/'])
         ->assertStatus(422)->assertJsonStructure(['message']);
+});
+
+test('rich text from the editor is sanitised when saved on recipes', function () {
+    $user = createAdminUser();
+
+    $this->actingAs($user)->post('/recipes', [
+        'name' => 'Soup', 'ingredients' => [['name' => 'Water', 'quantity' => '1', 'unit' => 'cup']],
+        'prep_time' => 5, 'cook_time' => 5, 'servings' => 2, 'difficulty' => 'easy',
+        'instructions' => '<ol><li><p>Boil <strong>water</strong></p></li></ol><script>alert(1)</script>',
+        'notes' => '<p onclick="x()">Great <a href="javascript:alert(1)">cold</a></p>',
+    ])->assertSuccessful();
+
+    $recipe = \App\Models\Recipe::where('name', 'Soup')->first();
+    expect($recipe->instructions)->toBe('<ol><li><p>Boil <strong>water</strong></p></li></ol>')
+        ->and($recipe->notes)->toBe('<p>Great cold</p>');
+
+    // An editor with nothing in it is a validation error, not a database error.
+    $this->actingAs($user)->postJson('/recipes', [
+        'name' => 'Empty', 'ingredients' => [['name' => 'Water']], 'prep_time' => 1, 'cook_time' => 1,
+        'servings' => 1, 'difficulty' => 'easy', 'instructions' => '<p></p>',
+    ])->assertJsonValidationErrors('instructions');
 });

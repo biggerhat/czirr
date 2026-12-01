@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,7 +11,6 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { Textarea } from '@/components/ui/textarea';
 import type { Contact } from '@/types/contacts';
 
 const props = defineProps<{
@@ -37,7 +37,7 @@ const city = ref('');
 const state = ref('');
 const zip = ref('');
 const dateOfBirth = ref('');
-const notes = ref('');
+const notes = ref<string | null>('');
 
 watch(() => props.open, (open) => {
     if (!open) return;
@@ -192,7 +192,7 @@ async function save() {
 
                     <div class="space-y-2">
                         <Label for="contact-notes">Notes</Label>
-                        <Textarea id="contact-notes" v-model="notes" placeholder="Optional notes" />
+                        <RichTextEditor id="contact-notes" v-model="notes" label="Notes" placeholder="Optional notes" min-height="6rem" />
                     </div>
                 </div>
 

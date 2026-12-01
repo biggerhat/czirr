@@ -12,6 +12,7 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import CookingMode from '@/components/recipes/CookingMode.vue';
+import RichText from '@/components/RichText.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +26,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { instructionsHtml, stepsFromHtml } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 import type { Recipe, Cookbook } from '@/types/recipes';
 import { DIFFICULTY_LABELS, DIFFICULTY_COLORS } from '@/types/recipes';
@@ -61,22 +63,10 @@ async function rate(value: number) {
     if (res.ok && res.data) rating.value = res.data;
 }
 
-const instructionSteps = computed(() =>
-    props.recipe.instructions
-        .split(/\n\n+/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-);
-
-// Cooking mode wants one action per screen: fall back to one line per step.
-const cookingSteps = computed(() =>
-    instructionSteps.value.length > 1
-        ? instructionSteps.value
-        : (instructionSteps.value[0] ?? '')
-              .split(/\n/)
-              .map((l) => l.trim())
-              .filter(Boolean),
-);
+// Instructions are rich text (or legacy plain text, shown as numbered steps).
+const instructionsBody = computed(() => instructionsHtml(props.recipe.instructions));
+// Cooking mode wants one action per screen: list items, else paragraphs, else lines.
+const cookingSteps = computed(() => stepsFromHtml(props.recipe.instructions));
 
 const hasFooterContent = computed(
     () =>
@@ -291,20 +281,7 @@ const hasFooterContent = computed(
                         <CardTitle class="text-lg">Instructions</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <ol class="space-y-4">
-                            <li
-                                v-for="(step, index) in instructionSteps"
-                                :key="index"
-                                class="flex gap-3 text-sm"
-                            >
-                                <span
-                                    class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-                                >
-                                    {{ index + 1 }}
-                                </span>
-                                <span>{{ step }}</span>
-                            </li>
-                        </ol>
+                        <RichText :html="instructionsBody" steps class="text-sm" />
                     </CardContent>
                 </Card>
             </div>
@@ -315,11 +292,7 @@ const hasFooterContent = computed(
                     <!-- Notes -->
                     <div v-if="recipe.notes">
                         <h3 class="mb-1.5 text-sm font-semibold">Notes</h3>
-                        <p
-                            class="text-sm whitespace-pre-wrap text-muted-foreground"
-                        >
-                            {{ recipe.notes }}
-                        </p>
+                        <RichText :value="recipe.notes" class="text-sm text-muted-foreground" />
                     </div>
 
                     <Separator

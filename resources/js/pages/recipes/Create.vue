@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import { Plus, Trash2, X } from 'lucide-vue-next';
 import { ref, computed } from 'vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -51,7 +52,7 @@ const description = ref('');
 const ingredients = ref<IngredientForm[]>([
     { name: '', quantity: '', unit: '', notes: '' },
 ]);
-const instructions = ref('');
+const instructions = ref<string | null>('');
 const prepTime = ref(0);
 const cookTime = ref(0);
 const servings = ref(4);
@@ -60,7 +61,7 @@ const sourceUrl = ref('');
 const cuisineId = ref<string>('');
 const difficulty = ref<RecipeDifficulty>('easy');
 const selectedTagIds = ref<number[]>([]);
-const notes = ref('');
+const notes = ref<string | null>('');
 
 // Import from URL
 const importUrl = ref('');
@@ -534,13 +535,7 @@ async function save() {
                 <!-- Instructions -->
                 <div class="space-y-2">
                     <Label for="recipe-instructions">Instructions</Label>
-                    <Textarea
-                        id="recipe-instructions"
-                        v-model="instructions"
-                        placeholder="Step-by-step instructions..."
-                        rows="6"
-                        required
-                    />
+                    <RichTextEditor id="recipe-instructions" v-model="instructions" label="Instructions" placeholder="Step-by-step instructions… (a numbered list works well)" min-height="12rem" :invalid="!!errors.instructions" />
                     <p
                         v-if="errors.instructions"
                         class="text-sm text-destructive"
@@ -691,12 +686,7 @@ async function save() {
                 <!-- Notes -->
                 <div class="space-y-2">
                     <Label for="recipe-notes">Notes</Label>
-                    <Textarea
-                        id="recipe-notes"
-                        v-model="notes"
-                        placeholder="Personal notes..."
-                        rows="3"
-                    />
+                    <RichTextEditor id="recipe-notes" v-model="notes" label="Notes" placeholder="Personal notes, substitutions, serving ideas…" min-height="6rem" />
                     <p v-if="errors.notes" class="text-sm text-destructive">
                         {{ errors.notes[0] }}
                     </p>
