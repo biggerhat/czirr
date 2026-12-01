@@ -19,7 +19,7 @@ class BoardPost extends Model
 
     protected function casts(): array
     {
-        return ['is_pinned' => 'boolean', 'poll_options' => 'array'];
+        return ['is_pinned' => 'boolean', 'poll_options' => 'array', 'body' => \App\Casts\RichTextCast::class];
     }
 
     /** @return \Illuminate\Database\Eloquent\Relations\HasMany<BoardPollVote, $this> */

@@ -12,6 +12,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import { confetti, floatText } from '@/lib/celebrate';
 import { uploadPhoto } from '@/lib/image';
+import { htmlToText } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 
 interface Member {
@@ -244,7 +245,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                                     v-if="chore.description"
                                     class="block truncate text-sm text-muted-foreground"
                                 >
-                                    {{ chore.description }}
+                                    {{ htmlToText(chore.description) }}
                                 </span>
                             </span>
                             <Badge

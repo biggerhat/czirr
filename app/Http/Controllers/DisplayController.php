@@ -94,7 +94,7 @@ class DisplayController extends Controller
         }
 
         return [
-            'question' => \Illuminate\Support\Str::limit($post->body, 120),
+            'question' => \App\Support\RichText::excerpt($post->body, 120),
             'options' => collect($post->poll_options)->map(fn (string $label, int $i) => [
                 'label' => $label, 'votes' => $post->votes->where('option_index', $i)->count(),
             ])->values()->all(),
@@ -108,7 +108,7 @@ class DisplayController extends Controller
         $post = BoardPost::where('user_id', $ownerId)->with('author:id,name')
             ->whereNull('poll_options')->orderByDesc('is_pinned')->latest()->first();
 
-        return $post ? ['body' => \Illuminate\Support\Str::limit($post->body, 220), 'author' => $post->author?->name] : null;
+        return $post ? ['body' => \App\Support\RichText::excerpt($post->body, 220), 'author' => $post->author?->name] : null;
     }
 
     /**

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,6 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { Textarea } from '@/components/ui/textarea';
 import type { FamilyMember } from '@/types/calendar';
 import type { Chore } from '@/types/chores';
 
@@ -31,7 +31,7 @@ const isSaving = ref(false);
 const errors = ref<Record<string, string[]>>({});
 
 const name = ref('');
-const description = ref('');
+const description = ref<string | null>(null);
 const isActive = ref(true);
 const points = ref(10);
 const requiresApproval = ref(false);
@@ -58,7 +58,7 @@ watch(
 
         if (props.chore) {
             name.value = props.chore.name;
-            description.value = props.chore.description ?? '';
+            description.value = props.chore.description ?? null;
             isActive.value = props.chore.is_active;
             points.value = props.chore.points;
             requiresApproval.value = props.chore.requires_approval ?? false;
@@ -69,7 +69,7 @@ watch(
             );
         } else {
             name.value = '';
-            description.value = '';
+            description.value = null;
             isActive.value = true;
             points.value = 10;
             requiresApproval.value = false;
@@ -155,10 +155,12 @@ async function save() {
 
                     <div class="space-y-2">
                         <Label for="chore-description">Description</Label>
-                        <Textarea
+                        <RichTextEditor
                             id="chore-description"
                             v-model="description"
-                            placeholder="Optional details"
+                            label="Description"
+                            min-height="6rem"
+                            placeholder="Optional details, e.g. steps to do it properly"
                         />
                         <p
                             v-if="errors.description"

@@ -29,6 +29,6 @@ class FamilyInfoEntry extends Model
 
     protected function casts(): array
     {
-        return ['is_secret' => 'boolean'];
+        return ['is_secret' => 'boolean', 'value' => \App\Casts\RichTextCast::class];
     }
 }
