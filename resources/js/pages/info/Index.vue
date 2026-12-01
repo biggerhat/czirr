@@ -14,6 +14,8 @@ import {
 } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -26,11 +28,11 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { htmlToText } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 
 const { confirm: ask } = useConfirm();
@@ -119,7 +121,7 @@ function reveal(id: number) {
 const copied = ref<number | null>(null);
 async function copy(e: Entry) {
     try {
-        await navigator.clipboard.writeText(e.value);
+        await navigator.clipboard.writeText(htmlToText(e.value));
         copied.value = e.id;
         setTimeout(() => (copied.value = null), 1500);
     } catch {
@@ -151,12 +153,18 @@ const printedOn = new Date().toLocaleDateString(undefined, {
 
 const open = ref(false);
 const editingId = ref<number | null>(null);
-const form = ref({
+const form = ref<{
+    section: string;
+    label: string;
+    value: string | null;
+    is_secret: boolean;
+    contact_id: number | null;
+}>({
     section: 'home',
     label: '',
     value: '',
     is_secret: false,
-    contact_id: null as number | null,
+    contact_id: null,
 });
 const fromContact = ref(false);
 const error = ref('');
@@ -363,12 +371,12 @@ const missing = (section: string) =>
                                     {{ e.contact.address }}
                                 </div>
                             </div>
-                            <div v-else class="break-words whitespace-pre-line">
+                            <div v-else class="break-words">
                                 <template
                                     v-if="e.is_secret && !revealed.has(e.id)"
                                     >••••••••</template
                                 >
-                                <template v-else>{{ e.value }}</template>
+                                <RichText v-else :value="e.value" />
                             </div>
                         </div>
                         <div class="flex shrink-0 items-center print:hidden">
@@ -570,12 +578,11 @@ const missing = (section: string) =>
                     </div>
                     <div v-else class="space-y-1">
                         <Label for="fi-value">Details</Label>
-                        <Textarea
+                        <RichTextEditor
                             id="fi-value"
                             v-model="form.value"
-                            required
-                            rows="3"
-                            maxlength="2000"
+                            label="Details"
+                            min-height="7rem"
                         />
                     </div>
                     <div v-if="!fromContact" class="flex items-center gap-2">

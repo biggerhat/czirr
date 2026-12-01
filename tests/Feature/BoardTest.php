@@ -62,7 +62,7 @@ test('other families cannot touch a post, and bodies are validated', function ()
     $this->actingAs($stranger)->patchJson("/board/{$post->id}/pin")->assertForbidden();
     $this->actingAs($stranger)->deleteJson("/board/{$post->id}")->assertForbidden();
     $this->actingAs($owner)->postJson('/board', ['body' => ''])->assertUnprocessable();
-    $this->actingAs($owner)->postJson('/board', ['body' => str_repeat('a', 1001)])->assertUnprocessable();
+    $this->actingAs($owner)->postJson('/board', ['body' => str_repeat('a', 10001)])->assertUnprocessable();
 });
 
 test('a post can be a poll; everyone votes once and can change or withdraw', function () {

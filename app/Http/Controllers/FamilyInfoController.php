@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Contacts\ContactRequest;
 use App\Models\Contact;
 use App\Models\FamilyInfoEntry;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -89,7 +90,7 @@ class FamilyInfoController extends Controller
         $data = $request->validate([
             'section' => ['required', Rule::in(array_keys(FamilyInfoEntry::SECTIONS))],
             'label' => ['required', 'string', 'max:120'],
-            'value' => ['required_without:contact_id', 'nullable', 'string', 'max:2000'],
+            'value' => ['required_without:contact_id', 'nullable', 'string', 'max:20000', fn ($a, $v, $fail) => RichText::text((string) $v) === '' ? $fail('The details field is required.') : null],
             'is_secret' => ['boolean'],
             'contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('user_id', $ownerId)],
         ]);

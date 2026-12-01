@@ -67,7 +67,7 @@ class MealPlanController extends Controller
             'meal_type' => ['required', 'string', Rule::in(array_column(MealType::cases(), 'value'))],
             'recipe_id' => ['nullable', 'integer', Rule::exists('recipes', 'id')->where('user_id', $ownerId)],
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:20000'],
         ]);
 
         $owner = $request->user()->familyOwner();
@@ -90,7 +90,7 @@ class MealPlanController extends Controller
             'meal_type' => ['required', 'string', Rule::in(array_column(MealType::cases(), 'value'))],
             'recipe_id' => ['nullable', 'integer', Rule::exists('recipes', 'id')->where('user_id', $ownerId)],
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:20000'],
         ]);
 
         $mealPlanEntry->update($validated);
