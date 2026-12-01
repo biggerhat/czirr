@@ -29,9 +29,16 @@ export function asHtml(value: string | null | undefined): string {
 }
 
 /** An editor with nothing typed in it. */
-export const isEmptyHtml = (html: string | null | undefined): boolean =>
-    !html ||
-    (!/<(hr|img)\b/i.test(html) && html.replace(/<[^>]*>/g, '').trim() === '');
+export function isEmptyHtml(html: string | null | undefined): boolean {
+    if (!html) return true;
+
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+    return (
+        !doc.body.querySelector('hr,img') &&
+        (doc.body.textContent ?? '').trim() === ''
+    );
+}
 
 /** Plain text of some HTML (for previews, truncation, search). */
 export function htmlToText(value: string | null | undefined): string {
