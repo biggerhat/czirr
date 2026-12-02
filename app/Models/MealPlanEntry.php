@@ -29,6 +29,7 @@ class MealPlanEntry extends Model
         return [
             'date' => 'date:Y-m-d',
             'meal_type' => MealType::class,
+            'description' => \App\Casts\RichTextCast::class,
         ];
     }
 

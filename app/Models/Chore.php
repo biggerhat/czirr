@@ -45,6 +45,7 @@ class Chore extends Model
             'rotates_weekly' => 'boolean',
             'rotation_paused' => 'boolean',
             'last_rotated_on' => 'date',
+            'description' => \App\Casts\RichTextCast::class,
         ];
     }
 
