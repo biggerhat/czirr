@@ -67,7 +67,10 @@ describe('smoke', () => {
     test('add a pet, log a meal, and see it in the activity list', async () => {
         const name = `Smoke ${Date.now()}`;
         await page.goto(`${BASE}/pets`, { waitUntil: 'networkidle' });
-        await page.getByRole('button', { name: /add a pet/i }).first().click();
+        await page
+            .getByRole('button', { name: /add a pet/i })
+            .first()
+            .click();
         await page.fill('#pt-name', name);
         await Promise.all([
             page.waitForURL(/\/pets\/\d+$/),
@@ -85,8 +88,13 @@ describe('smoke', () => {
 
         // Clean up so repeated runs don't pile up pets.
         await page.getByRole('tab', { name: 'About' }).click();
-        await page.getByRole('button', { name: new RegExp(`delete ${name}`, 'i') }).click();
-        await page.getByRole('button', { name: /delete/i }).last().click();
+        await page
+            .getByRole('button', { name: new RegExp(`delete ${name}`, 'i') })
+            .click();
+        await page
+            .getByRole('button', { name: /delete/i })
+            .last()
+            .click();
         await page.waitForURL(/\/pets$/);
     });
 
@@ -94,7 +102,10 @@ describe('smoke', () => {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.goto(`${BASE}/calendar`, { waitUntil: 'networkidle' });
-        await page.getByRole('button', { name: 'Agenda' }).click().catch(() => {});
+        await page
+            .getByRole('button', { name: 'Agenda' })
+            .click()
+            .catch(() => {});
         assert.deepEqual(errors, []);
     });
 });
