@@ -74,6 +74,12 @@ enum Permission: string
     case GalleryEdit = 'gallery.edit';
     case GalleryDelete = 'gallery.delete';
 
+    // Pets
+    case PetsView = 'pets.view';
+    case PetsCreate = 'pets.create';
+    case PetsEdit = 'pets.edit';
+    case PetsDelete = 'pets.delete';
+
     // Growth tracking
     case GrowthView = 'growth.view';
     case GrowthCreate = 'growth.create';

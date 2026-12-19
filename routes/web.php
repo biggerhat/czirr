@@ -41,6 +41,8 @@ use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MedicationController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
+use App\Http\Controllers\PetCareController;
+use App\Http\Controllers\PetController;
 use App\Http\Controllers\RecipeActionsController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeImportController;
@@ -201,6 +203,27 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
     Route::put('info/{entry}', [FamilyInfoController::class, 'update'])->middleware('permission:family.edit')->name('info.update');
     Route::delete('info/{entry}', [FamilyInfoController::class, 'destroy'])->middleware('permission:family.delete')->name('info.destroy');
+
+    // Pets (kids can look and tap fed/walked; parents manage the file)
+    Route::get('pets', [PetController::class, 'index'])->middleware('permission:pets.view')->name('pets.index');
+    Route::post('pets', [PetController::class, 'store'])->middleware('permission:pets.create')->name('pets.store');
+    Route::get('pets/{pet}', [PetController::class, 'show'])->middleware('permission:pets.view')->name('pets.show');
+    Route::put('pets/{pet}', [PetController::class, 'update'])->middleware('permission:pets.edit')->name('pets.update');
+    Route::delete('pets/{pet}', [PetController::class, 'destroy'])->middleware('permission:pets.delete')->name('pets.destroy');
+    Route::get('pets/{pet}/photo', [PetController::class, 'photo'])->middleware('permission:pets.view')->name('pets.photo');
+    Route::post('pets/{pet}/photo', [PetController::class, 'storePhoto'])->middleware(['permission:pets.edit', 'throttle:30,1'])->name('pets.photo.store');
+    Route::delete('pets/{pet}/photo', [PetController::class, 'destroyPhoto'])->middleware('permission:pets.edit')->name('pets.photo.destroy');
+    Route::post('pets/{pet}/records', [PetCareController::class, 'storeRecord'])->middleware('permission:pets.edit')->name('pets.records.store');
+    Route::put('pet-records/{record}', [PetCareController::class, 'updateRecord'])->middleware('permission:pets.edit')->name('pets.records.update');
+    Route::delete('pet-records/{record}', [PetCareController::class, 'destroyRecord'])->middleware('permission:pets.delete')->name('pets.records.destroy');
+    Route::post('pets/{pet}/medications', [PetCareController::class, 'storeMedication'])->middleware('permission:pets.edit')->name('pets.meds.store');
+    Route::put('pet-medications/{medication}', [PetCareController::class, 'updateMedication'])->middleware('permission:pets.edit')->name('pets.meds.update');
+    Route::delete('pet-medications/{medication}', [PetCareController::class, 'destroyMedication'])->middleware('permission:pets.delete')->name('pets.meds.destroy');
+    Route::post('pet-medications/{medication}/dose', [PetCareController::class, 'dose'])->middleware('permission:pets.create')->name('pets.meds.dose');
+    Route::post('pets/{pet}/logs', [PetCareController::class, 'storeLog'])->middleware('permission:pets.create')->name('pets.logs.store');
+    Route::delete('pet-logs/{log}', [PetCareController::class, 'destroyLog'])->middleware('permission:pets.delete')->name('pets.logs.destroy');
+    Route::post('pets/{pet}/weights', [PetCareController::class, 'storeWeight'])->middleware('permission:pets.edit')->name('pets.weights.store');
+    Route::delete('pet-weights/{weight}', [PetCareController::class, 'destroyWeight'])->middleware('permission:pets.delete')->name('pets.weights.destroy');
 
     // Home / car / pet maintenance (reads: chores.view, writes: chores.edit)
     Route::get('maintenance', [MaintenanceController::class, 'index'])->middleware('permission:chores.view')->name('maintenance.index');

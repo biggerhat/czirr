@@ -7,6 +7,10 @@ use App\Models\FamilyListItem;
 use App\Models\FamilyMember;
 use App\Models\MaintenanceTask;
 use App\Models\Medication;
+use App\Models\Pet;
+use App\Models\PetLog;
+use App\Models\PetMedication;
+use App\Models\PetRecord;
 use App\Models\User;
 
 /**
@@ -42,6 +46,44 @@ class HeadsUp
             });
             if ($waiting > 0) {
                 $items[] = ['key' => 'meds', 'text' => $waiting === 1 ? '1 medication dose is waiting to be given' : "{$waiting} medication doses are waiting to be given", 'href' => '/health', 'tone' => 'warn'];
+            }
+        }
+
+        if ($user->can('pets.view')) {
+            $date = $today->toDateString();
+            $pets = Pet::where('user_id', $ownerId)->where('is_active', true)->get();
+            $names = fn ($ids) => $pets->whereIn('id', $ids)->pluck('name')->unique()->take(3)->implode(', ');
+
+            $overdue = PetRecord::where('user_id', $ownerId)->whereIn('pet_id', $pets->pluck('id'))->whereDate('next_due_on', '<', $date)->get()
+                ->filter(fn (PetRecord $r) => ! PetRecord::where('pet_id', $r->pet_id)->where('title', $r->title)->where('occurred_on', '>', $r->occurred_on)->exists());
+            if ($overdue->isNotEmpty()) {
+                $items[] = ['key' => 'pet-overdue', 'text' => $overdue->count() === 1 ? "{$overdue->first()->title} is overdue for {$names($overdue->pluck('pet_id'))}" : "{$overdue->count()} pet vet items are overdue ({$names($overdue->pluck('pet_id'))})", 'href' => '/pets', 'tone' => 'danger'];
+            }
+
+            $waiting = collect();
+            PetMedication::where('user_id', $ownerId)->where('is_active', true)->with('doses')->get()->each(function (PetMedication $m) use (&$waiting, $date, $now) {
+                foreach ($m->dueOn($date) ? $m->times : [] as $t) {
+                    if ($t <= $now->format('H:i') && ! $m->doses->contains(fn ($d) => $d->scheduled_on->toDateString() === $date && $d->time === $t)) {
+                        $waiting->push($m->pet_id);
+                    }
+                }
+            });
+            if ($waiting->isNotEmpty()) {
+                $items[] = ['key' => 'pet-meds', 'text' => "{$waiting->count()} pet medication ".($waiting->count() === 1 ? 'dose is' : 'doses are')." waiting ({$names($waiting)})", 'href' => '/pets', 'tone' => 'warn'];
+            }
+
+            // A pet with scheduled meals that has had none logged by the time its last meal was due.
+            $unfed = $pets->filter(function (Pet $p) use ($now, $today) {
+                $due = collect($p->feeding_times ?? [])->filter(fn ($t) => $t <= $now->copy()->subMinutes(45)->format('H:i') && $now->copy()->subMinutes(45)->isSameDay($now));
+                if ($due->isEmpty()) {
+                    return false;
+                }
+                $meals = PetLog::where('pet_id', $p->id)->where('kind', 'feeding')->where('logged_at', '>=', $today->copy()->utc())->count();
+
+                return $meals < $due->count();
+            });
+            if ($unfed->isNotEmpty()) {
+                $items[] = ['key' => 'pet-fed', 'text' => 'Has '.$unfed->pluck('name')->take(3)->implode(', ').' been fed?', 'href' => '/pets', 'tone' => 'warn'];
             }
         }
 

@@ -12,6 +12,7 @@ import {
     LayoutGrid,
     ListChecks,
     MessagesSquare,
+    PawPrint,
     Refrigerator,
     Sparkles,
     Sun,
@@ -71,6 +72,7 @@ const allNavItems: NavItemWithPermission[] = [
     { title: 'Game night', href: '/games', icon: Gamepad2, anyPermission: ['lists.view'], group: 'Chores & fun', active: hubMatch('games') },
 
     { title: 'Family', href: '/family', icon: Users, anyPermission: ['family.view', 'growth.view'], group: 'Family', active: hubMatch('family') },
+    { title: 'Pets', href: '/pets', icon: PawPrint, permission: 'pets.view', group: 'Family' },
     { title: 'Contacts', href: '/contacts', icon: BookUser, group: 'Family' },
     { title: 'Gallery', href: '/gallery', icon: Images, permission: 'gallery.view', group: 'Family' },
     { title: 'Budget', href: '/budgeting', icon: Wallet, permission: 'budgeting.view', group: 'Family' },
