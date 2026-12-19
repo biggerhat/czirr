@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarDays, Gamepad2, Gift, Images, LayoutGrid, ListChecks, Menu, Sun } from 'lucide-vue-next';
+import {
+    CalendarDays,
+    Gamepad2,
+    Gift,
+    Images,
+    LayoutGrid,
+    ListChecks,
+    Menu,
+    Sun,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
@@ -12,22 +21,47 @@ const { currentUrl } = useCurrentUrl();
 const { can } = usePermissions();
 
 const page = usePage();
-const kidMode = computed(() => (page.props as { kidMode?: boolean }).kidMode === true);
+const kidMode = computed(
+    () => (page.props as { kidMode?: boolean }).kidMode === true,
+);
 
 const kidTabs = [
     { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
-    { title: 'Rewards', href: '/rewards', icon: Gift, permission: 'chores.view' },
-    { title: 'Games', href: '/games', icon: Gamepad2, permission: 'lists.view' },
-    { title: 'Photos', href: '/gallery', icon: Images, permission: 'gallery.view' },
+    {
+        title: 'Rewards',
+        href: '/rewards',
+        icon: Gift,
+        permission: 'chores.view',
+    },
+    {
+        title: 'Games',
+        href: '/games',
+        icon: Gamepad2,
+        permission: 'lists.view',
+    },
+    {
+        title: 'Photos',
+        href: '/gallery',
+        icon: Images,
+        permission: 'gallery.view',
+    },
 ];
 
 const tabs = computed(() =>
-    (kidMode.value ? kidTabs : [
-        { title: 'Home', href: '/dashboard', icon: LayoutGrid },
-        { title: 'Calendar', href: '/calendar', icon: CalendarDays },
-        { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
-        { title: 'Lists', href: '/lists', icon: ListChecks },
-    ]).filter((t) => !t.permission || can(t.permission)),
+    (kidMode.value
+        ? kidTabs
+        : [
+              { title: 'Home', href: '/dashboard', icon: LayoutGrid },
+              { title: 'Calendar', href: '/calendar', icon: CalendarDays },
+              {
+                  title: 'My Day',
+                  href: '/my-day',
+                  icon: Sun,
+                  permission: 'chores.view',
+              },
+              { title: 'Lists', href: '/lists', icon: ListChecks },
+          ]
+    ).filter((t) => !t.permission || can(t.permission)),
 );
 
 const isActive = (href: string) =>
@@ -43,8 +77,14 @@ const isActive = (href: string) =>
             <li v-for="t in tabs" :key="t.href" class="flex-1">
                 <Link
                     :href="t.href"
+                    :prefetch="['hover', 'click']"
+                    cache-for="30s"
                     class="flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-                    :class="isActive(t.href) ? 'text-primary' : 'text-muted-foreground'"
+                    :class="
+                        isActive(t.href)
+                            ? 'text-primary'
+                            : 'text-muted-foreground'
+                    "
                     :aria-current="isActive(t.href) ? 'page' : undefined"
                 >
                     <component :is="t.icon" class="size-5" aria-hidden="true" />

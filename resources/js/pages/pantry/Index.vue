@@ -188,7 +188,7 @@ async function remove(item: Item) {
                         >
                         <div
                             v-if="m.missing_count === 0"
-                            class="text-emerald-700 dark:text-emerald-400"
+                            class="text-success"
                         >
                             You have everything!
                         </div>

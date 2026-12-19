@@ -98,9 +98,9 @@ onBeforeUnmount(() => timer && clearInterval(timer));
         <PageShell width="sm">
             <h1 class="text-2xl font-semibold tracking-tight">
                 {{ game.player_one.name }}
-                <span class="text-red-600 dark:text-red-400">●</span> vs
+                <span class="text-destructive">●</span> vs
                 {{ game.player_two.name }}
-                <span class="text-yellow-600 dark:text-yellow-400">●</span>
+                <span class="text-warning">●</span>
             </h1>
             <p class="text-sm font-medium" role="status">{{ status }}</p>
             <div
@@ -132,7 +132,7 @@ onBeforeUnmount(() => timer && clearInterval(timer));
                     {{ mark(m) }}
                 </button>
             </div>
-            <p v-if="error" class="text-sm text-red-700 dark:text-red-400">
+            <p v-if="error" class="text-sm text-destructive">
                 {{ error }}
             </p>
             <Button

@@ -1297,7 +1297,7 @@ const SORTS = [
                     v-if="can.delete"
                     variant="outline"
                     size="sm"
-                    class="text-red-700 dark:text-red-400"
+                    class="text-destructive"
                     :disabled="!selected.size"
                     @click="deleteSelected"
                 >
@@ -1315,7 +1315,7 @@ const SORTS = [
             </div>
             <p
                 v-if="error"
-                class="text-sm text-red-700 dark:text-red-400"
+                class="text-sm text-destructive"
                 role="alert"
             >
                 {{ error }}
@@ -1593,7 +1593,7 @@ const SORTS = [
                         <span
                             :class="
                                 j.status === 'error'
-                                    ? 'text-red-700 dark:text-red-400'
+                                    ? 'text-destructive'
                                     : 'text-muted-foreground'
                             "
                         >
@@ -1612,7 +1612,7 @@ const SORTS = [
                             }}
                         </span>
                     </div>
-                    <p v-if="j.error" class="text-red-700 dark:text-red-400">
+                    <p v-if="j.error" class="text-destructive">
                         {{ j.error }}
                     </p>
                     <div

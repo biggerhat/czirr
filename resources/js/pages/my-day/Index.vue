@@ -250,7 +250,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                             <Badge
                                 v-if="chore.pending"
                                 variant="outline"
-                                class="text-amber-700 dark:text-amber-400"
+                                class="text-warning"
                                 >awaiting approval</Badge
                             >
                             <Badge v-else variant="secondary"

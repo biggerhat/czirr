@@ -124,6 +124,8 @@ const due = (p: PetCard) =>
                 >
                     <Link
                         :href="`/pets/${p.id}`"
+                        :prefetch="['hover', 'click']"
+                        cache-for="30s"
                         class="flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <img

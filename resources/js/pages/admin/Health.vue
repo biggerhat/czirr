@@ -43,8 +43,8 @@ async function backupNow() {
 
 const icon = { ok: CheckCircle2, warn: AlertTriangle, fail: XCircle };
 const color = {
-    ok: 'text-emerald-600 dark:text-emerald-400',
-    warn: 'text-amber-600 dark:text-amber-400',
+    ok: 'text-success',
+    warn: 'text-warning',
     fail: 'text-destructive',
 };
 const word = { ok: 'OK', warn: 'Warning', fail: 'Problem' };
