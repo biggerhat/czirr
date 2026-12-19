@@ -339,7 +339,7 @@ async function remove(entry: Entry) {
                                     {{ g.name }}
                                     <span
                                         v-if="g.reached"
-                                        class="text-emerald-700 dark:text-emerald-400"
+                                        class="text-success"
                                         >— you can afford it! 🎉</span
                                     >
                                 </span>
@@ -431,7 +431,7 @@ async function remove(entry: Entry) {
                             class="font-medium tabular-nums"
                             :class="
                                 entry.amount > 0
-                                    ? 'text-emerald-700 dark:text-emerald-400'
+                                    ? 'text-success'
                                     : ''
                             "
                         >

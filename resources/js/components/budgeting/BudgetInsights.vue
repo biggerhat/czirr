@@ -166,8 +166,8 @@ const hasData = computed(() =>
                                     class="flex items-center text-xs"
                                     :class="
                                         c.change > 0
-                                            ? 'text-amber-700 dark:text-amber-400'
-                                            : 'text-emerald-700 dark:text-emerald-400'
+                                            ? 'text-warning'
+                                            : 'text-success'
                                     "
                                 >
                                     <component

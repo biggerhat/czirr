@@ -219,7 +219,7 @@ function pinnedListProgress(list: FamilyList): string {
                                     h.tone === 'danger'
                                         ? 'text-destructive'
                                         : h.tone === 'warn'
-                                          ? 'text-amber-600 dark:text-amber-400'
+                                          ? 'text-warning'
                                           : 'text-muted-foreground'
                                 "
                                 aria-hidden="true"
