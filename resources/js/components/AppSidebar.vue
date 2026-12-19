@@ -85,7 +85,7 @@ const allNavItems: NavItemWithPermission[] = [
 const page = usePage();
 const kidMode = computed(() => (page.props as { kidMode?: boolean }).kidMode === true);
 // Kid mode keeps the places a child actually uses, flat and friendly.
-const KID_TITLES = ['My Day', 'Calendar', 'Chores', 'Game night', 'Gallery', 'Lists'];
+const KID_TITLES = ['My Day', 'Calendar', 'Chores', 'Game night', 'Gallery', 'Lists', 'Pets'];
 
 const navGroups = computed(() =>
     groupOrder

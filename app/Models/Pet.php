@@ -37,7 +37,11 @@ class Pet extends Model
 
     protected static function booted(): void
     {
-        static::deleting(fn (self $p) => PrivatePhoto::delete($p->photo_path));
+        static::deleting(function (self $p) {
+            PrivatePhoto::delete($p->photo_path);
+            // The rows cascade in the database, which skips model events, so remove the files here.
+            $p->documents->each->delete();
+        });
     }
 
     protected function casts(): array
@@ -73,6 +77,12 @@ class Pet extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(PetLog::class);
+    }
+
+    /** @return HasMany<PetDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(PetDocument::class);
     }
 
     /** @return HasMany<PetWeight, $this> */

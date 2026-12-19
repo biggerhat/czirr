@@ -119,9 +119,18 @@ const props = defineProps<{
         by_kind: Record<string, number>;
     };
     kinds: { records: string[]; logs: string[] };
+    documents: {
+        id: number;
+        title: string;
+        name: string | null;
+        size: number;
+        mime: string | null;
+        added: string;
+    }[];
+    categories: { id: number; name: string }[];
     species: string[];
     today: string;
-    can: { create: boolean; edit: boolean; delete: boolean };
+    can: { create: boolean; edit: boolean; delete: boolean; chore: boolean };
 }>();
 
 const { confirm: ask } = useConfirm();
@@ -273,6 +282,7 @@ const recForm = ref({
     provider: '',
     cost: '',
     notes: '',
+    budget_category_id: '',
 });
 const recError = ref('');
 const recFilter = ref('all');
@@ -304,6 +314,7 @@ function openRec(r?: PetRecord, preset?: Partial<typeof recForm.value>) {
               provider: r.provider ?? '',
               cost: r.cost_cents !== null ? String(r.cost_cents / 100) : '',
               notes: r.notes ?? '',
+              budget_category_id: '',
           }
         : {
               kind: 'vet_visit',
@@ -313,6 +324,7 @@ function openRec(r?: PetRecord, preset?: Partial<typeof recForm.value>) {
               provider: props.pet.vet_name ?? '',
               cost: '',
               notes: '',
+              budget_category_id: '',
               ...preset,
           };
     recError.value = '';
@@ -327,6 +339,9 @@ async function saveRec() {
         next_due_on: f.next_due_on || null,
         provider: f.provider || null,
         cost: f.cost === '' ? null : Number(f.cost),
+        budget_category_id: f.budget_category_id
+            ? Number(f.budget_category_id)
+            : null,
         notes: f.notes || null,
     };
     const res = recId.value
@@ -474,6 +489,74 @@ async function uploadPhoto(e: Event) {
         );
     }
 }
+const docInput = ref<HTMLInputElement | null>(null);
+const kb = (n: number) =>
+    n > 1048576
+        ? `${(n / 1048576).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(n / 1024))} KB`;
+async function uploadDoc(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(`/pets/${props.pet.id}/documents`, {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'X-XSRF-TOKEN': decodeURIComponent(
+                document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+            ),
+        },
+        body: fd,
+    });
+    (e.target as HTMLInputElement).value = '';
+    if (res.ok) {
+        toast.success('Uploaded');
+        reload();
+    } else {
+        toast.error(
+            'Could not upload that file (PDF, JPG, PNG or WebP under 10 MB).',
+        );
+    }
+}
+async function removeDoc(d: { id: number; title: string }) {
+    if (!(await ask(`Delete “${d.title}”?`))) return;
+    if (
+        (
+            await api('DELETE', `/pet-documents/${d.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
+}
+
+const choreTasks = computed(() => {
+    const t = [
+        { key: 'feed', label: `Feed ${props.pet.name}` },
+        { key: 'water', label: 'Fresh water' },
+    ];
+    if (['dog', 'other'].includes(props.pet.species))
+        t.push({ key: 'walk', label: `Walk ${props.pet.name}` });
+    if (['cat', 'rabbit', 'small_mammal'].includes(props.pet.species))
+        t.push({ key: 'litter', label: 'Clean the litter' });
+    t.push({ key: 'groom', label: 'Brush' });
+
+    return t;
+});
+async function makeChore(task: string) {
+    const res = await api<{ name: string }>(
+        'POST',
+        `/pets/${props.pet.id}/chore`,
+        { task, points: 1 },
+    );
+    if (res.ok) {
+        toast.success(
+            `Added the chore “${res.data?.name}” — assign it on the Chores page.`,
+        );
+    }
+}
+
 async function removePhoto() {
     if ((await api('DELETE', `/pets/${props.pet.id}/photo`)).ok) reload();
 }
@@ -633,6 +716,26 @@ async function removePhoto() {
                         {{ pet.allergies }}
                     </div>
                 </div>
+
+                <details v-if="can.chore" class="rounded-lg border p-3 text-sm">
+                    <summary class="cursor-pointer font-medium">
+                        Make it a chore
+                    </summary>
+                    <p class="mt-2 text-muted-foreground">
+                        Adds a chore (worth 1 point) you can assign and schedule
+                        on the Chores page.
+                    </p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <Button
+                            v-for="c in choreTasks"
+                            :key="c.key"
+                            variant="outline"
+                            size="sm"
+                            @click="makeChore(c.key)"
+                            >{{ c.label }}</Button
+                        >
+                    </div>
+                </details>
 
                 <div class="space-y-2">
                     <h2
@@ -1139,6 +1242,70 @@ async function removePhoto() {
                 >
                     {{ pet.notes }}
                 </p>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2
+                            class="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+                        >
+                            Documents
+                        </h2>
+                        <template v-if="can.edit">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                @click="docInput?.click()"
+                                ><Plus class="mr-1 size-4" /> Upload</Button
+                            >
+                            <input
+                                ref="docInput"
+                                type="file"
+                                accept="application/pdf,image/jpeg,image/png,image/webp"
+                                class="sr-only"
+                                tabindex="-1"
+                                aria-hidden="true"
+                                @change="uploadDoc"
+                            />
+                        </template>
+                    </div>
+                    <ul
+                        v-if="documents.length"
+                        class="divide-y rounded-lg border"
+                    >
+                        <li
+                            v-for="d in documents"
+                            :key="d.id"
+                            class="flex items-center gap-3 p-3"
+                        >
+                            <a
+                                :href="`/pet-documents/${d.id}`"
+                                target="_blank"
+                                rel="noopener"
+                                class="min-w-0 flex-1 text-sm underline-offset-2 hover:underline"
+                            >
+                                <span class="block truncate font-medium">{{
+                                    d.title
+                                }}</span>
+                                <span class="text-xs text-muted-foreground"
+                                    >{{ shortDate(d.added) }} ·
+                                    {{ kb(d.size) }}</span
+                                >
+                            </a>
+                            <Button
+                                v-if="can.delete"
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`Delete ${d.title}`"
+                                @click="removeDoc(d)"
+                            >
+                                <Trash2 class="size-4" />
+                            </Button>
+                        </li>
+                    </ul>
+                    <p v-else class="text-sm text-muted-foreground">
+                        Vet reports, vaccine certificates, insurance cards —
+                        kept private to the family.
+                    </p>
+                </div>
                 <div class="flex flex-wrap gap-2">
                     <Button
                         v-if="can.edit && pet.photo_url"
@@ -1308,6 +1475,26 @@ async function removePhoto() {
                                 min="0"
                             />
                         </div>
+                    </div>
+                    <div
+                        v-if="!recId && categories.length && recForm.cost"
+                        class="space-y-1"
+                    >
+                        <Label for="rc-cat">Also add to the budget as</Label>
+                        <select
+                            id="rc-cat"
+                            v-model="recForm.budget_category_id"
+                            class="h-9 w-full rounded-md border bg-background px-2 text-sm"
+                        >
+                            <option value="">Don't add to the budget</option>
+                            <option
+                                v-for="c in categories"
+                                :key="c.id"
+                                :value="String(c.id)"
+                            >
+                                {{ c.name }}
+                            </option>
+                        </select>
                     </div>
                     <div class="space-y-1">
                         <Label for="rc-notes">Notes</Label>

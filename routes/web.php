@@ -222,6 +222,10 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
     Route::post('pet-medications/{medication}/dose', [PetCareController::class, 'dose'])->middleware('permission:pets.create')->name('pets.meds.dose');
     Route::post('pets/{pet}/logs', [PetCareController::class, 'storeLog'])->middleware('permission:pets.create')->name('pets.logs.store');
     Route::delete('pet-logs/{log}', [PetCareController::class, 'destroyLog'])->middleware('permission:pets.delete')->name('pets.logs.destroy');
+    Route::post('pets/{pet}/documents', [PetCareController::class, 'storeDocument'])->middleware(['permission:pets.edit', 'throttle:30,1'])->name('pets.documents.store');
+    Route::get('pet-documents/{document}', [PetCareController::class, 'showDocument'])->middleware('permission:pets.view')->name('pets.documents.show');
+    Route::delete('pet-documents/{document}', [PetCareController::class, 'destroyDocument'])->middleware('permission:pets.delete')->name('pets.documents.destroy');
+    Route::post('pets/{pet}/chore', [PetCareController::class, 'createChore'])->middleware('permission:chores.create')->name('pets.chore');
     Route::post('pets/{pet}/weights', [PetCareController::class, 'storeWeight'])->middleware('permission:pets.edit')->name('pets.weights.store');
     Route::delete('pet-weights/{weight}', [PetCareController::class, 'destroyWeight'])->middleware('permission:pets.delete')->name('pets.weights.destroy');
 

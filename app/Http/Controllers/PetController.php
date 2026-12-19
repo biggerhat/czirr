@@ -107,6 +107,13 @@ class PetController extends Controller
                 'total_cents' => (int) $spend->sum('cost_cents'),
                 'by_kind' => $spend->groupBy('kind')->map(fn (Collection $c) => (int) $c->sum('cost_cents'))->sortDesc(),
             ],
+            'documents' => $pet->documents()->latest()->get()->map(fn ($d) => [
+                'id' => $d->id, 'title' => $d->title, 'name' => $d->original_name, 'size' => $d->size, 'mime' => $d->mime,
+                'added' => $d->created_at->toDateString(),
+            ])->values(),
+            'categories' => $user->can('budgeting.create')
+                ? \App\Models\BudgetCategory::where('user_id', $user->familyOwnerId())->orderBy('name')->get(['id', 'name'])
+                : [],
             'kinds' => ['records' => PetRecord::KINDS, 'logs' => PetLog::KINDS],
             'species' => Pet::SPECIES,
             'today' => $today,
@@ -179,7 +186,10 @@ class PetController extends Controller
     /** @return array<string, bool> */
     private function can($user): array
     {
-        return ['create' => $user->can('pets.create'), 'edit' => $user->can('pets.edit'), 'delete' => $user->can('pets.delete')];
+        return [
+            'create' => $user->can('pets.create'), 'edit' => $user->can('pets.edit'), 'delete' => $user->can('pets.delete'),
+            'chore' => $user->can('chores.create'),
+        ];
     }
 
     /** @return array<string, mixed> */

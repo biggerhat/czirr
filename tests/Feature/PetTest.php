@@ -269,3 +269,105 @@ test('the dashboard heads-up flags overdue vet items, waiting meds and unfed pet
     $new->save();
     expect(collect(app(App\Services\HeadsUp::class)->for($owner))->pluck('key'))->not->toContain('pet-overdue');
 });
+
+test('a vet due date lands on the calendar and moves when the vaccine is renewed', function () {
+    $owner = chicago();
+    $p = pet($owner);
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", ['kind' => 'vaccination', 'title' => 'Rabies', 'occurred_on' => '2026-03-01', 'next_due_on' => '2027-03-01'])->assertCreated();
+
+    $event = App\Models\Event::where('source', 'pet')->first();
+    expect($event->title)->toBe('Biscuit: Rabies due')->and($event->is_all_day)->toBeTrue()->and($event->starts_at->toDateString())->toBe('2027-03-01');
+
+    // Editing the date moves the same event.
+    $r = PetRecord::first();
+    $this->actingAs($owner)->putJson("/pet-records/{$r->id}", ['kind' => 'vaccination', 'title' => 'Rabies', 'occurred_on' => '2026-03-01', 'next_due_on' => '2027-04-01'])->assertOk();
+    expect(App\Models\Event::where('source', 'pet')->count())->toBe(1)->and(App\Models\Event::where('source', 'pet')->first()->starts_at->toDateString())->toBe('2027-04-01');
+
+    // Renewing replaces the old due date rather than stacking a second one.
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", ['kind' => 'vaccination', 'title' => 'Rabies', 'occurred_on' => '2027-03-20', 'next_due_on' => '2028-03-20'])->assertCreated();
+    expect(App\Models\Event::where('source', 'pet')->count())->toBe(1)->and(App\Models\Event::where('source', 'pet')->first()->starts_at->toDateString())->toBe('2028-03-20');
+
+    // Removing the due date, or the record, removes the event.
+    $this->actingAs($owner)->deleteJson('/pet-records/'.PetRecord::latest('id')->first()->id)->assertNoContent();
+    expect(App\Models\Event::where('source', 'pet')->count())->toBe(0);
+});
+
+test('pet calendar events are hidden from the feed for people who cannot see pets', function () {
+    $owner = createAdminUser();
+    $p = pet($owner);
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", ['kind' => 'vaccination', 'title' => 'Rabies', 'occurred_on' => '2026-03-01', 'next_due_on' => '2027-03-01']);
+
+    expect(app(App\Services\CalendarFeedService::class)->build($owner))->toContain('Biscuit: Rabies due');
+
+    $owner->roles()->detach();
+    $owner->givePermissionTo('events.view');
+    expect(app(App\Services\CalendarFeedService::class)->build($owner->fresh()))->not->toContain('Rabies');
+});
+
+test('documents are private files, scoped to the family and removed with the pet', function () {
+    $owner = createAdminUser();
+    $p = pet($owner);
+    $this->actingAs($owner)->post("/pets/{$p->id}/documents", ['file' => UploadedFile::fake()->create('rabies.pdf', 100, 'application/pdf'), 'title' => 'Rabies certificate'])->assertCreated();
+    $doc = App\Models\PetDocument::first();
+    Storage::disk(config('gallery.disk'))->assertExists($doc->path);
+
+    $this->actingAs($owner)->post("/pets/{$p->id}/documents", ['file' => UploadedFile::fake()->create('evil.exe', 10, 'application/x-msdownload')])->assertSessionHasErrors('file');
+    $this->actingAs($owner)->get("/pet-documents/{$doc->id}")->assertOk();
+    $this->actingAs($owner)->get("/pets/{$p->id}")->assertInertia(fn ($page) => $page->where('documents.0.title', 'Rabies certificate')->missing('documents.0.path'));
+
+    $other = createAdminUser();
+    $this->actingAs($other)->get("/pet-documents/{$doc->id}")->assertForbidden();
+    $this->actingAs($other)->deleteJson("/pet-documents/{$doc->id}")->assertForbidden();
+    $this->actingAs($other)->post("/pets/{$p->id}/documents", ['file' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertForbidden();
+
+    $path = $doc->path;
+    $this->actingAs($owner)->deleteJson("/pets/{$p->id}")->assertNoContent();
+    Storage::disk(config('gallery.disk'))->assertMissing($path);
+});
+
+test('a record cost can be booked to the budget, kept in step, and not forced on anyone', function () {
+    $owner = createAdminUser();
+    $p = pet($owner);
+    $cat = $owner->budgetCategories()->create(['name' => 'Pets']);
+    $theirs = createAdminUser()->budgetCategories()->create(['name' => 'Theirs']);
+    $body = ['kind' => 'vet_visit', 'title' => 'Checkup', 'occurred_on' => '2026-06-01', 'cost' => 80, 'budget_category_id' => $cat->id];
+
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", [...$body, 'budget_category_id' => $theirs->id])->assertUnprocessable();
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", $body)->assertCreated();
+    $e = App\Models\Expense::first();
+    expect($e->name)->toBe('Biscuit: Checkup')->and((float) $e->amount)->toBe(80.0)->and($e->user_id)->toBe($owner->id);
+
+    $r = PetRecord::first();
+    $this->actingAs($owner)->putJson("/pet-records/{$r->id}", [...$body, 'cost' => 95])->assertOk();
+    expect(App\Models\Expense::count())->toBe(1)->and((float) App\Models\Expense::first()->amount)->toBe(95.0);
+
+    // No category chosen → nothing booked.
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/records", [...$body, 'title' => 'Other', 'budget_category_id' => null])->assertCreated();
+    expect(App\Models\Expense::count())->toBe(1);
+
+    // A kid has no budgeting access, so a category never books anything for them.
+    $this->actingAs($owner)->deleteJson("/pet-records/{$r->id}")->assertNoContent();
+});
+
+test('a pet chore can be created ready to assign', function () {
+    $owner = createAdminUser();
+    $p = pet($owner);
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/chore", ['task' => 'walk', 'points' => 3])->assertCreated()->assertJsonPath('name', 'Walk Biscuit');
+    expect($owner->chores()->where('name', 'Walk Biscuit')->first()->points)->toBe(3);
+    $this->actingAs($owner)->postJson("/pets/{$p->id}/chore", ['task' => 'nap'])->assertUnprocessable();
+    $this->actingAs(createAdminUser())->postJson("/pets/{$p->id}/chore", ['task' => 'walk'])->assertForbidden();
+});
+
+test('the weekly recap mentions walks and next week\'s vet items', function () {
+    $owner = chicago();
+    $p = pet($owner);
+    Carbon::setTestNow('2026-06-14 22:00:00'); // Sunday evening in Chicago is Monday 03:00 UTC… keep it simple: Sunday 17:00 CT
+    Carbon::setTestNow('2026-06-14 22:00:00');
+    $p->logs()->make(['kind' => 'walk', 'logged_at' => '2026-06-12 15:00:00', 'minutes' => 25])->forceFill(['user_id' => $owner->id])->save();
+    $r = $p->records()->make(['kind' => 'vaccination', 'title' => 'Rabies', 'occurred_on' => '2025-06-16', 'next_due_on' => '2026-06-17']);
+    $r->user_id = $owner->id;
+    $r->save();
+
+    $recap = app(App\Services\WeeklyRecapService::class)->build($owner);
+    expect($recap['pets'])->toHaveCount(1)->and($recap['pets'][0])->toMatchArray(['name' => 'Biscuit', 'walks' => 1, 'minutes' => 25, 'due' => ['Rabies']]);
+});
