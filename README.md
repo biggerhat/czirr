@@ -33,7 +33,7 @@ npm run lint && npm run build
 **Processes** (nothing is delivered without these)
 
 - A queue worker: `php artisan queue:work` (use Supervisor/systemd). Notifications are queued.
-- The scheduler, every minute: `* * * * * cd /path && php artisan schedule:run >> /dev/null 2>&1`. It drives the daily digest and Sunday recap.
+- The scheduler, every minute: `* * * * * cd /path && php artisan schedule:run >> /dev/null 2>&1`. It drives the daily digest and Sunday recap, every reminder (events, medications, rides, **pets**, maintenance, lists), allowance payouts, chore rotation and the nightly database backup. Check it from *Admin → System health* (scheduler heartbeat, queue, last backup).
 
 **Deploy steps**
 
@@ -41,15 +41,25 @@ npm run lint && npm run build
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
+php artisan db:seed --class=RoleAndPermissionSeeder --force   # creates any new permissions; safe to re-run
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan queue:restart
 ```
 
+The `RoleAndPermissionSeeder` step matters on every upgrade that adds a permission (e.g. `pets.*`): without it the new pages return 403 for everyone except admins who happen to have it. It only adds missing permissions to the default roles; it does not touch custom roles, so grant new `*.view/create/edit/delete` permissions to those under *Settings → Roles*.
+
+**After deploying, check**
+
+1. *Admin → System health* shows a recent scheduler heartbeat and an empty/healthy queue.
+2. Open `/pets`, add a pet, tap **Fed**. It should appear under Recent activity with your name.
+3. Give the pet a meal time a few minutes from now and confirm the push/email reminder arrives (this proves the scheduler, queue worker and VAPID/mail settings together).
+4. As a child account, `/pets` should load, Fed/Walked should work, and editing should be refused.
+
 **HTTPS is required** for push notifications and for installing the PWA. On iPhone the app must be added to the Home Screen first.
 
-**Backups.** There is no built-in backup. Back up the database (it holds everything) and `.env`. Family owners can also download a JSON export from *Settings → Profile*.
+**Backups.** `db:backup` runs nightly (03:15) and writes every table as compressed JSON lines to the gallery disk under `backups/` (the last 14 are kept); `db:restore [path]` loads one. Still take your own database dumps and keep a copy of `.env` somewhere safe. Family owners can also download a JSON export from *Settings → Profile*.
 
-**Not configured yet.** There is no Content-Security-Policy (the app uses an inline theme script, a font CDN and arbitrary recipe image URLs, so one needs tuning in a real browser). Baseline security headers and per-user rate limiting are in place.
+**Content-Security-Policy.** It ships in report-only mode (`CSP_MODE=report-only`); violations are logged as `CSP violation`. Once the logs are quiet, set `CSP_MODE=enforce`. New external origins must be added to `config/security.php` or via `CSP_EXTRA_SCRIPT` / `CSP_EXTRA_CONNECT`.
 
 ## Architecture notes
 
