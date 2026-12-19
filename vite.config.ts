@@ -112,27 +112,6 @@ export default defineConfig({
                         },
                     },
                     {
-                        urlPattern: /^https:\/\/fonts\.bunny\.net\/css/,
-                        handler: 'CacheFirst',
-                        options: {
-                            cacheName: 'bunny-font-stylesheets',
-                            expiration: {
-                                maxAgeSeconds: 365 * 24 * 60 * 60,
-                            },
-                        },
-                    },
-                    {
-                        urlPattern: /^https:\/\/fonts\.bunny\.net\/.*\.(woff2?|ttf|otf|eot)$/,
-                        handler: 'CacheFirst',
-                        options: {
-                            cacheName: 'bunny-font-files',
-                            expiration: {
-                                maxAgeSeconds: 365 * 24 * 60 * 60,
-                                maxEntries: 30,
-                            },
-                        },
-                    },
-                    {
                         urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/,
                         handler: 'CacheFirst',
                         options: {

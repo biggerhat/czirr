@@ -32,7 +32,7 @@ class PetController extends Controller
             ->selectRaw('pet_id, max(logged_at) as at')->groupBy('pet_id')->pluck('at', 'pet_id');
         $nextDue = PetRecord::whereIn('pet_id', $pets->pluck('id'))->whereNotNull('next_due_on')
             ->orderBy('next_due_on')->get()->groupBy('pet_id')->map(fn (Collection $c) => $c->first());
-        $meds = PetMedication::whereIn('pet_id', $pets->pluck('id'))->with(['doses' => fn ($q) => $q->whereDate('scheduled_on', $today)])->get()->groupBy('pet_id');
+        $meds = PetMedication::whereIn('pet_id', $pets->pluck('id'))->with(['doses' => fn ($q) => $q->whereCalendarDay('scheduled_on', $today)])->get()->groupBy('pet_id');
 
         return Inertia::render('pets/Index', [
             'pets' => $pets->map(function (Pet $p) use ($logsToday, $lastFed, $nextDue, $meds, $today) {
@@ -65,7 +65,7 @@ class PetController extends Controller
 
         $records = $pet->records()->orderByDesc('occurred_on')->orderByDesc('id')->get();
         $meds = $pet->medications()->orderByDesc('is_active')->orderBy('name')
-            ->with(['doses' => fn ($q) => $q->whereDate('scheduled_on', $today)->with('giver:id,name')])->get();
+            ->with(['doses' => fn ($q) => $q->whereCalendarDay('scheduled_on', $today)->with('giver:id,name')])->get();
         $logs = $pet->logs()->with('author:id,name')->orderByDesc('logged_at')->limit(80)->get();
 
         $year = (int) $local->year;

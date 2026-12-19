@@ -51,10 +51,7 @@ class HandleInertiaRequests extends Middleware
                 ? ['familyId' => $user->familyOwnerId()]
                 : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'familyRole' => fn () => $user
-                ? ($user->linkedFamilyMember()?->role?->value
-                    ?? \App\Models\FamilyMember::where('user_id', $user->id)->where('linked_user_id', $user->id)->first()?->role?->value)
-                : null,
+            'familyRole' => fn () => $user?->myFamilyMember()?->role?->value,
             'permissions' => fn () => $user
                 ? $user->getAllPermissions()->pluck('name')->toArray()
                 : [],

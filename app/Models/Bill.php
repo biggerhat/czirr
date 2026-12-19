@@ -60,8 +60,7 @@ class Bill extends Model
     public function isPaidForMonth(Carbon $month): bool
     {
         return $this->expenses()
-            ->whereYear('date', $month->year)
-            ->whereMonth('date', $month->month)
+            ->whereInMonth('date', $month->year, $month->month)
             ->exists();
     }
 

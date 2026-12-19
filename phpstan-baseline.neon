@@ -37,12 +37,6 @@ parameters:
 			path: app/Http/Controllers/YahtzeeGameController.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Middleware/HandleInertiaRequests.php
-
-		-
 			message: '#^Offset string on array\{\}\|string on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 1

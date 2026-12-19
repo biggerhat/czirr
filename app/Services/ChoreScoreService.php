@@ -190,7 +190,7 @@ class ChoreScoreService
 
         // 1 query: all completions from last 365 days
         $completions = ChoreCompletion::whereIn('family_member_id', $memberIds)
-            ->whereDate('completed_date', '>=', Carbon::yesterday()->subDays(365)->toDateString())
+            ->whereCalendarDay('completed_date', '>=', Carbon::yesterday()->subDays(365)->toDateString())
             ->get(['chore_assignment_id', 'family_member_id', 'completed_date']);
 
         // Group: member_id → date_string → [assignment_ids]

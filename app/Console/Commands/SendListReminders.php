@@ -34,7 +34,7 @@ class SendListReminders extends Command
             $items = FamilyListItem::where('assigned_member_id', $member->id)
                 ->whereIn('family_list_id', $visibleListIds)
                 ->where('is_completed', false)
-                ->whereDate('due_on', '<=', $now->toDateString())
+                ->whereCalendarDay('due_on', '<=', $now->toDateString())
                 ->orderBy('due_on')->get();
 
             if ($items->isEmpty() || ! Cache::add("list-reminder:{$user->id}:{$now->toDateString()}", 1, now()->addDay())) {

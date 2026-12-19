@@ -204,7 +204,7 @@ test('the storage page summarises usage and the dashboard shows photos from this
     $this->actingAs($user)->get('/gallery/storage')->assertInertia(fn ($p) => $p
         ->component('gallery/Storage')->where('totalCount', 2)->where('byType.video.count', 1)->where('largest.0.name', 'big.mp4'));
 
-    $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($p) => $p->has('onThisDay', 1)->where('onThisDay.0.years_ago', 2));
+    $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($p) => $p->loadDeferredProps(fn ($p) => $p->has('onThisDay', 1)->where('onThisDay.0.years_ago', 2)));
 
     $kidless = User::factory()->create(); // no gallery permission -> no photos on the dashboard
     $kidless->assignRole('child');

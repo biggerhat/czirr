@@ -105,6 +105,10 @@ class User extends Authenticatable
 
     private ?FamilyMember $linkedFamilyMemberCache = null;
 
+    private bool $myFamilyMemberResolved = false;
+
+    private ?FamilyMember $myFamilyMemberCache = null;
+
     /**
      * Get the FamilyMember record linking this user into another user's family.
      * Returns null if the user IS the family owner (not linked elsewhere).
@@ -122,6 +126,21 @@ class User extends Authenticatable
         }
 
         return $this->linkedFamilyMemberCache;
+    }
+
+    /**
+     * This user's own entry in the family they belong to — including an owner's own entry, which
+     * linkedFamilyMember() deliberately excludes. Cached per instance like linkedFamilyMember().
+     */
+    public function myFamilyMember(): ?FamilyMember
+    {
+        if (! $this->myFamilyMemberResolved) {
+            $this->myFamilyMemberCache = $this->linkedFamilyMember()
+                ?? FamilyMember::where('user_id', $this->id)->where('linked_user_id', $this->id)->first();
+            $this->myFamilyMemberResolved = true;
+        }
+
+        return $this->myFamilyMemberCache;
     }
 
     /**
