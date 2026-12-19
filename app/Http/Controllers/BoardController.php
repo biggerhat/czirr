@@ -6,6 +6,7 @@ use App\Models\BoardPost;
 use App\Models\FamilyMember;
 use App\Models\User;
 use App\Notifications\PushAlert;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,7 +47,7 @@ class BoardController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'body' => ['required', 'string', 'max:1000'],
+            'body' => ['required', 'string', 'max:10000', fn ($a, $v, $fail) => RichText::text($v) === '' ? $fail('The post cannot be empty.') : null],
             'poll_options' => ['nullable', 'array', 'min:2', 'max:6'],
             'poll_options.*' => ['required', 'string', 'max:60', 'distinct'],
         ]);
@@ -66,7 +67,7 @@ class BoardController extends Controller
 
         User::whereIn('id', $recipientIds)->get()->each(fn (User $u) => $u->notify(new PushAlert(
             $post->poll_options ? "{$user->name} started a poll" : "{$user->name} posted on the board",
-            mb_strimwidth($post->body, 0, 120, '…'),
+            RichText::excerpt($post->body, 120),
             '/board',
             'board',
         )));

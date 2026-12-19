@@ -7,6 +7,7 @@ import ChoreModal from '@/components/chores/ChoreModal.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -25,6 +26,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import { EVENT_COLORS } from '@/lib/calendar';
 import { floatText } from '@/lib/celebrate';
+import { htmlToText } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
 import type { Chore, ChoreCompletion, DayOfWeek, PendingApproval } from '@/types/chores';
@@ -563,7 +565,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 {{ entry.chore.name }}
                                 <Badge variant="secondary" class="text-xs">{{ entry.chore.points }} pts</Badge>
                             </div>
-                            <div v-if="entry.chore.description" class="text-xs text-muted-foreground mt-0.5">{{ entry.chore.description }}</div>
+                            <div v-if="entry.chore.description" class="text-xs text-muted-foreground mt-0.5">{{ htmlToText(entry.chore.description) }}</div>
                             <div class="mt-2 flex flex-wrap gap-2">
                                 <span
                                     v-for="member in entry.members"
@@ -611,7 +613,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 {{ chore.rotation_paused ? 'Rotation paused' : 'Rotates weekly' }}
                             </Badge>
                         </div>
-                        <div v-if="chore.description" class="text-xs text-muted-foreground mt-0.5">{{ chore.description }}</div>
+                        <div v-if="chore.description" class="text-xs text-muted-foreground mt-0.5">{{ htmlToText(chore.description) }}</div>
                         <div v-if="chore.assignments.length > 0" class="mt-2 flex flex-wrap gap-2">
                             <span
                                 v-for="member in getUniqueMembers(chore)"
@@ -658,7 +660,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                                 <Badge variant="secondary" class="text-xs shrink-0">{{ chore.points }} pts</Badge>
                                             </div>
                                             <div v-if="chore.description" class="text-xs text-muted-foreground truncate">
-                                                {{ chore.description }}
+                                                {{ htmlToText(chore.description) }}
                                             </div>
                                         </div>
                                         <template v-if="can.edit || can.delete">
@@ -757,8 +759,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                 <DialogContent class="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>{{ detailEntry?.chore.name }}</DialogTitle>
-                        <DialogDescription v-if="detailEntry?.chore.description">
-                            {{ detailEntry.chore.description }}
+                        <DialogDescription
+                            v-if="detailEntry?.chore.description"
+                            as-child
+                        >
+                            <RichText
+                                :value="detailEntry.chore.description"
+                                class="text-sm text-muted-foreground"
+                            />
                         </DialogDescription>
                     </DialogHeader>
                     <div class="space-y-4 pt-2">
@@ -814,8 +822,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                 <DialogContent class="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>{{ assignDialogChore?.name }}</DialogTitle>
-                        <DialogDescription v-if="assignDialogChore?.description">
-                            {{ assignDialogChore.description }}
+                        <DialogDescription
+                            v-if="assignDialogChore?.description"
+                            as-child
+                        >
+                            <RichText
+                                :value="assignDialogChore.description"
+                                class="text-sm text-muted-foreground"
+                            />
                         </DialogDescription>
                     </DialogHeader>
                     <div v-if="assignDialogChore" class="space-y-4 pt-2">
@@ -958,7 +972,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                 <div v-for="chore in activeChores" :key="chore.id">
                     <span class="font-semibold">{{ chore.name }}</span>
                     <template v-if="chore.description">
-                        &mdash; {{ chore.description }}
+                        &mdash; {{ htmlToText(chore.description) }}
                     </template>
                 </div>
                 <div v-if="activeChores.length === 0" class="text-gray-400 italic">

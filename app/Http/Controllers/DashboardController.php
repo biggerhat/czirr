@@ -128,7 +128,7 @@ class DashboardController extends Controller
                 ->latest()
                 ->first();
             $latestPost = $post ? [
-                'body' => \Illuminate\Support\Str::limit($post->body, 140),
+                'body' => \App\Support\RichText::excerpt($post->body, 140),
                 'author' => $post->author?->name,
                 'pinned' => $post->is_pinned,
             ] : null;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FamilyInfoEntry;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -57,7 +58,7 @@ class FamilyInfoController extends Controller
         return $request->validate([
             'section' => ['required', Rule::in(array_keys(FamilyInfoEntry::SECTIONS))],
             'label' => ['required', 'string', 'max:120'],
-            'value' => ['required', 'string', 'max:2000'],
+            'value' => ['required', 'string', 'max:20000', fn ($a, $v, $fail) => RichText::text($v) === '' ? $fail('The details field is required.') : null],
             'is_secret' => ['boolean'],
         ]);
     }

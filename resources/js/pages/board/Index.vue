@@ -4,13 +4,15 @@ import { BarChart3, Pin, PinOff, Plus, Send, Trash2, X, MessageSquare } from 'lu
 import { ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
+import { htmlToText, isEmptyHtml } from '@/lib/richtext';
 import type { BreadcrumbItem } from '@/types';
 
 const { confirm: ask } = useConfirm();
@@ -38,7 +40,7 @@ const props = defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Board' }];
 
-const body = ref('');
+const body = ref<string | null>(null);
 const pollOn = ref(false);
 const options = ref(['', '']);
 const addOption = () => options.value.length < 6 && options.value.push('');
@@ -46,7 +48,7 @@ const removeOption = (i: number) =>
     options.value.length > 2 && options.value.splice(i, 1);
 const cleanOptions = () => options.value.map((o) => o.trim()).filter(Boolean);
 const canPost = () =>
-    !!body.value.trim() && (!pollOn.value || new Set(cleanOptions()).size >= 2);
+    !isEmptyHtml(body.value) && (!pollOn.value || new Set(cleanOptions()).size >= 2);
 
 // Local copy so a vote updates instantly; refreshed from the server on every reload.
 const polls = ref<Record<number, Poll>>({});
@@ -82,7 +84,7 @@ async function submit() {
     });
     busy.value = false;
     if (res.ok) {
-        body.value = '';
+        body.value = null;
         pollOn.value = false;
         options.value = ['', ''];
         reload();
@@ -128,13 +130,11 @@ const when = (iso: string) =>
                 class="flex flex-col gap-2"
                 @submit.prevent="submit"
             >
-                <Textarea
+                <RichTextEditor
                     v-model="body"
-                    maxlength="1000"
-                    rows="2"
+                    label="Post"
+                    min-height="5rem"
                     placeholder="Write something for the family…"
-                    @keydown.meta.enter="submit"
-                    @keydown.ctrl.enter="submit"
                 />
                 <div v-if="pollOn" class="space-y-2 rounded-lg border p-3">
                     <p class="text-sm font-medium">Poll options</p>
@@ -202,13 +202,11 @@ const when = (iso: string) =>
             >
                 <CardContent class="flex gap-3 p-4">
                     <div class="min-w-0 flex-1">
-                        <p class="break-words whitespace-pre-wrap">
-                            {{ post.body }}
-                        </p>
+                        <RichText :value="post.body" class="break-words" />
                         <ul
                             v-if="pollOf(post)"
                             class="mt-3 space-y-2"
-                            :aria-label="`Poll: ${post.body}`"
+                            :aria-label="`Poll: ${htmlToText(post.body)}`"
                         >
                             <li
                                 v-for="(o, i) in pollOf(post)!.options"

@@ -20,6 +20,7 @@ import { ref, computed, watch } from 'vue';
 import DinnerIdeasDialog from '@/components/meal-plans/DinnerIdeasDialog.vue';
 import MealPlanEntryModal from '@/components/meal-plans/MealPlanEntryModal.vue';
 import PageShell from '@/components/PageShell.vue';
+import RichText from '@/components/RichText.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -833,15 +834,14 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
 
                     <div class="space-y-3 pt-1">
                         <!-- Custom meal description -->
-                        <p
+                        <RichText
                             v-if="
                                 !detailEntry?.recipe_id &&
                                 detailEntry?.description
                             "
-                            class="text-sm whitespace-pre-wrap text-muted-foreground"
-                        >
-                            {{ detailEntry.description }}
-                        </p>
+                            :value="detailEntry.description"
+                            class="text-sm text-muted-foreground"
+                        />
                         <p
                             v-if="
                                 !detailEntry?.recipe_id &&
@@ -908,9 +908,10 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                                 >
                                     Notes
                                 </div>
-                                <p class="text-sm whitespace-pre-wrap">
-                                    {{ detailEntry.description }}
-                                </p>
+                                <RichText
+                                    :value="detailEntry.description"
+                                    class="text-sm"
+                                />
                             </div>
 
                             <Link
