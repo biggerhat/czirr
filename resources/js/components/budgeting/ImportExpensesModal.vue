@@ -110,7 +110,7 @@ async function upload() {
                 <p v-if="result.skipped" class="text-muted-foreground">
                     {{ result.skipped }} skipped (deposits or zero amounts).
                 </p>
-                <p v-for="e in result.errors" :key="e" class="text-amber-700 dark:text-amber-400">
+                <p v-for="e in result.errors" :key="e" class="text-warning">
                     {{ e }}
                 </p>
                 <p class="pt-1 text-xs text-muted-foreground">

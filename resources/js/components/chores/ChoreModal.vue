@@ -273,7 +273,7 @@ async function save() {
                             </p>
                             <p
                                 v-else
-                                class="text-xs text-amber-700 dark:text-amber-400"
+                                class="text-xs text-warning"
                             >
                                 Pick at least two people or nothing will rotate.
                             </p>

@@ -4,7 +4,7 @@ import { dismissToast, toasts } from '@/composables/useToast';
 
 const icon = { success: CheckCircle2, error: AlertCircle, info: Info };
 const color = {
-    success: 'text-emerald-600 dark:text-emerald-400',
+    success: 'text-success',
     error: 'text-destructive',
     info: 'text-muted-foreground',
 };

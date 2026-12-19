@@ -347,7 +347,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px rounded-lg border bg-border overflow-hidden">
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Income</p>
-                    <p class="text-lg font-bold text-emerald-700 dark:text-emerald-400">{{ formatCurrency(totalIncome) }}</p>
+                    <p class="text-lg font-bold text-success">{{ formatCurrency(totalIncome) }}</p>
                 </div>
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Bills</p>
@@ -355,7 +355,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                 </div>
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Paid</p>
-                    <p class="text-lg font-bold text-emerald-700 dark:text-emerald-400">{{ formatCurrency(totalPaid) }}</p>
+                    <p class="text-lg font-bold text-success">{{ formatCurrency(totalPaid) }}</p>
                 </div>
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Unpaid</p>
@@ -367,7 +367,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                 </div>
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Net</p>
-                    <p class="text-lg font-bold" :class="netBalance >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
+                    <p class="text-lg font-bold" :class="netBalance >= 0 ? 'text-success' : 'text-rose-600 dark:text-rose-400'">
                         {{ formatCurrency(netBalance) }}
                     </p>
                 </div>
@@ -411,7 +411,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                                     <span class="capitalize"> &middot; {{ income.frequency }}</span>
                                 </span>
                             </div>
-                            <span class="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 sm:ml-auto">{{ formatCurrency(Number(income.amount)) }}</span>
+                            <span class="font-semibold tabular-nums text-success sm:ml-auto">{{ formatCurrency(Number(income.amount)) }}</span>
                         </div>
 
                         <div class="flex items-center gap-1">

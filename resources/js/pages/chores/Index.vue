@@ -678,7 +678,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                     <Badge
                                         v-if="item.pending"
                                         variant="outline"
-                                        class="text-xs text-amber-700 dark:text-amber-400"
+                                        class="text-xs text-warning"
                                         >awaiting approval</Badge
                                     >
                                     <Badge
