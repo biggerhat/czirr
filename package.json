@@ -10,7 +10,8 @@
         "format:check": "prettier --check resources/",
         "generate-pwa-assets": "pwa-assets-generator --preset minimal-2023 public/favicon.svg",
         "lint": "eslint . --fix",
-        "audit:ui": "node scripts/ui-audit.mjs"
+        "audit:ui": "node scripts/ui-audit.mjs",
+        "test:e2e": "node --test tests/e2e/smoke.test.mjs"
     },
     "devDependencies": {
         "@eslint/js": "^9.19.0",
