@@ -49,6 +49,7 @@ const DEFAULT_PAGES = [
     '/info',
     '/growth',
     '/health',
+    '/pets',
     '/contacts',
     '/gallery',
     '/gallery/people',
