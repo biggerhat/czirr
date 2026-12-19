@@ -1,0 +1,100 @@
+/**
+ * Browser smoke tests: the few flows that must never break, driven through the real UI at phone width.
+ *
+ *   AUDIT_URL=http://127.0.0.1:8000 AUDIT_EMAIL=you@example.com AUDIT_PASSWORD=secret npm run test:e2e
+ *
+ * Same prerequisites as `npm run audit:ui` (running app, a login, Chromium or CHROMIUM_PATH).
+ * These tests CREATE data (a pet named "Smoke …"), so point them at a dev or throwaway database.
+ */
+import assert from 'node:assert/strict';
+import { after, before, describe, test } from 'node:test';
+import { chromium } from 'playwright-core';
+
+const BASE = process.env.AUDIT_URL ?? 'http://127.0.0.1:8000';
+const EMAIL = process.env.AUDIT_EMAIL ?? 'test@example.com';
+const PASSWORD = process.env.AUDIT_PASSWORD ?? 'password';
+
+let browser;
+let page;
+
+before(async () => {
+    browser = await chromium.launch({
+        executablePath: process.env.CHROMIUM_PATH || undefined,
+        args: ['--no-sandbox'],
+    });
+    const ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+    });
+    page = await ctx.newPage();
+    page.setDefaultTimeout(15_000);
+});
+
+after(async () => {
+    await browser?.close();
+});
+
+describe('smoke', () => {
+    test('signing in lands inside the app', async () => {
+        await page.goto(`${BASE}/login`);
+        await page.fill('input[name=email]', EMAIL);
+        await page.fill('input[name=password]', PASSWORD);
+        await Promise.all([
+            page.waitForURL((u) => !u.pathname.includes('login')),
+            page.click('button[type=submit]'),
+        ]);
+        assert.ok(!new URL(page.url()).pathname.includes('login'));
+    });
+
+    test('the dashboard shows Heads up before the setup checklist', async () => {
+        await page.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+        assert.equal(await page.locator('h1').count(), 1);
+        const headings = await page.locator('main h2').allTextContents();
+        const headsUp = headings.indexOf('Heads up');
+        const setup = headings.indexOf('Get set up');
+        if (headsUp !== -1 && setup !== -1) assert.ok(headsUp < setup);
+    });
+
+    test('the chores page offers a labelled Add chore button on a phone', async () => {
+        await page.goto(`${BASE}/chores`, { waitUntil: 'networkidle' });
+        const add = page.getByRole('button', { name: /add chore/i }).first();
+        await add.waitFor();
+        assert.ok(await add.isVisible());
+        assert.match((await add.innerText()).toLowerCase(), /add chore/);
+    });
+
+    test('add a pet, log a meal, and see it in the activity list', async () => {
+        const name = `Smoke ${Date.now()}`;
+        await page.goto(`${BASE}/pets`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: /add a pet/i }).first().click();
+        await page.fill('#pt-name', name);
+        await Promise.all([
+            page.waitForURL(/\/pets\/\d+$/),
+            page.getByRole('button', { name: /^add pet$/i }).click(),
+        ]);
+        await page.getByRole('heading', { level: 1, name }).waitFor();
+
+        await page.getByRole('button', { name: /^Fed/ }).first().click();
+        await page.getByText('Fed logged').first().waitFor();
+        await page
+            .locator('ul li', { hasText: 'Fed' })
+            .filter({ hasText: /just now|min ago/ })
+            .first()
+            .waitFor();
+
+        // Clean up so repeated runs don't pile up pets.
+        await page.getByRole('tab', { name: 'About' }).click();
+        await page.getByRole('button', { name: new RegExp(`delete ${name}`, 'i') }).click();
+        await page.getByRole('button', { name: /delete/i }).last().click();
+        await page.waitForURL(/\/pets$/);
+    });
+
+    test('the calendar agenda loads without errors', async () => {
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto(`${BASE}/calendar`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Agenda' }).click().catch(() => {});
+        assert.deepEqual(errors, []);
+    });
+});
