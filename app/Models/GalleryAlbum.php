@@ -43,4 +43,10 @@ class GalleryAlbum extends Model
     {
         return $this->hasMany(MediaItem::class, 'album_id');
     }
+
+    /** Only the family owner or whoever made the album decides who can see it. */
+    public function canBeManagedBy(User $user): bool
+    {
+        return $this->user_id === $user->id || $this->created_by === $user->id;
+    }
 }

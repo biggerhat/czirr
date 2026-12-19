@@ -27,6 +27,7 @@ use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
 use App\Http\Controllers\FamilyListItemController;
 use App\Http\Controllers\FamilyMemberController;
+use App\Http\Controllers\GalleryAlbumController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GalleryEngagementController;
 use App\Http\Controllers\GalleryPersonController;
@@ -343,10 +344,10 @@ Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(func
         Route::delete('gallery/tags/{tag}', [GalleryTagController::class, 'destroy'])->name('gallery.tags.destroy');
         Route::post('gallery/shares', [GalleryShareController::class, 'store'])->name('gallery.shares.store');
         Route::delete('gallery/shares/{share}', [GalleryShareController::class, 'destroy'])->name('gallery.shares.destroy');
-        Route::post('gallery/albums', [GalleryController::class, 'storeAlbum'])->name('gallery.albums.store');
-        Route::post('gallery/albums/reorder', [GalleryController::class, 'reorderAlbums'])->name('gallery.albums.reorder');
-        Route::patch('gallery/albums/{album}', [GalleryController::class, 'updateAlbum'])->name('gallery.albums.update');
-        Route::delete('gallery/albums/{album}', [GalleryController::class, 'destroyAlbum'])->name('gallery.albums.destroy');
+        Route::post('gallery/albums', [GalleryAlbumController::class, 'storeAlbum'])->name('gallery.albums.store');
+        Route::post('gallery/albums/reorder', [GalleryAlbumController::class, 'reorderAlbums'])->name('gallery.albums.reorder');
+        Route::patch('gallery/albums/{album}', [GalleryAlbumController::class, 'updateAlbum'])->name('gallery.albums.update');
+        Route::delete('gallery/albums/{album}', [GalleryAlbumController::class, 'destroyAlbum'])->name('gallery.albums.destroy');
     });
     Route::delete('gallery/items/{mediaItem}', [GalleryController::class, 'destroy'])->middleware('permission:gallery.delete')->name('gallery.destroy');
 
