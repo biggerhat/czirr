@@ -41,7 +41,7 @@ class PetController extends Controller
                     ->sum(fn (PetMedication $m) => max(0, count($m->times) - $m->doses->count()));
 
                 return [
-                    ...$p->only(['id', 'name', 'species', 'breed', 'birthdate', 'is_active', 'photo_url', 'feeding_times']),
+                    ...\Illuminate\Support\Arr::only($p->toArray(), ['id', 'name', 'species', 'breed', 'birthdate', 'is_active', 'photo_url', 'feeding_times']),
                     'fed_today' => $todays->where('kind', 'feeding')->count(),
                     'walked_today' => $todays->where('kind', 'walk')->count(),
                     'last_fed_at' => ($f = $lastFed->get($p->id)) ? \Illuminate\Support\Carbon::parse($f, 'UTC')->toIso8601String() : null,
@@ -72,7 +72,8 @@ class PetController extends Controller
         $spend = $records->filter(fn (PetRecord $r) => $r->cost_cents !== null);
 
         return Inertia::render('pets/Show', [
-            'pet' => $pet->only([
+            // toArray() (not only()) so the date casts serialise as plain Y-m-d.
+            'pet' => \Illuminate\Support\Arr::only($pet->toArray(), [
                 'id', 'name', 'species', 'breed', 'color', 'sex', 'neutered', 'birthdate', 'adopted_on', 'microchip', 'vet_name',
                 'vet_phone', 'insurance_provider', 'insurance_policy', 'food', 'feeding_times', 'allergies', 'notes', 'is_active',
                 'passed_on', 'photo_url',
