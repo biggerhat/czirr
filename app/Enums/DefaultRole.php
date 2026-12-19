@@ -40,6 +40,10 @@ enum DefaultRole: string
                 Permission::GalleryView->value,
                 Permission::GalleryCreate->value,
 
+                // Kids can see the pets and tap "fed"/"walked" (create); vet records and deletes stay with parents
+                Permission::PetsView->value,
+                Permission::PetsCreate->value,
+
                 // Kids can look at the charts, parents record the numbers
                 Permission::GrowthView->value,
             ],

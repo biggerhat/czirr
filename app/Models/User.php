@@ -259,6 +259,12 @@ class User extends Authenticatable
         return $this->hasMany(SavingsGoal::class);
     }
 
+    /** @return HasMany<Pet, $this> */
+    public function pets(): HasMany
+    {
+        return $this->hasMany(Pet::class);
+    }
+
     /** @return HasMany<Medication, $this> */
     public function medications(): HasMany
     {

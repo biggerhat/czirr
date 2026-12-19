@@ -50,10 +50,14 @@ class CalendarFeedService
     private function events(User $user, int $ownerId)
     {
         $canSeeBudget = $user->can('budgeting.view');
+        $canSeePets = $user->can('pets.view');
 
         return Event::where('user_id', $ownerId)
             ->when(! $canSeeBudget, fn ($q) => $q->where(
                 fn ($q) => $q->whereNull('source')->orWhereNotIn('source', ['bill', 'income'])
+            ))
+            ->when(! $canSeePets, fn ($q) => $q->where(
+                fn ($q) => $q->whereNull('source')->orWhere('source', '!=', 'pet')
             ))
             ->where(fn ($q) => $q->whereNotNull('rrule')->orWhere('ends_at', '>=', now()->subDays(60)))
             ->orderBy('id')

@@ -13,7 +13,7 @@ class WeeklyRecap extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>} $recap */
+    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>} $recap */
     public function __construct(public array $recap) {}
 
     /** @return list<string> */
@@ -50,6 +50,16 @@ class WeeklyRecap extends Notification implements ShouldQueue
         }
         if (($r['photos_added'] ?? 0) > 0) {
             $mail->line("**{$r['photos_added']}** new photo".($r['photos_added'] === 1 ? '' : 's').' added to the gallery.');
+        }
+        foreach ($r['pets'] ?? [] as $p) {
+            $bits = [];
+            if ($p['walks'] > 0) {
+                $bits[] = "{$p['walks']} walk".($p['walks'] === 1 ? '' : 's').($p['minutes'] ? " ({$p['minutes']} min)" : '');
+            }
+            if ($p['due'] !== []) {
+                $bits[] = 'due next week: '.implode(', ', $p['due']);
+            }
+            $mail->line("🐾 **{$p['name']}** — ".implode(' · ', $bits));
         }
         $mail->line($r['meals_next_week']
             ? "**{$r['meals_next_week']}** meals are planned for next week."

@@ -21,6 +21,7 @@ const PAGES: Record<string, string[]> = {
     maintenance: ['maintenance/'],
     info: ['info/'],
     health: ['health/'],
+    pets: ['pets/', 'Dashboard'],
     rides: ['rides/'],
     savings: ['savings/', 'Dashboard'],
     meals: ['meal-plans/', 'Dashboard'],

@@ -30,6 +30,12 @@ use App\Models\MediaItem;
 use App\Models\Medication;
 use App\Models\MedicationDose;
 use App\Models\PantryItem;
+use App\Models\Pet;
+use App\Models\PetLog;
+use App\Models\PetMedication;
+use App\Models\PetMedicationDose;
+use App\Models\PetRecord;
+use App\Models\PetWeight;
 use App\Models\Recipe;
 use App\Models\Reward;
 use App\Models\RewardRedemption;
@@ -53,6 +59,7 @@ class FamilyRealtime
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
         BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
+        Pet::class => 'pets', PetRecord::class => 'pets', PetMedication::class => 'pets', PetMedicationDose::class => 'pets', PetLog::class => 'pets', PetWeight::class => 'pets',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
         Contact::class => 'contacts', Recipe::class => 'recipes', Cookbook::class => 'recipes',

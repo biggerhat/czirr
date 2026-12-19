@@ -15,7 +15,7 @@ class WeeklyRecapService
 {
     public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -88,7 +88,32 @@ class WeeklyRecapService
                 : 0,
             'ahead' => array_slice($ahead, 0, 8),
             'birthdays' => $birthdays,
+            'pets' => $user->can('pets.view') ? $this->pets($ownerId, $weekStart, $weekEnd, $nextMonday) : [],
         ];
+    }
+
+    /**
+     * Per active pet: walks logged this week and vet items falling due next week.
+     *
+     * @return list<array{name: string, walks: int, minutes: int, due: list<string>}>
+     */
+    private function pets(int $ownerId, Carbon $weekStart, Carbon $weekEnd, Carbon $nextMonday): array
+    {
+        $from = $weekStart->copy()->utc();
+        $to = $weekEnd->copy()->endOfDay()->utc();
+
+        return \App\Models\Pet::where('user_id', $ownerId)->where('is_active', true)->orderBy('name')->get()->map(function (\App\Models\Pet $p) use ($from, $to, $nextMonday) {
+            $walks = \App\Models\PetLog::where('pet_id', $p->id)->where('kind', 'walk')->whereBetween('logged_at', [$from, $to]);
+
+            return [
+                'name' => $p->name,
+                'walks' => (clone $walks)->count(),
+                'minutes' => (int) (clone $walks)->sum('minutes'),
+                'due' => \App\Models\PetRecord::where('pet_id', $p->id)
+                    ->whereBetween('next_due_on', [$nextMonday->toDateString().' 00:00:00', $nextMonday->copy()->addDays(6)->toDateString().' 23:59:59'])
+                    ->orderBy('next_due_on')->pluck('title')->all(),
+            ];
+        })->filter(fn (array $p) => $p['walks'] > 0 || $p['due'] !== [])->values()->all();
     }
 
     public function isEmpty(array $recap): bool

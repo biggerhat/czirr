@@ -87,6 +87,10 @@ class EventReminderService
                 return false;
             }
 
+            if ($event->source === 'pet') {
+                return $u->can('pets.view');
+            }
+
             return ! in_array($event->source, ['bill', 'income'], true) || $u->can('budgeting.view');
         });
     }
