@@ -78,8 +78,8 @@ class SecurityHeaders
         $directives = [
             "default-src 'self'",
             'script-src '.implode(' ', array_filter($script)),
-            "style-src 'self' 'unsafe-inline' https://fonts.bunny.net".(app()->environment('local') ? ' http://localhost:*' : ''),
-            "font-src 'self' https://fonts.bunny.net data:",
+            "style-src 'self' 'unsafe-inline'".(app()->environment('local') ? ' http://localhost:*' : ''),
+            "font-src 'self' data:",
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob: https:",
             'connect-src '.implode(' ', array_filter($connect)),

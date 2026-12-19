@@ -49,8 +49,8 @@ class PetRecord extends Model
         $this->loadMissing('pet:id,name');
 
         $newer = static::where('pet_id', $this->pet_id)->where('title', $this->title)
-            ->where(fn ($q) => $q->whereDate('occurred_on', '>', $this->occurred_on->toDateString())
-                ->orWhere(fn ($q) => $q->whereDate('occurred_on', $this->occurred_on->toDateString())->where('id', '>', $this->id)))
+            ->where(fn ($q) => $q->whereCalendarDay('occurred_on', '>', $this->occurred_on->toDateString())
+                ->orWhere(fn ($q) => $q->whereCalendarDay('occurred_on', $this->occurred_on->toDateString())->where('id', '>', $this->id)))
             ->exists();
 
         if (! $newer) {

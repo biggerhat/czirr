@@ -23,7 +23,7 @@ class MedicationController extends Controller
         $meds = Medication::where('user_id', $ownerId)->with('familyMember:id,name,nickname,color')
             ->orderByDesc('is_active')->orderBy('name')->get();
 
-        $doses = MedicationDose::whereIn('medication_id', $meds->pluck('id'))->whereDate('scheduled_on', $today)
+        $doses = MedicationDose::whereIn('medication_id', $meds->pluck('id'))->whereCalendarDay('scheduled_on', $today)
             ->with('giver:id,name')->get()->groupBy('medication_id');
 
         $present = $meds->map(function (Medication $m) use ($doses, $today) {
@@ -96,7 +96,7 @@ class MedicationController extends Controller
 
         $data = $request->validate(['time' => ['required', Rule::in($medication->times)], 'given' => ['required', 'boolean']]);
 
-        $existing = $medication->doses()->whereDate('scheduled_on', $today)->where('time', $data['time'])->first();
+        $existing = $medication->doses()->whereCalendarDay('scheduled_on', $today)->where('time', $data['time'])->first();
 
         if ($data['given'] && ! $existing) {
             $dose = $medication->doses()->make(['scheduled_on' => $today, 'time' => $data['time'], 'given_at' => now()]);

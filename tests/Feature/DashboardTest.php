@@ -113,3 +113,35 @@ test('dashboard shows the viewer\'s own savings balance only when they have entr
 
     $this->actingAs($user)->get(route('dashboard'))->assertInertia(fn ($p) => $p->where('mySavings', 12.5));
 });
+
+test('the heavy dashboard cards are deferred so the page paints first', function () {
+    $user = createAdminUser();
+
+    $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($p) => $p
+        ->missing('scoreboardSummary')->missing('onThisDay')
+        ->loadDeferredProps(fn ($p) => $p->has('scoreboardSummary')->has('onThisDay')));
+});
+
+test('the dashboard resolves the viewer\'s own family member once', function () {
+    $user = createAdminUser();
+    DB::enableQueryLog();
+    $this->actingAs($user)->get('/dashboard')->assertOk();
+    $own = collect(DB::getQueryLog())->filter(fn ($q) => str_contains($q['query'], 'from "family_members"') && str_contains($q['query'], '"linked_user_id" = ?') && str_contains($q['query'], 'limit'));
+
+    expect($own->count())->toBeLessThanOrEqual(2); // linkedFamilyMember() + the owner's own entry, each at most once
+});
+
+test('sargable date helpers match whole days and months for date and datetime values', function () {
+    $user = createAdminUser();
+    $cat = $user->budgetCategories()->create(['name' => 'Food']);
+    foreach (['2026-05-31', '2026-06-01', '2026-06-30', '2026-07-01'] as $d) {
+        $user->expenses()->create(['budget_category_id' => $cat->id, 'name' => $d, 'amount' => 1, 'date' => $d]);
+    }
+
+    expect(App\Models\Expense::whereCalendarDay('date', '2026-06-01')->pluck('name')->all())->toBe(['2026-06-01'])
+        ->and(App\Models\Expense::whereCalendarDay('date', '<', '2026-06-01')->pluck('name')->all())->toBe(['2026-05-31'])
+        ->and(App\Models\Expense::whereCalendarDay('date', '<=', '2026-06-01')->count())->toBe(2)
+        ->and(App\Models\Expense::whereCalendarDay('date', '>', '2026-06-30')->pluck('name')->all())->toBe(['2026-07-01'])
+        ->and(App\Models\Expense::whereCalendarDay('date', '>=', '2026-06-30')->count())->toBe(2)
+        ->and(App\Models\Expense::whereInMonth('date', 2026, 6)->pluck('name')->all())->toBe(['2026-06-01', '2026-06-30']);
+});

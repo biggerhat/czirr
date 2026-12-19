@@ -138,7 +138,7 @@ class PetCareController extends Controller
         $today = $user->localNow()->toDateString();
         $data = $request->validate(['time' => ['required', Rule::in($medication->times)], 'given' => ['required', 'boolean']]);
 
-        $existing = $medication->doses()->whereDate('scheduled_on', $today)->where('time', $data['time'])->first();
+        $existing = $medication->doses()->whereCalendarDay('scheduled_on', $today)->where('time', $data['time'])->first();
 
         if ($data['given'] && ! $existing) {
             $dose = $medication->doses()->make(['scheduled_on' => $today, 'time' => $data['time'], 'given_at' => now()]);
@@ -214,7 +214,7 @@ class PetCareController extends Controller
             'weight_kg' => ['required', 'numeric', 'min:0.01', 'max:2000'],
         ]);
 
-        $weight = $pet->weights()->whereDate('measured_on', $data['measured_on'])->first() ?? $pet->weights()->make();
+        $weight = $pet->weights()->whereCalendarDay('measured_on', $data['measured_on'])->first() ?? $pet->weights()->make();
         $weight->fill($data);
         $weight->user_id = $pet->user_id;
         $weight->save();

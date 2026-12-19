@@ -38,8 +38,8 @@ class PayAllowances extends Command
 
             // Approved points only (the model's global scope hides pending ones).
             $points = (int) ChoreCompletion::where('family_member_id', $member->id)
-                ->whereDate('completed_date', '>=', $today->copy()->subDays(7)->toDateString())
-                ->whereDate('completed_date', '<', $today->toDateString())
+                ->whereCalendarDay('completed_date', '>=', $today->copy()->subDays(7)->toDateString())
+                ->whereCalendarDay('completed_date', '<', $today->toDateString())
                 ->sum('points_earned');
 
             $amount = round((float) $a->weekly_amount + (float) $a->per_point * $points, 2);

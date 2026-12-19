@@ -58,7 +58,7 @@ class ChoreCompletionController extends Controller
 
         $existing = ChoreCompletion::withoutGlobalScope('approved')
             ->where('chore_assignment_id', $assignment->id)
-            ->whereDate('completed_date', $validated['date'])
+            ->whereCalendarDay('completed_date', $validated['date'])
             ->first();
 
         if ($existing) {

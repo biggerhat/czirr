@@ -54,8 +54,7 @@ class DashboardController extends Controller
             // Batch-load payment status (1 query instead of N)
             $paidBillIds = $dueTodayBills->isNotEmpty()
                 ? Expense::whereIn('bill_id', $dueTodayBills->pluck('id'))
-                    ->whereYear('date', $today->year)
-                    ->whereMonth('date', $today->month)
+                    ->whereInMonth('date', $today->year, $today->month)
                     ->distinct()
                     ->pluck('bill_id')
                     ->flip()
@@ -69,22 +68,22 @@ class DashboardController extends Controller
         }
 
         $todaysChores = collect();
-        $scoreboardSummary = [];
         if ($can['viewChores']) {
             $todaysChores = ChoreAssignment::where('day_of_week', $today->dayOfWeek)
                 ->whereHas('chore', fn ($q) => $q->where('user_id', $ownerId)->where('is_active', true))
                 ->with(['chore', 'familyMember'])
                 ->get();
-
-            $scoreService = app(ChoreScoreService::class);
-            $weeklyScores = $scoreService->getWeeklyScores($ownerId, $user->localNow());
-            $scoreboardSummary = $weeklyScores->take(3)->values()->all();
         }
+
+        // Deferred: scoring walks completions and rotation history, so let the page paint first.
+        $scoreboardSummary = fn () => $can['viewChores']
+            ? app(ChoreScoreService::class)->getWeeklyScores($ownerId, $user->localNow())->take(3)->values()->all()
+            : [];
 
         $todaysMeals = collect();
         if ($can['viewMeals']) {
             $todaysMeals = MealPlanEntry::where('user_id', $ownerId)
-                ->whereDate('date', $today)
+                ->whereCalendarDay('date', $today)
                 ->orderByMealType()
                 ->get(['id', 'date', 'meal_type', 'name', 'recipe_id']);
         }
@@ -110,9 +109,7 @@ class DashboardController extends Controller
 
         // The viewer's own savings balance (only if they have an account with activity).
         $mySavings = null;
-        $member = $user->can('chores.view')
-            ? \App\Models\FamilyMember::where('user_id', $ownerId)->where('linked_user_id', $user->id)->first()
-            : null;
+        $member = $user->can('chores.view') ? $user->myFamilyMember() : null;
         if ($member) {
             $entries = \App\Models\SavingsEntry::where('user_id', $ownerId)->where('family_member_id', $member->id);
             if ($entries->exists()) {
@@ -134,10 +131,10 @@ class DashboardController extends Controller
             ] : null;
         }
 
-        $onThisDay = [];
-        if ($user->can('gallery.view')) {
+        $onThisDay = fn () => ! $user->can('gallery.view') ? [] : (function () use ($ownerId, $today) {
             $storage = app(\App\Services\GalleryStorage::class);
-            $onThisDay = \App\Models\MediaItem::where('user_id', $ownerId)->ready()->whereNotNull('thumb_path')
+
+            return \App\Models\MediaItem::where('user_id', $ownerId)->ready()->whereNotNull('thumb_path')
                 ->whereMonth('taken_at', $today->month)->whereDay('taken_at', $today->day)
                 ->whereYear('taken_at', '<', $today->year)
                 ->orderByDesc('taken_at')->limit(8)->get()
@@ -148,12 +145,12 @@ class DashboardController extends Controller
                     'years_ago' => $today->year - $m->taken_at->year,
                     'date' => $m->taken_at->toDateString(),
                 ])->values()->all();
-        }
+        })();
 
         return Inertia::render('Dashboard', [
             'getStarted' => app(\App\Services\GetStarted::class)->for($user),
             'headsUp' => app(\App\Services\HeadsUp::class)->for($user),
-            'onThisDay' => $onThisDay,
+            'onThisDay' => Inertia::defer(fn () => $onThisDay(), 'secondary'),
             'pendingApprovals' => $pendingApprovals,
             'mySavings' => $mySavings,
             'latestPost' => $latestPost,
@@ -161,7 +158,7 @@ class DashboardController extends Controller
             'todaysChores' => $todaysChores,
             'todaysMeals' => $todaysMeals,
             'pinnedLists' => $pinnedLists,
-            'scoreboardSummary' => $scoreboardSummary,
+            'scoreboardSummary' => Inertia::defer(fn () => $scoreboardSummary(), 'secondary'),
             'can' => $can,
         ]);
     }
