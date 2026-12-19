@@ -149,6 +149,8 @@ The app timezone is UTC. For "today"/"this week" use `$user->localNow()`, never 
 
 ### Cross-family safety
 
+The `owns.models` middleware (`EnsureOwnsRouteModels`, on the whole authenticated group) 403s any route-bound model whose `user_id` isn't the viewer's family owner — a safety net, not a replacement for the checks below. Models with `const NOT_FOUND_ACROSS_FAMILIES` (gallery) answer 404 instead. `CrossFamilyIsolationTest` fails if a route binding a family-owned model isn't behind it (new public routes need an explicit allowlist entry there).
+
 Any `exists:` validation rule on a family-owned table must be scoped: `Rule::exists('table', 'id')->where('user_id', $ownerId)` (shared rows with `user_id IS NULL`, e.g. cuisines/tags/event types, use `whereNull('user_id')->orWhere(...)`). Admin members can only be modified by users with `roles.manage`. Owners can't delete their account while other members are linked.
 
 ### Security headers & rate limiting
