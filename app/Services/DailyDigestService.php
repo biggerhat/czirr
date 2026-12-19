@@ -63,7 +63,7 @@ class DailyDigestService
             ->map(function (array $p) use ($today) {
                 $next = $p['dob']->copy()->year($today->year)->startOfDay();
                 if ($next->lt($today)) {
-                    $next->addYear();
+                    $next = $next->addYear();
                 }
 
                 return [
