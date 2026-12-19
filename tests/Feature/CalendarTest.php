@@ -46,7 +46,7 @@ test('a one-off event can be dragged to another day keeping its time; repeating 
     $this->actingAs($user)->patchJson("/events/{$repeating->id}/move", ['date' => '2026-12-20'])->assertUnprocessable();
 
     $other = createAdminUser();
-    $this->actingAs($other)->patchJson("/events/{$event->id}/move", ['date' => '2026-12-20'])->assertNotFound();
+    $this->actingAs($other)->patchJson("/events/{$event->id}/move", ['date' => '2026-12-20'])->assertForbidden();
 
     $kid = User::factory()->create();
     $kid->assignRole('child');
