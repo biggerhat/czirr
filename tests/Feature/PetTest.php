@@ -371,3 +371,11 @@ test('the weekly recap mentions walks and next week\'s vet items', function () {
     $recap = app(App\Services\WeeklyRecapService::class)->build($owner);
     expect($recap['pets'])->toHaveCount(1)->and($recap['pets'][0])->toMatchArray(['name' => 'Biscuit', 'walks' => 1, 'minutes' => 25, 'due' => ['Rabies']]);
 });
+
+test('dates reach the page as plain Y-m-d strings', function () {
+    $owner = createAdminUser();
+    $p = pet($owner, ['birthdate' => '2021-03-04', 'adopted_on' => '2021-05-01']);
+
+    $this->actingAs($owner)->get('/pets')->assertInertia(fn ($page) => $page->where('pets.0.birthdate', '2021-03-04'));
+    $this->actingAs($owner)->get("/pets/{$p->id}")->assertInertia(fn ($page) => $page->where('pet.birthdate', '2021-03-04')->where('pet.adopted_on', '2021-05-01'));
+});

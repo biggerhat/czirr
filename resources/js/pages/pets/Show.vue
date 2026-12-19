@@ -142,7 +142,7 @@ const reload = () => router.reload();
 
 const tabs = [
     { key: 'care', label: 'Care' },
-    { key: 'health', label: 'Health file' },
+    { key: 'health', label: 'Health' },
     { key: 'meds', label: 'Medicine' },
     { key: 'weight', label: 'Weight' },
     { key: 'about', label: 'About' },
