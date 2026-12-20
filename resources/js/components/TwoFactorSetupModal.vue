@@ -35,6 +35,14 @@ const props = defineProps<Props>();
 const isOpen = defineModel<boolean>('isOpen');
 
 const { copy, copied } = useClipboard();
+// Fortify answers with an error bag, so the value is nested rather than the
+// flat string the Form slot's type claims.
+const confirmError = (errors: Record<string, unknown>): string | undefined => {
+    const bag = errors?.confirmTwoFactorAuthentication as
+        { code?: string } | string | undefined;
+    return typeof bag === 'string' ? bag : bag?.code;
+};
+
 const { qrCodeSvg, manualSetupKey, clearSetupData, fetchSetupData, errors } =
     useTwoFactorAuth();
 
@@ -265,12 +273,7 @@ watch(
                                         />
                                     </InputOTPGroup>
                                 </InputOTP>
-                                <InputError
-                                    :message="
-                                        errors?.confirmTwoFactorAuthentication
-                                            ?.code
-                                    "
-                                />
+                                <InputError :message="confirmError(errors)" />
                             </div>
 
                             <div class="flex w-full items-center space-x-5">
