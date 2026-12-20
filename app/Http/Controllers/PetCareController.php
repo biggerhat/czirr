@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Pets\PetMedicationRequest;
+use App\Http\Requests\Pets\PetRecordRequest;
+use App\Http\Requests\Pets\StorePetLogRequest;
+use App\Http\Requests\Pets\StorePetWeightRequest;
 use App\Models\Expense;
 use App\Models\Pet;
 use App\Models\PetDocument;
@@ -24,7 +28,7 @@ class PetCareController extends Controller
 {
     // ── records ─────────────────────────────────────────────────────────────────────────────
 
-    public function storeRecord(Request $request, Pet $pet): JsonResponse
+    public function storeRecord(PetRecordRequest $request, Pet $pet): JsonResponse
     {
         $this->owns($request, $pet);
         $data = $this->recordData($request);
@@ -39,7 +43,7 @@ class PetCareController extends Controller
         return response()->json(['id' => $record->id], 201);
     }
 
-    public function updateRecord(Request $request, PetRecord $record): JsonResponse
+    public function updateRecord(PetRecordRequest $request, PetRecord $record): JsonResponse
     {
         $this->owns($request, $record);
         $data = $this->recordData($request);
@@ -67,19 +71,9 @@ class PetCareController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function recordData(Request $request): array
+    private function recordData(PetRecordRequest $request): array
     {
-        $data = $request->validate([
-            'kind' => ['required', Rule::in(PetRecord::KINDS)],
-            'title' => ['required', 'string', 'max:160'],
-            'occurred_on' => ['required', 'date'],
-            'next_due_on' => ['nullable', 'date', 'after:occurred_on'],
-            'provider' => ['nullable', 'string', 'max:120'],
-            'cost' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            // Optional: also book the cost as a budget expense (needs budgeting.create).
-            'budget_category_id' => ['nullable', Rule::exists('budget_categories', 'id')->where('user_id', $request->user()->familyOwnerId())],
-        ]);
+        $data = $request->validated();
         $data['budget_category_id'] ??= null;
         $data['cost_cents'] = isset($data['cost']) ? (int) round($data['cost'] * 100) : null;
         unset($data['cost']);
@@ -104,7 +98,7 @@ class PetCareController extends Controller
 
     // ── medications ─────────────────────────────────────────────────────────────────────────
 
-    public function storeMedication(Request $request, Pet $pet): JsonResponse
+    public function storeMedication(PetMedicationRequest $request, Pet $pet): JsonResponse
     {
         $this->owns($request, $pet);
         $med = $pet->medications()->make($this->medData($request));
@@ -114,7 +108,7 @@ class PetCareController extends Controller
         return response()->json(['id' => $med->id], 201);
     }
 
-    public function updateMedication(Request $request, PetMedication $medication): JsonResponse
+    public function updateMedication(PetMedicationRequest $request, PetMedication $medication): JsonResponse
     {
         $this->owns($request, $medication);
         $medication->update($this->medData($request));
@@ -157,18 +151,9 @@ class PetCareController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function medData(Request $request): array
+    private function medData(PetMedicationRequest $request): array
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'dose' => ['nullable', 'string', 'max:120'],
-            'times' => ['required', 'array', 'min:1', 'max:6'],
-            'times.*' => ['required', 'date_format:H:i', 'distinct'],
-            'starts_on' => ['required', 'date'],
-            'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'is_active' => ['boolean'],
-        ]);
+        $data = $request->validated();
         sort($data['times']);
 
         return $data;
@@ -176,15 +161,10 @@ class PetCareController extends Controller
 
     // ── activity log ────────────────────────────────────────────────────────────────────────
 
-    public function storeLog(Request $request, Pet $pet): JsonResponse
+    public function storeLog(StorePetLogRequest $request, Pet $pet): JsonResponse
     {
         $this->owns($request, $pet);
-        $data = $request->validate([
-            'kind' => ['required', Rule::in(PetLog::KINDS)],
-            'logged_at' => ['nullable', 'date', 'before_or_equal:now'],
-            'minutes' => ['nullable', 'integer', 'min:1', 'max:1440'],
-            'notes' => ['nullable', 'string', 'max:300'],
-        ]);
+        $data = $request->validated();
         $data['logged_at'] = isset($data['logged_at']) ? \Illuminate\Support\Carbon::parse($data['logged_at'])->utc() : now();
 
         $log = $pet->logs()->make($data);
@@ -206,13 +186,10 @@ class PetCareController extends Controller
     // ── weights ─────────────────────────────────────────────────────────────────────────────
 
     /** One weigh-in per day: logging again the same day replaces it. */
-    public function storeWeight(Request $request, Pet $pet): JsonResponse
+    public function storeWeight(StorePetWeightRequest $request, Pet $pet): JsonResponse
     {
         $this->owns($request, $pet);
-        $data = $request->validate([
-            'measured_on' => ['required', 'date', 'before_or_equal:today'],
-            'weight_kg' => ['required', 'numeric', 'min:0.01', 'max:2000'],
-        ]);
+        $data = $request->validated();
 
         $weight = $pet->weights()->whereCalendarDay('measured_on', $data['measured_on'])->first() ?? $pet->weights()->make();
         $weight->fill($data);
