@@ -34,7 +34,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS } from '@/lib/calendar';
@@ -55,9 +61,7 @@ const props = defineProps<{
     insights?: Insights;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Budget' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Budget' }];
 
 // Month navigation
 const currentMonth = computed(() => {
@@ -66,7 +70,10 @@ const currentMonth = computed(() => {
 });
 
 const monthTitle = computed(() => {
-    return currentMonth.value.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    return currentMonth.value.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric',
+    });
 });
 
 function navigateMonth(offset: number) {
@@ -96,13 +103,25 @@ const showDateRange = ref(isCustomRange.value);
 
 const rangeTitle = computed(() => {
     if (!isCustomRange.value) return monthTitle.value;
-    const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    const fmt = (d: string) =>
+        new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+        });
     return `${fmt(props.start_date)} – ${fmt(props.end_date)}`;
 });
 
 function applyDateRange() {
-    if (rangeStart.value && rangeEnd.value && rangeStart.value <= rangeEnd.value) {
-        router.visit(`/budgeting?start=${rangeStart.value}&end=${rangeEnd.value}`, { preserveState: false });
+    if (
+        rangeStart.value &&
+        rangeEnd.value &&
+        rangeStart.value <= rangeEnd.value
+    ) {
+        router.visit(
+            `/budgeting?start=${rangeStart.value}&end=${rangeEnd.value}`,
+            { preserveState: false },
+        );
     }
 }
 
@@ -111,19 +130,41 @@ function clearDateRange() {
 }
 
 // Summary computations
-const totalBills = computed(() => props.bills.reduce((sum, b) => sum + Number(b.amount) * (b.occurrences_in_range ?? 1), 0));
-const totalPaid = computed(() => props.bills.filter(b => b.is_paid_this_month).reduce((sum, b) => sum + Number(b.amount), 0));
+const totalBills = computed(() =>
+    props.bills.reduce(
+        (sum, b) => sum + Number(b.amount) * (b.occurrences_in_range ?? 1),
+        0,
+    ),
+);
+const totalPaid = computed(() =>
+    props.bills
+        .filter((b) => b.is_paid_this_month)
+        .reduce((sum, b) => sum + Number(b.amount), 0),
+);
 const totalUnpaid = computed(() => totalBills.value - totalPaid.value);
-const totalExpenses = computed(() => props.expenses.reduce((sum, e) => sum + Number(e.amount), 0));
-const totalIncome = computed(() => props.incomes.filter(i => i.is_active).reduce((sum, i) => sum + Number(i.amount) * (i.occurrences_in_range ?? 1), 0));
-const netBalance = computed(() => totalIncome.value - totalBills.value - totalExpenses.value);
+const totalExpenses = computed(() =>
+    props.expenses.reduce((sum, e) => sum + Number(e.amount), 0),
+);
+const totalIncome = computed(() =>
+    props.incomes
+        .filter((i) => i.is_active)
+        .reduce(
+            (sum, i) => sum + Number(i.amount) * (i.occurrences_in_range ?? 1),
+            0,
+        ),
+);
+const netBalance = computed(
+    () => totalIncome.value - totalBills.value - totalExpenses.value,
+);
 
 // Bill category filter & grouping
 const billCategoryFilter = ref<string>('all');
 const groupByCategory = ref(false);
 const filteredBills = computed(() => {
     if (billCategoryFilter.value === 'all') return props.bills;
-    return props.bills.filter(b => String(b.budget_category_id) === billCategoryFilter.value);
+    return props.bills.filter(
+        (b) => String(b.budget_category_id) === billCategoryFilter.value,
+    );
 });
 const billsByCategory = computed(() => {
     const groups: { category: BudgetCategory; bills: Bill[] }[] = [];
@@ -145,7 +186,12 @@ const showBillModal = ref(false);
 const editingBill = ref<Bill | null>(null);
 const showExpenseModal = ref(false);
 const showImportModal = ref(false);
-const expensePrefill = ref<{ name: string; amount: number; budget_category_id: number; bill_id: number } | null>(null);
+const expensePrefill = ref<{
+    name: string;
+    amount: number;
+    budget_category_id: number;
+    bill_id: number;
+} | null>(null);
 const showIncomeModal = ref(false);
 const editingIncome = ref<Income | null>(null);
 
@@ -182,7 +228,7 @@ function onSaved() {
 async function togglePaid(bill: Bill) {
     if (bill.is_paid_this_month) {
         // Find the expense for this bill this month and delete it
-        const expense = props.expenses.find(e => e.bill_id === bill.id);
+        const expense = props.expenses.find((e) => e.bill_id === bill.id);
         if (expense) {
             await fetch(`/expenses/${expense.id}`, {
                 method: 'DELETE',
@@ -198,14 +244,17 @@ async function togglePaid(bill: Bill) {
     } else {
         // Create a payment expense for this bill
         const [y, m] = props.month.split('-').map(Number);
-        const dueDay = Math.min(new Date(bill.start_date).getUTCDate(), new Date(y, m, 0).getDate());
+        const dueDay = Math.min(
+            new Date(bill.start_date).getUTCDate(),
+            new Date(y, m, 0).getDate(),
+        );
         const payDate = `${y}-${String(m).padStart(2, '0')}-${String(dueDay).padStart(2, '0')}`;
 
         await fetch('/expenses', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': decodeURIComponent(
                     document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -225,7 +274,9 @@ async function togglePaid(bill: Bill) {
 
 // Delete dialog state
 const showDeleteDialog = ref(false);
-const deleteTarget = ref<{ type: 'bill'; item: Bill } | { type: 'income'; item: Income } | null>(null);
+const deleteTarget = ref<
+    { type: 'bill'; item: Bill } | { type: 'income'; item: Income } | null
+>(null);
 const isDeleting = ref(false);
 
 function openDeleteBill(bill: Bill) {
@@ -242,9 +293,10 @@ async function confirmDelete() {
     if (!deleteTarget.value) return;
     isDeleting.value = true;
 
-    const url = deleteTarget.value.type === 'bill'
-        ? `/bills/${deleteTarget.value.item.id}`
-        : `/incomes/${deleteTarget.value.item.id}`;
+    const url =
+        deleteTarget.value.type === 'bill'
+            ? `/bills/${deleteTarget.value.item.id}`
+            : `/incomes/${deleteTarget.value.item.id}`;
 
     await fetch(url, {
         method: 'DELETE',
@@ -283,7 +335,10 @@ async function deleteExpense(expense: Expense) {
 }
 
 function formatCurrency(value: number): string {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value);
+    return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+    }).format(value);
 }
 
 function ordinalDay(day: number): string {
@@ -305,16 +360,28 @@ function getCategoryDotClass(category: BudgetCategory): string {
             <h1 class="sr-only">Budget</h1>
             <!-- Header: nav + title + date range toggle -->
             <div class="flex items-center gap-2">
-                <Button aria-label="Previous" variant="outline" size="icon" @click="navigateMonth(-1)">
+                <Button
+                    aria-label="Previous"
+                    variant="outline"
+                    size="icon"
+                    @click="navigateMonth(-1)"
+                >
                     <ChevronLeft class="h-4 w-4" />
                 </Button>
-                <Button aria-label="Next" variant="outline" size="icon" @click="navigateMonth(1)">
+                <Button
+                    aria-label="Next"
+                    variant="outline"
+                    size="icon"
+                    @click="navigateMonth(1)"
+                >
                     <ChevronRight class="h-4 w-4" />
                 </Button>
                 <Button variant="outline" size="sm" @click="goToday">
                     Today
                 </Button>
-                <h2 class="text-lg font-semibold ml-2 flex-1 truncate">{{ rangeTitle }}</h2>
+                <h2 class="ml-2 flex-1 truncate text-lg font-semibold">
+                    {{ rangeTitle }}
+                </h2>
                 <Button
                     variant="ghost"
                     size="icon"
@@ -328,46 +395,102 @@ function getCategoryDotClass(category: BudgetCategory): string {
             </div>
 
             <!-- Collapsible Date Range -->
-            <div v-if="showDateRange" class="flex flex-col sm:flex-row sm:items-center gap-2">
-                <Input type="date" v-model="rangeStart" class="w-full sm:w-[160px] h-8 text-sm" />
-                <span class="text-sm text-muted-foreground hidden sm:inline">to</span>
-                <Input type="date" v-model="rangeEnd" class="w-full sm:w-[160px] h-8 text-sm" />
+            <div
+                v-if="showDateRange"
+                class="flex flex-col gap-2 sm:flex-row sm:items-center"
+            >
+                <Input
+                    type="date"
+                    v-model="rangeStart"
+                    class="h-8 w-full text-sm sm:w-[160px]"
+                />
+                <span class="hidden text-sm text-muted-foreground sm:inline"
+                    >to</span
+                >
+                <Input
+                    type="date"
+                    v-model="rangeEnd"
+                    class="h-8 w-full text-sm sm:w-[160px]"
+                />
                 <div class="flex items-center gap-2">
-                    <Button size="sm" variant="outline" class="h-8 w-full sm:w-auto" @click="applyDateRange" :disabled="!rangeStart || !rangeEnd || rangeStart > rangeEnd">
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        class="h-8 w-full sm:w-auto"
+                        @click="applyDateRange"
+                        :disabled="
+                            !rangeStart || !rangeEnd || rangeStart > rangeEnd
+                        "
+                    >
                         Apply
                     </Button>
-                    <Button v-if="isCustomRange" size="sm" variant="ghost" class="h-8 w-full sm:w-auto" @click="clearDateRange">
-                        <X class="h-3.5 w-3.5 mr-1" />
+                    <Button
+                        v-if="isCustomRange"
+                        size="sm"
+                        variant="ghost"
+                        class="h-8 w-full sm:w-auto"
+                        @click="clearDateRange"
+                    >
+                        <X class="mr-1 h-3.5 w-3.5" />
                         Reset
                     </Button>
                 </div>
             </div>
 
             <!-- Summary Stats -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px rounded-lg border bg-border overflow-hidden">
+            <div
+                class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3 lg:grid-cols-6"
+            >
                 <div class="bg-card p-3">
-                    <p class="text-xs font-medium text-muted-foreground">Income</p>
-                    <p class="text-lg font-bold text-success">{{ formatCurrency(totalIncome) }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Income
+                    </p>
+                    <p class="text-lg font-bold text-success">
+                        {{ formatCurrency(totalIncome) }}
+                    </p>
                 </div>
                 <div class="bg-card p-3">
-                    <p class="text-xs font-medium text-muted-foreground">Bills</p>
-                    <p class="text-lg font-bold">{{ formatCurrency(totalBills) }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Bills
+                    </p>
+                    <p class="text-lg font-bold">
+                        {{ formatCurrency(totalBills) }}
+                    </p>
                 </div>
                 <div class="bg-card p-3">
-                    <p class="text-xs font-medium text-muted-foreground">Paid</p>
-                    <p class="text-lg font-bold text-success">{{ formatCurrency(totalPaid) }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Paid
+                    </p>
+                    <p class="text-lg font-bold text-success">
+                        {{ formatCurrency(totalPaid) }}
+                    </p>
                 </div>
                 <div class="bg-card p-3">
-                    <p class="text-xs font-medium text-muted-foreground">Unpaid</p>
-                    <p class="text-lg font-bold text-rose-600 dark:text-rose-400">{{ formatCurrency(totalUnpaid) }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Unpaid
+                    </p>
+                    <p class="text-lg font-bold text-destructive">
+                        {{ formatCurrency(totalUnpaid) }}
+                    </p>
                 </div>
                 <div class="bg-card p-3">
-                    <p class="text-xs font-medium text-muted-foreground">Expenses</p>
-                    <p class="text-lg font-bold">{{ formatCurrency(totalExpenses) }}</p>
+                    <p class="text-xs font-medium text-muted-foreground">
+                        Expenses
+                    </p>
+                    <p class="text-lg font-bold">
+                        {{ formatCurrency(totalExpenses) }}
+                    </p>
                 </div>
                 <div class="bg-card p-3">
                     <p class="text-xs font-medium text-muted-foreground">Net</p>
-                    <p class="text-lg font-bold" :class="netBalance >= 0 ? 'text-success' : 'text-rose-600 dark:text-rose-400'">
+                    <p
+                        class="text-lg font-bold"
+                        :class="
+                            netBalance >= 0
+                                ? 'text-success'
+                                : 'text-destructive'
+                        "
+                    >
                         {{ formatCurrency(netBalance) }}
                     </p>
                 </div>
@@ -376,49 +499,97 @@ function getCategoryDotClass(category: BudgetCategory): string {
             <!-- Trends (deferred so the page paints first) -->
             <Deferred data="insights">
                 <template #fallback>
-                    <div class="h-40 animate-pulse rounded-lg border bg-muted/40" />
+                    <div
+                        class="h-40 animate-pulse rounded-lg border bg-muted/40"
+                    />
                 </template>
                 <BudgetInsights v-if="insights" :insights="insights" />
             </Deferred>
 
-
             <!-- Income Section -->
             <div>
-                <div class="flex items-center justify-between mb-3">
+                <div class="mb-3 flex items-center justify-between">
                     <h3 class="text-lg font-semibold">Income</h3>
-                    <Button size="sm" class="bg-emerald-100 text-emerald-700 border border-emerald-300 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700 dark:hover:bg-emerald-900/50" @click="openCreateIncome">
-                        <DollarSign class="h-4 w-4 mr-1" />
+                    <Button
+                        size="sm"
+                        class="border border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                        @click="openCreateIncome"
+                    >
+                        <DollarSign class="mr-1 h-4 w-4" />
                         Add Income
                     </Button>
                 </div>
-                <div v-if="incomes.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                    <DollarSign class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                    <p class="text-sm text-muted-foreground">No income sources yet.</p>
-                    <p class="mt-1 text-xs text-muted-foreground">Click "Add Income" to get started.</p>
+                <div
+                    v-if="incomes.length === 0"
+                    class="rounded-lg border border-dashed p-8 text-center"
+                >
+                    <DollarSign
+                        class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        No income sources yet.
+                    </p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Click "Add Income" to get started.
+                    </p>
                 </div>
                 <div v-else class="space-y-2">
                     <div
                         v-for="income in incomes"
                         :key="income.id"
                         class="flex items-center gap-3 rounded-lg border px-4 py-3"
-                        :class="{ 'border-dashed text-muted-foreground': !income.is_active }"
+                        :class="{
+                            'border-dashed text-muted-foreground':
+                                !income.is_active,
+                        }"
                     >
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
+                        <div
+                            class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
+                        >
                             <div class="min-w-0">
-                                <span class="font-medium">{{ income.name }}</span>
-                                <span class="ml-2 text-sm text-muted-foreground">
-                                    {{ ordinalDay(new Date(income.start_date).getUTCDate()) }}
-                                    <span class="capitalize"> &middot; {{ income.frequency }}</span>
+                                <span class="font-medium">{{
+                                    income.name
+                                }}</span>
+                                <span
+                                    class="ml-2 text-sm text-muted-foreground"
+                                >
+                                    {{
+                                        ordinalDay(
+                                            new Date(
+                                                income.start_date,
+                                            ).getUTCDate(),
+                                        )
+                                    }}
+                                    <span class="capitalize">
+                                        &middot; {{ income.frequency }}</span
+                                    >
                                 </span>
                             </div>
-                            <span class="font-semibold tabular-nums text-success sm:ml-auto">{{ formatCurrency(Number(income.amount)) }}</span>
+                            <span
+                                class="font-semibold text-success tabular-nums sm:ml-auto"
+                                >{{
+                                    formatCurrency(Number(income.amount))
+                                }}</span
+                            >
                         </div>
 
                         <div class="flex items-center gap-1">
-                            <Button aria-label="Edit income" variant="ghost" size="icon" class="h-8 w-8" @click="openEditIncome(income)">
+                            <Button
+                                aria-label="Edit income"
+                                variant="ghost"
+                                size="icon"
+                                class="h-8 w-8"
+                                @click="openEditIncome(income)"
+                            >
                                 <Pencil class="h-3.5 w-3.5" />
                             </Button>
-                            <Button aria-label="Delete income" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click="openDeleteIncome(income)">
+                            <Button
+                                aria-label="Delete income"
+                                variant="ghost"
+                                size="icon"
+                                class="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                @click="openDeleteIncome(income)"
+                            >
                                 <Trash2 class="h-3.5 w-3.5" />
                             </Button>
                         </div>
@@ -428,7 +599,9 @@ function getCategoryDotClass(category: BudgetCategory): string {
 
             <!-- Bills Section -->
             <div>
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div
+                    class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                >
                     <h3 class="text-lg font-semibold">Bills</h3>
                     <div class="flex flex-wrap items-center gap-2">
                         <Button
@@ -440,83 +613,190 @@ function getCategoryDotClass(category: BudgetCategory): string {
                             aria-label="Group by category"
                             @click="groupByCategory = !groupByCategory"
                         >
-                            <LayoutGrid v-if="groupByCategory" class="h-4 w-4" />
+                            <LayoutGrid
+                                v-if="groupByCategory"
+                                class="h-4 w-4"
+                            />
                             <List v-else class="h-4 w-4" />
                         </Button>
                         <Select v-model="billCategoryFilter">
-                            <SelectTrigger class="w-full sm:w-[200px]" aria-label="Filter by category">
+                            <SelectTrigger
+                                class="w-full sm:w-[200px]"
+                                aria-label="Filter by category"
+                            >
                                 <SelectValue placeholder="All Categories" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">All Categories</SelectItem>
-                                <SelectItem v-for="cat in categories" :key="cat.id" :value="String(cat.id)">
+                                <SelectItem value="all"
+                                    >All Categories</SelectItem
+                                >
+                                <SelectItem
+                                    v-for="cat in categories"
+                                    :key="cat.id"
+                                    :value="String(cat.id)"
+                                >
                                     <span class="flex items-center gap-2">
-                                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="getCategoryDotClass(cat)" />
+                                        <span
+                                            class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                            :class="getCategoryDotClass(cat)"
+                                        />
                                         {{ cat.name }}
                                     </span>
                                 </SelectItem>
                             </SelectContent>
                         </Select>
-                        <Button size="sm" class="bg-rose-100 text-rose-700 border border-rose-300 hover:bg-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-700 dark:hover:bg-rose-900/50" @click="openCreateBill">
-                            <Plus class="h-4 w-4 mr-1" />
+                        <Button
+                            size="sm"
+                            class="border border-rose-300 bg-rose-100 text-rose-700 hover:bg-rose-200 dark:border-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                            @click="openCreateBill"
+                        >
+                            <Plus class="mr-1 h-4 w-4" />
                             Add Bill
                         </Button>
                     </div>
                 </div>
-                <div v-if="bills.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                    <Receipt class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
+                <div
+                    v-if="bills.length === 0"
+                    class="rounded-lg border border-dashed p-8 text-center"
+                >
+                    <Receipt
+                        class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
+                    />
                     <p class="text-sm text-muted-foreground">No bills yet.</p>
-                    <p class="mt-1 text-xs text-muted-foreground">Click "Add Bill" to get started.</p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Click "Add Bill" to get started.
+                    </p>
                 </div>
-                <div v-else-if="filteredBills.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                    <Receipt class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                    <p class="text-sm text-muted-foreground">No bills in this category.</p>
-                    <p class="mt-1 text-xs text-muted-foreground">Try selecting a different category.</p>
+                <div
+                    v-else-if="filteredBills.length === 0"
+                    class="rounded-lg border border-dashed p-8 text-center"
+                >
+                    <Receipt
+                        class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        No bills in this category.
+                    </p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Try selecting a different category.
+                    </p>
                 </div>
 
                 <!-- Grouped view -->
                 <div v-else-if="groupByCategory" class="space-y-4">
-                    <div v-for="group in billsByCategory" :key="group.category.id">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="getCategoryDotClass(group.category)" />
-                            <span class="text-sm font-medium text-muted-foreground">{{ group.category.name }}</span>
-                            <span class="text-xs text-muted-foreground">({{ formatCurrency(group.bills.reduce((s, b) => s + Number(b.amount) * (b.occurrences_in_range ?? 1), 0)) }})</span>
+                    <div
+                        v-for="group in billsByCategory"
+                        :key="group.category.id"
+                    >
+                        <div class="mb-2 flex items-center gap-2">
+                            <span
+                                class="h-2.5 w-2.5 shrink-0 rounded-full"
+                                :class="getCategoryDotClass(group.category)"
+                            />
+                            <span
+                                class="text-sm font-medium text-muted-foreground"
+                                >{{ group.category.name }}</span
+                            >
+                            <span class="text-xs text-muted-foreground"
+                                >({{
+                                    formatCurrency(
+                                        group.bills.reduce(
+                                            (s, b) =>
+                                                s +
+                                                Number(b.amount) *
+                                                    (b.occurrences_in_range ??
+                                                        1),
+                                            0,
+                                        ),
+                                    )
+                                }})</span
+                            >
                         </div>
                         <div class="space-y-2">
                             <div
                                 v-for="bill in group.bills"
                                 :key="bill.id"
-                                class="flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer"
-                                :class="{ 'border-dashed text-muted-foreground': !bill.is_active }"
+                                class="flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3"
+                                :class="{
+                                    'border-dashed text-muted-foreground':
+                                        !bill.is_active,
+                                }"
                                 @click="togglePaid(bill)"
                             >
                                 <div
                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
-                                    :class="bill.is_paid_this_month
-                                        ? 'bg-emerald-500 border-emerald-500 text-white'
-                                        : 'border-muted-foreground/30'"
+                                    :class="
+                                        bill.is_paid_this_month
+                                            ? 'border-emerald-500 bg-emerald-500 text-white'
+                                            : 'border-muted-foreground/30'
+                                    "
                                 >
-                                    <Check v-if="bill.is_paid_this_month" class="h-3 w-3" />
+                                    <Check
+                                        v-if="bill.is_paid_this_month"
+                                        class="h-3 w-3"
+                                    />
                                 </div>
 
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
+                                <div
+                                    class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
+                                >
                                     <div class="min-w-0">
-                                        <span class="font-medium" :class="{ 'line-through text-muted-foreground': bill.is_paid_this_month }">
+                                        <span
+                                            class="font-medium"
+                                            :class="{
+                                                'text-muted-foreground line-through':
+                                                    bill.is_paid_this_month,
+                                            }"
+                                        >
                                             {{ bill.name }}
                                         </span>
-                                        <span class="ml-2 text-sm text-muted-foreground">
-                                            Due {{ ordinalDay(new Date(bill.start_date).getUTCDate()) }}
-                                            <span v-if="bill.frequency !== 'monthly'" class="capitalize"> &middot; {{ bill.frequency }}</span>
+                                        <span
+                                            class="ml-2 text-sm text-muted-foreground"
+                                        >
+                                            Due
+                                            {{
+                                                ordinalDay(
+                                                    new Date(
+                                                        bill.start_date,
+                                                    ).getUTCDate(),
+                                                )
+                                            }}
+                                            <span
+                                                v-if="
+                                                    bill.frequency !== 'monthly'
+                                                "
+                                                class="capitalize"
+                                            >
+                                                &middot;
+                                                {{ bill.frequency }}</span
+                                            >
                                         </span>
                                     </div>
-                                    <span class="font-semibold tabular-nums sm:ml-auto">{{ formatCurrency(Number(bill.amount)) }}</span>
+                                    <span
+                                        class="font-semibold tabular-nums sm:ml-auto"
+                                        >{{
+                                            formatCurrency(Number(bill.amount))
+                                        }}</span
+                                    >
                                 </div>
 
                                 <div class="flex items-center gap-1">
-                                    <Button aria-label="Edit bill" variant="ghost" size="icon" class="h-8 w-8" @click.stop="openEditBill(bill)">
+                                    <Button
+                                        aria-label="Edit bill"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8"
+                                        @click.stop="openEditBill(bill)"
+                                    >
                                         <Pencil class="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button aria-label="Delete bill" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click.stop="openDeleteBill(bill)">
+                                    <Button
+                                        aria-label="Delete bill"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                        @click.stop="openDeleteBill(bill)"
+                                    >
                                         <Trash2 class="h-3.5 w-3.5" />
                                     </Button>
                                 </div>
@@ -530,17 +810,25 @@ function getCategoryDotClass(category: BudgetCategory): string {
                     <div
                         v-for="bill in filteredBills"
                         :key="bill.id"
-                        class="flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer"
-                        :class="{ 'border-dashed text-muted-foreground': !bill.is_active }"
+                        class="flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3"
+                        :class="{
+                            'border-dashed text-muted-foreground':
+                                !bill.is_active,
+                        }"
                         @click="togglePaid(bill)"
                     >
                         <div
                             class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
-                            :class="bill.is_paid_this_month
-                                ? 'bg-emerald-500 border-emerald-500 text-white'
-                                : 'border-muted-foreground/30'"
+                            :class="
+                                bill.is_paid_this_month
+                                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                                    : 'border-muted-foreground/30'
+                            "
                         >
-                            <Check v-if="bill.is_paid_this_month" class="h-3 w-3" />
+                            <Check
+                                v-if="bill.is_paid_this_month"
+                                class="h-3 w-3"
+                            />
                         </div>
 
                         <span
@@ -548,24 +836,61 @@ function getCategoryDotClass(category: BudgetCategory): string {
                             :class="getCategoryDotClass(bill.category)"
                         />
 
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
+                        <div
+                            class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
+                        >
                             <div class="min-w-0">
-                                <span class="font-medium" :class="{ 'line-through text-muted-foreground': bill.is_paid_this_month }">
+                                <span
+                                    class="font-medium"
+                                    :class="{
+                                        'text-muted-foreground line-through':
+                                            bill.is_paid_this_month,
+                                    }"
+                                >
                                     {{ bill.name }}
                                 </span>
-                                <span class="ml-2 text-sm text-muted-foreground">
-                                    Due {{ ordinalDay(new Date(bill.start_date).getUTCDate()) }}
-                                    <span v-if="bill.frequency !== 'monthly'" class="capitalize"> &middot; {{ bill.frequency }}</span>
+                                <span
+                                    class="ml-2 text-sm text-muted-foreground"
+                                >
+                                    Due
+                                    {{
+                                        ordinalDay(
+                                            new Date(
+                                                bill.start_date,
+                                            ).getUTCDate(),
+                                        )
+                                    }}
+                                    <span
+                                        v-if="bill.frequency !== 'monthly'"
+                                        class="capitalize"
+                                    >
+                                        &middot; {{ bill.frequency }}</span
+                                    >
                                 </span>
                             </div>
-                            <span class="font-semibold tabular-nums sm:ml-auto">{{ formatCurrency(Number(bill.amount)) }}</span>
+                            <span
+                                class="font-semibold tabular-nums sm:ml-auto"
+                                >{{ formatCurrency(Number(bill.amount)) }}</span
+                            >
                         </div>
 
                         <div class="flex items-center gap-1">
-                            <Button aria-label="Edit bill" variant="ghost" size="icon" class="h-8 w-8" @click.stop="openEditBill(bill)">
+                            <Button
+                                aria-label="Edit bill"
+                                variant="ghost"
+                                size="icon"
+                                class="h-8 w-8"
+                                @click.stop="openEditBill(bill)"
+                            >
                                 <Pencil class="h-3.5 w-3.5" />
                             </Button>
-                            <Button aria-label="Delete bill" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click.stop="openDeleteBill(bill)">
+                            <Button
+                                aria-label="Delete bill"
+                                variant="ghost"
+                                size="icon"
+                                class="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                @click.stop="openDeleteBill(bill)"
+                            >
                                 <Trash2 class="h-3.5 w-3.5" />
                             </Button>
                         </div>
@@ -575,22 +900,39 @@ function getCategoryDotClass(category: BudgetCategory): string {
 
             <!-- Expenses Section -->
             <div>
-                <div class="flex items-center justify-between mb-3">
+                <div class="mb-3 flex items-center justify-between">
                     <h3 class="text-lg font-semibold">Expenses</h3>
                     <div class="flex items-center gap-2">
-                        <Button size="sm" variant="outline" @click="showImportModal = true">
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            @click="showImportModal = true"
+                        >
                             Import CSV
                         </Button>
-                        <Button size="sm" class="bg-blue-100 text-blue-700 border border-blue-300 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700 dark:hover:bg-blue-900/50" @click="openCreateExpense">
-                            <Receipt class="h-4 w-4 mr-1" />
+                        <Button
+                            size="sm"
+                            class="border border-blue-300 bg-blue-100 text-blue-700 hover:bg-blue-200 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                            @click="openCreateExpense"
+                        >
+                            <Receipt class="mr-1 h-4 w-4" />
                             Add Expense
                         </Button>
                     </div>
                 </div>
-                <div v-if="expenses.length === 0" class="rounded-lg border border-dashed p-8 text-center">
-                    <Receipt class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                    <p class="text-sm text-muted-foreground">No expenses this month.</p>
-                    <p class="mt-1 text-xs text-muted-foreground">Expenses and bill payments will appear here.</p>
+                <div
+                    v-if="expenses.length === 0"
+                    class="rounded-lg border border-dashed p-8 text-center"
+                >
+                    <Receipt
+                        class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        No expenses this month.
+                    </p>
+                    <p class="mt-1 text-xs text-muted-foreground">
+                        Expenses and bill payments will appear here.
+                    </p>
                 </div>
                 <div v-else class="space-y-2">
                     <div
@@ -603,15 +945,38 @@ function getCategoryDotClass(category: BudgetCategory): string {
                             :class="getCategoryDotClass(expense.category)"
                         />
 
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 flex-1 min-w-0">
+                        <div
+                            class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
+                        >
                             <div class="min-w-0">
-                                <span class="font-medium">{{ expense.name }}</span>
-                                <span class="ml-2 text-sm text-muted-foreground">
-                                    {{ new Date(expense.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }) }}
+                                <span class="font-medium">{{
+                                    expense.name
+                                }}</span>
+                                <span
+                                    class="ml-2 text-sm text-muted-foreground"
+                                >
+                                    {{
+                                        new Date(
+                                            expense.date,
+                                        ).toLocaleDateString(undefined, {
+                                            month: 'short',
+                                            day: 'numeric',
+                                            timeZone: 'UTC',
+                                        })
+                                    }}
                                 </span>
-                                <span v-if="expense.bill_id" class="ml-1 text-xs text-muted-foreground">(bill payment)</span>
+                                <span
+                                    v-if="expense.bill_id"
+                                    class="ml-1 text-xs text-muted-foreground"
+                                    >(bill payment)</span
+                                >
                             </div>
-                            <span class="font-semibold tabular-nums sm:ml-auto">{{ formatCurrency(Number(expense.amount)) }}</span>
+                            <span
+                                class="font-semibold tabular-nums sm:ml-auto"
+                                >{{
+                                    formatCurrency(Number(expense.amount))
+                                }}</span
+                            >
                         </div>
 
                         <a
@@ -627,13 +992,33 @@ function getCategoryDotClass(category: BudgetCategory): string {
                         <label
                             v-if="can('budgeting.create')"
                             class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground focus-within:ring-2 hover:bg-accent hover:text-foreground"
-                            :title="expense.has_receipt ? 'Replace receipt photo' : 'Attach receipt photo'"
+                            :title="
+                                expense.has_receipt
+                                    ? 'Replace receipt photo'
+                                    : 'Attach receipt photo'
+                            "
                         >
                             <Camera class="h-3.5 w-3.5" />
-                            <span class="sr-only">{{ expense.has_receipt ? 'Replace' : 'Attach' }} receipt for {{ expense.name }}</span>
-                            <input type="file" accept="image/*" class="sr-only" @change="attachReceipt(expense, $event)" />
+                            <span class="sr-only"
+                                >{{
+                                    expense.has_receipt ? 'Replace' : 'Attach'
+                                }}
+                                receipt for {{ expense.name }}</span
+                            >
+                            <input
+                                type="file"
+                                accept="image/*"
+                                class="sr-only"
+                                @change="attachReceipt(expense, $event)"
+                            />
                         </label>
-                        <Button aria-label="Delete expense" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click="deleteExpense(expense)">
+                        <Button
+                            aria-label="Delete expense"
+                            variant="ghost"
+                            size="icon"
+                            class="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            @click="deleteExpense(expense)"
+                        >
                             <Trash2 class="h-3.5 w-3.5" />
                         </Button>
                     </div>
@@ -641,17 +1026,38 @@ function getCategoryDotClass(category: BudgetCategory): string {
             </div>
 
             <!-- Delete dialog -->
-            <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
+            <Dialog
+                :open="showDeleteDialog"
+                @update:open="showDeleteDialog = $event"
+            >
                 <DialogContent class="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Delete {{ deleteTarget?.type === 'bill' ? 'bill' : 'income' }}?</DialogTitle>
+                        <DialogTitle
+                            >Delete
+                            {{
+                                deleteTarget?.type === 'bill'
+                                    ? 'bill'
+                                    : 'income'
+                            }}?</DialogTitle
+                        >
                         <DialogDescription>
-                            This will permanently delete "{{ deleteTarget?.item.name }}" and its linked calendar event. This cannot be undone.
+                            This will permanently delete "{{
+                                deleteTarget?.item.name
+                            }}" and its linked calendar event. This cannot be
+                            undone.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter class="gap-2">
-                        <Button variant="outline" @click="showDeleteDialog = false">Cancel</Button>
-                        <Button variant="destructive" :disabled="isDeleting" @click="confirmDelete">
+                        <Button
+                            variant="outline"
+                            @click="showDeleteDialog = false"
+                            >Cancel</Button
+                        >
+                        <Button
+                            variant="destructive"
+                            :disabled="isDeleting"
+                            @click="confirmDelete"
+                        >
                             {{ isDeleting ? 'Deleting...' : 'Delete' }}
                         </Button>
                     </DialogFooter>

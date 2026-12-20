@@ -22,8 +22,8 @@ const emit = defineEmits<{
     toggle: [familyMemberId: number];
 }>();
 
-const assignedIds = computed(() =>
-    new Set(props.assignments.map(a => a.family_member_id)),
+const assignedIds = computed(
+    () => new Set(props.assignments.map((a) => a.family_member_id)),
 );
 
 function isAssigned(memberId: number): boolean {
@@ -37,7 +37,10 @@ function getDotClass(member: FamilyMember): string {
 
 <template>
     <!-- Read-only: just show dots -->
-    <div v-if="readonly" class="flex min-h-[2.25rem] w-full items-center justify-center gap-1 px-1 py-1">
+    <div
+        v-if="readonly"
+        class="flex min-h-[2.25rem] w-full items-center justify-center gap-1 px-1 py-1"
+    >
         <span
             v-for="a in assignments"
             :key="a.id"
@@ -60,7 +63,9 @@ function getDotClass(member: FamilyMember): string {
                         :key="a.id"
                         class="h-3 w-3 shrink-0 rounded-full"
                         :class="getDotClass(a.family_member)"
-                        :title="a.family_member.nickname || a.family_member.name"
+                        :title="
+                            a.family_member.nickname || a.family_member.name
+                        "
                     />
                 </template>
                 <Plus v-else class="h-4 w-4 text-muted-foreground" />
@@ -77,10 +82,18 @@ function getDotClass(member: FamilyMember): string {
                     class="h-3 w-3 shrink-0 rounded-full"
                     :class="getDotClass(member)"
                 />
-                <span class="flex-1 text-left truncate">{{ member.nickname || member.name }}</span>
-                <Check v-if="isAssigned(member.id)" class="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                <span class="flex-1 truncate text-left">{{
+                    member.nickname || member.name
+                }}</span>
+                <Check
+                    v-if="isAssigned(member.id)"
+                    class="h-3.5 w-3.5 shrink-0 text-success"
+                />
             </button>
-            <p v-if="familyMembers.length === 0" class="px-2 py-1.5 text-sm text-muted-foreground">
+            <p
+                v-if="familyMembers.length === 0"
+                class="px-2 py-1.5 text-sm text-muted-foreground"
+            >
                 No family members
             </p>
         </PopoverContent>

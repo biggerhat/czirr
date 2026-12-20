@@ -397,7 +397,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
             <div class="flex items-center justify-between gap-2">
                 <h2 class="shrink-0 text-lg font-semibold">Meal Plans</h2>
                 <div class="flex items-center gap-2">
-                    <Button aria-label="Previous"
+                    <Button
+                        aria-label="Previous"
                         size="sm"
                         variant="outline"
                         @click="navigate('prev')"
@@ -411,7 +412,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                     >
                         Today
                     </Button>
-                    <Button aria-label="Next"
+                    <Button
+                        aria-label="Next"
                         size="sm"
                         variant="outline"
                         @click="navigate('next')"
@@ -537,7 +539,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
             >
                 <!-- Day strip -->
                 <div class="flex items-center gap-1">
-                    <button aria-label="Previous"
+                    <button
+                        aria-label="Previous"
                         class="shrink-0 rounded p-1 hover:bg-accent"
                         :disabled="selectedDayIndex === 0"
                         :class="{ 'opacity-30': selectedDayIndex === 0 }"
@@ -573,7 +576,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                             >
                         </button>
                     </div>
-                    <button aria-label="Next"
+                    <button
+                        aria-label="Next"
                         class="shrink-0 rounded p-1 hover:bg-accent"
                         :disabled="selectedDayIndex === days.length - 1"
                         :class="{
@@ -635,7 +639,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                                         class="h-3.5 w-3.5 text-muted-foreground"
                                     />
                                 </button>
-                                <button aria-label="Delete"
+                                <button
+                                    aria-label="Delete"
                                     v-if="can.delete"
                                     class="rounded p-1 hover:bg-muted"
                                     @click.stop="openDelete(entry)"
@@ -752,7 +757,8 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                                         >
                                             <Pencil class="h-2.5 w-2.5" />
                                         </button>
-                                        <button aria-label="Delete"
+                                        <button
+                                            aria-label="Delete"
                                             v-if="can.delete"
                                             class="hover:text-destructive"
                                             @click.stop="openDelete(entry)"
@@ -928,7 +934,11 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                         class="gap-2 pt-2"
                     >
                         <Button
-                            v-if="can.edit && detailEntry && !detailEntry.name.startsWith('Leftovers')"
+                            v-if="
+                                can.edit &&
+                                detailEntry &&
+                                !detailEntry.name.startsWith('Leftovers')
+                            "
                             variant="outline"
                             size="sm"
                             @click="planLeftovers(detailEntry)"
@@ -1030,7 +1040,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
         <!-- ===== PRINT-ONLY CONTENT ===== -->
         <div class="print-only">
             <h1 class="mb-1 text-center text-2xl font-bold">Meal Plan</h1>
-            <p class="mb-6 text-center text-sm text-gray-500">
+            <p class="mb-6 text-center text-sm text-muted-foreground">
                 {{ formatPeriodLabel() }}
             </p>
 
@@ -1045,12 +1055,12 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                     <thead>
                         <tr>
                             <th
-                                class="w-[60px] border border-black bg-gray-100 px-1 py-1 text-left font-bold"
+                                class="w-[60px] border border-black bg-muted px-1 py-1 text-left font-bold"
                             ></th>
                             <th
                                 v-for="date in week"
                                 :key="date"
-                                class="border border-black bg-gray-100 px-1.5 py-1 text-center font-bold"
+                                class="border border-black bg-muted px-1.5 py-1 text-center font-bold"
                             >
                                 {{ formatPrintDate(date) }}
                             </th>
@@ -1059,7 +1069,7 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                     <tbody>
                         <tr v-for="mt in MEAL_TYPES" :key="mt">
                             <td
-                                class="border border-black bg-gray-50 px-1.5 py-1 align-top font-semibold"
+                                class="border border-black bg-muted px-1.5 py-1 align-top font-semibold"
                             >
                                 {{ MEAL_TYPE_LABELS[mt] }}
                             </td>

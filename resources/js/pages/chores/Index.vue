@@ -535,11 +535,11 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
             <!-- Parent approval queue -->
             <Card
                 v-if="can.edit && pendingApprovals.length > 0"
-                class="border-amber-500/50"
+                class="border-warning/50"
             >
                 <CardHeader class="pb-2">
                     <CardTitle class="flex items-center gap-2 text-base">
-                        <CheckCircle2 class="h-4 w-4 text-amber-500" />
+                        <CheckCircle2 class="h-4 w-4 text-warning" />
                         Waiting for approval ({{ pendingApprovals.length }})
                     </CardTitle>
                 </CardHeader>
@@ -631,7 +631,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                     :class="
                                         mp.earned === mp.possible &&
                                         mp.possible > 0
-                                            ? 'bg-emerald-500'
+                                            ? 'bg-success'
                                             : (EVENT_COLORS[
                                                   mp.member.color
                                               ]?.dot?.replace('bg-', 'bg-') ??
@@ -1157,7 +1157,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 }}</span>
                                 <Check
                                     v-if="detailAssignedIds.has(member.id)"
-                                    class="h-3.5 w-3.5 shrink-0 text-emerald-500"
+                                    class="h-3.5 w-3.5 shrink-0 text-success"
                                 />
                             </button>
                         </div>
@@ -1275,7 +1275,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                     v-if="
                                         assignDialogAssignedIds.has(member.id)
                                     "
-                                    class="h-3.5 w-3.5 shrink-0 text-emerald-500"
+                                    class="h-3.5 w-3.5 shrink-0 text-success"
                                 />
                             </button>
                         </div>
@@ -1302,7 +1302,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                     v-if="
                                         assignDialogAssignedIds.has(member.id)
                                     "
-                                    class="h-3.5 w-3.5 shrink-0 text-emerald-500"
+                                    class="h-3.5 w-3.5 shrink-0 text-success"
                                 />
                             </div>
                         </div>
@@ -1385,7 +1385,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         <th
                             v-for="day in days"
                             :key="day"
-                            class="border border-black bg-gray-100 px-2 py-1.5 text-center font-bold"
+                            class="border border-black bg-muted px-2 py-1.5 text-center font-bold"
                             :style="{ width: `${100 / 7}%` }"
                         >
                             {{ DAY_LABELS_FULL[day] }}
@@ -1413,14 +1413,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                                 <div
                                     v-for="member in entry.members"
                                     :key="member.id"
-                                    class="pl-2 text-gray-600"
+                                    class="pl-2 text-muted-foreground"
                                 >
                                     &bull; {{ member.nickname || member.name }}
                                 </div>
                             </div>
                             <div
                                 v-if="choresByDay[day].length === 0"
-                                class="text-gray-400 italic"
+                                class="text-muted-foreground italic"
                             >
                                 &mdash;
                             </div>
@@ -1442,7 +1442,7 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                 </div>
                 <div
                     v-if="activeChores.length === 0"
-                    class="text-gray-400 italic"
+                    class="text-muted-foreground italic"
                 >
                     No active chores.
                 </div>

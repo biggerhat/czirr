@@ -116,7 +116,9 @@ async function save() {
 
 async function remove(reward: Reward) {
     if (!(await ask(`Delete "${reward.name}"?`))) return;
-    await api('DELETE', `/rewards/${reward.id}`, undefined, { toast: 'Deleted' });
+    await api('DELETE', `/rewards/${reward.id}`, undefined, {
+        toast: 'Deleted',
+    });
     router.reload();
 }
 </script>
@@ -153,7 +155,7 @@ async function remove(reward: Reward) {
                         {{ m.name }}
                     </div>
                     <div class="flex items-center gap-1 text-2xl font-bold">
-                        <Coins class="h-5 w-5 text-emerald-500" />
+                        <Coins class="h-5 w-5 text-success" />
                         {{ m.balance }}
                     </div>
                 </button>
@@ -167,7 +169,11 @@ async function remove(reward: Reward) {
                 v-if="rewards.length === 0"
                 :icon="Gift"
                 title="No rewards yet"
-                :description="can.manage ? 'Add things like “30 min screen time” or “Pick dinner” that points can buy.' : 'Ask a parent to add some rewards you can save up for.'"
+                :description="
+                    can.manage
+                        ? 'Add things like “30 min screen time” or “Pick dinner” that points can buy.'
+                        : 'Ask a parent to add some rewards you can save up for.'
+                "
             />
 
             <div class="grid gap-3 sm:grid-cols-2">
