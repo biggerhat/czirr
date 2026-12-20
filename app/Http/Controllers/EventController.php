@@ -37,9 +37,10 @@ class EventController extends Controller
         $userId = $request->user()->familyOwnerId();
 
         $version = Cache::get("calendar:v:{$userId}", 0);
-        $cacheKey = "calendar:{$userId}:{$version}:".md5("{$start->timestamp}:{$end->timestamp}");
+        $cacheKey = "calendar:json:{$userId}:{$version}:".md5("{$start->timestamp}:{$end->timestamp}");
 
-        $data = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId, $start, $end, $timezone) {
+        // The encoded JSON is cached, so a warm hit skips unserialising and re-encoding a large array.
+        $json = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId, $start, $end, $timezone) {
             // Pre-fetch attended event IDs to avoid repeated correlated subqueries
             $attendeeEventIds = DB::table('event_attendees')
                 ->where('user_id', $userId)
@@ -86,15 +87,18 @@ class EventController extends Controller
             $occurrences = $this->recurringService->expandEventsForRange($masters, $start, $end, $timezone);
 
             // Merge and sort
-            return collect($regularEvents)
-                ->concat($occurrences)
-                ->concat($exceptions)
-                ->sortBy('starts_at')
-                ->values()
-                ->toArray();
+            return json_encode(
+                collect($regularEvents)
+                    ->concat($occurrences)
+                    ->concat($exceptions)
+                    ->sortBy('starts_at')
+                    ->values()
+                    ->toArray(),
+                JSON_THROW_ON_ERROR,
+            );
         });
 
-        return response()->json($data);
+        return JsonResponse::fromJsonString($json);
     }
 
     public function store(StoreEventRequest $request): JsonResponse

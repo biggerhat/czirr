@@ -31,17 +31,21 @@ class RecurringEventService
 
             try {
                 $dtStart = $master->starts_at->copy()->setTimezone($timezone);
-                $rule = new Rule($master->rrule, $dtStart);
-                $constraint = new BetweenConstraint(
-                    $rangeStart->copy()->setTimezone($timezone),
-                    $rangeEnd->copy()->setTimezone($timezone),
-                    true
-                );
+                $localFrom = $rangeStart->copy()->setTimezone($timezone);
+                $localTo = $rangeEnd->copy()->setTimezone($timezone);
 
-                $recurrences = $transformer->transform($rule, $constraint, self::MAX_OCCURRENCES);
+                // Plain daily/weekly rules (the vast majority) are expanded directly; Recurr costs 20-30 ms per series.
+                $starts = $this->simpleStarts($master->rrule, $dtStart, $localFrom, $localTo);
+                if ($starts === null) {
+                    $rule = new Rule($master->rrule, $this->fastForward($master->rrule, $dtStart, $localFrom));
+                    $constraint = new BetweenConstraint($localFrom, $localTo, true);
+                    $starts = array_map(
+                        fn ($r) => Carbon::instance($r->getStart())->setTimezone('UTC'),
+                        $transformer->transform($rule, $constraint, self::MAX_OCCURRENCES)->toArray(),
+                    );
+                }
 
-                foreach ($recurrences as $recurrence) {
-                    $occStart = Carbon::instance($recurrence->getStart())->setTimezone('UTC');
+                foreach ($starts as $occStart) {
                     $occStartStr = $occStart->toIso8601String();
 
                     // Skip excluded dates
@@ -82,6 +86,169 @@ class RecurringEventService
         }
 
         return $occurrences;
+    }
+
+    private const WEEKDAYS = ['MO' => 0, 'TU' => 1, 'WE' => 2, 'TH' => 3, 'FR' => 4, 'SA' => 5, 'SU' => 6];
+
+    /**
+     * Occurrence starts (UTC) for plain rules — DAILY/WEEKLY (INTERVAL, BYDAY, UNTIL), MONTHLY (INTERVAL, one
+     * BYMONTHDAY, UNTIL) and bare YEARLY — or null when the rule needs Recurr (COUNT, BYSETPOS, WKST, …).
+     * Wall-clock time is kept across DST changes; days a month doesn't have (31st, Feb 29) are skipped.
+     *
+     * @return list<Carbon>|null
+     */
+    private function simpleStarts(string $rrule, \Carbon\CarbonInterface $dtStart, \Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to): ?array
+    {
+        $parts = [];
+        foreach (explode(';', trim($rrule)) as $kv) {
+            if (! str_contains($kv, '=')) {
+                return null;
+            }
+            [$k, $v] = explode('=', $kv, 2);
+            $parts[strtoupper($k)] = strtoupper($v);
+        }
+        $freq = $parts['FREQ'] ?? null;
+        $allowed = ['FREQ', 'INTERVAL', 'UNTIL'];
+        if ($freq === 'WEEKLY') {
+            $allowed[] = 'BYDAY';
+        } elseif ($freq === 'MONTHLY') {
+            $allowed[] = 'BYMONTHDAY';
+        } elseif (! in_array($freq, ['DAILY', 'YEARLY'], true)) {
+            return null;
+        }
+        if (array_diff_key($parts, array_flip($allowed)) !== []) {
+            return null;
+        }
+        $interval = 1;
+        if (isset($parts['INTERVAL'])) {
+            if (! ctype_digit($parts['INTERVAL']) || (int) $parts['INTERVAL'] < 1) {
+                return null;
+            }
+            $interval = (int) $parts['INTERVAL'];
+        }
+        $weekdays = [(int) $dtStart->format('N') - 1]; // no BYDAY: the start's weekday
+        if (isset($parts['BYDAY'])) {
+            $weekdays = [];
+            foreach (explode(',', $parts['BYDAY']) as $d) {
+                if (! isset(self::WEEKDAYS[$d])) {
+                    return null;
+                }
+                $weekdays[] = self::WEEKDAYS[$d];
+            }
+            sort($weekdays);
+        }
+        $monthDay = (int) $dtStart->format('j');
+        if (isset($parts['BYMONTHDAY'])) {
+            if (! preg_match('/^\d{1,2}$/', $parts['BYMONTHDAY']) || (int) $parts['BYMONTHDAY'] < 1 || (int) $parts['BYMONTHDAY'] > 31) {
+                return null;
+            }
+            $monthDay = (int) $parts['BYMONTHDAY'];
+        }
+        $until = null;
+        if (isset($parts['UNTIL'])) {
+            $until = \DateTimeImmutable::createFromFormat('Ymd\THis\Z', $parts['UNTIL'], new \DateTimeZone('UTC'))
+                ?: \DateTimeImmutable::createFromFormat('!Ymd', $parts['UNTIL'], new \DateTimeZone('UTC'));
+            if (! $until) {
+                return null;
+            }
+            $until = Carbon::instance($until);
+        }
+
+        $tz = $dtStart->getTimezone();
+        $startDay = Carbon::instance($dtStart)->startOfDay();
+        $localFrom = Carbon::instance($from)->setTimezone($tz)->startOfDay();
+        $h = (int) $dtStart->format('G');
+        $i = (int) $dtStart->format('i');
+        $sec = (int) $dtStart->format('s');
+        $out = [];
+        // Returns false once we're past the range or UNTIL (occurrences arrive in order).
+        $emit = function (Carbon $day) use (&$out, $dtStart, $from, $to, $until, $h, $i, $sec): bool {
+            $at = $day->copy()->setTime($h, $i, $sec);
+            if ($at->gt($to)) {
+                return false;
+            }
+            if ($at->lt($dtStart)) {
+                return true;
+            }
+            if ($until && $at->gt($until)) {
+                return false;
+            }
+            if ($at->gte($from)) {
+                $out[] = $at->copy()->setTimezone('UTC');
+            }
+
+            return true;
+        };
+
+        $cap = self::MAX_OCCURRENCES * 2;
+        if ($freq === 'MONTHLY' || $freq === 'YEARLY') {
+            $step = $interval * ($freq === 'YEARLY' ? 12 : 1); // in months
+            $startIdx = (int) $startDay->format('Y') * 12 + (int) $startDay->format('n') - 1;
+            $fromIdx = (int) $localFrom->format('Y') * 12 + (int) $localFrom->format('n') - 1;
+            $first = max(0, intdiv($fromIdx - $startIdx, $step) - 1);
+            for ($n = $first; $n < $first + $cap; $n++) {
+                $idx = $startIdx + $n * $step;
+                $y = intdiv($idx, 12);
+                $m = $idx % 12 + 1;
+                if (Carbon::create($y, $m, 1, 0, 0, 0, $tz)->gt($to)) {
+                    break;
+                }
+                // Yearly keeps the start's month and day; monthly uses BYMONTHDAY or the start's day.
+                $d = $monthDay;
+                if ($d > cal_days_in_month(CAL_GREGORIAN, $m, $y)) {
+                    continue;
+                }
+                if (! $emit(Carbon::create($y, $m, $d, 0, 0, 0, $tz))) {
+                    break;
+                }
+            }
+
+            return $out;
+        }
+
+        $weekly = $freq === 'WEEKLY';
+        $step = $interval * ($weekly ? 7 : 1); // in days
+        $first = max(0, intdiv((int) $startDay->diffInDays($localFrom, false), $step) - 1);
+        // Weeks are Monday-based (Recurr's default WKST); anchor on the Monday of the start's week.
+        $anchor = $weekly ? $startDay->copy()->subDays((int) $dtStart->format('N') - 1) : $startDay;
+        for ($n = $first; $n < $first + $cap; $n++) {
+            $base = $anchor->copy()->addDays($n * $step);
+            if ($base->gt($to)) {
+                break;
+            }
+            foreach ($weekly ? $weekdays : [0] as $d) {
+                if (! $emit($base->copy()->addDays($d))) {
+                    return $out;
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Recurr generates every occurrence from DTSTART, so an old daily/weekly series pays for its whole history on
+     * each request, and stops at its occurrence cap before reaching today (a daily event older than ~2 years vanished).
+     * Moving DTSTART forward by a whole number of intervals keeps the pattern's phase, so the occurrences are
+     * identical but we start just before the range. COUNT rules depend on the original start and are left alone;
+     * monthly/yearly rules take few steps to get there.
+     */
+    private function fastForward(string $rrule, \Carbon\CarbonInterface $dtStart, \Carbon\CarbonInterface $rangeStart): \Carbon\CarbonInterface
+    {
+        if (! preg_match('/FREQ=(DAILY|WEEKLY)/', $rrule, $f) || preg_match('/(^|;)COUNT=/', $rrule)) {
+            return $dtStart;
+        }
+        $interval = preg_match('/INTERVAL=(\d+)/', $rrule, $i) ? max(1, (int) $i[1]) : 1;
+        $stepDays = $interval * ($f[1] === 'WEEKLY' ? 7 : 1);
+
+        $days = (int) $dtStart->copy()->startOfDay()->diffInDays($rangeStart->copy()->startOfDay(), false);
+        $steps = intdiv($days, $stepDays) - 1; // one step of margin before the range
+        if ($steps < 1) {
+            return $dtStart;
+        }
+
+        // addDays keeps the local wall-clock time, so DST changes don't move the series.
+        return $dtStart->copy()->addDays($steps * $stepDays);
     }
 
     /**

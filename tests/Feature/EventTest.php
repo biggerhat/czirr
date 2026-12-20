@@ -24,7 +24,7 @@ test('index response is served from cache on repeat requests', function () {
 
     // Verify the version key and a calendar cache entry now exist
     $version = Cache::get("calendar:v:{$user->id}", 0);
-    $cacheKey = "calendar:{$user->id}:{$version}:".md5(
+    $cacheKey = "calendar:json:{$user->id}:{$version}:".md5(
         \Carbon\Carbon::parse('2026-03-01', 'UTC')->utc()->timestamp
         .':'.
         \Carbon\Carbon::parse('2026-03-31', 'UTC')->utc()->timestamp
