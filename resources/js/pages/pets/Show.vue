@@ -71,6 +71,15 @@ type Pet = {
     is_active: boolean;
     passed_on: string | null;
     photo_url: string | null;
+    sire_name: string | null;
+    dam_name: string | null;
+    lineage_notes: string | null;
+    source_name: string | null;
+    source_business: string | null;
+    source_phone: string | null;
+    source_email: string | null;
+    source_address: string | null;
+    source_notes: string | null;
 };
 type PetRecord = {
     id: number;
@@ -430,6 +439,15 @@ function openAbout() {
         notes: p.notes ?? '',
         is_active: p.is_active,
         passed_on: p.passed_on ?? '',
+        sire_name: p.sire_name ?? '',
+        dam_name: p.dam_name ?? '',
+        lineage_notes: p.lineage_notes ?? '',
+        source_name: p.source_name ?? '',
+        source_business: p.source_business ?? '',
+        source_phone: p.source_phone ?? '',
+        source_email: p.source_email ?? '',
+        source_address: p.source_address ?? '',
+        source_notes: p.source_notes ?? '',
     };
     aboutError.value = '';
     aboutOpen.value = true;
@@ -1236,6 +1254,103 @@ async function removePhoto() {
                         </div>
                     </template>
                 </dl>
+                <div
+                    v-if="pet.sire_name || pet.dam_name || pet.lineage_notes"
+                    class="space-y-3 rounded-lg border p-4 text-sm"
+                >
+                    <h2
+                        class="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Parents
+                    </h2>
+                    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        <div v-if="pet.sire_name">
+                            <dt class="text-xs text-muted-foreground">
+                                Sire (father)
+                            </dt>
+                            <dd class="font-medium">{{ pet.sire_name }}</dd>
+                        </div>
+                        <div v-if="pet.dam_name">
+                            <dt class="text-xs text-muted-foreground">
+                                Dam (mother)
+                            </dt>
+                            <dd class="font-medium">{{ pet.dam_name }}</dd>
+                        </div>
+                    </dl>
+                    <p
+                        v-if="pet.lineage_notes"
+                        class="whitespace-pre-line text-muted-foreground"
+                    >
+                        {{ pet.lineage_notes }}
+                    </p>
+                </div>
+                <div
+                    v-if="
+                        pet.source_name ||
+                        pet.source_business ||
+                        pet.source_phone ||
+                        pet.source_email ||
+                        pet.source_address ||
+                        pet.source_notes
+                    "
+                    class="space-y-3 rounded-lg border p-4 text-sm"
+                >
+                    <h2
+                        class="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
+                    >
+                        Where {{ pet.name }} came from
+                    </h2>
+                    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        <div v-if="pet.source_business">
+                            <dt class="text-xs text-muted-foreground">
+                                Business / shelter
+                            </dt>
+                            <dd class="font-medium">
+                                {{ pet.source_business }}
+                            </dd>
+                        </div>
+                        <div v-if="pet.source_name">
+                            <dt class="text-xs text-muted-foreground">
+                                Contact
+                            </dt>
+                            <dd class="font-medium">{{ pet.source_name }}</dd>
+                        </div>
+                        <div v-if="pet.source_phone">
+                            <dt class="text-xs text-muted-foreground">Phone</dt>
+                            <dd class="font-medium">
+                                <a
+                                    :href="`tel:${pet.source_phone}`"
+                                    class="underline underline-offset-2"
+                                    >{{ pet.source_phone }}</a
+                                >
+                            </dd>
+                        </div>
+                        <div v-if="pet.source_email">
+                            <dt class="text-xs text-muted-foreground">Email</dt>
+                            <dd class="font-medium break-all">
+                                <a
+                                    :href="`mailto:${pet.source_email}`"
+                                    class="underline underline-offset-2"
+                                    >{{ pet.source_email }}</a
+                                >
+                            </dd>
+                        </div>
+                        <div v-if="pet.source_address" class="sm:col-span-2">
+                            <dt class="text-xs text-muted-foreground">
+                                Address
+                            </dt>
+                            <dd class="font-medium">
+                                {{ pet.source_address }}
+                            </dd>
+                        </div>
+                    </dl>
+                    <p
+                        v-if="pet.source_notes"
+                        class="whitespace-pre-line text-muted-foreground"
+                    >
+                        {{ pet.source_notes }}
+                    </p>
+                </div>
                 <p
                     v-if="pet.notes"
                     class="rounded-lg border p-4 text-sm whitespace-pre-line"
@@ -1820,6 +1935,100 @@ async function removePhoto() {
                         >
                             <Plus class="mr-1 size-4" /> Add a meal
                         </Button>
+                    </fieldset>
+                    <fieldset class="space-y-3">
+                        <legend class="text-sm font-medium">
+                            Parents (for your records)
+                        </legend>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="space-y-1">
+                                <Label for="ab-sire">Sire (father)</Label>
+                                <Input
+                                    id="ab-sire"
+                                    v-model="about.sire_name"
+                                    maxlength="120"
+                                />
+                            </div>
+                            <div class="space-y-1">
+                                <Label for="ab-dam">Dam (mother)</Label>
+                                <Input
+                                    id="ab-dam"
+                                    v-model="about.dam_name"
+                                    maxlength="120"
+                                />
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <Label for="ab-lineage"
+                                >Registry #, litter, pedigree…</Label
+                            >
+                            <Input
+                                id="ab-lineage"
+                                v-model="about.lineage_notes"
+                                maxlength="500"
+                            />
+                        </div>
+                    </fieldset>
+                    <fieldset class="space-y-3">
+                        <legend class="text-sm font-medium">
+                            Where they came from (for your records)
+                        </legend>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="space-y-1">
+                                <Label for="ab-sbiz"
+                                    >Business / shelter / breeder</Label
+                                >
+                                <Input
+                                    id="ab-sbiz"
+                                    v-model="about.source_business"
+                                    maxlength="160"
+                                />
+                            </div>
+                            <div class="space-y-1">
+                                <Label for="ab-sname">Contact name</Label>
+                                <Input
+                                    id="ab-sname"
+                                    v-model="about.source_name"
+                                    maxlength="120"
+                                />
+                            </div>
+                            <div class="space-y-1">
+                                <Label for="ab-sph">Phone</Label>
+                                <Input
+                                    id="ab-sph"
+                                    v-model="about.source_phone"
+                                    type="tel"
+                                    maxlength="40"
+                                />
+                            </div>
+                            <div class="space-y-1">
+                                <Label for="ab-smail">Email</Label>
+                                <Input
+                                    id="ab-smail"
+                                    v-model="about.source_email"
+                                    type="email"
+                                    maxlength="160"
+                                />
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <Label for="ab-saddr">Address</Label>
+                            <Input
+                                id="ab-saddr"
+                                v-model="about.source_address"
+                                maxlength="255"
+                            />
+                        </div>
+                        <div class="space-y-1">
+                            <Label for="ab-snotes"
+                                >Notes (contract, price paid…)</Label
+                            >
+                            <Input
+                                id="ab-snotes"
+                                v-model="about.source_notes"
+                                maxlength="500"
+                            />
+                        </div>
                     </fieldset>
                     <div class="space-y-1">
                         <Label for="ab-allergy">Allergies / conditions</Label>

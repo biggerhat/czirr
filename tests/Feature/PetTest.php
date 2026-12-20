@@ -379,3 +379,26 @@ test('dates reach the page as plain Y-m-d strings', function () {
     $this->actingAs($owner)->get('/pets')->assertInertia(fn ($page) => $page->where('pets.0.birthdate', '2021-03-04'));
     $this->actingAs($owner)->get("/pets/{$p->id}")->assertInertia(fn ($page) => $page->where('pet.birthdate', '2021-03-04')->where('pet.adopted_on', '2021-05-01'));
 });
+
+test('a pet keeps its parents and where it came from, for the record', function () {
+    $owner = createAdminUser();
+    $p = pet($owner);
+
+    $this->actingAs($owner)->putJson("/pets/{$p->id}", [
+        'name' => 'Biscuit', 'species' => 'dog',
+        'sire_name' => 'Duke', 'dam_name' => 'Maple', 'lineage_notes' => 'AKC #123, litter of 6',
+        'source_business' => 'Happy Tails Kennels', 'source_name' => 'Pat Lee', 'source_phone' => '555-0100',
+        'source_email' => 'pat@example.com', 'source_address' => '1 Farm Rd', 'source_notes' => 'Contract signed 3/1',
+    ])->assertOk();
+
+    $this->actingAs($owner)->get("/pets/{$p->id}")->assertInertia(fn ($page) => $page
+        ->where('pet.sire_name', 'Duke')->where('pet.dam_name', 'Maple')
+        ->where('pet.source_business', 'Happy Tails Kennels')->where('pet.source_email', 'pat@example.com'));
+
+    $this->actingAs($owner)->putJson("/pets/{$p->id}", ['name' => 'Biscuit', 'species' => 'dog', 'source_email' => 'not-an-email'])
+        ->assertUnprocessable();
+
+    // Clearing them works too.
+    $this->actingAs($owner)->putJson("/pets/{$p->id}", ['name' => 'Biscuit', 'species' => 'dog', 'sire_name' => null])->assertOk();
+    expect($p->fresh()->sire_name)->toBeNull();
+});
