@@ -53,7 +53,11 @@ jobs:
         run: npm run lint
 
       - name: Type check (vue-tsc)
-        run: npm run types
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan wayfinder:generate --with-form
+          npm run types
 
       # - name: Commit Changes
       #   uses: stefanzweifel/git-auto-commit-action@v7
