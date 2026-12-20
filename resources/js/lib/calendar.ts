@@ -80,9 +80,9 @@ export const EVENT_COLORS: Record<EventColor, ColorClasses> = {
 export function getEventColor(event: CalendarEvent): EventColor {
     if (event.source === 'bill') return 'rose';
     if (event.source === 'income') return 'emerald';
-    return event.family_members?.length > 0
-        ? event.family_members[0].color
-        : 'blue';
+    // A member's colour might not be in the palette (older data, custom values): fall back to blue.
+    const color = event.family_members?.[0]?.color as EventColor | undefined;
+    return color && color in EVENT_COLORS ? color : 'blue';
 }
 
 export function formatEventTime(dateStr: string, timezone: string): string {

@@ -100,3 +100,54 @@ test('editing this and future splits into two series', function () {
         ->and($new->rrule)->not->toContain('UNTIL')
         ->and($new->title)->toBe('New schedule');
 });
+
+/** Reference answer: plain Recurr from DTSTART (only valid while the series is younger than its occurrence cap). */
+function referenceStarts(string $rrule, Carbon $start, Carbon $from, Carbon $to, string $tz): array
+{
+    $rule = new Recurr\Rule($rrule, $start->copy()->setTimezone($tz));
+    $constraint = new Recurr\Transformer\Constraint\BetweenConstraint($from->copy()->setTimezone($tz), $to->copy()->setTimezone($tz), true);
+
+    return collect((new Recurr\Transformer\ArrayTransformer)->transform($rule, $constraint, 366))
+        ->map(fn ($r) => Carbon::instance($r->getStart())->setTimezone('UTC')->toIso8601String())->all();
+}
+
+test('fast-forwarding a long-running series gives exactly the same occurrences', function (string $tz) {
+    $from = Carbon::parse('2027-03-01 00:00', $tz)->utc();
+    $to = $from->copy()->addDays(42);
+    $rules = ['FREQ=DAILY', 'FREQ=DAILY;INTERVAL=3', 'FREQ=WEEKLY', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU,TH', 'FREQ=WEEKLY;INTERVAL=3', 'FREQ=MONTHLY', 'FREQ=MONTHLY;BYMONTHDAY=15', 'FREQ=MONTHLY;INTERVAL=3;BYMONTHDAY=31', 'FREQ=MONTHLY;BYMONTHDAY=29', 'FREQ=YEARLY', 'FREQ=YEARLY;INTERVAL=2', 'FREQ=DAILY;UNTIL=20270310T000000Z', 'FREQ=WEEKLY;UNTIL=20270320', 'FREQ=MONTHLY;COUNT=5', 'FREQ=DAILY;COUNT=400'];
+    foreach ($rules as $rule) {
+        foreach ([3, 40, 119, 250, 400, 600] as $daysBefore) {
+            // Include a start that isn't on one of the BYDAY days, and different hours (DST shifts matter in Chicago).
+            foreach (['08:00', '23:30', '01:30'] as $time) {
+                $start = Carbon::parse($from->toDateString().' '.$time, $tz)->subDays($daysBefore)->utc();
+                $e = Event::factory()->recurring($rule)->create(['user_id' => $this->owner->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour()]);
+                $got = collect($this->svc->expandEventsForRange(collect([$e]), $from, $to, $tz))->pluck('starts_at')->map(fn ($s) => Carbon::parse($s)->toIso8601String())->all();
+                expect($got)->toEqual(referenceStarts($rule, $start, $from, $to, $tz), "{$rule} started {$daysBefore}d before, {$time}, {$tz}");
+            }
+        }
+    }
+})->with(['UTC', 'America/Chicago', 'Pacific/Auckland']);
+
+test('a daily event that started years ago still shows up', function () {
+    $start = Carbon::parse('2023-01-02 08:00', 'UTC');
+    $e = Event::factory()->recurring('FREQ=DAILY')->create(['user_id' => $this->owner->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour()]);
+
+    $occ = $this->svc->expandEventsForRange(collect([$e]), Carbon::parse('2027-03-01', 'UTC'), Carbon::parse('2027-03-14 23:59', 'UTC'), 'UTC');
+
+    expect($occ)->toHaveCount(14);
+    $w = Event::factory()->recurring('FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA,SU')->create(['user_id' => $this->owner->id, 'starts_at' => Carbon::parse('2012-01-02 08:00', 'UTC'), 'ends_at' => Carbon::parse('2012-01-02 09:00', 'UTC')]);
+    expect($this->svc->expandEventsForRange(collect([$w]), Carbon::parse('2027-03-01', 'UTC'), Carbon::parse('2027-03-14 23:59', 'UTC'), 'UTC'))->toHaveCount(14);
+});
+
+test('a daily event keeps its local wall-clock time across a DST change', function () {
+    $tz = 'America/Chicago';
+    $start = Carbon::parse('2027-02-20 08:00', $tz)->utc();
+    $e = Event::factory()->recurring('FREQ=DAILY')->create(['user_id' => $this->owner->id, 'starts_at' => $start, 'ends_at' => $start->copy()->addHour()]);
+
+    $occ = $this->svc->expandEventsForRange(collect([$e]), Carbon::parse('2027-03-10', $tz)->utc(), Carbon::parse('2027-03-20', $tz)->utc(), $tz);
+
+    expect($occ)->not->toBeEmpty();
+    foreach ($occ as $o) {
+        expect(Carbon::parse($o['starts_at'])->setTimezone($tz)->format('H:i'))->toBe('08:00');
+    }
+});

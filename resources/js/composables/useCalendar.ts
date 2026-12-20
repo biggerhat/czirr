@@ -111,8 +111,7 @@ export function useCalendar() {
 
     // Fetch range always covers the full month (6-week grid) so that
     // switching between month/week/day reuses cached data without re-fetching.
-    const fetchRange = computed(() => {
-        const d = currentDate.value;
+    function monthRange(d: Date) {
         const firstOfMonth = new Date(d.getFullYear(), d.getMonth(), 1);
         const start = new Date(firstOfMonth);
         start.setDate(start.getDate() - start.getDay());
@@ -123,7 +122,8 @@ export function useCalendar() {
         end.setHours(23, 59, 59, 999);
 
         return { start, end };
-    });
+    }
+    const fetchRange = computed(() => monthRange(currentDate.value));
 
     const calendarTitle = computed(() => {
         const d = currentDate.value;
@@ -257,52 +257,101 @@ export function useCalendar() {
         }, 350);
     }
 
-    async function loadEvents() {
+    // Months already fetched stay for a minute, so paging back and forth is instant,
+    // and the neighbouring months are fetched quietly while the browser is idle.
+    const CACHE_TTL_MS = 60_000;
+    const rangeCache = new Map<string, { at: number; data: CalendarEvent[] }>();
+    const rangeKey = (r: { start: Date; end: Date }) =>
+        `${r.start.toISOString()}|${r.end.toISOString()}`;
+    let requestSeq = 0;
+
+    async function fetchRangeData(r: {
+        start: Date;
+        end: Date;
+    }): Promise<CalendarEvent[] | null> {
+        const params = new URLSearchParams({
+            start: r.start.toISOString(),
+            end: r.end.toISOString(),
+            timezone,
+        });
+        const response = await fetch(`/events?${params}`, {
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+        if (!response.ok) return null;
+        const data: CalendarEvent[] = await response.json();
+
+        // Hydrate recurring occurrences from their master event
+        const masterMap = new Map<number, CalendarEvent>();
+        for (const e of data) {
+            if (e.rrule && !e.is_occurrence) masterMap.set(e.id as number, e);
+        }
+        for (const e of data) {
+            if (e.is_occurrence && e.master_event_id && !e.owner) {
+                const master = masterMap.get(e.master_event_id);
+                if (master) {
+                    e.owner = master.owner;
+                    e.attendees = master.attendees;
+                    e.family_members = master.family_members;
+                    e.event_type_id = e.event_type_id ?? master.event_type_id;
+                    e.event_type = e.event_type ?? master.event_type;
+                }
+            }
+        }
+        return data;
+    }
+
+    function prefetchNeighbours() {
+        const idle: (cb: () => void) => void =
+            window.requestIdleCallback?.bind(window) ??
+            ((cb) => setTimeout(cb, 300));
+        idle(async () => {
+            const d = currentDate.value;
+            for (const delta of [1, -1]) {
+                const r = monthRange(
+                    new Date(d.getFullYear(), d.getMonth() + delta, 1),
+                );
+                const key = rangeKey(r);
+                if (rangeCache.has(key)) continue;
+                try {
+                    const data = await fetchRangeData(r);
+                    if (data) rangeCache.set(key, { at: Date.now(), data });
+                } catch {
+                    // Prefetching is best-effort.
+                }
+            }
+        });
+    }
+
+    /** Show the current month; `force` skips the cache (after edits). */
+    async function loadEvents(force = true) {
+        if (force) rangeCache.clear();
+        const range = fetchRange.value;
+        const key = rangeKey(range);
+        const hit = rangeCache.get(key);
+        if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
+            events.value = hit.data;
+            prefetchNeighbours();
+            return;
+        }
+        const seq = ++requestSeq;
         isLoading.value = true;
         try {
-            const { start, end } = fetchRange.value;
-            const params = new URLSearchParams({
-                start: start.toISOString(),
-                end: end.toISOString(),
-                timezone,
-            });
-            const response = await fetch(`/events?${params}`, {
-                headers: {
-                    Accept: 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-            });
-            if (response.ok) {
-                const data: CalendarEvent[] = await response.json();
-
-                // Hydrate recurring occurrences from their master event
-                const masterMap = new Map<number, CalendarEvent>();
-                for (const e of data) {
-                    if (e.rrule && !e.is_occurrence)
-                        masterMap.set(e.id as number, e);
-                }
-                for (const e of data) {
-                    if (e.is_occurrence && e.master_event_id && !e.owner) {
-                        const master = masterMap.get(e.master_event_id);
-                        if (master) {
-                            e.owner = master.owner;
-                            e.attendees = master.attendees;
-                            e.family_members = master.family_members;
-                            e.event_type_id =
-                                e.event_type_id ?? master.event_type_id;
-                            e.event_type = e.event_type ?? master.event_type;
-                        }
-                    }
-                }
-
+            const data = await fetchRangeData(range);
+            if (data && seq === requestSeq) {
                 events.value = data;
+                rangeCache.set(key, { at: Date.now(), data });
+                prefetchNeighbours();
             }
         } finally {
-            isLoading.value = false;
+            if (seq === requestSeq) isLoading.value = false;
         }
     }
 
     function onEventSaved(event: CalendarEvent, isRecurring?: boolean) {
+        rangeCache.clear();
         if (isRecurring) {
             closeModals();
             loadEvents();
@@ -318,6 +367,7 @@ export function useCalendar() {
     }
 
     function onEventDeleted(eventId: number | string, isRecurring?: boolean) {
+        rangeCache.clear();
         if (isRecurring) {
             closeModals();
             loadEvents();
@@ -344,7 +394,7 @@ export function useCalendar() {
             )
                 return;
             lastFetchedRange = { start: startStr, end: endStr };
-            loadEvents();
+            loadEvents(false);
         },
         { immediate: true },
     );

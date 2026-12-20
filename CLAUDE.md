@@ -95,6 +95,10 @@ Rich text fields — recipe `instructions`/`notes`, event `description`, mainten
 
 `recipes.photo_path` is the family's own photo (private, streamed by `RecipePhotoController`; `photo_url` is appended, `photo_path` hidden) and wins over the imported `image_url`. `RecipeActionsController`: **save a copy** (`recipes/{id}/duplicate`, redirects to edit) and **add to list** (client sends already-scaled ingredients; server skips pantry staples and items already waiting on the list). The recipe page scales ingredients with a servings stepper (`lib/cooking.ts: scaleText`) and prints cleanly (`print:hidden` on controls).
 
+### Calendar performance & recurrence
+
+`RecurringEventService::expandEventsForRange` (calendar, digest, reminders) expands plain DAILY/WEEKLY/MONTHLY/bare-YEARLY rules itself (`simpleStarts`: INTERVAL, BYDAY, one BYMONTHDAY, UNTIL; wall-clock time kept across DST; missing days like the 31st are skipped) and falls back to Recurr for anything else (COUNT, BYSETPOS, WKST…), after fast-forwarding DTSTART to just before the range. Recurr costs 20–30 ms per series and silently drops a series once it has generated ~730 occurrences from DTSTART (a daily event older than ~2 years used to vanish) — don't send simple rules back through it. `RecurringEventServiceTest` checks the direct path against plain Recurr across rules/timezones; add a rule shape there when you teach `simpleStarts` a new one. `GET /events` caches the **encoded JSON** (key `calendar:json:…`, busted by the family's `calendar:v:` version); the client (`useCalendar`) keeps fetched months for 60 s and prefetches the neighbours when idle, clearing the cache on any save/delete.
+
 ### Event reminders & birthdays
 
 `events.reminder_minutes` (timed: minutes before; all-day: whole days before, fired 9:00 local). `events:remind` runs every 5 min (`EventReminderService`, cache-deduped, owner + attendees + tagged members' linked users). Family members' birth dates create a yearly birthday event (`events.family_member_id`, `FamilyMember::syncBirthdayEvent`); contacts do too.
