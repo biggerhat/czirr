@@ -96,7 +96,7 @@ async function save() {
                     Add family members first.
                 </p>
             </fieldset>
-            <p v-if="error" class="text-sm text-red-700 dark:text-red-400">
+            <p v-if="error" class="text-sm text-destructive">
                 {{ error }}
             </p>
             <DialogFooter>
