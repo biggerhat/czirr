@@ -197,6 +197,7 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **Touch gestures:** `v-swipe-row` (`lib/swipeRow.ts`) for row actions, `useSwipe` for page swipes (it ignores diagonal scrolls), pull-to-refresh is global (`PullIndicator`).
 - **Per-device display prefs** (text size, animations) are cookies rendered into `<html>` like the accent; text size scales the whole rem-based UI, so verify new layouts at 125%.
 - Accent colour is saved on the account (`users.accent`) and wins over the device cookie.
+- **`npm run test:e2e`** (`tests/e2e/smoke.test.mjs`, node:test + playwright-core) drives the few must-not-break flows through the real UI at 390px: sign in, dashboard order, labelled Add chore, add a pet + log a meal, calendar. Same prerequisites as the audit; it **creates data** (and deletes its own test pet), so aim it at a dev/throwaway DB. Add a flow here when a feature's happy path is UI-only.
 - **`npm run audit:ui`** crawls the app at phone / phone-dark / desktop and fails on overflow, axe violations, missing title/`<h1>`, sub-16px fields on phones and console errors (needs a running app, a login, and `npx playwright-core install chromium` or `CHROMIUM_PATH`). Run it before shipping UI changes.
 
 ### Accent themes
