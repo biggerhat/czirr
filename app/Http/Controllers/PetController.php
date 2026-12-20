@@ -77,6 +77,7 @@ class PetController extends Controller
                 'id', 'name', 'species', 'breed', 'color', 'sex', 'neutered', 'birthdate', 'adopted_on', 'microchip', 'vet_name',
                 'vet_phone', 'insurance_provider', 'insurance_policy', 'food', 'feeding_times', 'allergies', 'notes', 'is_active',
                 'passed_on', 'photo_url',
+                'sire_name', 'dam_name', 'lineage_notes', 'source_name', 'source_business', 'source_phone', 'source_email', 'source_address', 'source_notes',
             ]),
             'records' => $records->map(fn (PetRecord $r) => [
                 'id' => $r->id, 'kind' => $r->kind, 'title' => $r->title, 'occurred_on' => $r->occurred_on->toDateString(),
@@ -217,6 +218,16 @@ class PetController extends Controller
             'notes' => ['nullable', 'string', 'max:5000'],
             'is_active' => ['boolean'],
             'passed_on' => ['nullable', 'date'],
+            // Record keeping: parents and where the pet came from.
+            'sire_name' => ['nullable', 'string', 'max:120'],
+            'dam_name' => ['nullable', 'string', 'max:120'],
+            'lineage_notes' => ['nullable', 'string', 'max:500'],
+            'source_name' => ['nullable', 'string', 'max:120'],
+            'source_business' => ['nullable', 'string', 'max:160'],
+            'source_phone' => ['nullable', 'string', 'max:40'],
+            'source_email' => ['nullable', 'email', 'max:160'],
+            'source_address' => ['nullable', 'string', 'max:255'],
+            'source_notes' => ['nullable', 'string', 'max:500'],
         ]);
         if (! empty($data['feeding_times'])) {
             sort($data['feeding_times']);

@@ -28,6 +28,7 @@ class Pet extends Model
         'name', 'species', 'breed', 'color', 'sex', 'neutered', 'birthdate', 'adopted_on', 'microchip',
         'vet_name', 'vet_phone', 'insurance_provider', 'insurance_policy', 'food', 'feeding_times',
         'allergies', 'notes', 'is_active', 'passed_on',
+        'sire_name', 'dam_name', 'lineage_notes', 'source_name', 'source_business', 'source_phone', 'source_email', 'source_address', 'source_notes',
     ];
 
     /** The storage path stays server-side; pages get `photo_url`. */
