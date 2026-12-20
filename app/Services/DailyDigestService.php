@@ -91,7 +91,7 @@ class DailyDigestService
             ->get();
 
         $done = ChoreCompletion::whereIn('chore_assignment_id', $assignments->pluck('id'))
-            ->whereDate('completed_date', $today->toDateString())
+            ->whereCalendarDay('completed_date', $today->toDateString())
             ->pluck('chore_assignment_id')
             ->flip();
 
@@ -108,7 +108,7 @@ class DailyDigestService
     private function meals(int $ownerId, Carbon $today): array
     {
         return MealPlanEntry::where('user_id', $ownerId)
-            ->whereDate('date', $today->toDateString())
+            ->whereCalendarDay('date', $today->toDateString())
             ->orderByMealType()
             ->get()
             ->map(fn ($m) => ['type' => ucfirst($m->meal_type->value), 'name' => $m->name])
@@ -161,8 +161,7 @@ class DailyDigestService
             ->filter(fn ($pair) => $pair[1]->between($today, $today->copy()->addDays($window)->endOfDay()));
 
         $paid = $due->isEmpty() ? collect() : Expense::whereIn('bill_id', $due->pluck(0)->pluck('id'))
-            ->whereYear('date', $today->year)
-            ->whereMonth('date', $today->month)
+            ->whereInMonth('date', $today->year, $today->month)
             ->pluck('bill_id')
             ->flip();
 

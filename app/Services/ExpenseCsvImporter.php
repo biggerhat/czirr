@@ -56,7 +56,7 @@ class ExpenseCsvImporter
             }
 
             $exists = Expense::where('user_id', $owner->id)
-                ->whereDate('date', $row['date'])
+                ->whereCalendarDay('date', $row['date'])
                 ->where('name', $row['name'])
                 ->where('amount', $amount)
                 ->exists();

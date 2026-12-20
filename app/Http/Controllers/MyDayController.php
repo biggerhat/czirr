@@ -47,7 +47,7 @@ class MyDayController extends Controller
             // Pending completions still show as ticked (awaiting a parent) but earn nothing yet.
             $done = ChoreCompletion::withoutGlobalScope('approved')
                 ->whereIn('chore_assignment_id', $assignments->pluck('id'))
-                ->whereDate('completed_date', $today->toDateString())
+                ->whereCalendarDay('completed_date', $today->toDateString())
                 ->get(['id', 'chore_assignment_id', 'status', 'proof_path'])
                 ->keyBy('chore_assignment_id');
 

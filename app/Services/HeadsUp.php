@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
-use App\Models\FamilyMember;
 use App\Models\MaintenanceTask;
 use App\Models\Medication;
 use App\Models\Pet;
@@ -27,7 +26,7 @@ class HeadsUp
         $ownerId = $user->familyOwnerId();
         $now = $user->localNow();
         $today = $now->copy()->startOfDay();
-        $me = FamilyMember::where('user_id', $ownerId)->where('linked_user_id', $user->id)->first();
+        $me = $user->myFamilyMember();
         $items = [];
 
         if ($user->can('growth.view')) {
@@ -54,7 +53,7 @@ class HeadsUp
             $pets = Pet::where('user_id', $ownerId)->where('is_active', true)->get();
             $names = fn ($ids) => $pets->whereIn('id', $ids)->pluck('name')->unique()->take(3)->implode(', ');
 
-            $overdue = PetRecord::where('user_id', $ownerId)->whereIn('pet_id', $pets->pluck('id'))->whereDate('next_due_on', '<', $date)->get()
+            $overdue = PetRecord::where('user_id', $ownerId)->whereIn('pet_id', $pets->pluck('id'))->whereCalendarDay('next_due_on', '<', $date)->get()
                 ->filter(fn (PetRecord $r) => ! PetRecord::where('pet_id', $r->pet_id)->where('title', $r->title)->where('occurred_on', '>', $r->occurred_on)->exists());
             if ($overdue->isNotEmpty()) {
                 $items[] = ['key' => 'pet-overdue', 'text' => $overdue->count() === 1 ? "{$overdue->first()->title} is overdue for {$names($overdue->pluck('pet_id'))}" : "{$overdue->count()} pet vet items are overdue ({$names($overdue->pluck('pet_id'))})", 'href' => '/pets', 'tone' => 'danger'];
@@ -116,7 +115,7 @@ class HeadsUp
         if ($me && $user->can('lists.view')) {
             $visible = FamilyList::visibleTo($user)->pluck('id');
             $due = FamilyListItem::where('assigned_member_id', $me->id)->whereIn('family_list_id', $visible)
-                ->where('is_completed', false)->whereDate('due_on', '<=', $today->toDateString())->orderBy('due_on')->get();
+                ->where('is_completed', false)->whereCalendarDay('due_on', '<=', $today->toDateString())->orderBy('due_on')->get();
             if ($due->isNotEmpty()) {
                 $items[] = ['key' => 'tasks', 'text' => $due->count() === 1 ? "Your task is due: {$due->first()->name}" : "{$due->count()} of your tasks are due", 'href' => '/lists/'.$due->first()->family_list_id, 'tone' => 'warn'];
             }

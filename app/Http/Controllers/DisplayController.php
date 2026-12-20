@@ -52,7 +52,7 @@ class DisplayController extends Controller
             ->get();
 
         $done = ChoreCompletion::whereIn('chore_assignment_id', $assignments->pluck('id'))
-            ->whereDate('completed_date', $today->toDateString())
+            ->whereCalendarDay('completed_date', $today->toDateString())
             ->pluck('chore_assignment_id')
             ->flip();
 

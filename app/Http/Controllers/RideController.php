@@ -104,9 +104,9 @@ class RideController extends Controller
         }
 
         if ($data['reset'] ?? false) {
-            $ride->overrides()->whereDate('date', $data['date'])->delete();
+            $ride->overrides()->whereCalendarDay('date', $data['date'])->delete();
         } else {
-            $ride->overrides()->whereDate('date', $data['date'])->delete();
+            $ride->overrides()->whereCalendarDay('date', $data['date'])->delete();
             $ride->overrides()->create(['date' => $data['date'], 'driver_member_id' => $data['driver_member_id']]);
         }
 

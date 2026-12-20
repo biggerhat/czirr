@@ -101,7 +101,7 @@ Rich text fields — recipe `instructions`/`notes`, event `description`, mainten
 
 ### Backups & health
 
-`db:backup` (nightly 03:15) writes every table as JSON lines (gzip) to the gallery disk under `backups/` (keep 14) via `DatabaseBackup`; `db:restore [path]` loads one (clears all tables first, then inserts — never clear a parent after loading children). `/admin/health` (roles.manage) reports scheduler heartbeat (cache key `scheduler:heartbeat`, written every minute by the scheduler), queue, backups and config smells. Eloquent `date` casts store `Y-m-d H:i:s` in SQLite, so query dates with `whereDate`.
+`db:backup` (nightly 03:15) writes every table as JSON lines (gzip) to the gallery disk under `backups/` (keep 14) via `DatabaseBackup`; `db:restore [path]` loads one (clears all tables first, then inserts — never clear a parent after loading children). `/admin/health` (roles.manage) reports scheduler heartbeat (cache key `scheduler:heartbeat`, written every minute by the scheduler), queue, backups and config smells. Eloquent `date` casts store `Y-m-d H:i:s` in SQLite, so never compare a date column with `=`; use the sargable helpers `whereCalendarDay($col, [$op,] $date)` / `whereInMonth($col, $y, $m)` (AppServiceProvider macros) instead of `whereDate`/`whereMonth`/`whereYear`, which wrap the column in a function and defeat MySQL indexes.
 
 ### Reminders & schedules (scheduler commands)
 
@@ -142,6 +142,10 @@ Rich text fields — recipe `instructions`/`notes`, event `description`, mainten
 ### Pantry
 
 `PantryItem` staples are skipped by `MealPlanController::generateGroceryList`. Matching is **exact on `PantryItem::normalize()`** (case, plurals, parentheticals) and deliberately not fuzzy — a wrong skip means a missing ingredient at the store. Skipped names are flashed to the list page via `session('status')`.
+
+### Dashboard performance
+
+The dashboard defers its two heaviest cards (`scoreboardSummary`, `onThisDay` via `Inertia::defer`; props are optional in `Dashboard.vue`) and shows **Heads up before the setup checklist** (which is collapsed to the next step). Use `$user->myFamilyMember()` (cached per instance, includes an owner's own entry) instead of re-querying `family_members` for "me". The UI font (Instrument Sans) is self-hosted via `@fontsource-variable/instrument-sans`; the CSP no longer allows an external font CDN.
 
 ### Timezones
 

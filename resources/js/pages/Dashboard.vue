@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { AlertTriangle, ChevronRight, Info, CookingPot, Flame, Medal, Trophy } from 'lucide-vue-next';
+import {
+    AlertTriangle,
+    ChevronRight,
+    Info,
+    CookingPot,
+    Flame,
+    Medal,
+    Trophy,
+} from 'lucide-vue-next';
 import { ref, computed, onMounted } from 'vue';
 import DashboardCustomize from '@/components/DashboardCustomize.vue';
 import GetStartedCard from '@/components/GetStartedCard.vue';
@@ -30,11 +38,27 @@ type DashboardMeal = {
 const layout = useDashboardLayout();
 
 const props = defineProps<{
-    getStarted: { steps: { key: string; label: string; hint: string; href: string; done: boolean }[]; done: number; total: number } | null;
-    headsUp: { key: string; text: string; href: string; tone: 'danger' | 'warn' | 'info' }[];
+    getStarted: {
+        steps: {
+            key: string;
+            label: string;
+            hint: string;
+            href: string;
+            done: boolean;
+        }[];
+        done: number;
+        total: number;
+    } | null;
+    headsUp: {
+        key: string;
+        text: string;
+        href: string;
+        tone: 'danger' | 'warn' | 'info';
+    }[];
     pendingApprovals: number;
     mySavings: number | null;
-    onThisDay: {
+    /** Deferred: arrives a moment after first paint. */
+    onThisDay?: {
         id: number;
         type: string;
         thumb_url: string | null;
@@ -46,7 +70,8 @@ const props = defineProps<{
     todaysChores: ChoreAssignment[];
     todaysMeals: DashboardMeal[];
     pinnedLists: FamilyList[];
-    scoreboardSummary: MemberScore[];
+    /** Deferred: arrives a moment after first paint. */
+    scoreboardSummary?: MemberScore[];
     can: {
         viewBills: boolean;
         viewEvents: boolean;
@@ -89,7 +114,10 @@ const eventsLoading = ref(false);
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function formatAmount(amount: number): string {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: 'USD',
+    }).format(amount);
 }
 
 async function loadEvents() {
@@ -107,13 +135,13 @@ async function loadEvents() {
         });
         const response = await fetch(`/events?${params}`, {
             headers: {
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
         });
         if (response.ok) {
             const allEvents: CalendarEvent[] = await response.json();
-            events.value = allEvents.filter(e => e.source !== 'bill');
+            events.value = allEvents.filter((e) => e.source !== 'bill');
         }
     } finally {
         eventsLoading.value = false;
@@ -130,7 +158,7 @@ const MAX_PINNED_ITEMS = 8;
 
 function xsrfHeaders(): HeadersInit {
     return {
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
         'X-XSRF-TOKEN': decodeURIComponent(
             document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -148,7 +176,7 @@ async function toggleListItem(item: FamilyListItem) {
 
 function pinnedListProgress(list: FamilyList): string {
     const items = list.items ?? [];
-    const done = items.filter(i => i.is_completed).length;
+    const done = items.filter((i) => i.is_completed).length;
     return `${done}/${items.length}`;
 }
 </script>
@@ -160,22 +188,24 @@ function pinnedListProgress(list: FamilyList): string {
         <PageShell width="full">
             <div class="flex items-start justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">{{ greeting }}</h1>
-                    <p class="text-sm text-muted-foreground">{{ todayLabel }}</p>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        {{ greeting }}
+                    </h1>
+                    <p class="text-sm text-muted-foreground">
+                        {{ todayLabel }}
+                    </p>
                 </div>
                 <DashboardCustomize />
             </div>
-
-            <GetStartedCard v-if="getStarted" :data="getStarted" />
-
-            <InstallPrompt />
 
             <section
                 v-if="headsUp.length"
                 aria-labelledby="heads-up"
                 class="rounded-lg border bg-card"
             >
-                <h2 id="heads-up" class="px-4 pt-3 text-sm font-semibold">Heads up</h2>
+                <h2 id="heads-up" class="px-4 pt-3 text-sm font-semibold">
+                    Heads up
+                </h2>
                 <ul class="divide-y">
                     <li v-for="h in headsUp" :key="h.key">
                         <Link
@@ -195,36 +225,75 @@ function pinnedListProgress(list: FamilyList): string {
                                 aria-hidden="true"
                             />
                             <span class="min-w-0 flex-1">{{ h.text }}</span>
-                            <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                            <ChevronRight
+                                class="size-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                            />
                         </Link>
                     </li>
                 </ul>
             </section>
 
-            <div v-if="pendingApprovals > 0 || latestPost || mySavings !== null" class="grid gap-2 sm:grid-cols-2">
-                <Link v-if="mySavings !== null" href="/savings" class="rounded-lg border p-3 text-sm hover:bg-accent">
-                    <span class="block text-xs text-muted-foreground">Your savings</span>
-                    <span class="text-lg font-semibold tabular-nums">{{ formatAmount(mySavings) }}</span>
+            <GetStartedCard v-if="getStarted" :data="getStarted" />
+
+            <InstallPrompt />
+
+            <div
+                v-if="pendingApprovals > 0 || latestPost || mySavings !== null"
+                class="grid gap-2 sm:grid-cols-2"
+            >
+                <Link
+                    v-if="mySavings !== null"
+                    href="/savings"
+                    class="rounded-lg border p-3 text-sm hover:bg-accent"
+                >
+                    <span class="block text-xs text-muted-foreground"
+                        >Your savings</span
+                    >
+                    <span class="text-lg font-semibold tabular-nums">{{
+                        formatAmount(mySavings)
+                    }}</span>
                 </Link>
                 <Link
                     v-if="pendingApprovals > 0"
                     href="/chores"
                     class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm hover:bg-amber-500/15"
                 >
-                    <span class="font-medium">{{ pendingApprovals }} chore{{ pendingApprovals === 1 ? '' : 's' }} waiting for approval</span>
-                    <span class="block text-xs text-muted-foreground">Tap to review</span>
+                    <span class="font-medium"
+                        >{{ pendingApprovals }} chore{{
+                            pendingApprovals === 1 ? '' : 's'
+                        }}
+                        waiting for approval</span
+                    >
+                    <span class="block text-xs text-muted-foreground"
+                        >Tap to review</span
+                    >
                 </Link>
-                <Link v-if="latestPost" href="/board" class="rounded-lg border p-3 text-sm hover:bg-accent">
+                <Link
+                    v-if="latestPost"
+                    href="/board"
+                    class="rounded-lg border p-3 text-sm hover:bg-accent"
+                >
                     <span class="block text-xs text-muted-foreground">
-                        {{ latestPost.pinned ? 'Pinned on the board' : 'Latest on the board' }}<template v-if="latestPost.author"> · {{ latestPost.author }}</template>
+                        {{
+                            latestPost.pinned
+                                ? 'Pinned on the board'
+                                : 'Latest on the board'
+                        }}<template v-if="latestPost.author">
+                            · {{ latestPost.author }}</template
+                        >
                     </span>
                     <span class="line-clamp-2">{{ latestPost.body }}</span>
                 </Link>
             </div>
 
-
             <div class="grid gap-4 md:grid-cols-2">
-                <div v-if="onThisDay.length" class="rounded-lg border p-3 md:col-span-2" :class="{ hidden: layout.isHidden('photos') }" :style="layout.orderOf('photos')">
+                <div
+                    v-if="onThisDay?.length"
+                    class="rounded-lg border p-3 md:col-span-2"
+                    :class="{ hidden: layout.isHidden('photos') }"
+                    :style="layout.orderOf('photos')"
+                >
                     <h3 class="mb-2 text-sm font-semibold">On this day</h3>
                     <div class="flex gap-2 overflow-x-auto pb-1">
                         <Link
@@ -234,17 +303,35 @@ function pinnedListProgress(list: FamilyList): string {
                             class="relative size-24 shrink-0 overflow-hidden rounded-md bg-muted"
                             :aria-label="`${m.years_ago} year${m.years_ago === 1 ? '' : 's'} ago`"
                         >
-                            <img v-if="m.thumb_url" :src="m.thumb_url" alt="" class="size-full object-cover" loading="lazy" />
-                            <span class="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white">
+                            <img
+                                v-if="m.thumb_url"
+                                :src="m.thumb_url"
+                                alt=""
+                                class="size-full object-cover"
+                                loading="lazy"
+                            />
+                            <span
+                                class="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-xs text-white"
+                            >
                                 {{ m.years_ago }}y ago
                             </span>
                         </Link>
                     </div>
                 </div>
                 <!-- Today's Bills -->
-                <div v-if="can.viewBills" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('bills') }" :style="layout.orderOf('bills')">
+                <div
+                    v-if="can.viewBills"
+                    class="space-y-3 rounded-lg border p-4"
+                    :class="{ hidden: layout.isHidden('bills') }"
+                    :style="layout.orderOf('bills')"
+                >
                     <h2 class="text-sm font-semibold">Today's Bills</h2>
-                    <p v-if="todaysBills.length === 0" class="text-sm text-muted-foreground">No bills due today.</p>
+                    <p
+                        v-if="todaysBills.length === 0"
+                        class="text-sm text-muted-foreground"
+                    >
+                        No bills due today.
+                    </p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="bill in todaysBills"
@@ -253,27 +340,51 @@ function pinnedListProgress(list: FamilyList): string {
                         >
                             <span
                                 class="size-2.5 shrink-0 rounded-full"
-                                :class="EVENT_COLORS[bill.category.color]?.dot ?? 'bg-gray-400'"
+                                :class="
+                                    EVENT_COLORS[bill.category.color]?.dot ??
+                                    'bg-gray-400'
+                                "
                             />
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium truncate">{{ bill.name }}</div>
-                                <div class="text-xs text-muted-foreground">{{ bill.category?.name }}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">
+                                    {{ bill.name }}
+                                </div>
+                                <div class="text-xs text-muted-foreground">
+                                    {{ bill.category?.name }}
+                                </div>
                             </div>
                             <div class="text-sm font-medium tabular-nums">
                                 {{ formatAmount(bill.amount) }}
                             </div>
-                            <Badge v-if="bill.is_paid_this_month" variant="secondary">Paid</Badge>
+                            <Badge
+                                v-if="bill.is_paid_this_month"
+                                variant="secondary"
+                                >Paid</Badge
+                            >
                         </li>
                     </ul>
                 </div>
 
                 <!-- Today's Events -->
-                <div v-if="can.viewEvents" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('events') }" :style="layout.orderOf('events')">
+                <div
+                    v-if="can.viewEvents"
+                    class="space-y-3 rounded-lg border p-4"
+                    :class="{ hidden: layout.isHidden('events') }"
+                    :style="layout.orderOf('events')"
+                >
                     <h2 class="text-sm font-semibold">Today's Events</h2>
-                    <div v-if="eventsLoading" class="flex items-center justify-center py-6">
+                    <div
+                        v-if="eventsLoading"
+                        class="flex items-center justify-center py-6"
+                    >
                         <Spinner class="size-5" />
                     </div>
-                    <p v-else-if="events.length === 0" class="text-sm text-muted-foreground">No events today.</p>
+                    <p
+                        v-else-if="events.length === 0"
+                        class="text-sm text-muted-foreground"
+                    >
+                        No events today.
+                    </p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="event in events"
@@ -284,10 +395,19 @@ function pinnedListProgress(list: FamilyList): string {
                                 class="size-2.5 shrink-0 rounded-full"
                                 :class="EVENT_COLORS[getEventColor(event)].dot"
                             />
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium truncate">{{ event.title }}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">
+                                    {{ event.title }}
+                                </div>
                                 <div class="text-xs text-muted-foreground">
-                                    {{ event.is_all_day ? 'All day' : formatEventTime(event.starts_at, timezone) }}
+                                    {{
+                                        event.is_all_day
+                                            ? 'All day'
+                                            : formatEventTime(
+                                                  event.starts_at,
+                                                  timezone,
+                                              )
+                                    }}
                                 </div>
                             </div>
                         </li>
@@ -295,9 +415,19 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Today's Meals -->
-                <div v-if="can.viewMeals" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('meals') }" :style="layout.orderOf('meals')">
+                <div
+                    v-if="can.viewMeals"
+                    class="space-y-3 rounded-lg border p-4"
+                    :class="{ hidden: layout.isHidden('meals') }"
+                    :style="layout.orderOf('meals')"
+                >
                     <h2 class="text-sm font-semibold">Today's Meals</h2>
-                    <p v-if="todaysMeals.length === 0" class="text-sm text-muted-foreground">No meals planned for today.</p>
+                    <p
+                        v-if="todaysMeals.length === 0"
+                        class="text-sm text-muted-foreground"
+                    >
+                        No meals planned for today.
+                    </p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="meal in todaysMeals"
@@ -308,21 +438,36 @@ function pinnedListProgress(list: FamilyList): string {
                                 class="size-2.5 shrink-0 rounded-full"
                                 :class="mealTypeColors[meal.meal_type]"
                             />
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium truncate">{{ meal.name }}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">
+                                    {{ meal.name }}
+                                </div>
                                 <div class="text-xs text-muted-foreground">
                                     {{ MEAL_TYPE_LABELS[meal.meal_type] }}
                                 </div>
                             </div>
-                            <CookingPot v-if="meal.recipe_id" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            <CookingPot
+                                v-if="meal.recipe_id"
+                                class="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                            />
                         </li>
                     </ul>
                 </div>
 
                 <!-- Today's Chores -->
-                <div v-if="can.viewChores" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('chores') }" :style="layout.orderOf('chores')">
+                <div
+                    v-if="can.viewChores"
+                    class="space-y-3 rounded-lg border p-4"
+                    :class="{ hidden: layout.isHidden('chores') }"
+                    :style="layout.orderOf('chores')"
+                >
                     <h2 class="text-sm font-semibold">Today's Chores</h2>
-                    <p v-if="todaysChores.length === 0" class="text-sm text-muted-foreground">No chores scheduled for today.</p>
+                    <p
+                        v-if="todaysChores.length === 0"
+                        class="text-sm text-muted-foreground"
+                    >
+                        No chores scheduled for today.
+                    </p>
                     <ul v-else class="space-y-2">
                         <li
                             v-for="assignment in todaysChores"
@@ -331,12 +476,20 @@ function pinnedListProgress(list: FamilyList): string {
                         >
                             <span
                                 class="size-2.5 shrink-0 rounded-full"
-                                :class="EVENT_COLORS[assignment.family_member.color]?.dot ?? 'bg-gray-400'"
+                                :class="
+                                    EVENT_COLORS[assignment.family_member.color]
+                                        ?.dot ?? 'bg-gray-400'
+                                "
                             />
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium truncate">{{ assignment.chore?.name }}</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-medium">
+                                    {{ assignment.chore?.name }}
+                                </div>
                                 <div class="text-xs text-muted-foreground">
-                                    {{ assignment.family_member.nickname || assignment.family_member.name }}
+                                    {{
+                                        assignment.family_member.nickname ||
+                                        assignment.family_member.name
+                                    }}
                                 </div>
                             </div>
                         </li>
@@ -344,13 +497,23 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
 
                 <!-- Scoreboard Summary -->
-                <div v-if="can.viewChores && scoreboardSummary.length > 0" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('scoreboard') }" :style="layout.orderOf('scoreboard')">
+                <div
+                    v-if="can.viewChores && scoreboardSummary?.length"
+                    class="space-y-3 rounded-lg border p-4"
+                    :class="{ hidden: layout.isHidden('scoreboard') }"
+                    :style="layout.orderOf('scoreboard')"
+                >
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-semibold flex items-center gap-2">
+                        <h3
+                            class="flex items-center gap-2 text-sm font-semibold"
+                        >
                             <Trophy class="h-4 w-4" />
                             This Week's Top
                         </h3>
-                        <Link href="/scoreboard" class="text-xs text-primary hover:underline">
+                        <Link
+                            href="/scoreboard"
+                            class="text-xs text-primary hover:underline"
+                        >
                             View all &rarr;
                         </Link>
                     </div>
@@ -360,30 +523,59 @@ function pinnedListProgress(list: FamilyList): string {
                             :key="score.family_member_id"
                             class="flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors sm:gap-3 sm:px-3"
                             :class="[
-                                score.weekly_total <= 0 ? 'border-transparent' :
-                                i === 0 ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800' :
-                                i === 1 ? 'bg-gray-50 dark:bg-gray-800/30 border-gray-200 dark:border-gray-700' :
-                                i === 2 ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800' :
-                                'border-transparent'
+                                score.weekly_total <= 0
+                                    ? 'border-transparent'
+                                    : i === 0
+                                      ? 'border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20'
+                                      : i === 1
+                                        ? 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/30'
+                                        : i === 2
+                                          ? 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20'
+                                          : 'border-transparent',
                             ]"
                         >
-                            <Medal v-if="score.weekly_total > 0" class="h-4 w-4 shrink-0" :class="medalColors[i]" />
+                            <Medal
+                                v-if="score.weekly_total > 0"
+                                class="h-4 w-4 shrink-0"
+                                :class="medalColors[i]"
+                            />
                             <span v-else class="h-4 w-4 shrink-0" />
                             <span
                                 class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                :class="EVENT_COLORS[score.color as keyof typeof EVENT_COLORS]?.dot ?? 'bg-gray-400'"
+                                :class="
+                                    EVENT_COLORS[
+                                        score.color as keyof typeof EVENT_COLORS
+                                    ]?.dot ?? 'bg-gray-400'
+                                "
                             />
-                            <div class="flex-1 min-w-0">
-                                <span class="text-sm font-medium truncate block">{{ score.name }}</span>
-                                <span class="hidden text-xs text-muted-foreground sm:inline">
-                                    {{ score.chore_points }} chores<template v-if="score.bonus_points"> + {{ score.bonus_points }} bonus</template>
+                            <div class="min-w-0 flex-1">
+                                <span
+                                    class="block truncate text-sm font-medium"
+                                    >{{ score.name }}</span
+                                >
+                                <span
+                                    class="hidden text-xs text-muted-foreground sm:inline"
+                                >
+                                    {{ score.chore_points }} chores<template
+                                        v-if="score.bonus_points"
+                                    >
+                                        +
+                                        {{ score.bonus_points }} bonus</template
+                                    >
                                 </span>
                             </div>
-                            <span class="text-sm font-semibold tabular-nums shrink-0">{{ score.weekly_total }} pts</span>
+                            <span
+                                class="shrink-0 text-sm font-semibold tabular-nums"
+                                >{{ score.weekly_total }} pts</span
+                            >
                             <span
                                 v-if="score.streak >= 3"
-                                class="flex items-center gap-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium"
-                                :class="score.streak >= 7 ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'"
+                                class="flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium"
+                                :class="
+                                    score.streak >= 7
+                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
+                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                                "
                             >
                                 <Flame class="h-3 w-3" />
                                 {{ score.streak }}
@@ -394,41 +586,82 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Pinned Lists -->
                 <template v-if="can.viewLists">
-                <div v-for="list in pinnedLists" :key="`list-${list.id}`" class="rounded-lg border p-4 space-y-3" :class="{ hidden: layout.isHidden('lists') }" :style="layout.orderOf('lists')">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-semibold">
-                            <a :href="`/lists/${list.id}`" class="hover:underline">{{ list.name }}</a>
-                        </h3>
-                        <span class="text-xs text-muted-foreground">{{ pinnedListProgress(list) }} done</span>
-                    </div>
-                    <p v-if="!list.items || list.items.length === 0" class="text-sm text-muted-foreground">No items in this list.</p>
-                    <ul v-else class="space-y-2">
-                        <li
-                            v-for="item in list.items!.slice(0, MAX_PINNED_ITEMS)"
-                            :key="item.id"
-                            class="flex items-center gap-2 cursor-pointer"
-                            @click="toggleListItem(item)"
-                        >
-                            <Checkbox
-                                :aria-label="`Mark ${item.name} ${item.is_completed ? 'not done' : 'done'}`"
-                                :model-value="item.is_completed"
-                                @click.stop
-                                @update:model-value="toggleListItem(item)"
-                            />
-                            <span
-                                class="text-sm truncate"
-                                :style="item.is_completed ? { textDecoration: 'line-through', color: 'var(--color-muted-foreground)' } : {}"
+                    <div
+                        v-for="list in pinnedLists"
+                        :key="`list-${list.id}`"
+                        class="space-y-3 rounded-lg border p-4"
+                        :class="{ hidden: layout.isHidden('lists') }"
+                        :style="layout.orderOf('lists')"
+                    >
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold">
+                                <a
+                                    :href="`/lists/${list.id}`"
+                                    class="hover:underline"
+                                    >{{ list.name }}</a
+                                >
+                            </h3>
+                            <span class="text-xs text-muted-foreground"
+                                >{{ pinnedListProgress(list) }} done</span
                             >
-                                {{ item.name }}<span v-if="item.quantity" class="text-muted-foreground"> ({{ item.quantity }})</span>
-                            </span>
-                        </li>
-                        <li v-if="list.items!.length > MAX_PINNED_ITEMS" class="pt-1">
-                            <a :href="`/lists/${list.id}`" class="text-xs text-primary hover:underline">
-                                View all {{ list.items!.length }} items &rarr;
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                        </div>
+                        <p
+                            v-if="!list.items || list.items.length === 0"
+                            class="text-sm text-muted-foreground"
+                        >
+                            No items in this list.
+                        </p>
+                        <ul v-else class="space-y-2">
+                            <li
+                                v-for="item in list.items!.slice(
+                                    0,
+                                    MAX_PINNED_ITEMS,
+                                )"
+                                :key="item.id"
+                                class="flex cursor-pointer items-center gap-2"
+                                @click="toggleListItem(item)"
+                            >
+                                <Checkbox
+                                    :aria-label="`Mark ${item.name} ${item.is_completed ? 'not done' : 'done'}`"
+                                    :model-value="item.is_completed"
+                                    @click.stop
+                                    @update:model-value="toggleListItem(item)"
+                                />
+                                <span
+                                    class="truncate text-sm"
+                                    :style="
+                                        item.is_completed
+                                            ? {
+                                                  textDecoration:
+                                                      'line-through',
+                                                  color: 'var(--color-muted-foreground)',
+                                              }
+                                            : {}
+                                    "
+                                >
+                                    {{ item.name
+                                    }}<span
+                                        v-if="item.quantity"
+                                        class="text-muted-foreground"
+                                    >
+                                        ({{ item.quantity }})</span
+                                    >
+                                </span>
+                            </li>
+                            <li
+                                v-if="list.items!.length > MAX_PINNED_ITEMS"
+                                class="pt-1"
+                            >
+                                <a
+                                    :href="`/lists/${list.id}`"
+                                    class="text-xs text-primary hover:underline"
+                                >
+                                    View all {{ list.items!.length }} items
+                                    &rarr;
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </template>
             </div>
         </PageShell>
