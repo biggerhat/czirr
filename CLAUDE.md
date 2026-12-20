@@ -151,6 +151,10 @@ The dashboard defers its two heaviest cards (`scoreboardSummary`, `onThisDay` vi
 
 The app timezone is UTC. For "today"/"this week" use `$user->localNow()`, never `Carbon::now()`/`today()` (the user's timezone is auto-detected from the browser on first load). Don't change the PHP default timezone per request — it would corrupt stored timestamps.
 
+### Validation
+
+New endpoints with more than a couple of rules get a Form Request (`app/Http/Requests/{Pets,Gallery,…}`; scope `exists` rules with `$this->user()->familyOwnerId()`); ownership of route-bound models stays in the controller (plus the `owns.models` net). Pet care and the gallery photo actions already use them.
+
 ### Cross-family safety
 
 The `owns.models` middleware (`EnsureOwnsRouteModels`, on the whole authenticated group) 403s any route-bound model whose `user_id` isn't the viewer's family owner — a safety net, not a replacement for the checks below. Models with `const NOT_FOUND_ACROSS_FAMILIES` (gallery) answer 404 instead. `CrossFamilyIsolationTest` fails if a route binding a family-owned model isn't behind it (new public routes need an explicit allowlist entry there).

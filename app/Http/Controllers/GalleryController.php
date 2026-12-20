@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Gallery\BulkMediaRequest;
+use App\Http\Requests\Gallery\InitUploadRequest;
+use App\Http\Requests\Gallery\ReorderMediaRequest;
+use App\Http\Requests\Gallery\UpdateMediaItemRequest;
 use App\Models\FamilyMember;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPerson;
 use App\Models\GalleryShare;
 use App\Models\GalleryTag;
 use App\Models\MediaItem;
-use App\Rules\VisibleGalleryAlbum;
 use App\Services\GalleryStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -98,25 +101,11 @@ class GalleryController extends Controller
     // ───────────────────────── Uploads ─────────────────────────
 
     /** Step 1: register the file and hand back presigned upload URLs. */
-    public function initUpload(Request $request): JsonResponse
+    public function initUpload(InitUploadRequest $request): JsonResponse
     {
         $owner = $request->user()->familyOwner();
-        $mimes = [...config('gallery.image_mimes'), ...config('gallery.video_mimes')];
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'mime' => ['required', 'string', Rule::in($mimes)],
-            'size' => ['required', 'integer', 'min:1', 'max:'.config('gallery.max_bytes')],
-            'width' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'height' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'duration' => ['nullable', 'integer', 'min:0', 'max:864000'],
-            'taken_at' => ['nullable', 'date'],
-            'album_id' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
-            'has_thumb' => ['boolean'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'fingerprint' => ['nullable', 'string', 'size:64', 'regex:/^[a-f0-9]+$/'],
-        ]);
+        $data = $request->validated();
 
         // The same file twice (matched by a hash the browser computes) isn't stored again.
         if (! empty($data['fingerprint'])) {
@@ -218,25 +207,12 @@ class GalleryController extends Controller
 
     // ───────────────────────── Organise ─────────────────────────
 
-    public function update(Request $request, MediaItem $mediaItem): JsonResponse
+    public function update(UpdateMediaItemRequest $request, MediaItem $mediaItem): JsonResponse
     {
         $this->ownedBy($request, $mediaItem);
         $owner = $request->user()->familyOwner();
 
-        $data = $request->validate([
-            'caption' => ['nullable', 'string', 'max:1000'],
-            'is_favorite' => ['boolean'],
-            'taken_at' => ['nullable', 'date'],
-            'album_id' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
-            'tags' => ['nullable', 'array', 'max:30'],
-            'tags.*' => ['string', 'max:40'],
-            'member_ids' => ['nullable', 'array'],
-            'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $owner->id)],
-            'person_ids' => ['nullable', 'array'],
-            'person_ids.*' => ['integer', Rule::exists('gallery_people', 'id')->where('user_id', $owner->id)],
-            'event_id' => ['nullable', 'integer', Rule::exists('events', 'id')->where('user_id', $owner->id)],
-            'recipe_id' => ['nullable', 'integer', Rule::exists('recipes', 'id')->where('user_id', $owner->id)],
-        ]);
+        $data = $request->validated();
 
         if (array_key_exists('album_id', $data) && $data['album_id'] !== $mediaItem->album_id) {
             $mediaItem->sort_order = $this->nextSortOrder($owner->id, $data['album_id']);
@@ -257,24 +233,12 @@ class GalleryController extends Controller
     }
 
     /** Apply one action to many items at once (the multi-select toolbar and drag-to-album). */
-    public function bulk(Request $request): JsonResponse
+    public function bulk(BulkMediaRequest $request): JsonResponse
     {
         $user = $request->user();
         $owner = $user->familyOwner();
 
-        $data = $request->validate([
-            'ids' => ['required', 'array', 'min:1', 'max:500'],
-            'ids.*' => ['integer'],
-            'action' => ['required', Rule::in(['move', 'favorite', 'tag_add', 'tag_remove', 'people_add', 'people_remove', 'delete'])],
-            'album_id' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
-            'value' => ['nullable', 'boolean'],
-            'tags' => ['nullable', 'array', 'max:30'],
-            'tags.*' => ['string', 'max:40'],
-            'member_ids' => ['nullable', 'array'],
-            'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $owner->id)],
-            'person_ids' => ['nullable', 'array'],
-            'person_ids.*' => ['integer', Rule::exists('gallery_people', 'id')->where('user_id', $owner->id)],
-        ]);
+        $data = $request->validated();
 
         if ($data['action'] === 'delete') {
             abort_unless($user->can('gallery.delete'), 403);
@@ -328,15 +292,11 @@ class GalleryController extends Controller
     }
 
     /** Persist a manual drag-and-drop order within one album (or the unsorted pile). */
-    public function reorder(Request $request): JsonResponse
+    public function reorder(ReorderMediaRequest $request): JsonResponse
     {
         $owner = $request->user()->familyOwner();
 
-        $data = $request->validate([
-            'album_id' => ['nullable', 'integer', new VisibleGalleryAlbum($owner->id)],
-            'ids' => ['required', 'array', 'min:1', 'max:1000'],
-            'ids.*' => ['integer'],
-        ]);
+        $data = $request->validated();
 
         $items = MediaItem::where('user_id', $owner->id)->where('album_id', $data['album_id'] ?? null)
             ->whereIn('id', $data['ids'])->pluck('id')->flip();
