@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { BarChart3, Pin, PinOff, Plus, Send, Trash2, X, MessageSquare } from 'lucide-vue-next';
+import {
+    BarChart3,
+    Pin,
+    PinOff,
+    Plus,
+    Send,
+    Trash2,
+    X,
+    MessageSquare,
+} from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -97,7 +106,14 @@ async function pin(post: Post) {
 
 async function remove(post: Post) {
     if (!(await ask('Delete this post?'))) return;
-    if ((await api('DELETE', `/board/${post.id}`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (
+        (
+            await api('DELETE', `/board/${post.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
 }
 
 const when = (iso: string) =>
@@ -198,7 +214,7 @@ const when = (iso: string) =>
             <Card
                 v-for="post in posts"
                 :key="post.id"
-                :class="post.is_pinned ? 'border-amber-500/60' : ''"
+                :class="post.is_pinned ? 'border-warning/60' : ''"
             >
                 <CardContent class="flex gap-3 p-4">
                     <div class="min-w-0 flex-1">

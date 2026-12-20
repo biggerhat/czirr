@@ -92,7 +92,11 @@ const todayLabel = new Date().toLocaleDateString(undefined, {
     day: 'numeric',
 });
 
-const medalColors = ['text-yellow-500', 'text-gray-400', 'text-amber-700'];
+const medalColors = [
+    'text-yellow-500',
+    'text-muted-foreground',
+    'text-amber-700',
+];
 
 const mealTypeColors: Record<MealType, string> = {
     breakfast: 'bg-amber-500',
@@ -257,7 +261,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <Link
                     v-if="pendingApprovals > 0"
                     href="/chores"
-                    class="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm hover:bg-amber-500/15"
+                    class="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm hover:bg-warning/15"
                 >
                     <span class="font-medium"
                         >{{ pendingApprovals }} chore{{
@@ -528,7 +532,7 @@ function pinnedListProgress(list: FamilyList): string {
                                     : i === 0
                                       ? 'border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20'
                                       : i === 1
-                                        ? 'border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/30'
+                                        ? 'border-border bg-muted'
                                         : i === 2
                                           ? 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20'
                                           : 'border-transparent',

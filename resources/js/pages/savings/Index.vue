@@ -48,7 +48,11 @@ interface Account {
 const props = defineProps<{ accounts: Account[]; can: { manage: boolean } }>();
 
 // Celebrate when a goal flips to "reached" (after a deposit / allowance / reload) — not on first load.
-const reachedBefore = new Set(props.accounts.flatMap((a) => a.goals.filter((g) => g.reached).map((g) => g.id)));
+const reachedBefore = new Set(
+    props.accounts.flatMap((a) =>
+        a.goals.filter((g) => g.reached).map((g) => g.id),
+    ),
+);
 watch(
     () => props.accounts,
     (accounts) => {
@@ -166,12 +170,24 @@ async function addGoal(a: Account) {
 }
 async function removeGoal(g: Goal) {
     if (!(await ask(`Remove the goal "${g.name}"?`))) return;
-    if ((await api('DELETE', `/savings/goals/${g.id}`, undefined, { toast: 'Deleted' })).ok)
+    if (
+        (
+            await api('DELETE', `/savings/goals/${g.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
         router.reload({ only: ['accounts'] });
 }
 
 async function remove(entry: Entry) {
-    if ((await api('DELETE', `/savings/${entry.id}`, undefined, { toast: 'Deleted' })).ok) {
+    if (
+        (
+            await api('DELETE', `/savings/${entry.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    ) {
         router.reload({ only: ['accounts'] });
     }
 }
@@ -207,7 +223,12 @@ async function remove(entry: Entry) {
             >
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 font-semibold">
-                        <MemberAvatar :name="account.name" :color="account.color" :src="account.avatar_url" size="sm" />
+                        <MemberAvatar
+                            :name="account.name"
+                            :color="account.color"
+                            :src="account.avatar_url"
+                            size="sm"
+                        />
                         {{ account.name }}
                     </h2>
                     <span
@@ -337,9 +358,7 @@ async function remove(entry: Entry) {
                                         aria-hidden="true"
                                     />
                                     {{ g.name }}
-                                    <span
-                                        v-if="g.reached"
-                                        class="text-success"
+                                    <span v-if="g.reached" class="text-success"
                                         >— you can afford it! 🎉</span
                                     >
                                 </span>
@@ -377,9 +396,7 @@ async function remove(entry: Entry) {
                                 <div
                                     class="h-full rounded-full transition-all"
                                     :class="
-                                        g.reached
-                                            ? 'bg-emerald-500'
-                                            : 'bg-primary'
+                                        g.reached ? 'bg-success' : 'bg-primary'
                                     "
                                     :style="{ width: `${g.pct}%` }"
                                 />
@@ -429,11 +446,7 @@ async function remove(entry: Entry) {
                         </span>
                         <span
                             class="font-medium tabular-nums"
-                            :class="
-                                entry.amount > 0
-                                    ? 'text-success'
-                                    : ''
-                            "
+                            :class="entry.amount > 0 ? 'text-success' : ''"
                         >
                             {{ entry.amount > 0 ? '+' : ''
                             }}{{ money(entry.amount) }}

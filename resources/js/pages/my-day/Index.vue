@@ -83,7 +83,11 @@ async function toggle(chore: DayChore, e?: Event) {
         if (res.message) toast.error(res.message);
     } else {
         // Small reward for ticking it off; the big one when the day's list is done.
-        const data = res.data as { completed?: boolean; status?: string | null; points_earned?: number } | null;
+        const data = res.data as {
+            completed?: boolean;
+            status?: string | null;
+            points_earned?: number;
+        } | null;
         if (data?.completed && data.status !== 'pending') {
             floatText(`+${data.points_earned ?? chore.points}`, target);
         } else if (data?.completed) {
@@ -127,37 +131,47 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                         class="gap-2"
                         @click="switchMember(m.id)"
                     >
-                        <MemberAvatar :name="name(m)" :color="m.color" :src="m.avatar_url" size="xs" />
+                        <MemberAvatar
+                            :name="name(m)"
+                            :color="m.color"
+                            :src="m.avatar_url"
+                            size="xs"
+                        />
                         {{ name(m) }}
                     </Button>
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <MemberAvatar :name="name(member)" :color="member.color" :src="member.avatar_url" size="lg" />
+                    <MemberAvatar
+                        :name="name(member)"
+                        :color="member.color"
+                        :src="member.avatar_url"
+                        size="lg"
+                    />
                     <div>
-                    <h1 class="text-3xl font-bold">
-                        Hi {{ name(member) }}! 👋
-                    </h1>
-                    <p class="text-muted-foreground">
-                        <template v-if="chores.length === 0">
-                            No chores today — enjoy your day!
-                        </template>
-                        <template
-                            v-else-if="remaining() === 0 && waiting() > 0"
-                        >
-                            All done — {{ waiting() }} waiting for a parent to
-                            approve. 🙌
-                        </template>
-                        <template v-else-if="remaining() === 0">
-                            All done for today. Great job! 🎉
-                        </template>
-                        <template v-else>
-                            {{ remaining() }} chore{{
-                                remaining() === 1 ? '' : 's'
-                            }}
-                            left today
-                        </template>
-                    </p>
+                        <h1 class="text-3xl font-bold">
+                            Hi {{ name(member) }}! 👋
+                        </h1>
+                        <p class="text-muted-foreground">
+                            <template v-if="chores.length === 0">
+                                No chores today — enjoy your day!
+                            </template>
+                            <template
+                                v-else-if="remaining() === 0 && waiting() > 0"
+                            >
+                                All done — {{ waiting() }} waiting for a parent
+                                to approve. 🙌
+                            </template>
+                            <template v-else-if="remaining() === 0">
+                                All done for today. Great job! 🎉
+                            </template>
+                            <template v-else>
+                                {{ remaining() }} chore{{
+                                    remaining() === 1 ? '' : 's'
+                                }}
+                                left today
+                            </template>
+                        </p>
                     </div>
                 </div>
 
@@ -190,9 +204,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                     </Card>
                     <Card>
                         <CardContent class="p-4 text-center">
-                            <Coins
-                                class="mx-auto mb-1 h-6 w-6 text-emerald-500"
-                            />
+                            <Coins class="mx-auto mb-1 h-6 w-6 text-success" />
                             <div class="text-2xl font-bold">
                                 {{ stats.balance }}
                             </div>

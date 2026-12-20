@@ -74,7 +74,7 @@ const hasData = computed(() =>
                             class="flex h-full w-full items-end justify-center gap-1"
                         >
                             <div
-                                class="w-1/2 max-w-5 rounded-t bg-emerald-500"
+                                class="w-1/2 max-w-5 rounded-t bg-success"
                                 :style="{
                                     height: t.income > 0 ? pct(t.income) : '0%',
                                 }"
@@ -98,7 +98,7 @@ const hasData = computed(() =>
                             {{ t.label }}
                         </span>
                         <span
-                            class="text-[11px] leading-none tabular-nums text-muted-foreground"
+                            class="text-[11px] leading-none text-muted-foreground tabular-nums"
                             aria-hidden="true"
                         >
                             {{ compact(t.spent) }}
@@ -109,7 +109,7 @@ const hasData = computed(() =>
                     class="mt-3 flex items-center gap-4 text-xs text-muted-foreground"
                 >
                     <span class="flex items-center gap-1"
-                        ><span class="h-2 w-2 rounded-sm bg-emerald-500" />
+                        ><span class="h-2 w-2 rounded-sm bg-success" />
                         Income</span
                     >
                     <span class="flex items-center gap-1"

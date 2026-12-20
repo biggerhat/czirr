@@ -73,6 +73,15 @@ const VIEWPORTS = [
         scheme: 'dark',
         mobile: true,
     },
+    // Largest in-app text size on the narrowest phone: the layout most likely to overflow or clip.
+    {
+        name: 'phone-xl',
+        width: 360,
+        height: 640,
+        scheme: 'light',
+        mobile: true,
+        textSize: 'xlarge',
+    },
     {
         name: 'desktop',
         width: 1280,
@@ -98,6 +107,11 @@ for (const vp of VIEWPORTS) {
         isMobile: vp.mobile,
         hasTouch: vp.mobile,
     });
+    if (vp.textSize) {
+        await ctx.addCookies([
+            { name: 'textsize', value: vp.textSize, url: BASE },
+        ]);
+    }
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) =>
