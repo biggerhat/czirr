@@ -11,6 +11,7 @@
         "generate-pwa-assets": "pwa-assets-generator --preset minimal-2023 public/favicon.svg",
         "lint": "eslint . --fix",
         "audit:ui": "node scripts/ui-audit.mjs",
+        "types": "vue-tsc --noEmit",
         "test:e2e": "node --test tests/e2e/smoke.test.mjs"
     },
     "devDependencies": {

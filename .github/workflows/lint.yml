@@ -52,6 +52,9 @@ jobs:
       - name: Lint Frontend
         run: npm run lint
 
+      - name: Type check (vue-tsc)
+        run: npm run types
+
       # - name: Commit Changes
       #   uses: stefanzweifel/git-auto-commit-action@v7
       #   with:
