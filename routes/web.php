@@ -92,7 +92,7 @@ Route::get('/', function () {
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'family'])->name('dashboard');
 
-Route::middleware(['auth', 'verified', 'family', 'throttle:family'])->group(function () {
+Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family'])->group(function () {
     // Wall-tablet display (read-only; sections shown depend on the viewer's permissions)
     Route::get('display', [DisplayController::class, 'index'])->name('display');
 

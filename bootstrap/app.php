@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'family' => EnsureFamilyMember::class,
+            'owns.models' => \App\Http\Middleware\EnsureOwnsRouteModels::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
         ]);

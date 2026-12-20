@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class GalleryPerson extends Model
 {
+    /** Other families get a 404, not a 403 (see EnsureOwnsRouteModels). */
+    public const NOT_FOUND_ACROSS_FAMILIES = true;
+
     protected $table = 'gallery_people';
 
     protected $fillable = ['name'];
