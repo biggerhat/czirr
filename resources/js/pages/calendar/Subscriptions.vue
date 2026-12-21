@@ -166,9 +166,7 @@ function when(iso: string | null): string {
                             </p>
                             <p class="mt-1 text-xs text-muted-foreground">
                                 {{ s.events_count }}
-                                {{
-                                    s.events_count === 1 ? 'event' : 'events'
-                                }}
+                                {{ s.events_count === 1 ? 'event' : 'events' }}
                                 · updated
                                 {{ when(s.last_synced_at) }}
                             </p>

@@ -84,7 +84,8 @@ test('subscribing imports events, and they show on the calendar read-only', func
         ->and($json[0]['calendar_subscription']['name'])->toBe('School');
 
     $event = Event::first();
-    $this->putJson("/events/{$event->id}", ['title' => 'Hacked'])->assertStatus(422);
+    $edit = ['title' => 'Hacked', 'start_date' => '2027-01-05', 'start_time' => '10:00', 'end_date' => '2027-01-05', 'end_time' => '11:00'];
+    $this->putJson("/events/{$event->id}", $edit)->assertStatus(422);
     $this->deleteJson("/events/{$event->id}")->assertStatus(422);
     $this->patchJson("/events/{$event->id}/move", ['date' => now()->addDays(5)->toDateString()])->assertStatus(422);
     expect($event->fresh()->title)->toBe('Picture day');
