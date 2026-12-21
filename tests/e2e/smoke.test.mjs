@@ -121,6 +121,32 @@ describe('smoke', () => {
         await page.getByText(quote).waitFor({ state: 'detached' });
     });
 
+    test('save a place, log a visit, and delete it', async () => {
+        const name = `Smoke Park ${Date.now()}`;
+        await page.goto(`${BASE}/places`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: /^add/i }).first().click();
+        await page.getByLabel('Name', { exact: true }).fill(name);
+        await Promise.all([
+            page.waitForURL(/\/places\/\d+$/),
+            page.getByRole('button', { name: /^save$/i }).click(),
+        ]);
+        await page.getByRole('heading', { level: 1, name }).waitFor();
+
+        await page.getByLabel('What happened').fill('Smoke visit note');
+        await page.getByRole('button', { name: /log visit/i }).click();
+        await page.getByText('Smoke visit note').waitFor();
+        await page.getByText('Been there').first().waitFor();
+
+        await page
+            .getByRole('button', { name: new RegExp(`delete ${name}`, 'i') })
+            .click();
+        await page
+            .getByRole('button', { name: /delete/i })
+            .last()
+            .click();
+        await page.waitForURL(/\/places$/);
+    });
+
     test('the calendar agenda loads without errors', async () => {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
