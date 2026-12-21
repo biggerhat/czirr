@@ -24,12 +24,14 @@ return [
         'items' => [
             ['new', 'Subscribe to school, sports and holiday calendars: paste the calendar link (https or webcal) under Calendar → Filter → Subscribe to a calendar, pick a colour, and its events appear on the family calendar and in the daily digest. They refresh every hour and can be hidden from the filter menu. They are read-only here, so changes made by the school show up on their own.'],
             ['new', 'Weather: pick your town once on the dashboard and see the current temperature and the next five days, with rain chances. "Plan a visit" shows the forecast for the day you choose and warns if rain or storms are likely, and the daily email starts with the day\'s weather. Anyone who can edit the family can change the town or switch °F/°C.'],
+            ['new', 'Integrations: create a personal token under Settings → Integrations and let Home Assistant, Siri Shortcuts or a voice assistant add items to a list ("add milk to Groceries"), log that the dog was fed or walked, or read what is on today. A token can only do what you can, only the things you tick, can expire, and can be deleted any time.'],
         ],
         'behind' => [
             'Shared the guarded URL fetcher (public addresses only, pinned resolve, manual redirects) between recipe import and calendar subscriptions.',
             'Forecasts come from Open-Meteo (free, no account or key). Only the town name you search for and its coordinates rounded to about a kilometre are sent, forecasts are cached for 30 minutes, and an outage just hides the card.',
+            'A small token API at /api/v1 (hashed bearer tokens, per-token rate limit, abilities today:read / lists:add / pets:log), with the same family scoping and permission checks as the app.',
         ],
-        'prs' => [79, 80],
+        'prs' => [79, 80, 81],
     ],
     [
         'id' => '2026-12-21-memories-places',

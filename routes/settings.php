@@ -48,6 +48,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/calendar-feed', [CalendarFeedController::class, 'regenerate'])->name('calendar-feed.regenerate');
     Route::delete('settings/calendar-feed', [CalendarFeedController::class, 'destroy'])->name('calendar-feed.destroy');
 
+    // Personal API tokens (Home Assistant, Shortcuts, voice assistants)
+    Route::get('settings/integrations', [\App\Http\Controllers\Settings\ApiTokenController::class, 'index'])->name('integrations.edit');
+    Route::post('settings/api-tokens', [\App\Http\Controllers\Settings\ApiTokenController::class, 'store'])->middleware('throttle:10,1')->name('api-tokens.store');
+    Route::delete('settings/api-tokens/{apiToken}', [\App\Http\Controllers\Settings\ApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
+
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');
 

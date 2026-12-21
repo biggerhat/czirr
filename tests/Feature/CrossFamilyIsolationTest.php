@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Route;
  */
 test('every route binding a family-owned model is behind the ownership middleware', function () {
     // Public, signed/tokened routes with no logged-in viewer; their controllers check the share itself.
-    $publicByDesign = ['s/file/{share}/{mediaItem}/{kind}'];
+    // Personal API tokens belong to one user, not a family: the controller 404s anyone but the owner (ApiTokenTest).
+    $publicByDesign = ['s/file/{share}/{mediaItem}/{kind}', 'settings/api-tokens/{apiToken}'];
     $unprotected = [];
 
     foreach (Route::getRoutes() as $route) {

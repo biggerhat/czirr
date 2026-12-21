@@ -14,6 +14,8 @@ use Spatie\Permission\Middleware\RoleMiddleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
@@ -33,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'family' => EnsureFamilyMember::class,
+            'api.token' => \App\Http\Middleware\AuthenticateApiToken::class,
             'owns.models' => \App\Http\Middleware\EnsureOwnsRouteModels::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,

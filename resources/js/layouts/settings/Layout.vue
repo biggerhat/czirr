@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Bell, Lock, Palette, ShieldCheck, User } from 'lucide-vue-next';
+import { Bell, Lock, Palette, Plug, ShieldCheck, User } from 'lucide-vue-next';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -30,6 +30,11 @@ const sidebarNavItems: NavItem[] = [
         title: 'Notifications',
         icon: Bell,
         href: editNotifications(),
+    },
+    {
+        title: 'Integrations',
+        icon: Plug,
+        href: '/settings/integrations',
     },
     {
         title: 'Appearance',
