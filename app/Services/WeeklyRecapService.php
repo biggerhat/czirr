@@ -15,7 +15,7 @@ class WeeklyRecapService
 {
     public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -88,9 +88,30 @@ class WeeklyRecapService
                 : 0,
             'ahead' => array_slice($ahead, 0, 8),
             'birthdays' => $birthdays,
+            'idea' => $user->can('places.view') ? $this->placeIdea($ownerId, $nextMonday) : null,
             'quotes' => $user->can('memories.view') ? $this->quotes($ownerId, $weekStart, $weekEnd) : [],
             'pets' => $user->can('pets.view') ? $this->pets($ownerId, $weekStart, $weekEnd, $nextMonday) : [],
         ];
+    }
+
+    /**
+     * A place to try next week: a favourite or wish-list spot. Chosen by the week number, so everyone
+     * in the family gets the same idea and it rotates through the list week by week.
+     *
+     * @return array{id: int, name: string, best_for: string|null}|null
+     */
+    private function placeIdea(int $ownerId, Carbon $nextMonday): ?array
+    {
+        $candidates = \App\Models\Place::where('user_id', $ownerId)
+            ->where(fn ($q) => $q->where('status', 'want')->orWhere('is_favorite', true))
+            ->orderBy('id')->get(['id', 'name', 'best_for']);
+        if ($candidates->isEmpty()) {
+            return null;
+        }
+
+        $pick = $candidates[($nextMonday->isoWeekYear * 53 + $nextMonday->isoWeek) % $candidates->count()];
+
+        return ['id' => $pick->id, 'name' => $pick->name, 'best_for' => $pick->best_for];
     }
 
     /**
