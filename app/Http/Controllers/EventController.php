@@ -49,7 +49,7 @@ class EventController extends Controller
             // Single query: all relevant events (regular + recurring masters + exceptions)
             // - Regular/exceptions: starts_at <= end AND ends_at >= start
             // - Recurring masters: starts_at <= end (no end filter — occurrences may extend beyond)
-            $allUserEvents = Event::with(['owner:id,name,email', 'attendees:id,name,email', 'familyMembers:id,name,nickname,color', 'eventType:id,name'])
+            $allUserEvents = Event::with(['owner:id,name,email', 'attendees:id,name,email', 'familyMembers:id,name,nickname,color', 'eventType:id,name', 'calendarSubscription:id,name,color'])
                 ->where(function ($query) use ($userId, $attendeeEventIds) {
                     $query->where('user_id', $userId);
                     if ($attendeeEventIds->isNotEmpty()) {
@@ -127,6 +127,7 @@ class EventController extends Controller
     public function move(Request $request, Event $event): JsonResponse
     {
         abort_unless($event->user_id === $request->user()->familyOwnerId(), 404);
+        $this->refuseSubscribed($event);
         abort_if($event->isRecurring() || $event->recurring_event_id !== null, 422, 'Open a repeating event to change it.');
 
         $data = $request->validate([
@@ -152,6 +153,7 @@ class EventController extends Controller
 
     public function update(UpdateEventRequest $request, Event $event): JsonResponse
     {
+        $this->refuseSubscribed($event);
         $validated = $request->validated();
         $editMode = $validated['edit_mode'] ?? 'all';
         $occurrenceStart = $validated['occurrence_start'] ?? null;
@@ -196,6 +198,7 @@ class EventController extends Controller
 
     public function destroy(Request $request, Event $event): JsonResponse
     {
+        $this->refuseSubscribed($event);
         Gate::authorize('delete', $event);
 
         $deleteMode = $request->input('delete_mode', 'all');
@@ -220,5 +223,11 @@ class EventController extends Controller
         $event->delete();
 
         return response()->json(null, 204);
+    }
+
+    /** Events from a subscribed calendar belong to the feed: edits would be overwritten on the next sync. */
+    private function refuseSubscribed(Event $event): void
+    {
+        abort_if($event->source === 'subscription', 422, 'This event comes from a subscribed calendar. Change it there, or unsubscribe.');
     }
 }

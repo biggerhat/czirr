@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Connections — December 21, 2026
+
+*Bring the outside world into the family calendar.*
+
+### New
+
+- Subscribe to school, sports and holiday calendars: paste the calendar link (https or webcal) under Calendar → Filter → Subscribe to a calendar, pick a colour, and its events appear on the family calendar and in the daily digest. They refresh every hour and can be hidden from the filter menu. They are read-only here, so changes made by the school show up on their own.
+
+### Behind the scenes
+
+- Shared the guarded URL fetcher (public addresses only, pinned resolve, manual redirects) between recipe import and calendar subscriptions.
+
+<sub>Pull requests: #79</sub>
+
 ## Memories and places — December 21, 2026
 
 *Keep the things the kids say and the places you love.*

@@ -68,6 +68,7 @@ class RecurringEventService
                         'event_type_id' => $master->event_type_id,
                         'reminder_minutes' => $master->reminder_minutes,
                         'event_type' => $master->relationLoaded('eventType') ? $master->eventType : null,
+                        'calendar_subscription' => $master->relationLoaded('calendarSubscription') ? $master->calendarSubscription : null,
                         'is_occurrence' => true,
                         'is_exception' => false,
                         'master_event_id' => $master->id,

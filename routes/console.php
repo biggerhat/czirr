@@ -21,6 +21,7 @@ Schedule::command('pets:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('allowance:pay')->hourly()->withoutOverlapping();
 Schedule::command('rides:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('chores:rotate')->hourly()->withoutOverlapping();
+Schedule::command('calendars:sync')->hourly()->withoutOverlapping();
 Schedule::command('gallery:prune-pending')->daily();
 
 Schedule::call(fn () => \Illuminate\Notifications\DatabaseNotification::where('created_at', '<', now()->subDays(60))->delete())

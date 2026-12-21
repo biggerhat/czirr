@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2026-12-21-connections',
+        'date' => '2026-12-21',
+        'title' => 'Connections',
+        'summary' => 'Bring the outside world into the family calendar.',
+        'items' => [
+            ['new', 'Subscribe to school, sports and holiday calendars: paste the calendar link (https or webcal) under Calendar → Filter → Subscribe to a calendar, pick a colour, and its events appear on the family calendar and in the daily digest. They refresh every hour and can be hidden from the filter menu. They are read-only here, so changes made by the school show up on their own.'],
+        ],
+        'behind' => [
+            'Shared the guarded URL fetcher (public addresses only, pinned resolve, manual redirects) between recipe import and calendar subscriptions.',
+        ],
+        'prs' => [79],
+    ],
+    [
         'id' => '2026-12-21-memories-places',
         'date' => '2026-12-21',
         'title' => 'Memories and places',
