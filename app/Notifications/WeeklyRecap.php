@@ -13,7 +13,7 @@ class WeeklyRecap extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>} $recap */
+    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null} $recap */
     public function __construct(public array $recap) {}
 
     /** @return list<string> */
@@ -50,6 +50,9 @@ class WeeklyRecap extends Notification implements ShouldQueue
         }
         if (($r['photos_added'] ?? 0) > 0) {
             $mail->line("**{$r['photos_added']}** new photo".($r['photos_added'] === 1 ? '' : 's').' added to the gallery.');
+        }
+        if (! empty($r['idea'])) {
+            $mail->line("🌳 **Idea for next week:** {$r['idea']['name']}".($r['idea']['best_for'] ? " — {$r['idea']['best_for']}" : ''));
         }
         foreach ($r['quotes'] ?? [] as $q) {
             $mail->line("💬 **{$q['who']}**".($q['age'] ? " ({$q['age']})" : '').": “{$q['text']}”");

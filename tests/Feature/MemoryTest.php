@@ -191,3 +191,48 @@ test('deleting a gallery item detaches it and leaves the entry', function () {
 
     expect($m->refresh()->photos)->toHaveCount(0)->and(App\Models\Memory::count())->toBe(1);
 });
+
+test('the year in review counts the year\'s memories and places', function () {
+    Carbon::setTestNow('2026-12-20 12:00:00');
+    $owner = createAdminUser();
+    $sam = memoryKid($owner);
+    $o = $owner->familyOwner();
+    $o->memories()->create(['kind' => 'quote', 'body' => 'Dec 31 quote', 'happened_on' => '2026-12-31', 'family_member_id' => $sam->id]);
+    $o->memories()->create(['kind' => 'quote', 'body' => 'Jan 1 quote', 'happened_on' => '2026-01-01', 'family_member_id' => $sam->id]);
+    $o->memories()->create(['kind' => 'milestone', 'body' => 'Rode a bike', 'happened_on' => '2026-05-05']);
+    $o->memories()->create(['kind' => 'quote', 'body' => 'Last year', 'happened_on' => '2025-12-31', 'family_member_id' => $sam->id]);
+
+    $park = $o->places()->create(['name' => 'Maple Park', 'category' => 'park', 'status' => 'been']);
+    $creek = $o->places()->create(['name' => 'Creek', 'category' => 'water', 'status' => 'been']);
+    foreach ([['2026-03-01', $park], ['2026-12-31', $park], ['2026-06-01', $creek], ['2025-12-31', $creek]] as [$d, $p]) {
+        $v = $p->visits()->make(['visited_on' => $d]);
+        $v->user_id = $owner->id;
+        $v->save();
+    }
+
+    $this->actingAs($owner)->get('/year-in-review?year=2026')->assertInertia(fn ($p) => $p
+        ->where('memories.quotes', 2)->where('memories.milestones', 1)->where('memories.moments', 0)
+        ->where('memories.highlights.0.text', 'Dec 31 quote')
+        ->where('places.visits', 3)->where('places.visited', 2)
+        ->where('places.top.0.name', 'Maple Park')->where('places.top.0.visits', 2));
+});
+
+test('the weekly recap suggests a wish-list place, the same one for everybody that week', function () {
+    Carbon::setTestNow('2026-06-14 22:00:00');
+    $owner = createAdminUser();
+    $o = $owner->familyOwner();
+    $recap = fn () => app(App\Services\WeeklyRecapService::class)->build($owner);
+
+    expect($recap()['idea'])->toBeNull();
+
+    $o->places()->create(['name' => 'Been Already', 'category' => 'park', 'status' => 'been']); // not a candidate
+    $o->places()->create(['name' => 'Maple Park', 'category' => 'park', 'status' => 'want', 'best_for' => 'Toddlers']);
+
+    expect($recap()['idea'])->toMatchArray(['name' => 'Maple Park', 'best_for' => 'Toddlers'])
+        ->and($recap()['idea'])->toBe($recap()['idea']);
+
+    $o->places()->create(['name' => 'Favourite', 'category' => 'park', 'status' => 'been', 'is_favorite' => true]);
+    $week1 = $recap()['idea']['name'];
+    Carbon::setTestNow('2026-06-21 22:00:00');
+    expect($recap()['idea']['name'])->not->toBe($week1);
+});

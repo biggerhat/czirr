@@ -6,11 +6,15 @@ use App\Models\ChoreCompletion;
 use App\Models\Event;
 use App\Models\MealPlanEntry;
 use App\Models\MediaItem;
+use App\Models\Memory;
+use App\Models\Place;
+use App\Models\PlaceVisit;
 use App\Models\Recipe;
 use App\Services\GalleryStorage;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,6 +78,42 @@ class YearInReviewController extends Controller
         if ($user->can('events.view')) {
             $data['events'] = [
                 'count' => Event::where('user_id', $ownerId)->whereNull('recurring_event_id')->whereNull('rrule')->whereBetween('starts_at', [$from, $to])->count(),
+            ];
+        }
+
+        $fromDay = $from->toDateString().' 00:00:00';
+        $toDay = $to->toDateString().' 23:59:59';
+
+        if ($user->can('memories.view')) {
+            $entries = Memory::where('user_id', $ownerId)->whereBetween('happened_on', [$fromDay, $toDay]);
+            $kinds = (clone $entries)->selectRaw('kind, COUNT(*) as n')->groupBy('kind')->pluck('n', 'kind');
+
+            $data['memories'] = [
+                'quotes' => (int) ($kinds['quote'] ?? 0),
+                'moments' => (int) ($kinds['memory'] ?? 0),
+                'milestones' => (int) ($kinds['milestone'] ?? 0),
+                // The newest few: stable between page loads, unlike a random pick.
+                'highlights' => (clone $entries)->where('kind', 'quote')->with('speaker:id,name,nickname,birthdate')
+                    ->orderByDesc('happened_on')->orderByDesc('id')->limit(4)->get()
+                    ->map(fn (Memory $m) => [
+                        'text' => Str::limit($m->body, 140),
+                        'who' => $m->speaker ? $m->speaker->display_name : null,
+                        'age' => $m->speakerAge(),
+                    ])->values(),
+            ];
+        }
+
+        if ($user->can('places.view')) {
+            $visits = PlaceVisit::where('place_visits.user_id', $ownerId)->whereBetween('place_visits.visited_on', [$fromDay, $toDay]);
+            $top = (clone $visits)->join('places', 'places.id', '=', 'place_visits.place_id')
+                ->selectRaw('places.id as id, places.name as name, COUNT(*) as n')
+                ->groupBy('places.id', 'places.name')->orderByDesc('n')->orderBy('places.name')->limit(3)->get();
+
+            $data['places'] = [
+                'visits' => (clone $visits)->count(),
+                'visited' => (clone $visits)->distinct()->count('place_visits.place_id'),
+                'added' => Place::where('user_id', $ownerId)->whereBetween('created_at', [$from, $to])->count(),
+                'top' => $top->map(fn ($r) => ['id' => (int) $r->getAttribute('id'), 'name' => $r->getAttribute('name'), 'visits' => (int) $r->getAttribute('n')])->values(),
             ];
         }
 

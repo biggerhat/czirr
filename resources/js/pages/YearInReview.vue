@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     CalendarDays,
     Camera,
     ListChecks,
+    MapPin,
+    MessageCircleHeart,
     UtensilsCrossed,
 } from 'lucide-vue-next';
 import PageShell from '@/components/PageShell.vue';
@@ -31,6 +33,18 @@ defineProps<{
         top_recipes: { name: string; times: number }[];
     };
     events?: { count: number };
+    memories?: {
+        quotes: number;
+        moments: number;
+        milestones: number;
+        highlights: { text: string; who: string | null; age: string | null }[];
+    };
+    places?: {
+        visits: number;
+        visited: number;
+        added: number;
+        top: { id: number; name: string; visits: number }[];
+    };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Year in review' }];
@@ -67,7 +81,7 @@ const n = (v: number) => v.toLocaleString();
                 <Card v-if="gallery">
                     <CardHeader class="pb-2">
                         <CardTitle class="flex items-center gap-2 text-base"
-                            ><Camera class="size-4" /> Memories</CardTitle
+                            ><Camera class="size-4" /> Photos</CardTitle
                         >
                     </CardHeader>
                     <CardContent class="space-y-3">
@@ -204,6 +218,97 @@ const n = (v: number) => v.toLocaleString();
                                 >one-off events</span
                             >
                         </p>
+                    </CardContent>
+                </Card>
+
+                <Card v-if="memories">
+                    <CardHeader class="pb-2">
+                        <CardTitle class="flex items-center gap-2 text-base"
+                            ><MessageCircleHeart class="size-4" /> Said &amp;
+                            remembered</CardTitle
+                        >
+                    </CardHeader>
+                    <CardContent class="space-y-3">
+                        <p class="text-3xl font-bold tabular-nums">
+                            {{ n(memories.quotes) }}
+                            <span
+                                class="text-base font-normal text-muted-foreground"
+                                >{{
+                                    memories.quotes === 1 ? 'thing' : 'things'
+                                }}
+                                they said</span
+                            >
+                        </p>
+                        <p class="text-sm text-muted-foreground">
+                            {{ n(memories.moments) }} moments ·
+                            {{ n(memories.milestones) }} milestones
+                        </p>
+                        <ul
+                            v-if="memories.highlights.length"
+                            class="space-y-2 text-sm"
+                        >
+                            <li v-for="(h, i) in memories.highlights" :key="i">
+                                <q class="break-words">{{ h.text }}</q>
+                                <span
+                                    v-if="h.who"
+                                    class="block text-xs text-muted-foreground"
+                                    >{{ h.who
+                                    }}<template v-if="h.age"
+                                        >, {{ h.age }}</template
+                                    ></span
+                                >
+                            </li>
+                        </ul>
+                        <p v-else class="text-sm text-muted-foreground">
+                            Jot down what the kids say and the best ones will
+                            show up here.
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card v-if="places">
+                    <CardHeader class="pb-2">
+                        <CardTitle class="flex items-center gap-2 text-base"
+                            ><MapPin class="size-4" /> Places</CardTitle
+                        >
+                    </CardHeader>
+                    <CardContent class="space-y-3">
+                        <p class="text-3xl font-bold tabular-nums">
+                            {{ n(places.visits) }}
+                            <span
+                                class="text-base font-normal text-muted-foreground"
+                                >{{
+                                    places.visits === 1 ? 'visit' : 'visits'
+                                }}
+                                to {{ n(places.visited) }}
+                                {{
+                                    places.visited === 1 ? 'place' : 'places'
+                                }}</span
+                            >
+                        </p>
+                        <p
+                            v-if="places.added"
+                            class="text-sm text-muted-foreground"
+                        >
+                            {{ n(places.added) }} new
+                            {{ places.added === 1 ? 'place' : 'places' }} saved
+                        </p>
+                        <ol v-if="places.top.length" class="space-y-1 text-sm">
+                            <li
+                                v-for="p in places.top"
+                                :key="p.id"
+                                class="flex justify-between gap-2"
+                            >
+                                <Link
+                                    :href="`/places/${p.id}`"
+                                    class="truncate hover:underline"
+                                    >{{ p.name }}</Link
+                                >
+                                <span class="text-muted-foreground tabular-nums"
+                                    >{{ p.visits }}×</span
+                                >
+                            </li>
+                        </ol>
                     </CardContent>
                 </Card>
             </div>

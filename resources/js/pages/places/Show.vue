@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import {
+    CalendarPlus,
     Camera,
     ExternalLink,
     Heart,
@@ -19,6 +20,7 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
@@ -154,6 +156,64 @@ const lightboxOpen = computed({
     },
 });
 
+// --- plan a visit (a calendar event) ----------------------------------------------
+const page = usePage();
+const canPlan = computed(
+    () =>
+        props.can.create &&
+        ((page.props.permissions as string[] | undefined) ?? []).includes(
+            'events.create',
+        ),
+);
+const planOpen = ref(false);
+const plan = ref({ date: '', time: '' });
+const planError = ref('');
+const planning = ref(false);
+
+/** The coming Saturday (or today, if it is one) — the usual day out. */
+function nextSaturday(): string {
+    const d = new Date(`${props.today}T12:00:00`);
+    d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7));
+
+    return d.toLocaleDateString('en-CA');
+}
+
+function openPlan() {
+    plan.value = { date: nextSaturday(), time: '' };
+    planError.value = '';
+    planOpen.value = true;
+}
+
+async function savePlan() {
+    planning.value = true;
+    planError.value = '';
+    const { date, time } = plan.value;
+    const allDay = time === '';
+    const [h, m] = (time || '00:00').split(':').map(Number);
+    const end = `${String((h + 2) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    const details = [props.place.address, props.place.best_for]
+        .filter(Boolean)
+        .join('\n');
+    const res = await api('POST', '/events', {
+        title: `Visit ${props.place.name}`,
+        description: details || null,
+        is_all_day: allDay,
+        start_date: date,
+        end_date: date,
+        start_time: time || '00:00',
+        end_time: allDay ? '23:59' : end,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+    planning.value = false;
+    if (!res.ok) {
+        planError.value = res.message ?? 'Could not add it to the calendar.';
+
+        return;
+    }
+    planOpen.value = false;
+    toast.success('Added to the calendar');
+}
+
 // --- links ----------------------------------------------------------------------------
 const linkForm = ref({ label: '', url: '' });
 const linkError = ref('');
@@ -272,6 +332,9 @@ async function removeVisit(v: PlaceVisit) {
                         >
                             <Navigation class="mr-1 size-4" /> Open in Maps
                         </a>
+                    </Button>
+                    <Button v-if="canPlan" variant="outline" @click="openPlan">
+                        <CalendarPlus class="mr-1 size-4" /> Plan a visit
                     </Button>
                     <Button
                         v-if="can.edit"
@@ -602,6 +665,52 @@ async function removeVisit(v: PlaceVisit) {
             :place="place"
             @saved="reload"
         />
+
+        <Dialog v-model:open="planOpen">
+            <DialogContent class="sm:max-w-sm">
+                <DialogHeader>
+                    <DialogTitle>Plan a visit</DialogTitle>
+                    <DialogDescription>
+                        Adds “Visit {{ place.name }}” to the family calendar.
+                    </DialogDescription>
+                </DialogHeader>
+                <form class="space-y-3" @submit.prevent="savePlan">
+                    <div class="space-y-2">
+                        <Label for="plan-date">Day</Label>
+                        <Input
+                            id="plan-date"
+                            v-model="plan.date"
+                            type="date"
+                            :min="today"
+                            required
+                        />
+                    </div>
+                    <div class="space-y-2">
+                        <Label for="plan-time">Time (optional)</Label>
+                        <Input id="plan-time" v-model="plan.time" type="time" />
+                        <p class="text-xs text-muted-foreground">
+                            Leave blank for an all-day event; otherwise it runs
+                            two hours.
+                        </p>
+                    </div>
+                    <p
+                        v-if="planError"
+                        class="text-sm text-destructive"
+                        role="alert"
+                    >
+                        {{ planError }}
+                    </p>
+                    <DialogFooter>
+                        <Button
+                            type="submit"
+                            :disabled="planning || !plan.date"
+                        >
+                            {{ planning ? 'Adding…' : 'Add to calendar' }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
 
         <Dialog v-model:open="lightboxOpen">
             <DialogContent class="sm:max-w-3xl">
