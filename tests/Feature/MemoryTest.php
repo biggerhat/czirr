@@ -141,3 +141,53 @@ test('the dashboard throws back what was said on this day in earlier years', fun
         ->missing('memoryThrowbacks')
         ->loadDeferredProps(fn ($p) => $p->has('memoryThrowbacks', 1)->where('memoryThrowbacks.0.body', 'Two years ago today')->where('memoryThrowbacks.0.years_ago', 2)));
 });
+
+function galleryItem($owner, string $status = 'ready'): App\Models\MediaItem
+{
+    $m = new App\Models\MediaItem;
+    $m->forceFill([
+        'user_id' => $owner->id, 'type' => 'image', 'status' => $status, 'path' => 'gallery/x.jpg', 'thumb_path' => 'gallery/x-t.jpg',
+        'original_name' => 'x.jpg', 'mime' => 'image/jpeg', 'size' => 10, 'uploaded_by' => $owner->id,
+    ])->save();
+
+    return $m;
+}
+
+test('gallery photos can be attached to an entry and are returned with signed urls', function () {
+    $admin = createAdminUser();
+    $a = galleryItem($admin);
+    $b = galleryItem($admin);
+
+    $res = $this->actingAs($admin)->postJson('/memories', [
+        'kind' => 'milestone', 'title' => 'First steps', 'body' => 'Walked to the couch', 'happened_on' => '2026-06-10', 'photos' => [$a->id, $b->id],
+    ])->assertCreated();
+    expect($res->json('photos'))->toHaveCount(2)->and($res->json('photos.0.thumb_url'))->not->toBeNull();
+
+    $id = $res->json('id');
+    // Updating without the key leaves them alone; sending a shorter list detaches.
+    $this->actingAs($admin)->putJson("/memories/{$id}", ['kind' => 'milestone', 'body' => 'Walked', 'happened_on' => '2026-06-10'])->assertOk()->assertJsonCount(2, 'photos');
+    $this->actingAs($admin)->putJson("/memories/{$id}", ['kind' => 'milestone', 'body' => 'Walked', 'happened_on' => '2026-06-10', 'photos' => [$a->id]])->assertOk()->assertJsonCount(1, 'photos');
+
+    $this->actingAs($admin)->get('/memories')->assertInertia(fn ($p) => $p->where('canPickPhotos', true)->has('memories.0.photos', 1));
+});
+
+test('only your own finished gallery items can be attached', function () {
+    $admin = createAdminUser();
+    $other = createAdminUser();
+    $ok = ['kind' => 'memory', 'body' => 'x', 'happened_on' => '2026-06-10'];
+
+    $this->actingAs($admin)->postJson('/memories', [...$ok, 'photos' => [galleryItem($other)->id]])->assertUnprocessable();
+    $this->actingAs($admin)->postJson('/memories', [...$ok, 'photos' => [galleryItem($admin, 'pending')->id]])->assertUnprocessable();
+    $this->actingAs($admin)->postJson('/memories', [...$ok, 'photos' => range(1, 13)])->assertUnprocessable();
+});
+
+test('deleting a gallery item detaches it and leaves the entry', function () {
+    $admin = createAdminUser();
+    $item = galleryItem($admin);
+    $m = $admin->familyOwner()->memories()->create(['kind' => 'memory', 'body' => 'x', 'happened_on' => '2026-06-10']);
+    $m->photos()->attach($item->id);
+
+    $item->delete();
+
+    expect($m->refresh()->photos)->toHaveCount(0)->and(App\Models\Memory::count())->toBe(1);
+});

@@ -27,6 +27,9 @@ class MemoryRequest extends FormRequest
             'family_member_id' => [Rule::requiredIf($this->input('kind') === 'quote'), 'nullable', 'integer', $member],
             'people' => ['nullable', 'array', 'max:30'],
             'people.*' => ['integer', $member],
+            'photos' => ['nullable', 'array', 'max:'.Memory::MAX_PHOTOS],
+            'photos.*' => ['integer', Rule::exists('media_items', 'id')
+                ->where('user_id', $this->user()->familyOwnerId())->where('status', 'ready')],
         ];
     }
 }

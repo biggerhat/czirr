@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import {
     BookHeart,
     Flag,
+    ImagePlus,
     MessageCircleHeart,
     Pencil,
     Plus,
@@ -14,6 +15,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
+import GalleryPicker from '@/components/memories/GalleryPicker.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +39,7 @@ import type {
     MemoryFilters,
     MemoryKind,
     MemoryPerson,
+    MemoryPhoto,
 } from '@/types/memories';
 
 const { confirm: ask } = useConfirm();
@@ -49,6 +52,8 @@ const props = defineProps<{
     years: number[];
     filters: MemoryFilters;
     today: string;
+    maxPhotos: number;
+    canPickPhotos: boolean;
     myMemberId: number | null;
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
@@ -162,6 +167,7 @@ const form = ref({
     body: '',
     date: props.today,
     people: [] as number[],
+    photos: [] as MemoryPhoto[],
 });
 
 function lastSpeaker(): number | null {
@@ -184,6 +190,7 @@ function openAdd(kind: MemoryKind = 'quote') {
         body: '',
         date: props.today,
         people: [],
+        photos: [],
     };
     dialogOpen.value = true;
 }
@@ -198,6 +205,7 @@ function openEdit(m: MemoryEntry) {
         body: m.body,
         date: m.happened_on,
         people: [...m.people],
+        photos: [...m.photos],
     };
     dialogOpen.value = true;
 }
@@ -227,6 +235,8 @@ async function save() {
         body: f.body.trim(),
         happened_on: f.date,
         people: f.kind === 'quote' ? [] : f.people,
+        // Only sent when the user can see the gallery, so a save never wipes photos they can't see.
+        ...(props.canPickPhotos ? { photos: f.photos.map((p) => p.id) } : {}),
     };
     const res = editingId.value
         ? await api('PUT', `/memories/${editingId.value}`, body)
@@ -247,6 +257,20 @@ async function save() {
     toast.success(editingId.value ? 'Saved' : 'Remembered ✨');
     dialogOpen.value = false;
     router.reload();
+}
+
+// --- photos -------------------------------------------------------------------
+const pickerOpen = ref(false);
+const viewing = ref<MemoryPhoto | null>(null);
+const viewingOpen = computed({
+    get: () => viewing.value !== null,
+    set: (open: boolean) => {
+        if (!open) viewing.value = null;
+    },
+});
+
+function removePhoto(id: number) {
+    form.value.photos = form.value.photos.filter((p) => p.id !== id);
 }
 
 async function remove(m: MemoryEntry) {
@@ -512,6 +536,29 @@ async function remove(m: MemoryEntry) {
                                         {{ personById.get(id)?.name }}
                                     </li>
                                 </ul>
+
+                                <ul
+                                    v-if="m.photos.length"
+                                    class="mt-3 flex flex-wrap gap-1.5"
+                                    aria-label="Photos"
+                                >
+                                    <li v-for="ph in m.photos" :key="ph.id">
+                                        <button
+                                            type="button"
+                                            class="block size-16 overflow-hidden rounded-md bg-muted"
+                                            aria-label="View photo"
+                                            @click="viewing = ph"
+                                        >
+                                            <img
+                                                v-if="ph.thumb_url"
+                                                :src="ph.thumb_url"
+                                                alt=""
+                                                class="size-full object-cover"
+                                                loading="lazy"
+                                            />
+                                        </button>
+                                    </li>
+                                </ul>
                             </div>
 
                             <div
@@ -685,6 +732,44 @@ async function remove(m: MemoryEntry) {
                         </div>
                     </div>
 
+                    <div v-if="canPickPhotos" class="space-y-2">
+                        <Label>Photos</Label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div
+                                v-for="ph in form.photos"
+                                :key="ph.id"
+                                class="relative size-16 overflow-hidden rounded-md bg-muted"
+                            >
+                                <img
+                                    v-if="ph.thumb_url"
+                                    :src="ph.thumb_url"
+                                    alt=""
+                                    class="size-full object-cover"
+                                />
+                                <button
+                                    type="button"
+                                    class="absolute top-0.5 right-0.5 flex size-6 items-center justify-center rounded-full bg-background/90 text-xs"
+                                    aria-label="Remove photo"
+                                    @click="removePhoto(ph.id)"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            <Button
+                                v-if="form.photos.length < maxPhotos"
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                @click="pickerOpen = true"
+                            >
+                                <ImagePlus class="mr-1 size-4" />
+                                {{
+                                    form.photos.length ? 'Change' : 'Add photos'
+                                }}
+                            </Button>
+                        </div>
+                    </div>
+
                     <p
                         v-if="formError"
                         class="text-sm text-destructive"
@@ -699,6 +784,30 @@ async function remove(m: MemoryEntry) {
                         </Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+
+        <GalleryPicker
+            v-model:open="pickerOpen"
+            :selected="form.photos"
+            :max="maxPhotos"
+            @confirm="form.photos = $event"
+        />
+
+        <Dialog v-model:open="viewingOpen">
+            <DialogContent class="sm:max-w-3xl">
+                <DialogHeader class="sr-only">
+                    <DialogTitle>Photo</DialogTitle>
+                    <DialogDescription
+                        >A larger view of the photo.</DialogDescription
+                    >
+                </DialogHeader>
+                <img
+                    v-if="viewing"
+                    :src="viewing.url ?? viewing.thumb_url ?? ''"
+                    alt=""
+                    class="max-h-[75dvh] w-full rounded-lg object-contain"
+                />
             </DialogContent>
         </Dialog>
     </AppLayout>

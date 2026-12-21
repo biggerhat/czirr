@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Memories\MemoryRequest;
 use App\Models\FamilyMember;
+use App\Models\MediaItem;
 use App\Models\Memory;
+use App\Services\GalleryStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -13,6 +15,21 @@ use Inertia\Response;
 class MemoryController extends Controller
 {
     private const PAGE = 40;
+
+    public function __construct(private GalleryStorage $storage) {}
+
+    private function canSeePhotos(): bool
+    {
+        return (bool) request()->user()?->can('gallery.view');
+    }
+
+    /** Attach gallery items (only people who can see the gallery may change them). */
+    private function syncPhotos(MemoryRequest $request, Memory $memory, array $data): void
+    {
+        if ($request->user()->can('gallery.view') && array_key_exists('photos', $data)) {
+            $memory->photos()->sync($data['photos'] ?? []);
+        }
+    }
 
     public function index(Request $request): Response
     {
@@ -38,7 +55,7 @@ class MemoryController extends Controller
                 ->orWhere('title', 'like', '%'.addcslashes($q, '%_\\').'%')));
 
         $total = (clone $query)->count();
-        $memories = $query->with(['speaker:id,name,nickname,color,avatar_path,updated_at,birthdate', 'people:id'])
+        $memories = $query->with(['speaker:id,name,nickname,color,avatar_path,updated_at,birthdate', 'people:id', 'photos'])
             ->orderByDesc('happened_on')->orderByDesc('id')->limit($limit)->get();
 
         $years = Memory::where('user_id', $ownerId)->get(['happened_on'])
@@ -57,6 +74,8 @@ class MemoryController extends Controller
             'years' => $years,
             'filters' => ['kind' => $kind, 'member' => $member?->id, 'year' => $year, 'q' => $q],
             'today' => $user->localNow()->toDateString(),
+            'maxPhotos' => Memory::MAX_PHOTOS,
+            'canPickPhotos' => $user->can('gallery.view'),
             'myMemberId' => $user->myFamilyMember()?->id,
             'can' => [
                 'create' => $user->can('memories.create'),
@@ -72,12 +91,13 @@ class MemoryController extends Controller
         $data = $request->validated();
 
         /** @var Memory $memory */
-        $memory = $user->familyOwner()->memories()->make(collect($data)->except('people')->all());
+        $memory = $user->familyOwner()->memories()->make(collect($data)->except(['people', 'photos'])->all());
         $memory->author_id = $user->id;
         $memory->save();
         $memory->people()->sync($data['people'] ?? []);
+        $this->syncPhotos($request, $memory, $data);
 
-        return response()->json($this->present($memory->load(['speaker', 'people:id'])), 201);
+        return response()->json($this->present($memory->load(['speaker', 'people:id', 'photos'])), 201);
     }
 
     public function update(MemoryRequest $request, Memory $memory): JsonResponse
@@ -85,10 +105,11 @@ class MemoryController extends Controller
         abort_unless($memory->user_id === $request->user()->familyOwnerId(), 403);
         $data = $request->validated();
 
-        $memory->update(collect($data)->except('people')->all());
+        $memory->update(collect($data)->except(['people', 'photos'])->all());
         $memory->people()->sync($data['people'] ?? []);
+        $this->syncPhotos($request, $memory, $data);
 
-        return response()->json($this->present($memory->refresh()->load(['speaker', 'people:id'])));
+        return response()->json($this->present($memory->refresh()->load(['speaker', 'people:id', 'photos'])));
     }
 
     public function destroy(Request $request, Memory $memory): JsonResponse
@@ -117,6 +138,12 @@ class MemoryController extends Controller
             ] : null,
             'age' => $m->speakerAge(),
             'people' => $m->people->pluck('id')->values(),
+            'photos' => $this->canSeePhotos() ? $m->photos->map(fn (MediaItem $i) => [
+                'id' => $i->id,
+                'type' => $i->type,
+                'thumb_url' => $this->storage->url($i, 'thumb'),
+                'url' => $this->storage->url($i),
+            ])->values() : [],
         ];
     }
 }
