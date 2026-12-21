@@ -13,7 +13,7 @@ class DailyDigest extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays?: list<array>} $digest */
+    /** @param array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays?: list<array>, weather?: string|null} $digest */
     public function __construct(public array $digest) {}
 
     /** @return list<string> */
@@ -58,6 +58,10 @@ class DailyDigest extends Notification implements ShouldQueue
         $mail = (new MailMessage)
             ->subject('Your day — '.date('D, M j', strtotime($d['date'])))
             ->greeting('Good morning, '.$notifiable->name.'!');
+
+        if (! empty($d['weather'])) {
+            $mail->line('**Weather:** '.$d['weather']);
+        }
 
         if ($d['events']) {
             $mail->line('**Events**');

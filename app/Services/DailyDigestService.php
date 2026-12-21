@@ -20,7 +20,7 @@ class DailyDigestService
     /**
      * Build the digest sections for a user's "today" (in their own timezone).
      *
-     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays: list<array>}
+     * @return array{date: string, chores: list<array>, meals: list<array>, events: list<array>, bills: list<array>, birthdays: list<array>, weather: string|null}
      */
     public function build(User $user, ?Carbon $now = null): array
     {
@@ -35,12 +35,14 @@ class DailyDigestService
             'events' => $user->can('events.view') ? $this->events($ownerId, $today, $timezone) : [],
             'bills' => $user->can('budgeting.view') ? $this->bills($user, $ownerId, $today) : [],
             'birthdays' => $user->can('events.view') ? $this->birthdays($ownerId, $today) : [],
+            // Shown above the lists, but never a reason to send a digest on its own (see isEmpty).
+            'weather' => app(WeatherService::class)->todayLine($user),
         ];
     }
 
     public function isEmpty(array $digest): bool
     {
-        return collect($digest)->except('date')->flatten(1)->isEmpty();
+        return collect($digest)->except(['date', 'weather'])->flatten(1)->isEmpty();
     }
 
     /**
