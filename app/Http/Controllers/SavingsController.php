@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Savings\StoreSavingsEntryRequest;
+use App\Http\Requests\Savings\StoreSavingsGoalRequest;
+use App\Http\Requests\Savings\UpdateAllowanceRequest;
 use App\Models\Allowance;
 use App\Models\FamilyMember;
 use App\Models\SavingsEntry;
@@ -9,7 +12,6 @@ use App\Models\SavingsGoal;
 use App\Services\SavingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,17 +64,10 @@ class SavingsController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreSavingsEntryRequest $request): JsonResponse
     {
         $user = $request->user();
-        $ownerId = $user->familyOwnerId();
-
-        $data = $request->validate([
-            'family_member_id' => ['required', 'integer', Rule::exists('family_members', 'id')->where('user_id', $ownerId)],
-            'amount' => ['required', 'numeric', 'not_in:0', 'between:-100000,100000'],
-            'note' => ['nullable', 'string', 'max:255'],
-            'entry_date' => ['nullable', 'date'],
-        ]);
+        $data = $request->validated();
 
         /** @var SavingsEntry $entry */
         $entry = $user->familyOwner()->savingsEntries()->create([
@@ -89,16 +84,11 @@ class SavingsController extends Controller
     }
 
     /** Parents set (or change) a person's weekly allowance. The first payment is a week away, never retroactive. */
-    public function allowance(Request $request, FamilyMember $familyMember): JsonResponse
+    public function allowance(UpdateAllowanceRequest $request, FamilyMember $familyMember): JsonResponse
     {
         abort_unless($familyMember->user_id === $request->user()->familyOwnerId(), 403);
 
-        $data = $request->validate([
-            'weekly_amount' => ['required', 'numeric', 'between:0,1000'],
-            'per_point' => ['required', 'numeric', 'between:0,10'],
-            'pay_day' => ['required', 'integer', 'between:0,6'],
-            'is_active' => ['required', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $allowance = Allowance::firstOrNew(['family_member_id' => $familyMember->id]);
         $allowance->user_id = $familyMember->user_id;
@@ -112,16 +102,10 @@ class SavingsController extends Controller
     }
 
     /** Anyone can save towards something for themselves; parents can for anyone. */
-    public function storeGoal(Request $request): JsonResponse
+    public function storeGoal(StoreSavingsGoalRequest $request): JsonResponse
     {
         $user = $request->user();
-        $ownerId = $user->familyOwnerId();
-
-        $data = $request->validate([
-            'family_member_id' => ['required', 'integer', Rule::exists('family_members', 'id')->where('user_id', $ownerId)],
-            'name' => ['required', 'string', 'max:120'],
-            'target' => ['required', 'numeric', 'between:0.01,100000'],
-        ]);
+        $data = $request->validated();
         $member = FamilyMember::findOrFail($data['family_member_id']);
         abort_unless($user->can('family.edit') || $member->linked_user_id === $user->id, 403);
 

@@ -51,3 +51,14 @@ test('entries can only be deleted within your own family', function () {
     $this->actingAs($admin)->deleteJson("/savings/{$entry->id}")->assertForbidden();
     $this->actingAs($other)->deleteJson("/savings/{$entry->id}")->assertNoContent();
 });
+
+test('goals validate their fields and reject other families\' members', function () {
+    $admin = createAdminUser();
+    $other = createAdminUser();
+    $theirKid = FamilyMember::factory()->create(['user_id' => $other->id]);
+    $mine = FamilyMember::factory()->create(['user_id' => $admin->id]);
+
+    $this->actingAs($admin)->postJson('/savings/goals', ['family_member_id' => $theirKid->id, 'name' => 'Bike', 'target' => 100])->assertUnprocessable();
+    $this->actingAs($admin)->postJson('/savings/goals', ['family_member_id' => $mine->id, 'name' => '', 'target' => 0])->assertUnprocessable();
+    $this->actingAs($admin)->postJson('/savings/goals', ['family_member_id' => $mine->id, 'name' => 'Bike', 'target' => 100])->assertCreated();
+});

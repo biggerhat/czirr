@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Rewards\RewardRequest;
 use App\Models\FamilyMember;
 use App\Models\Reward;
 use App\Models\RewardRedemption;
@@ -52,20 +53,20 @@ class RewardController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(RewardRequest $request): JsonResponse
     {
         $reward = Reward::create([
-            ...$this->validated($request),
+            ...$request->validated(),
             'user_id' => $request->user()->familyOwnerId(),
         ]);
 
         return response()->json($reward, 201);
     }
 
-    public function update(Request $request, Reward $reward): JsonResponse
+    public function update(RewardRequest $request, Reward $reward): JsonResponse
     {
         $this->authorizeOwner($request, $reward->user_id);
-        $reward->update($this->validated($request));
+        $reward->update($request->validated());
 
         return response()->json($reward);
     }
@@ -141,16 +142,6 @@ class RewardController extends Controller
             '/rewards',
             'reward-request',
         ));
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'cost' => ['required', 'integer', 'min:1', 'max:100000'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
     }
 
     private function authorizeOwner(Request $request, int $resourceOwnerId): void
