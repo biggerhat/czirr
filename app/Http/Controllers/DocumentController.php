@@ -33,6 +33,7 @@ class DocumentController extends Controller
         $data = $request->validated();
         unset($data['file']);
 
+        /** @var FamilyDocument $doc */
         $doc = $owner->familyDocuments()->make($data);
         $this->attach($request, $doc, $owner->id);
         $doc->save();
