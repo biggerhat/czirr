@@ -18,6 +18,7 @@ const PAGES: Record<string, string[]> = {
     board: ['board/', 'Dashboard'],
     pantry: ['pantry/'],
     growth: ['growth/'],
+    memories: ['memories/'],
     maintenance: ['maintenance/'],
     info: ['info/'],
     health: ['health/'],

@@ -35,6 +35,7 @@ export const SECTIONS: Record<SectionKey, { label: string; tabs: SectionTab[] }>
         tabs: [
             { title: 'Members', href: '/family', match: /^\/family(\/|$)/, permission: 'family.view' },
             { title: 'Info', href: '/info', match: /^\/info(\/|$)/, permission: 'family.view' },
+            { title: 'Memories', href: '/memories', match: /^\/memories(\/|$)/, permission: 'memories.view' },
             { title: 'Growth', href: '/growth', match: /^\/growth(\/|$)/, permission: 'growth.view' },
             { title: 'Medications', href: '/health', match: /^\/health(\/|$)/, permission: 'growth.view' },
         ],

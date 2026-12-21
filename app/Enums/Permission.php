@@ -80,6 +80,12 @@ enum Permission: string
     case PetsEdit = 'pets.edit';
     case PetsDelete = 'pets.delete';
 
+    // Memories & things the kids said
+    case MemoriesView = 'memories.view';
+    case MemoriesCreate = 'memories.create';
+    case MemoriesEdit = 'memories.edit';
+    case MemoriesDelete = 'memories.delete';
+
     // Growth tracking
     case GrowthView = 'growth.view';
     case GrowthCreate = 'growth.create';
