@@ -63,6 +63,7 @@ const DEFAULT_PAGES = [
     '/settings/profile',
     '/settings/appearance',
     '/settings/notifications',
+    '/settings/integrations',
 ];
 const PAGES = opt('pages') ? String(opt('pages')).split(',') : DEFAULT_PAGES;
 const SHOTS = opt('screenshots');

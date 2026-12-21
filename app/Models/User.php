@@ -84,6 +84,12 @@ class User extends Authenticatable
             ?? null;
     }
 
+    /** @return HasMany<ApiToken, $this> */
+    public function apiTokens(): HasMany
+    {
+        return $this->hasMany(ApiToken::class);
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);

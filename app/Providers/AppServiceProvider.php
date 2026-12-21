@@ -40,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('family', fn (Request $request) => Limit::perMinute(300)
             ->by($request->user()?->id ?: $request->ip()));
 
+        // API tokens: 60 calls a minute per token (or per address when no/invalid token is sent).
+        RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->bearerToken() ? 'tok:'.sha1($request->bearerToken()) : 'ip:'.$request->ip()));
+
         if (app()->isProduction()) {
             URL::forceHttps();
         }
