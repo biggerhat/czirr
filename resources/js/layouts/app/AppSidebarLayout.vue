@@ -8,9 +8,11 @@ import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import ConfirmHost from '@/components/ConfirmHost.vue';
 import MobileTabBar from '@/components/MobileTabBar.vue';
 import OfflineBanner from '@/components/OfflineBanner.vue';
+import OfflineQueueBanner from '@/components/OfflineQueueBanner.vue';
 import PullIndicator from '@/components/PullIndicator.vue';
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
+import { useOfflineSync } from '@/composables/useOfflineSync';
 import { useRealtime } from '@/composables/useRealtime';
 import { useShortcuts } from '@/composables/useShortcuts';
 import { api } from '@/lib/api';
@@ -30,6 +32,7 @@ withDefaults(defineProps<Props>(), {
 const page = usePage();
 useRealtime();
 useShortcuts();
+const { sync } = useOfflineSync();
 
 onMounted(async () => {
     try {
@@ -70,6 +73,7 @@ onMounted(async () => {
         <!-- pb-16 on phones keeps the last row clear of the bottom tab bar -->
         <AppContent variant="sidebar" class="overflow-x-hidden pb-16 md:pb-0">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
+            <OfflineQueueBanner @sync="sync()" />
             <slot />
         </AppContent>
         <OfflineBanner />

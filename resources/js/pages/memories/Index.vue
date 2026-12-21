@@ -254,8 +254,10 @@ async function save() {
             /* storage unavailable */
         }
     }
-    toast.success(editingId.value ? 'Saved' : 'Remembered ✨');
     dialogOpen.value = false;
+    // Offline: it is kept on the device (the api helper already said so) and sent later.
+    if (res.queued) return;
+    toast.success(editingId.value ? 'Saved' : 'Remembered ✨');
     router.reload();
 }
 

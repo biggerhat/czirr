@@ -259,6 +259,7 @@ async function addVisit() {
         return;
     }
     visitForm.value = { date: props.today, note: '' };
+    if (res.queued) return;
     toast.success('Visit logged');
     reload();
 }
