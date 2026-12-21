@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ListVisibility;
+use App\Http\Requests\Cookbooks\CookbookRequest;
 use App\Models\Cookbook;
 use App\Models\FamilyMember;
 use App\Models\Recipe;
@@ -61,15 +62,9 @@ class CookbookController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CookbookRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'visibility' => ['required', 'string', Rule::in(array_column(ListVisibility::cases(), 'value'))],
-            'member_ids' => ['nullable', 'array'],
-            'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $request->user()->familyOwnerId())],
-        ]);
+        $validated = $request->validated();
 
         $owner = $request->user()->familyOwner();
 
@@ -87,19 +82,13 @@ class CookbookController extends Controller
         return response()->json($cookbook, 201);
     }
 
-    public function update(Request $request, Cookbook $cookbook): JsonResponse
+    public function update(CookbookRequest $request, Cookbook $cookbook): JsonResponse
     {
         if ($cookbook->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'visibility' => ['required', 'string', Rule::in(array_column(ListVisibility::cases(), 'value'))],
-            'member_ids' => ['nullable', 'array'],
-            'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $request->user()->familyOwnerId())],
-        ]);
+        $validated = $request->validated();
 
         $cookbook->update([
             'name' => $validated['name'],

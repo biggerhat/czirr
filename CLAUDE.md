@@ -165,7 +165,7 @@ The app timezone is UTC. For "today"/"this week" use `$user->localNow()`, never 
 
 ### Validation
 
-New endpoints with more than a couple of rules get a Form Request (`app/Http/Requests/{Pets,Gallery,…}`; scope `exists` rules with `$this->user()->familyOwnerId()`); ownership of route-bound models stays in the controller (plus the `owns.models` net). Pet care and the gallery photo actions already use them.
+New endpoints with more than a couple of rules get a Form Request (`app/Http/Requests/{Pets,Gallery,…}`; scope `exists` rules with `$this->user()->familyOwnerId()`); ownership of route-bound models stays in the controller (plus the `owns.models` net). Pet care, the gallery photo actions, savings/rewards, cookbooks, recipes, contacts, chores, bills, income, memories and places already use them. Single-field checks (Yahtzee moves, redeem/resolve) stay inline on purpose; PetController's 35-rule profile and a few others are still inline — convert them when you next touch them.
 
 ### Cross-family safety
 
