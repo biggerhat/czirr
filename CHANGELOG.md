@@ -14,6 +14,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - New token ability notify:send and POST /api/v1/notify (needs a parent account).
 
+<sub>Pull requests: #82</sub>
+
 ## Connections — December 21, 2026
 
 *Bring the outside world into the family app.*

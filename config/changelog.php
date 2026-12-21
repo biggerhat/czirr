@@ -27,7 +27,7 @@ return [
         'behind' => [
             'New token ability notify:send and POST /api/v1/notify (needs a parent account).',
         ],
-        'prs' => [],
+        'prs' => [82],
     ],
     [
         'id' => '2026-12-21-connections',
