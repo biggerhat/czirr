@@ -12,14 +12,25 @@ const { pull, refreshing, TRIGGER } = usePullToRefresh();
         :style="{ transform: `translateY(${Math.min(pull, TRIGGER) - 8}px)` }"
         role="status"
     >
-        <span class="flex size-10 items-center justify-center rounded-full border bg-popover shadow-md">
+        <span
+            class="flex size-10 items-center justify-center rounded-full border bg-popover shadow-md"
+        >
             <RefreshCw
                 class="size-5 text-primary"
                 :class="refreshing ? 'animate-spin' : ''"
-                :style="refreshing ? {} : { transform: `rotate(${pull * 4}deg)`, opacity: Math.min(1, pull / TRIGGER) }"
+                :style="
+                    refreshing
+                        ? {}
+                        : {
+                              transform: `rotate(${pull * 4}deg)`,
+                              opacity: Math.min(1, pull / TRIGGER),
+                          }
+                "
                 aria-hidden="true"
             />
-            <span class="sr-only">{{ refreshing ? 'Refreshing' : 'Pull to refresh' }}</span>
+            <span class="sr-only">{{
+                refreshing ? 'Refreshing' : 'Pull to refresh'
+            }}</span>
         </span>
     </div>
 </template>

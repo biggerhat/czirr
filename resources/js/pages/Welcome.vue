@@ -14,7 +14,9 @@ withDefaults(
 
 <template>
     <Head title="Welcome" />
-    <div class="flex min-h-screen flex-col items-center justify-center bg-background p-6">
+    <div
+        class="flex min-h-screen flex-col items-center justify-center bg-background p-6"
+    >
         <nav class="flex items-center gap-4">
             <Link
                 v-if="$page.props.auth.user"

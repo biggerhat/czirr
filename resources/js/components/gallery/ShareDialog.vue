@@ -79,7 +79,14 @@ async function revoke(s: GalleryShareInfo) {
         ))
     )
         return;
-    if ((await api('DELETE', `/gallery/shares/${s.id}`, undefined, { toast: 'Deleted' })).ok) emit('changed');
+    if (
+        (
+            await api('DELETE', `/gallery/shares/${s.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        emit('changed');
 }
 
 const when = (iso: string) =>
@@ -147,11 +154,7 @@ const when = (iso: string) =>
                     Save it now: for safety the link can't be shown again later
                     (you can always make a new one).
                 </p>
-                <p
-                    v-if="error"
-                    class="text-sm text-destructive"
-                    role="alert"
-                >
+                <p v-if="error" class="text-sm text-destructive" role="alert">
                     {{ error }}
                 </p>
             </div>

@@ -31,7 +31,13 @@ createInertiaApp({
 // A slow navigation gently dims the page (after 200ms, so quick ones don't flicker).
 let dimTimer: ReturnType<typeof setTimeout> | undefined;
 router.on('start', () => {
-    dimTimer = setTimeout(() => document.getElementById('main-content')?.classList.add('is-loading'), 200);
+    dimTimer = setTimeout(
+        () =>
+            document
+                .getElementById('main-content')
+                ?.classList.add('is-loading'),
+        200,
+    );
 });
 router.on('finish', () => {
     clearTimeout(dimTimer);

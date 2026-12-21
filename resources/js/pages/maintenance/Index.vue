@@ -226,11 +226,28 @@ async function save() {
 
 async function remove(t: Task) {
     if (!(await ask(`Delete "${t.name}" and its history?`))) return;
-    if ((await api('DELETE', `/maintenance/${t.id}`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (
+        (
+            await api('DELETE', `/maintenance/${t.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
 }
 
 async function done(t: Task) {
-    if ((await api('POST', `/maintenance/${t.id}/done`, {}, { toast: 'Marked done' })).ok) reload();
+    if (
+        (
+            await api(
+                'POST',
+                `/maintenance/${t.id}/done`,
+                {},
+                { toast: 'Marked done' },
+            )
+        ).ok
+    )
+        reload();
 }
 
 const expanded = ref<number | null>(null);
@@ -249,7 +266,9 @@ const starters = computed(() =>
         <PageShell width="lg">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Maintenance</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Maintenance
+                    </h1>
                     <p class="text-sm text-muted-foreground">
                         Furnace filters, oil changes, vet visits — we'll remind
                         you when they're due.
@@ -341,7 +360,11 @@ const starters = computed(() =>
                                             {{ fmt(t.last_done_on) }}</span
                                         >
                                     </div>
-                                    <RichText v-if="t.notes" :value="t.notes" class="text-xs text-muted-foreground" />
+                                    <RichText
+                                        v-if="t.notes"
+                                        :value="t.notes"
+                                        class="text-xs text-muted-foreground"
+                                    />
                                 </div>
                                 <div
                                     v-if="can.edit"
@@ -488,7 +511,13 @@ const starters = computed(() =>
                     </div>
                     <div class="space-y-1">
                         <Label for="mt-notes">Notes</Label>
-                        <RichTextEditor id="mt-notes" v-model="form.notes" label="Notes" placeholder="Filter size 16x25x1, brand…" min-height="5rem" />
+                        <RichTextEditor
+                            id="mt-notes"
+                            v-model="form.notes"
+                            label="Notes"
+                            placeholder="Filter size 16x25x1, brand…"
+                            min-height="5rem"
+                        />
                     </div>
                     <p v-if="error" class="text-sm text-destructive">
                         {{ error }}

@@ -32,7 +32,10 @@ const props = defineProps<{
     playerColors: Record<number, EventColor>;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Game night', href: '/games' }, { title: 'Yahtzee' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Game night', href: '/games' },
+    { title: 'Yahtzee' },
+];
 
 const opponentId = ref<string>('');
 const isStarting = ref(false);
@@ -85,7 +88,9 @@ async function deleteGame() {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="lg" section="games">
             <div class="flex items-center justify-between gap-2">
-                <h1 class="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                <h1
+                    class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+                >
                     <Dices class="h-5 w-5" />
                     Yahtzee
                 </h1>
@@ -93,12 +98,21 @@ async function deleteGame() {
 
             <div class="rounded-lg border p-4">
                 <h2 class="mb-3 text-sm font-medium">Start a new game</h2>
-                <div v-if="opponents.length === 0" class="text-sm text-muted-foreground">
+                <div
+                    v-if="opponents.length === 0"
+                    class="text-sm text-muted-foreground"
+                >
                     Invite a family member with their own login to play.
                 </div>
-                <div v-else class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div
+                    v-else
+                    class="flex flex-col gap-2 sm:flex-row sm:items-center"
+                >
                     <Select v-model="opponentId">
-                        <SelectTrigger class="w-full sm:w-64" aria-label="Opponent">
+                        <SelectTrigger
+                            class="w-full sm:w-64"
+                            aria-label="Opponent"
+                        >
                             <SelectValue placeholder="Choose opponent" />
                         </SelectTrigger>
                         <SelectContent>
@@ -108,20 +122,29 @@ async function deleteGame() {
                                 :value="String(opp.id)"
                             >
                                 <span class="inline-flex items-center gap-2">
-                                    <span class="h-2 w-2 rounded-full" :class="pc(opp.id).dot" />
+                                    <span
+                                        class="h-2 w-2 rounded-full"
+                                        :class="pc(opp.id).dot"
+                                    />
                                     {{ opp.name }}
                                 </span>
                             </SelectItem>
                         </SelectContent>
                     </Select>
-                    <Button :disabled="!opponentId || isStarting" @click="startGame">
+                    <Button
+                        :disabled="!opponentId || isStarting"
+                        @click="startGame"
+                    >
                         {{ isStarting ? 'Starting…' : 'Start game' }}
                     </Button>
                 </div>
             </div>
 
             <div class="rounded-lg border">
-                <div v-if="games.length === 0" class="p-8 text-center text-sm text-muted-foreground">
+                <div
+                    v-if="games.length === 0"
+                    class="p-8 text-center text-sm text-muted-foreground"
+                >
                     No games yet. Start one above!
                 </div>
                 <div v-else class="divide-y">
@@ -134,32 +157,68 @@ async function deleteGame() {
                             :href="`/yahtzee/${game.id}`"
                             class="flex flex-1 items-center gap-3 hover:opacity-80"
                         >
-                            <div class="flex-1 min-w-0">
-                                <div class="flex flex-wrap items-center gap-1.5 text-sm font-medium">
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <span class="h-2 w-2 rounded-full" :class="pc(game.player_one_id).dot" />
-                                        <span :class="pc(game.player_one_id).text">{{ game.player_one.name }}</span>
+                            <div class="min-w-0 flex-1">
+                                <div
+                                    class="flex flex-wrap items-center gap-1.5 text-sm font-medium"
+                                >
+                                    <span
+                                        class="inline-flex items-center gap-1.5"
+                                    >
+                                        <span
+                                            class="h-2 w-2 rounded-full"
+                                            :class="pc(game.player_one_id).dot"
+                                        />
+                                        <span
+                                            :class="pc(game.player_one_id).text"
+                                            >{{ game.player_one.name }}</span
+                                        >
                                     </span>
-                                    <span class="text-xs text-muted-foreground">vs</span>
-                                    <span class="inline-flex items-center gap-1.5">
-                                        <span class="h-2 w-2 rounded-full" :class="pc(game.player_two_id).dot" />
-                                        <span :class="pc(game.player_two_id).text">{{ game.player_two.name }}</span>
+                                    <span class="text-xs text-muted-foreground"
+                                        >vs</span
+                                    >
+                                    <span
+                                        class="inline-flex items-center gap-1.5"
+                                    >
+                                        <span
+                                            class="h-2 w-2 rounded-full"
+                                            :class="pc(game.player_two_id).dot"
+                                        />
+                                        <span
+                                            :class="pc(game.player_two_id).text"
+                                            >{{ game.player_two.name }}</span
+                                        >
                                     </span>
                                 </div>
                                 <div class="text-xs text-muted-foreground">
-                                    <template v-if="game.status === 'completed'">
+                                    <template
+                                        v-if="game.status === 'completed'"
+                                    >
                                         <template v-if="game.winner">
-                                            <span :class="pc(game.winner.id).text" class="font-medium">{{ game.winner.name }}</span>
+                                            <span
+                                                :class="pc(game.winner.id).text"
+                                                class="font-medium"
+                                                >{{ game.winner.name }}</span
+                                            >
                                             won
                                         </template>
                                         <template v-else>Tie!</template>
                                     </template>
-                                    <template v-else-if="game.current_turn_user_id === currentUserId">
+                                    <template
+                                        v-else-if="
+                                            game.current_turn_user_id ===
+                                            currentUserId
+                                        "
+                                    >
                                         Your turn
                                     </template>
                                     <template v-else>
                                         Waiting on
-                                        <span :class="pc(game.current_turn_user_id).text">
+                                        <span
+                                            :class="
+                                                pc(game.current_turn_user_id)
+                                                    .text
+                                            "
+                                        >
                                             {{ game.current_turn_user.name }}
                                         </span>
                                     </template>
@@ -172,9 +231,14 @@ async function deleteGame() {
                                 Done
                             </span>
                             <span
-                                v-else-if="game.current_turn_user_id === currentUserId"
+                                v-else-if="
+                                    game.current_turn_user_id === currentUserId
+                                "
                                 class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                :class="[pc(currentUserId).chipBg, pc(currentUserId).text]"
+                                :class="[
+                                    pc(currentUserId).chipBg,
+                                    pc(currentUserId).text,
+                                ]"
                             >
                                 Your move
                             </span>
@@ -185,7 +249,8 @@ async function deleteGame() {
                                 Active
                             </span>
                         </Link>
-                        <Button aria-label="Delete"
+                        <Button
+                            aria-label="Delete"
                             variant="ghost"
                             size="icon"
                             class="h-8 w-8 text-muted-foreground hover:text-destructive"
@@ -197,17 +262,25 @@ async function deleteGame() {
                 </div>
             </div>
 
-            <Dialog :open="deletingId !== null" @update:open="$event || (deletingId = null)">
+            <Dialog
+                :open="deletingId !== null"
+                @update:open="$event || (deletingId = null)"
+            >
                 <DialogContent class="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle>Delete game?</DialogTitle>
                         <DialogDescription>
-                            This will permanently remove the game for both players.
+                            This will permanently remove the game for both
+                            players.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter class="gap-2">
-                        <Button variant="outline" @click="deletingId = null">Cancel</Button>
-                        <Button variant="destructive" @click="deleteGame">Delete</Button>
+                        <Button variant="outline" @click="deletingId = null"
+                            >Cancel</Button
+                        >
+                        <Button variant="destructive" @click="deleteGame"
+                            >Delete</Button
+                        >
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

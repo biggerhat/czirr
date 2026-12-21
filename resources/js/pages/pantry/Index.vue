@@ -88,7 +88,14 @@ async function add(names: string[]) {
 }
 
 async function remove(item: Item) {
-    if ((await api('DELETE', `/pantry/${item.id}`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (
+        (
+            await api('DELETE', `/pantry/${item.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
 }
 </script>
 
@@ -186,10 +193,7 @@ async function remove(item: Item) {
                         <span v-if="m.minutes" class="text-muted-foreground">
                             · {{ m.minutes }} min</span
                         >
-                        <div
-                            v-if="m.missing_count === 0"
-                            class="text-success"
-                        >
+                        <div v-if="m.missing_count === 0" class="text-success">
                             You have everything!
                         </div>
                         <div v-else class="text-muted-foreground">

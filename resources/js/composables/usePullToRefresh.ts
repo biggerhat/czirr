@@ -14,8 +14,10 @@ export function usePullToRefresh() {
     let startY = 0;
     let active = false;
 
-    const scroller = () => document.getElementById('main-content') ?? document.scrollingElement;
-    const atTop = () => (scroller()?.scrollTop ?? 0) <= 0 && window.scrollY <= 0;
+    const scroller = () =>
+        document.getElementById('main-content') ?? document.scrollingElement;
+    const atTop = () =>
+        (scroller()?.scrollTop ?? 0) <= 0 && window.scrollY <= 0;
 
     function start(e: TouchEvent) {
         const t = e.target as HTMLElement | null;
@@ -23,7 +25,9 @@ export function usePullToRefresh() {
             refreshing.value ||
             e.touches.length !== 1 ||
             !atTop() ||
-            t?.closest('[role="dialog"], input, textarea, select, [data-no-pull], .overflow-x-auto')
+            t?.closest(
+                '[role="dialog"], input, textarea, select, [data-no-pull], .overflow-x-auto',
+            )
         ) {
             active = false;
 

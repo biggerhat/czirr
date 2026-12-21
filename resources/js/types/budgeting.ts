@@ -12,7 +12,8 @@ export type Bill = {
     name: string;
     amount: number;
     start_date: string;
-    frequency: 'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
+    frequency:
+        'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
     is_active: boolean;
     notes: string | null;
     event_id: number | null;
@@ -43,7 +44,8 @@ export type Income = {
     name: string;
     amount: number;
     start_date: string;
-    frequency: 'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
+    frequency:
+        'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly';
     is_active: boolean;
     notes: string | null;
     event_id: number | null;

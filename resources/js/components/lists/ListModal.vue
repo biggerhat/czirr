@@ -42,26 +42,32 @@ const type = ref<ListType>('grocery');
 const visibility = ref<ListVisibility>('everyone');
 const selectedMemberIds = ref<number[]>([]);
 
-watch(() => props.open, (open) => {
-    if (!open) return;
-    errors.value = {};
+watch(
+    () => props.open,
+    (open) => {
+        if (!open) return;
+        errors.value = {};
 
-    if (props.list) {
-        name.value = props.list.name;
-        type.value = props.list.type;
-        visibility.value = props.list.visibility;
-        selectedMemberIds.value = props.list.members?.map(m => m.id) ?? [];
-    } else {
-        name.value = '';
-        type.value = 'grocery';
-        visibility.value = 'everyone';
-        selectedMemberIds.value = [];
-    }
-});
+        if (props.list) {
+            name.value = props.list.name;
+            type.value = props.list.type;
+            visibility.value = props.list.visibility;
+            selectedMemberIds.value =
+                props.list.members?.map((m) => m.id) ?? [];
+        } else {
+            name.value = '';
+            type.value = 'grocery';
+            visibility.value = 'everyone';
+            selectedMemberIds.value = [];
+        }
+    },
+);
 
 function toggleMember(memberId: number) {
     if (selectedMemberIds.value.includes(memberId)) {
-        selectedMemberIds.value = selectedMemberIds.value.filter(i => i !== memberId);
+        selectedMemberIds.value = selectedMemberIds.value.filter(
+            (i) => i !== memberId,
+        );
     } else {
         selectedMemberIds.value = [...selectedMemberIds.value, memberId];
     }
@@ -89,7 +95,7 @@ async function save() {
             method,
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': decodeURIComponent(
                     document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -105,7 +111,9 @@ async function save() {
             const data = await response.json();
             errors.value = data.errors ?? {};
         } else {
-            errors.value = { name: [`Save failed (${response.status}). Please try again.`] };
+            errors.value = {
+                name: [`Save failed (${response.status}). Please try again.`],
+            };
         }
     } finally {
         isSaving.value = false;
@@ -117,15 +125,24 @@ async function save() {
     <Sheet :open="open" @update:open="$emit('update:open', $event)">
         <SheetContent side="right" class="flex flex-col overflow-y-auto">
             <SheetHeader>
-                <SheetTitle>{{ isEditing ? 'Edit List' : 'New List' }}</SheetTitle>
+                <SheetTitle>{{
+                    isEditing ? 'Edit List' : 'New List'
+                }}</SheetTitle>
             </SheetHeader>
 
             <form @submit.prevent="save" class="flex flex-1 flex-col">
-                <div class="space-y-4 px-4 flex-1">
+                <div class="flex-1 space-y-4 px-4">
                     <div class="space-y-2">
                         <Label for="list-name">Name</Label>
-                        <Input id="list-name" v-model="name" placeholder="e.g. Weekly Groceries" required />
-                        <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
+                        <Input
+                            id="list-name"
+                            v-model="name"
+                            placeholder="e.g. Weekly Groceries"
+                            required
+                        />
+                        <p v-if="errors.name" class="text-sm text-destructive">
+                            {{ errors.name[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
@@ -144,7 +161,9 @@ async function save() {
                                 </SelectItem>
                             </SelectContent>
                         </Select>
-                        <p v-if="errors.type" class="text-sm text-destructive">{{ errors.type[0] }}</p>
+                        <p v-if="errors.type" class="text-sm text-destructive">
+                            {{ errors.type[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
@@ -155,7 +174,9 @@ async function save() {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
-                                    v-for="(label, value) in LIST_VISIBILITY_LABELS"
+                                    v-for="(
+                                        label, value
+                                    ) in LIST_VISIBILITY_LABELS"
                                     :key="value"
                                     :value="value"
                                 >
@@ -163,47 +184,82 @@ async function save() {
                                 </SelectItem>
                             </SelectContent>
                         </Select>
-                        <p v-if="errors.visibility" class="text-sm text-destructive">{{ errors.visibility[0] }}</p>
+                        <p
+                            v-if="errors.visibility"
+                            class="text-sm text-destructive"
+                        >
+                            {{ errors.visibility[0] }}
+                        </p>
                     </div>
 
                     <div v-if="visibility === 'specific'" class="space-y-2">
                         <Label>Members</Label>
-                        <div v-if="familyMembers.length === 0" class="text-sm text-muted-foreground">
+                        <div
+                            v-if="familyMembers.length === 0"
+                            class="text-sm text-muted-foreground"
+                        >
                             No family members available.
                         </div>
                         <div v-else class="space-y-2">
                             <div
                                 v-for="member in familyMembers"
                                 :key="member.id"
-                                class="flex items-center gap-2 cursor-pointer"
+                                class="flex cursor-pointer items-center gap-2"
                                 @click="toggleMember(member.id)"
                             >
                                 <div
                                     :class="[
                                         'flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border shadow-xs',
                                         selectedMemberIds.includes(member.id)
-                                            ? 'bg-primary border-primary text-primary-foreground'
+                                            ? 'border-primary bg-primary text-primary-foreground'
                                             : 'border-input',
                                     ]"
                                 >
-                                    <Check v-if="selectedMemberIds.includes(member.id)" class="h-3 w-3" />
+                                    <Check
+                                        v-if="
+                                            selectedMemberIds.includes(
+                                                member.id,
+                                            )
+                                        "
+                                        class="h-3 w-3"
+                                    />
                                 </div>
                                 <span class="text-sm">
                                     {{ member.nickname || member.name }}
                                 </span>
                             </div>
                         </div>
-                        <p v-if="errors.member_ids" class="text-sm text-destructive">{{ errors.member_ids[0] }}</p>
+                        <p
+                            v-if="errors.member_ids"
+                            class="text-sm text-destructive"
+                        >
+                            {{ errors.member_ids[0] }}
+                        </p>
                     </div>
                 </div>
 
                 <SheetFooter>
-                    <div class="flex gap-2 w-full">
-                        <Button type="button" variant="outline" class="flex-1" @click="$emit('update:open', false)">
+                    <div class="flex w-full gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="flex-1"
+                            @click="$emit('update:open', false)"
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" class="flex-1" :disabled="isSaving">
-                            {{ isSaving ? 'Saving...' : (isEditing ? 'Update' : 'Create') }}
+                        <Button
+                            type="submit"
+                            class="flex-1"
+                            :disabled="isSaving"
+                        >
+                            {{
+                                isSaving
+                                    ? 'Saving...'
+                                    : isEditing
+                                      ? 'Update'
+                                      : 'Create'
+                            }}
                         </Button>
                     </div>
                 </SheetFooter>

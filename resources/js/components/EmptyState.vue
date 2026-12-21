@@ -21,11 +21,17 @@ defineProps<{
         </span>
         <div class="space-y-1">
             <h2 class="text-base font-semibold">{{ title }}</h2>
-            <p v-if="description" class="mx-auto max-w-sm text-sm text-muted-foreground">
+            <p
+                v-if="description"
+                class="mx-auto max-w-sm text-sm text-muted-foreground"
+            >
                 {{ description }}
             </p>
         </div>
-        <div v-if="$slots.default" class="mt-1 flex flex-wrap justify-center gap-2">
+        <div
+            v-if="$slots.default"
+            class="mt-1 flex flex-wrap justify-center gap-2"
+        >
             <slot />
         </div>
     </div>

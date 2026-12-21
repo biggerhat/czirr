@@ -10,9 +10,12 @@ function logout() {
 </script>
 
 <template>
-    <AuthBase title="No Access" description="Your account is not linked to a family member.">
+    <AuthBase
+        title="No Access"
+        description="Your account is not linked to a family member."
+    >
         <Head title="No Access" />
-        <div class="text-center space-y-4">
+        <div class="space-y-4 text-center">
             <p class="text-sm text-muted-foreground">
                 Contact your family admin to be added.
             </p>

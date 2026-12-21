@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Camera, Pencil, Trash2, Plus, Check, X, Link as LinkIcon, Unlink as UnlinkIcon, Lock, Shield, Users, UserPlus } from 'lucide-vue-next';
+import {
+    Camera,
+    Pencil,
+    Trash2,
+    Plus,
+    Check,
+    X,
+    Link as LinkIcon,
+    Unlink as UnlinkIcon,
+    Lock,
+    Shield,
+    Users,
+    UserPlus,
+} from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import InviteDialog from '@/components/family/InviteDialog.vue';
 import Heading from '@/components/Heading.vue';
@@ -68,9 +81,18 @@ const breadcrumbItems: BreadcrumbItem[] = [
 const members = ref<FamilyMember[]>([...props.familyMembers]);
 const availableUsers = ref<LinkableUser[]>([...props.linkableUsers]);
 const roles = ref<RoleData[]>([...props.roles]);
-const colorOptions: EventColor[] = ['rose', 'orange', 'amber', 'emerald', 'cyan', 'blue', 'violet', 'pink'];
+const colorOptions: EventColor[] = [
+    'rose',
+    'orange',
+    'amber',
+    'emerald',
+    'cyan',
+    'blue',
+    'violet',
+    'pink',
+];
 const visibilityOptions = ['parent', 'child'] as const;
-const roleNames = computed(() => roles.value.map(r => r.name));
+const roleNames = computed(() => roles.value.map((r) => r.name));
 
 // Add form state
 const newName = ref('');
@@ -97,35 +119,55 @@ const saveError = ref<string | null>(null);
 
 // Users available for the edit dropdown (available + the currently linked one for this member)
 const editLinkableUsers = computed(() => {
-    const editing = members.value.find(m => m.id === editingId.value);
+    const editing = members.value.find((m) => m.id === editingId.value);
     if (!editing?.linked_user) return availableUsers.value;
     // Include the user already linked to this member so it shows in the dropdown
-    const alreadyInList = availableUsers.value.some(u => u.id === editing.linked_user!.id);
+    const alreadyInList = availableUsers.value.some(
+        (u) => u.id === editing.linked_user!.id,
+    );
     if (alreadyInList) return availableUsers.value;
     return [...availableUsers.value, editing.linked_user];
 });
 
 function getXsrfToken(): string {
-    return decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
+    return decodeURIComponent(
+        document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+    );
 }
 
-function updateAvailableUsers(oldLinkedUserId: number | null, newLinkedId: number | null) {
+function updateAvailableUsers(
+    oldLinkedUserId: number | null,
+    newLinkedId: number | null,
+) {
     // If we freed up a user, add them back
     if (oldLinkedUserId && oldLinkedUserId !== newLinkedId) {
-        const member = members.value.find(m => m.linked_user_id === oldLinkedUserId);
+        const member = members.value.find(
+            (m) => m.linked_user_id === oldLinkedUserId,
+        );
         // Only add back if no other member is still linked to this user
         if (!member) {
-            const user = props.linkableUsers.find(u => u.id === oldLinkedUserId)
-                ?? props.familyMembers.find(m => m.linked_user_id === oldLinkedUserId)?.linked_user;
+            const user =
+                props.linkableUsers.find((u) => u.id === oldLinkedUserId) ??
+                props.familyMembers.find(
+                    (m) => m.linked_user_id === oldLinkedUserId,
+                )?.linked_user;
             if (user) {
-                availableUsers.value.push({ id: user.id, name: user.name, email: user.email });
-                availableUsers.value.sort((a, b) => a.name.localeCompare(b.name));
+                availableUsers.value.push({
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                });
+                availableUsers.value.sort((a, b) =>
+                    a.name.localeCompare(b.name),
+                );
             }
         }
     }
     // If we claimed a user, remove them from available
     if (newLinkedId) {
-        availableUsers.value = availableUsers.value.filter(u => u.id !== newLinkedId);
+        availableUsers.value = availableUsers.value.filter(
+            (u) => u.id !== newLinkedId,
+        );
     }
 }
 
@@ -136,14 +178,20 @@ const hasGrowth = computed(() => userCan('growth.view'));
 function ageLabel(iso: string): string {
     const b = new Date(`${iso}T00:00:00`);
     const now = new Date();
-    let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+    let months =
+        (now.getFullYear() - b.getFullYear()) * 12 +
+        (now.getMonth() - b.getMonth());
     if (now.getDate() < b.getDate()) months -= 1;
     if (months < 24) return `${Math.max(0, months)} months old`;
 
     return `${Math.floor(months / 12)} years old`;
 }
 const bornLabel = (iso: string) =>
-    new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
 
 const avatarBusy = ref(false);
 
@@ -165,7 +213,9 @@ async function setAvatar(member: FamilyMember, e: Event) {
 
 async function removeAvatar(member: FamilyMember) {
     avatarBusy.value = true;
-    const res = await api('DELETE', `/family/${member.id}/avatar`, undefined, { toast: 'Photo removed' });
+    const res = await api('DELETE', `/family/${member.id}/avatar`, undefined, {
+        toast: 'Photo removed',
+    });
     avatarBusy.value = false;
     if (res.ok) member.avatar_url = null;
 }
@@ -174,14 +224,17 @@ async function addMember() {
     if (!newName.value.trim()) return;
     isAdding.value = true;
 
-    const linkedId = newLinkedUserId.value && newLinkedUserId.value !== 'none' ? parseInt(newLinkedUserId.value) : null;
+    const linkedId =
+        newLinkedUserId.value && newLinkedUserId.value !== 'none'
+            ? parseInt(newLinkedUserId.value)
+            : null;
 
     try {
         const response = await fetch('/family', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': getXsrfToken(),
             },
@@ -202,7 +255,7 @@ async function addMember() {
             if (member.linked_user_id && newSpatieRole.value) {
                 await updateMemberSpatieRole(member, newSpatieRole.value);
                 // Re-find after role update
-                const idx = members.value.findIndex(m => m.id === member.id);
+                const idx = members.value.findIndex((m) => m.id === member.id);
                 if (idx === -1) {
                     member.spatie_role = newSpatieRole.value;
                     members.value.push(member);
@@ -232,7 +285,9 @@ function startEdit(member: FamilyMember) {
     editNickname.value = member.nickname ?? '';
     editVisibility.value = member.role;
     editColor.value = member.color;
-    editLinkedUserId.value = member.linked_user_id ? String(member.linked_user_id) : 'none';
+    editLinkedUserId.value = member.linked_user_id
+        ? String(member.linked_user_id)
+        : 'none';
     editBirthdate.value = member.birthdate ?? '';
     editSex.value = member.sex ?? 'none';
     saveError.value = null;
@@ -247,13 +302,16 @@ async function saveEdit(member: FamilyMember) {
     saveError.value = null;
 
     try {
-        const newLinkedId = editLinkedUserId.value && editLinkedUserId.value !== 'none' ? parseInt(editLinkedUserId.value) : null;
+        const newLinkedId =
+            editLinkedUserId.value && editLinkedUserId.value !== 'none'
+                ? parseInt(editLinkedUserId.value)
+                : null;
 
         const response = await fetch(`/family/${member.id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': getXsrfToken(),
             },
@@ -271,7 +329,7 @@ async function saveEdit(member: FamilyMember) {
         if (response.ok) {
             const oldLinkedId = member.linked_user_id;
             const updated: FamilyMember = await response.json();
-            const idx = members.value.findIndex(m => m.id === member.id);
+            const idx = members.value.findIndex((m) => m.id === member.id);
             if (idx !== -1) {
                 members.value[idx] = updated;
             }
@@ -279,7 +337,9 @@ async function saveEdit(member: FamilyMember) {
             editingId.value = null;
         } else if (response.status === 422) {
             const data = await response.json();
-            const messages = Object.values(data.errors ?? {}).flat() as string[];
+            const messages = Object.values(
+                data.errors ?? {},
+            ).flat() as string[];
             saveError.value = messages.join(', ') || 'Validation failed.';
         } else {
             saveError.value = `Save failed (${response.status}). Please try again.`;
@@ -293,7 +353,9 @@ const showInvite = ref(false);
 const inviteMember = ref<{ id: number; name: string } | null>(null);
 
 function openInvite(member: FamilyMember | null) {
-    inviteMember.value = member ? { id: member.id, name: member.nickname || member.name } : null;
+    inviteMember.value = member
+        ? { id: member.id, name: member.nickname || member.name }
+        : null;
     showInvite.value = true;
 }
 
@@ -316,14 +378,16 @@ async function confirmDeleteMember() {
     const response = await fetch(`/family/${deletingMember.value.id}`, {
         method: 'DELETE',
         headers: {
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': getXsrfToken(),
         },
     });
 
     if (response.ok) {
-        members.value = members.value.filter(m => m.id !== deletingMember.value!.id);
+        members.value = members.value.filter(
+            (m) => m.id !== deletingMember.value!.id,
+        );
         updateAvailableUsers(deletingMember.value!.linked_user_id, null);
         isDeletingMember.value = false;
         showDeleteDialog.value = false;
@@ -343,7 +407,7 @@ async function updateMemberSpatieRole(member: FamilyMember, roleName: string) {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': getXsrfToken(),
         },
@@ -352,9 +416,12 @@ async function updateMemberSpatieRole(member: FamilyMember, roleName: string) {
 
     if (response.ok) {
         const data = await response.json();
-        const idx = members.value.findIndex(m => m.id === member.id);
+        const idx = members.value.findIndex((m) => m.id === member.id);
         if (idx !== -1) {
-            members.value[idx] = { ...members.value[idx], spatie_role: data.spatie_role };
+            members.value[idx] = {
+                ...members.value[idx],
+                spatie_role: data.spatie_role,
+            };
         }
     }
 }
@@ -372,7 +439,7 @@ function hasPermission(perm: string): boolean {
 }
 
 function hasAllPermissions(perms: PermissionGroup): boolean {
-    return perms.every(p => roleFormPermissions.value.includes(p.value));
+    return perms.every((p) => roleFormPermissions.value.includes(p.value));
 }
 
 function openCreateRole() {
@@ -394,17 +461,23 @@ function openEditRole(role: RoleData) {
 function togglePermission(perm: string) {
     const idx = roleFormPermissions.value.indexOf(perm);
     if (idx >= 0) {
-        roleFormPermissions.value = roleFormPermissions.value.filter(p => p !== perm);
+        roleFormPermissions.value = roleFormPermissions.value.filter(
+            (p) => p !== perm,
+        );
     } else {
         roleFormPermissions.value = [...roleFormPermissions.value, perm];
     }
 }
 
 function toggleModulePermissions(perms: PermissionGroup) {
-    const allSelected = perms.every(p => roleFormPermissions.value.includes(p.value));
+    const allSelected = perms.every((p) =>
+        roleFormPermissions.value.includes(p.value),
+    );
     if (allSelected) {
-        const remove = new Set(perms.map(p => p.value));
-        roleFormPermissions.value = roleFormPermissions.value.filter(p => !remove.has(p));
+        const remove = new Set(perms.map((p) => p.value));
+        roleFormPermissions.value = roleFormPermissions.value.filter(
+            (p) => !remove.has(p),
+        );
     } else {
         const current = new Set(roleFormPermissions.value);
         for (const p of perms) {
@@ -427,7 +500,9 @@ async function saveRole() {
 
     try {
         const isEdit = editingRole.value !== null;
-        const url = isEdit ? `/family/roles/${editingRole.value!.id}` : '/family/roles';
+        const url = isEdit
+            ? `/family/roles/${editingRole.value!.id}`
+            : '/family/roles';
         const method = isEdit ? 'PUT' : 'POST';
 
         const body: Record<string, unknown> = { permissions };
@@ -439,7 +514,7 @@ async function saveRole() {
             method,
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': getXsrfToken(),
             },
@@ -449,7 +524,9 @@ async function saveRole() {
         if (response.ok) {
             const data: RoleData = await response.json();
             if (isEdit) {
-                const idx = roles.value.findIndex(r => r.id === editingRole.value!.id);
+                const idx = roles.value.findIndex(
+                    (r) => r.id === editingRole.value!.id,
+                );
                 if (idx !== -1) roles.value[idx] = data;
             } else {
                 roles.value.push(data);
@@ -457,8 +534,11 @@ async function saveRole() {
             showRoleModal.value = false;
         } else if (response.status === 422) {
             const data = await response.json();
-            const messages = Object.values(data.errors ?? {}).flat() as string[];
-            roleFormError.value = messages.join(', ') || data.message || 'Validation failed.';
+            const messages = Object.values(
+                data.errors ?? {},
+            ).flat() as string[];
+            roleFormError.value =
+                messages.join(', ') || data.message || 'Validation failed.';
         } else {
             roleFormError.value = `Save failed (${response.status}).`;
         }
@@ -488,25 +568,28 @@ async function confirmDeleteRole() {
     const response = await fetch(`/family/roles/${deletingRole.value.id}`, {
         method: 'DELETE',
         headers: {
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': getXsrfToken(),
         },
     });
 
     if (response.ok) {
-        roles.value = roles.value.filter(r => r.id !== deletingRole.value!.id);
+        roles.value = roles.value.filter(
+            (r) => r.id !== deletingRole.value!.id,
+        );
         isDeletingRole.value = false;
         showDeleteRoleDialog.value = false;
     } else {
         const data = await response.json().catch(() => ({}));
-        deleteRoleError.value = data.message ?? `Delete failed (${response.status}).`;
+        deleteRoleError.value =
+            data.message ?? `Delete failed (${response.status}).`;
         isDeletingRole.value = false;
     }
 }
 
 function formatModuleName(module: string): string {
-    return module.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    return module.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 </script>
 
@@ -517,27 +600,44 @@ function formatModuleName(module: string): string {
         <PageShell width="md" section="family">
             <div class="space-y-6">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Family members</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Family members
+                    </h1>
                     <p class="text-sm text-muted-foreground">
-                        Everyone who can be assigned to events, chores and more. Link a person to an account so they can log in.
+                        Everyone who can be assigned to events, chores and more.
+                        Link a person to an account so they can log in.
                     </p>
                 </div>
 
                 <!-- Actions -->
                 <div v-if="can.create" class="flex flex-wrap gap-2">
-                    <Button v-if="!showAdd" variant="outline" size="sm" @click="showAdd = true">
+                    <Button
+                        v-if="!showAdd"
+                        variant="outline"
+                        size="sm"
+                        @click="showAdd = true"
+                    >
                         <Plus class="mr-2 h-4 w-4" /> Add family member
                     </Button>
-                    <Button variant="outline" size="sm" @click="openInvite(null)">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        @click="openInvite(null)"
+                    >
                         <UserPlus class="mr-2 h-4 w-4" /> Invite someone
                     </Button>
                 </div>
 
-                <div v-if="can.create && showAdd" class="rounded-md border p-4 space-y-3">
+                <div
+                    v-if="can.create && showAdd"
+                    class="space-y-3 rounded-md border p-4"
+                >
                     <div class="text-sm font-medium">Add family member</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Name</label>
+                            <label class="text-sm text-muted-foreground"
+                                >Name</label
+                            >
                             <Input
                                 v-model="newName"
                                 placeholder="Name"
@@ -545,7 +645,9 @@ function formatModuleName(module: string): string {
                             />
                         </div>
                         <div class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Nickname</label>
+                            <label class="text-sm text-muted-foreground"
+                                >Nickname</label
+                            >
                             <Input
                                 v-model="newNickname"
                                 placeholder="Nickname (optional)"
@@ -553,58 +655,108 @@ function formatModuleName(module: string): string {
                             />
                         </div>
                         <div class="space-y-1.5">
-                            <label for="new-birthdate" class="text-sm text-muted-foreground">Birth date</label>
-                            <Input id="new-birthdate" v-model="newBirthdate" type="date" :max="todayIso" />
+                            <label
+                                for="new-birthdate"
+                                class="text-sm text-muted-foreground"
+                                >Birth date</label
+                            >
+                            <Input
+                                id="new-birthdate"
+                                v-model="newBirthdate"
+                                type="date"
+                                :max="todayIso"
+                            />
                         </div>
                         <div class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Sex <span class="text-xs">(for growth charts)</span></label>
+                            <label class="text-sm text-muted-foreground"
+                                >Sex
+                                <span class="text-xs"
+                                    >(for growth charts)</span
+                                ></label
+                            >
                             <Select v-model="newSex">
                                 <SelectTrigger aria-label="Sex">
                                     <SelectValue placeholder="Not set" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">Not set</SelectItem>
+                                    <SelectItem value="none"
+                                        >Not set</SelectItem
+                                    >
                                     <SelectItem value="male">Male</SelectItem>
-                                    <SelectItem value="female">Female</SelectItem>
+                                    <SelectItem value="female"
+                                        >Female</SelectItem
+                                    >
                                 </SelectContent>
                             </Select>
                         </div>
                         <div class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Role</label>
+                            <label class="text-sm text-muted-foreground"
+                                >Role</label
+                            >
                             <Select v-model="newVisibility">
                                 <SelectTrigger aria-label="Role">
                                     <SelectValue placeholder="Role" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="v in visibilityOptions" :key="v" :value="v">
-                                        {{ v.charAt(0).toUpperCase() + v.slice(1) }}
+                                    <SelectItem
+                                        v-for="v in visibilityOptions"
+                                        :key="v"
+                                        :value="v"
+                                    >
+                                        {{
+                                            v.charAt(0).toUpperCase() +
+                                            v.slice(1)
+                                        }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div v-if="availableUsers.length > 0" class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Link account</label>
+                        <div
+                            v-if="availableUsers.length > 0"
+                            class="space-y-1.5"
+                        >
+                            <label class="text-sm text-muted-foreground"
+                                >Link account</label
+                            >
                             <Select v-model="newLinkedUserId">
                                 <SelectTrigger aria-label="Link account">
                                     <SelectValue placeholder="No account" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">No account</SelectItem>
-                                    <SelectItem v-for="u in availableUsers" :key="u.id" :value="String(u.id)">
+                                    <SelectItem value="none"
+                                        >No account</SelectItem
+                                    >
+                                    <SelectItem
+                                        v-for="u in availableUsers"
+                                        :key="u.id"
+                                        :value="String(u.id)"
+                                    >
                                         {{ u.name }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div v-if="newLinkedUserId !== 'none'" class="space-y-1.5">
-                            <label class="text-sm text-muted-foreground">Role</label>
+                        <div
+                            v-if="newLinkedUserId !== 'none'"
+                            class="space-y-1.5"
+                        >
+                            <label class="text-sm text-muted-foreground"
+                                >Role</label
+                            >
                             <Select v-model="newSpatieRole">
                                 <SelectTrigger aria-label="Account role">
                                     <SelectValue placeholder="Role" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="r in roleNames" :key="r" :value="r">
-                                        {{ r.charAt(0).toUpperCase() + r.slice(1) }}
+                                    <SelectItem
+                                        v-for="r in roleNames"
+                                        :key="r"
+                                        :value="r"
+                                    >
+                                        {{
+                                            r.charAt(0).toUpperCase() +
+                                            r.slice(1)
+                                        }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -619,22 +771,31 @@ function formatModuleName(module: string): string {
                                 :aria-label="`${c} color`"
                                 :aria-pressed="newColor === c"
                                 :class="[
-                                    'w-7 h-7 rounded-full transition-all',
+                                    'h-7 w-7 rounded-full transition-all',
                                     EVENT_COLORS[c].dot,
-                                    newColor === c ? 'ring-2 ring-offset-2 ring-offset-background ring-foreground scale-110' : 'opacity-50 hover:opacity-100',
+                                    newColor === c
+                                        ? 'scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background'
+                                        : 'opacity-50 hover:opacity-100',
                                 ]"
                                 @click="newColor = c"
                             />
                         </div>
-                        <Button @click="addMember" :disabled="isAdding || !newName.trim()" size="sm">
-                            <Plus class="h-4 w-4 mr-1" />
+                        <Button
+                            @click="addMember"
+                            :disabled="isAdding || !newName.trim()"
+                            size="sm"
+                        >
+                            <Plus class="mr-1 h-4 w-4" />
                             Add
                         </Button>
                     </div>
                 </div>
 
                 <!-- Members list -->
-                <div v-if="members.length > 0" class="divide-y divide-border rounded-md border">
+                <div
+                    v-if="members.length > 0"
+                    class="divide-y divide-border rounded-md border"
+                >
                     <div
                         v-for="member in members"
                         :key="member.id"
@@ -644,31 +805,76 @@ function formatModuleName(module: string): string {
                         <template v-if="editingId === member.id">
                             <div class="space-y-3">
                                 <div class="flex items-center gap-3">
-                                    <MemberAvatar :name="editName || member.name" :color="editColor" :src="member.avatar_url" size="lg" />
+                                    <MemberAvatar
+                                        :name="editName || member.name"
+                                        :color="editColor"
+                                        :src="member.avatar_url"
+                                        size="lg"
+                                    />
                                     <Input
                                         v-model="editName"
-                                        class="flex-1 h-8"
+                                        class="h-8 flex-1"
                                         placeholder="Name"
                                         @keydown.enter="saveEdit(member)"
                                         @keydown.escape="cancelEdit"
                                     />
-                                    <Button aria-label="Save" variant="ghost" size="icon" class="h-8 w-8" @click="saveEdit(member)">
+                                    <Button
+                                        aria-label="Save"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8"
+                                        @click="saveEdit(member)"
+                                    >
                                         <Check class="h-4 w-4" />
                                     </Button>
-                                    <Button aria-label="Cancel" variant="ghost" size="icon" class="h-8 w-8" @click="cancelEdit">
+                                    <Button
+                                        aria-label="Cancel"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8"
+                                        @click="cancelEdit"
+                                    >
                                         <X class="h-4 w-4" />
                                     </Button>
                                 </div>
-                                <div v-if="can.edit || member.linked_user_id" class="flex flex-wrap items-center gap-2 pl-6">
-                                    <label class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
-                                        <Camera class="h-4 w-4" aria-hidden="true" />
-                                        {{ member.avatar_url ? 'Change photo' : 'Add photo' }}
-                                        <input type="file" accept="image/*" class="sr-only" :disabled="avatarBusy" @change="setAvatar(member, $event)" />
+                                <div
+                                    v-if="can.edit || member.linked_user_id"
+                                    class="flex flex-wrap items-center gap-2 pl-6"
+                                >
+                                    <label
+                                        class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm focus-within:ring-2 focus-within:ring-ring hover:bg-accent"
+                                    >
+                                        <Camera
+                                            class="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        {{
+                                            member.avatar_url
+                                                ? 'Change photo'
+                                                : 'Add photo'
+                                        }}
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            class="sr-only"
+                                            :disabled="avatarBusy"
+                                            @change="setAvatar(member, $event)"
+                                        />
                                     </label>
-                                    <Button v-if="member.avatar_url" type="button" variant="ghost" size="sm" :disabled="avatarBusy" @click="removeAvatar(member)">Remove photo</Button>
+                                    <Button
+                                        v-if="member.avatar_url"
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        :disabled="avatarBusy"
+                                        @click="removeAvatar(member)"
+                                        >Remove photo</Button
+                                    >
                                 </div>
-                                <div class="pl-6 space-y-1.5">
-                                    <label class="text-sm text-muted-foreground">Nickname</label>
+                                <div class="space-y-1.5 pl-6">
+                                    <label class="text-sm text-muted-foreground"
+                                        >Nickname</label
+                                    >
                                     <Input
                                         v-model="editNickname"
                                         class="h-8"
@@ -679,32 +885,68 @@ function formatModuleName(module: string): string {
                                 </div>
                                 <div class="grid grid-cols-2 gap-3 pl-6">
                                     <div class="space-y-1.5">
-                                        <label :for="`edit-birth-${member.id}`" class="text-sm text-muted-foreground">Birth date</label>
-                                        <Input :id="`edit-birth-${member.id}`" v-model="editBirthdate" type="date" class="h-8" :max="todayIso" />
+                                        <label
+                                            :for="`edit-birth-${member.id}`"
+                                            class="text-sm text-muted-foreground"
+                                            >Birth date</label
+                                        >
+                                        <Input
+                                            :id="`edit-birth-${member.id}`"
+                                            v-model="editBirthdate"
+                                            type="date"
+                                            class="h-8"
+                                            :max="todayIso"
+                                        />
                                     </div>
                                     <div class="space-y-1.5">
-                                        <label class="text-sm text-muted-foreground">Sex</label>
+                                        <label
+                                            class="text-sm text-muted-foreground"
+                                            >Sex</label
+                                        >
                                         <Select v-model="editSex">
-                                            <SelectTrigger class="h-8" aria-label="Sex">
-                                                <SelectValue placeholder="Not set" />
+                                            <SelectTrigger
+                                                class="h-8"
+                                                aria-label="Sex"
+                                            >
+                                                <SelectValue
+                                                    placeholder="Not set"
+                                                />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="none">Not set</SelectItem>
-                                                <SelectItem value="male">Male</SelectItem>
-                                                <SelectItem value="female">Female</SelectItem>
+                                                <SelectItem value="none"
+                                                    >Not set</SelectItem
+                                                >
+                                                <SelectItem value="male"
+                                                    >Male</SelectItem
+                                                >
+                                                <SelectItem value="female"
+                                                    >Female</SelectItem
+                                                >
                                             </SelectContent>
                                         </Select>
                                     </div>
                                 </div>
-                                <div class="pl-6 space-y-1.5">
-                                    <label class="text-sm text-muted-foreground">Role</label>
+                                <div class="space-y-1.5 pl-6">
+                                    <label class="text-sm text-muted-foreground"
+                                        >Role</label
+                                    >
                                     <Select v-model="editVisibility">
-                                        <SelectTrigger class="h-8" aria-label="Role">
+                                        <SelectTrigger
+                                            class="h-8"
+                                            aria-label="Role"
+                                        >
                                             <SelectValue placeholder="Role" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem v-for="v in visibilityOptions" :key="v" :value="v">
-                                                {{ v.charAt(0).toUpperCase() + v.slice(1) }}
+                                            <SelectItem
+                                                v-for="v in visibilityOptions"
+                                                :key="v"
+                                                :value="v"
+                                            >
+                                                {{
+                                                    v.charAt(0).toUpperCase() +
+                                                    v.slice(1)
+                                                }}
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -718,29 +960,52 @@ function formatModuleName(module: string): string {
                                             :aria-label="`${c} color`"
                                             :aria-pressed="editColor === c"
                                             :class="[
-                                                'w-6 h-6 rounded-full transition-all',
+                                                'h-6 w-6 rounded-full transition-all',
                                                 EVENT_COLORS[c].dot,
-                                                editColor === c ? 'ring-2 ring-offset-1 ring-offset-background ring-foreground scale-110' : 'opacity-40 hover:opacity-100',
+                                                editColor === c
+                                                    ? 'scale-110 ring-2 ring-foreground ring-offset-1 ring-offset-background'
+                                                    : 'opacity-40 hover:opacity-100',
                                             ]"
                                             @click="editColor = c"
                                         />
                                     </div>
                                 </div>
                                 <div class="pl-6">
-                                    <label class="text-sm text-muted-foreground">Linked account</label>
-                                    <Select v-model="editLinkedUserId" class="mt-1">
-                                        <SelectTrigger class="h-8" aria-label="Linked account">
-                                            <SelectValue placeholder="No account" />
+                                    <label class="text-sm text-muted-foreground"
+                                        >Linked account</label
+                                    >
+                                    <Select
+                                        v-model="editLinkedUserId"
+                                        class="mt-1"
+                                    >
+                                        <SelectTrigger
+                                            class="h-8"
+                                            aria-label="Linked account"
+                                        >
+                                            <SelectValue
+                                                placeholder="No account"
+                                            />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="none">No account</SelectItem>
-                                            <SelectItem v-for="u in editLinkableUsers" :key="u.id" :value="String(u.id)">
+                                            <SelectItem value="none"
+                                                >No account</SelectItem
+                                            >
+                                            <SelectItem
+                                                v-for="u in editLinkableUsers"
+                                                :key="u.id"
+                                                :value="String(u.id)"
+                                            >
                                                 {{ u.name }} ({{ u.email }})
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                <p v-if="saveError" class="pl-6 text-sm text-destructive">{{ saveError }}</p>
+                                <p
+                                    v-if="saveError"
+                                    class="pl-6 text-sm text-destructive"
+                                >
+                                    {{ saveError }}
+                                </p>
                             </div>
                         </template>
 
@@ -749,60 +1014,144 @@ function formatModuleName(module: string): string {
                             <div class="space-y-1">
                                 <!-- Line 1: color dot + name (left) + actions (right) -->
                                 <div class="flex items-center gap-3">
-                                    <MemberAvatar :name="member.nickname ?? member.name" :color="member.color" :src="member.avatar_url" size="md" />
-                                    <div class="flex-1 min-w-0">
-                                        <span class="text-sm font-medium">{{ member.nickname ?? member.name }}</span>
-                                        <span v-if="member.nickname" class="text-sm text-muted-foreground ml-1.5">({{ member.name }})</span>
+                                    <MemberAvatar
+                                        :name="member.nickname ?? member.name"
+                                        :color="member.color"
+                                        :src="member.avatar_url"
+                                        size="md"
+                                    />
+                                    <div class="min-w-0 flex-1">
+                                        <span class="text-sm font-medium">{{
+                                            member.nickname ?? member.name
+                                        }}</span>
+                                        <span
+                                            v-if="member.nickname"
+                                            class="ml-1.5 text-sm text-muted-foreground"
+                                            >({{ member.name }})</span
+                                        >
                                     </div>
-                                    <div class="flex items-center gap-1 shrink-0">
+                                    <div
+                                        class="flex shrink-0 items-center gap-1"
+                                    >
                                         <!-- Spatie role dropdown for linked members -->
                                         <Select
-                                            v-if="canManageRoles && can.edit && member.linked_user"
-                                            :model-value="member.spatie_role ?? ''"
-                                            @update:model-value="updateMemberSpatieRole(member, String($event))"
+                                            v-if="
+                                                canManageRoles &&
+                                                can.edit &&
+                                                member.linked_user
+                                            "
+                                            :model-value="
+                                                member.spatie_role ?? ''
+                                            "
+                                            @update:model-value="
+                                                updateMemberSpatieRole(
+                                                    member,
+                                                    String($event),
+                                                )
+                                            "
                                         >
-                                            <SelectTrigger class="h-7 w-[110px] text-xs" :aria-label="`Account role for ${member.name}`">
-                                                <SelectValue placeholder="Role" />
+                                            <SelectTrigger
+                                                class="h-7 w-[110px] text-xs"
+                                                :aria-label="`Account role for ${member.name}`"
+                                            >
+                                                <SelectValue
+                                                    placeholder="Role"
+                                                />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem v-for="role in roles" :key="role.id" :value="role.name">
+                                                <SelectItem
+                                                    v-for="role in roles"
+                                                    :key="role.id"
+                                                    :value="role.name"
+                                                >
                                                     {{ role.name }}
                                                 </SelectItem>
                                             </SelectContent>
                                         </Select>
-                                        <Button aria-label="Invite to log in" v-if="can.create && !member.linked_user_id" variant="ghost" size="icon" class="h-8 w-8" title="Invite to log in" @click="openInvite(member)">
+                                        <Button
+                                            aria-label="Invite to log in"
+                                            v-if="
+                                                can.create &&
+                                                !member.linked_user_id
+                                            "
+                                            variant="ghost"
+                                            size="icon"
+                                            class="h-8 w-8"
+                                            title="Invite to log in"
+                                            @click="openInvite(member)"
+                                        >
                                             <UserPlus class="h-3.5 w-3.5" />
                                         </Button>
-                                        <Button aria-label="Edit" v-if="can.edit" variant="ghost" size="icon" class="h-8 w-8" @click="startEdit(member)">
+                                        <Button
+                                            aria-label="Edit"
+                                            v-if="can.edit"
+                                            variant="ghost"
+                                            size="icon"
+                                            class="h-8 w-8"
+                                            @click="startEdit(member)"
+                                        >
                                             <Pencil class="h-3.5 w-3.5" />
                                         </Button>
-                                        <Button aria-label="Delete member" v-if="can.delete" variant="ghost" size="icon" class="h-8 w-8 text-muted-foreground hover:text-destructive" @click="openDeleteMember(member)">
+                                        <Button
+                                            aria-label="Delete member"
+                                            v-if="can.delete"
+                                            variant="ghost"
+                                            size="icon"
+                                            class="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                            @click="openDeleteMember(member)"
+                                        >
                                             <Trash2 class="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
                                 </div>
-                                <p v-if="member.birthdate" class="pl-6 text-xs text-muted-foreground">
-                                    {{ ageLabel(member.birthdate) }} · born {{ bornLabel(member.birthdate) }}
+                                <p
+                                    v-if="member.birthdate"
+                                    class="pl-6 text-xs text-muted-foreground"
+                                >
+                                    {{ ageLabel(member.birthdate) }} · born
+                                    {{ bornLabel(member.birthdate) }}
                                     <template v-if="hasGrowth">
                                         ·
-                                        <Link :href="`/growth?member=${member.id}`" class="underline underline-offset-2 hover:text-foreground">growth</Link>
+                                        <Link
+                                            :href="`/growth?member=${member.id}`"
+                                            class="underline underline-offset-2 hover:text-foreground"
+                                            >growth</Link
+                                        >
                                     </template>
                                 </p>
-                                <p v-else-if="can.edit" class="pl-6 text-xs text-muted-foreground">
+                                <p
+                                    v-else-if="can.edit"
+                                    class="pl-6 text-xs text-muted-foreground"
+                                >
                                     No birth date set
                                 </p>
                                 <!-- Line 2: badges -->
-                                <div class="flex flex-wrap items-center gap-1 pl-6">
-                                    <span v-if="member.spatie_role" class="inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-medium rounded bg-primary/10 text-primary">
+                                <div
+                                    class="flex flex-wrap items-center gap-1 pl-6"
+                                >
+                                    <span
+                                        v-if="member.spatie_role"
+                                        class="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
+                                    >
                                         <Shield class="h-3 w-3" />
                                         {{ member.spatie_role }}
                                     </span>
-                                    <span v-if="!member.spatie_role" class="inline-flex items-center px-1.5 py-0.5 text-xs rounded bg-muted/50 text-muted-foreground">{{ member.role }}</span>
-                                    <span v-if="member.linked_user" class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                    <span
+                                        v-if="!member.spatie_role"
+                                        class="inline-flex items-center rounded bg-muted/50 px-1.5 py-0.5 text-xs text-muted-foreground"
+                                        >{{ member.role }}</span
+                                    >
+                                    <span
+                                        v-if="member.linked_user"
+                                        class="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                                    >
                                         <LinkIcon class="h-3 w-3" />
                                         {{ member.linked_user.email }}
                                     </span>
-                                    <span v-else class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                    <span
+                                        v-else
+                                        class="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                                    >
                                         <UnlinkIcon class="h-3 w-3" />
                                         No account
                                     </span>
@@ -811,28 +1160,53 @@ function formatModuleName(module: string): string {
                         </template>
                     </div>
                 </div>
-                <div v-else class="rounded-lg border border-dashed p-8 text-center">
-                    <Users class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                    <p class="text-sm text-muted-foreground">No family members yet.</p>
+                <div
+                    v-else
+                    class="rounded-lg border border-dashed p-8 text-center"
+                >
+                    <Users
+                        class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
+                    />
+                    <p class="text-sm text-muted-foreground">
+                        No family members yet.
+                    </p>
                     <p class="mt-1 text-xs text-muted-foreground">
-                        Add family members to assign them to events, chores, and more.
+                        Add family members to assign them to events, chores, and
+                        more.
                     </p>
                 </div>
 
                 <!-- Delete member dialog -->
-                <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
+                <Dialog
+                    :open="showDeleteDialog"
+                    @update:open="showDeleteDialog = $event"
+                >
                     <DialogContent class="sm:max-w-md">
                         <DialogHeader>
                             <DialogTitle>Remove family member?</DialogTitle>
                             <DialogDescription>
-                                This will permanently remove "{{ deletingMember?.name }}" from your family. This cannot be undone.
+                                This will permanently remove "{{
+                                    deletingMember?.name
+                                }}" from your family. This cannot be undone.
                             </DialogDescription>
                         </DialogHeader>
-                        <p v-if="deleteError" class="text-sm text-destructive">{{ deleteError }}</p>
+                        <p v-if="deleteError" class="text-sm text-destructive">
+                            {{ deleteError }}
+                        </p>
                         <DialogFooter class="gap-2">
-                            <Button variant="outline" @click="showDeleteDialog = false">Cancel</Button>
-                            <Button variant="destructive" :disabled="isDeletingMember" @click="confirmDeleteMember">
-                                {{ isDeletingMember ? 'Removing...' : 'Remove' }}
+                            <Button
+                                variant="outline"
+                                @click="showDeleteDialog = false"
+                                >Cancel</Button
+                            >
+                            <Button
+                                variant="destructive"
+                                :disabled="isDeletingMember"
+                                @click="confirmDeleteMember"
+                            >
+                                {{
+                                    isDeletingMember ? 'Removing...' : 'Remove'
+                                }}
                             </Button>
                         </DialogFooter>
                     </DialogContent>
@@ -851,21 +1225,41 @@ function formatModuleName(module: string): string {
                         <div
                             v-for="role in roles"
                             :key="role.id"
-                            class="rounded-md border p-4 space-y-2"
+                            class="space-y-2 rounded-md border p-4"
                         >
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <Lock v-if="role.is_default" class="h-3.5 w-3.5 text-muted-foreground" />
-                                    <span class="font-medium text-sm">{{ role.name }}</span>
+                                    <Lock
+                                        v-if="role.is_default"
+                                        class="h-3.5 w-3.5 text-muted-foreground"
+                                    />
+                                    <span class="text-sm font-medium">{{
+                                        role.name
+                                    }}</span>
                                     <span class="text-xs text-muted-foreground">
-                                        ({{ role.permissions.length }} permissions, {{ role.users_count }} {{ role.users_count === 1 ? 'user' : 'users' }})
+                                        ({{
+                                            role.permissions.length
+                                        }}
+                                        permissions, {{ role.users_count }}
+                                        {{
+                                            role.users_count === 1
+                                                ? 'user'
+                                                : 'users'
+                                        }})
                                     </span>
                                 </div>
                                 <div class="flex items-center gap-1">
-                                    <Button aria-label="Edit role" variant="ghost" size="icon" class="h-8 w-8" @click="openEditRole(role)">
+                                    <Button
+                                        aria-label="Edit role"
+                                        variant="ghost"
+                                        size="icon"
+                                        class="h-8 w-8"
+                                        @click="openEditRole(role)"
+                                    >
                                         <Pencil class="h-3.5 w-3.5" />
                                     </Button>
-                                    <Button aria-label="Delete role"
+                                    <Button
+                                        aria-label="Delete role"
                                         v-if="!role.is_default"
                                         variant="ghost"
                                         size="icon"
@@ -880,62 +1274,110 @@ function formatModuleName(module: string): string {
                                 <span
                                     v-for="perm in role.permissions.slice(0, 8)"
                                     :key="perm"
-                                    class="px-1.5 py-0.5 text-xs rounded bg-muted text-muted-foreground"
+                                    class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
                                 >
                                     {{ perm }}
                                 </span>
-                                <span v-if="role.permissions.length > 8" class="px-1.5 py-0.5 text-xs rounded bg-muted text-muted-foreground">
+                                <span
+                                    v-if="role.permissions.length > 8"
+                                    class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
+                                >
                                     +{{ role.permissions.length - 8 }} more
                                 </span>
                             </div>
                         </div>
 
                         <Button size="sm" @click="openCreateRole">
-                            <Plus class="h-4 w-4 mr-1" />
+                            <Plus class="mr-1 h-4 w-4" />
                             Create Role
                         </Button>
                     </div>
 
                     <!-- Role create/edit modal -->
-                    <Dialog :open="showRoleModal" @update:open="showRoleModal = $event">
-                        <DialogContent class="sm:max-w-lg max-h-[80vh] overflow-y-auto">
+                    <Dialog
+                        :open="showRoleModal"
+                        @update:open="showRoleModal = $event"
+                    >
+                        <DialogContent
+                            class="max-h-[80vh] overflow-y-auto sm:max-w-lg"
+                        >
                             <DialogHeader>
-                                <DialogTitle>{{ editingRole ? 'Edit Role' : 'Create Role' }}</DialogTitle>
+                                <DialogTitle>{{
+                                    editingRole ? 'Edit Role' : 'Create Role'
+                                }}</DialogTitle>
                                 <DialogDescription>
-                                    {{ editingRole ? 'Update permissions for this role.' : 'Create a new role with specific permissions.' }}
+                                    {{
+                                        editingRole
+                                            ? 'Update permissions for this role.'
+                                            : 'Create a new role with specific permissions.'
+                                    }}
                                 </DialogDescription>
                             </DialogHeader>
 
                             <div class="space-y-4 py-2">
-                                <div v-if="!editingRole || !editingRole.is_default" class="space-y-1.5">
-                                    <label class="text-sm font-medium">Name</label>
-                                    <Input v-model="roleFormName" placeholder="e.g. Teen" />
+                                <div
+                                    v-if="
+                                        !editingRole || !editingRole.is_default
+                                    "
+                                    class="space-y-1.5"
+                                >
+                                    <label class="text-sm font-medium"
+                                        >Name</label
+                                    >
+                                    <Input
+                                        v-model="roleFormName"
+                                        placeholder="e.g. Teen"
+                                    />
                                 </div>
 
                                 <div class="space-y-3">
-                                    <label class="text-sm font-medium">Permissions</label>
+                                    <label class="text-sm font-medium"
+                                        >Permissions</label
+                                    >
                                     <div
-                                        v-for="(perms, module) in availablePermissions"
+                                        v-for="(
+                                            perms, module
+                                        ) in availablePermissions"
                                         :key="module"
                                         class="space-y-1.5"
                                     >
                                         <div class="flex items-center gap-2">
                                             <Checkbox
                                                 :aria-label="`All ${formatModuleName(module as string)} permissions`"
-                                                :model-value="hasAllPermissions(perms)"
-                                                @update:model-value="toggleModulePermissions(perms)"
+                                                :model-value="
+                                                    hasAllPermissions(perms)
+                                                "
+                                                @update:model-value="
+                                                    toggleModulePermissions(
+                                                        perms,
+                                                    )
+                                                "
                                             />
-                                            <span class="text-sm font-medium">{{ formatModuleName(module as string) }}</span>
+                                            <span class="text-sm font-medium">{{
+                                                formatModuleName(
+                                                    module as string,
+                                                )
+                                            }}</span>
                                         </div>
-                                        <div class="ml-3 sm:ml-6 flex flex-wrap gap-x-4 gap-y-1">
+                                        <div
+                                            class="ml-3 flex flex-wrap gap-x-4 gap-y-1 sm:ml-6"
+                                        >
                                             <label
                                                 v-for="perm in perms"
                                                 :key="perm.value"
-                                                class="flex items-center gap-1.5 text-sm text-muted-foreground cursor-pointer"
+                                                class="flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground"
                                             >
                                                 <Checkbox
-                                                    :model-value="hasPermission(perm.value)"
-                                                    @update:model-value="togglePermission(perm.value)"
+                                                    :model-value="
+                                                        hasPermission(
+                                                            perm.value,
+                                                        )
+                                                    "
+                                                    @update:model-value="
+                                                        togglePermission(
+                                                            perm.value,
+                                                        )
+                                                    "
                                                 />
                                                 {{ perm.action }}
                                             </label>
@@ -943,32 +1385,72 @@ function formatModuleName(module: string): string {
                                     </div>
                                 </div>
 
-                                <p v-if="roleFormError" class="text-sm text-destructive">{{ roleFormError }}</p>
+                                <p
+                                    v-if="roleFormError"
+                                    class="text-sm text-destructive"
+                                >
+                                    {{ roleFormError }}
+                                </p>
                             </div>
 
                             <DialogFooter class="gap-2">
-                                <Button variant="outline" @click="showRoleModal = false">Cancel</Button>
-                                <Button :disabled="isSavingRole" @click="saveRole">
-                                    {{ isSavingRole ? 'Saving...' : (editingRole ? 'Update' : 'Create') }}
+                                <Button
+                                    variant="outline"
+                                    @click="showRoleModal = false"
+                                    >Cancel</Button
+                                >
+                                <Button
+                                    :disabled="isSavingRole"
+                                    @click="saveRole"
+                                >
+                                    {{
+                                        isSavingRole
+                                            ? 'Saving...'
+                                            : editingRole
+                                              ? 'Update'
+                                              : 'Create'
+                                    }}
                                 </Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>
 
                     <!-- Delete role dialog -->
-                    <Dialog :open="showDeleteRoleDialog" @update:open="showDeleteRoleDialog = $event">
+                    <Dialog
+                        :open="showDeleteRoleDialog"
+                        @update:open="showDeleteRoleDialog = $event"
+                    >
                         <DialogContent class="sm:max-w-md">
                             <DialogHeader>
                                 <DialogTitle>Delete role?</DialogTitle>
                                 <DialogDescription>
-                                    This will permanently delete the "{{ deletingRole?.name }}" role. This cannot be undone.
+                                    This will permanently delete the "{{
+                                        deletingRole?.name
+                                    }}" role. This cannot be undone.
                                 </DialogDescription>
                             </DialogHeader>
-                            <p v-if="deleteRoleError" class="text-sm text-destructive">{{ deleteRoleError }}</p>
+                            <p
+                                v-if="deleteRoleError"
+                                class="text-sm text-destructive"
+                            >
+                                {{ deleteRoleError }}
+                            </p>
                             <DialogFooter class="gap-2">
-                                <Button variant="outline" @click="showDeleteRoleDialog = false">Cancel</Button>
-                                <Button variant="destructive" :disabled="isDeletingRole" @click="confirmDeleteRole">
-                                    {{ isDeletingRole ? 'Deleting...' : 'Delete' }}
+                                <Button
+                                    variant="outline"
+                                    @click="showDeleteRoleDialog = false"
+                                    >Cancel</Button
+                                >
+                                <Button
+                                    variant="destructive"
+                                    :disabled="isDeletingRole"
+                                    @click="confirmDeleteRole"
+                                >
+                                    {{
+                                        isDeletingRole
+                                            ? 'Deleting...'
+                                            : 'Delete'
+                                    }}
                                 </Button>
                             </DialogFooter>
                         </DialogContent>

@@ -9,7 +9,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { RecurrenceConfig, RecurrenceFrequency, RecurrenceEndType } from '@/lib/recurrence';
+import type {
+    RecurrenceConfig,
+    RecurrenceFrequency,
+    RecurrenceEndType,
+} from '@/lib/recurrence';
 
 const model = defineModel<RecurrenceConfig>({ required: true });
 
@@ -32,16 +36,26 @@ const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const unitLabel = computed(() => {
     switch (model.value.frequency) {
-        case 'daily': return 'day(s)';
-        case 'weekly': return 'week(s)';
-        case 'monthly': return 'month(s)';
-        case 'yearly': return 'year(s)';
-        default: return '';
+        case 'daily':
+            return 'day(s)';
+        case 'weekly':
+            return 'week(s)';
+        case 'monthly':
+            return 'month(s)';
+        case 'yearly':
+            return 'year(s)';
+        default:
+            return '';
     }
 });
 
-function setFrequency(value: string | number | bigint | Record<string, any> | null) {
-    model.value = { ...model.value, frequency: String(value) as RecurrenceFrequency };
+function setFrequency(
+    value: string | number | bigint | Record<string, any> | null,
+) {
+    model.value = {
+        ...model.value,
+        frequency: String(value) as RecurrenceFrequency,
+    };
 }
 
 function setInterval(e: Event) {
@@ -60,12 +74,20 @@ function toggleDay(dayIndex: number) {
     model.value = { ...model.value, byWeekday: days };
 }
 
-function setEndType(value: string | number | bigint | Record<string, any> | null) {
-    model.value = { ...model.value, endType: String(value) as RecurrenceEndType };
+function setEndType(
+    value: string | number | bigint | Record<string, any> | null,
+) {
+    model.value = {
+        ...model.value,
+        endType: String(value) as RecurrenceEndType,
+    };
 }
 
 function setUntilDate(e: Event) {
-    model.value = { ...model.value, untilDate: (e.target as HTMLInputElement).value };
+    model.value = {
+        ...model.value,
+        untilDate: (e.target as HTMLInputElement).value,
+    };
 }
 
 function setCount(e: Event) {
@@ -78,12 +100,19 @@ function setCount(e: Event) {
     <div class="space-y-3">
         <div class="space-y-2">
             <Label>Repeat</Label>
-            <Select :model-value="model.frequency" @update:model-value="setFrequency">
+            <Select
+                :model-value="model.frequency"
+                @update:model-value="setFrequency"
+            >
                 <SelectTrigger>
                     <SelectValue placeholder="Select frequency" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem v-for="opt in frequencyOptions" :key="opt.value" :value="opt.value">
+                    <SelectItem
+                        v-for="opt in frequencyOptions"
+                        :key="opt.value"
+                        :value="opt.value"
+                    >
                         {{ opt.label }}
                     </SelectItem>
                 </SelectContent>
@@ -103,7 +132,9 @@ function setCount(e: Event) {
                         @input="setInterval"
                         class="w-20"
                     />
-                    <span class="text-sm text-muted-foreground">{{ unitLabel }}</span>
+                    <span class="text-sm text-muted-foreground">{{
+                        unitLabel
+                    }}</span>
                 </div>
             </div>
 
@@ -131,12 +162,19 @@ function setCount(e: Event) {
             <!-- End condition -->
             <div class="space-y-2">
                 <Label>Ends</Label>
-                <Select :model-value="model.endType" @update:model-value="setEndType">
+                <Select
+                    :model-value="model.endType"
+                    @update:model-value="setEndType"
+                >
                     <SelectTrigger>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem v-for="opt in endTypeOptions" :key="opt.value" :value="opt.value">
+                        <SelectItem
+                            v-for="opt in endTypeOptions"
+                            :key="opt.value"
+                            :value="opt.value"
+                        >
                             {{ opt.label }}
                         </SelectItem>
                     </SelectContent>
@@ -149,7 +187,10 @@ function setCount(e: Event) {
                     @input="setUntilDate"
                 />
 
-                <div v-if="model.endType === 'count'" class="flex items-center gap-2">
+                <div
+                    v-if="model.endType === 'count'"
+                    class="flex items-center gap-2"
+                >
                     <Input
                         type="number"
                         min="1"
@@ -158,7 +199,9 @@ function setCount(e: Event) {
                         @input="setCount"
                         class="w-24"
                     />
-                    <span class="text-sm text-muted-foreground">occurrences</span>
+                    <span class="text-sm text-muted-foreground"
+                        >occurrences</span
+                    >
                 </div>
             </div>
         </template>

@@ -51,12 +51,22 @@ export type Totals = {
 };
 
 export const UPPER_CATEGORIES: YahtzeeCategory[] = [
-    'ones', 'twos', 'threes', 'fours', 'fives', 'sixes',
+    'ones',
+    'twos',
+    'threes',
+    'fours',
+    'fives',
+    'sixes',
 ];
 
 export const LOWER_CATEGORIES: YahtzeeCategory[] = [
-    'three_of_a_kind', 'four_of_a_kind', 'full_house',
-    'small_straight', 'large_straight', 'yahtzee', 'chance',
+    'three_of_a_kind',
+    'four_of_a_kind',
+    'full_house',
+    'small_straight',
+    'large_straight',
+    'yahtzee',
+    'chance',
 ];
 
 export const CATEGORY_LABELS: Record<YahtzeeCategory, string> = {

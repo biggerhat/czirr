@@ -52,7 +52,14 @@ async function remove(item: Big) {
         ))
     )
         return;
-    if ((await api('DELETE', `/gallery/items/${item.id}`, undefined, { toast: 'Deleted' })).ok) router.reload();
+    if (
+        (
+            await api('DELETE', `/gallery/items/${item.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        router.reload();
 }
 </script>
 
@@ -64,7 +71,12 @@ async function remove(item: Big) {
                 <h1 class="text-2xl font-semibold tracking-tight">
                     Gallery storage
                 </h1>
-                <Button v-if="totalCount && can.edit" variant="outline" size="sm" as-child>
+                <Button
+                    v-if="totalCount && can.edit"
+                    variant="outline"
+                    size="sm"
+                    as-child
+                >
                     <a href="/gallery/download?backup=1">
                         <Download class="size-4" /> Download full backup
                     </a>
@@ -102,9 +114,7 @@ async function remove(item: Big) {
                             {{ pretty(byType[type]?.bytes ?? 0) }}
                         </p>
                         <p class="text-sm text-muted-foreground">
-                            {{
-                                (byType[type]?.count ?? 0).toLocaleString()
-                            }}
+                            {{ (byType[type]?.count ?? 0).toLocaleString() }}
                             items
                         </p>
                     </CardContent>

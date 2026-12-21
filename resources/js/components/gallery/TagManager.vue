@@ -63,7 +63,13 @@ async function remove(tag: GalleryTagInfo) {
         ))
     )
         return;
-    if ((await api('DELETE', `/gallery/tags/${tag.id}`, undefined, { toast: 'Deleted' })).ok) {
+    if (
+        (
+            await api('DELETE', `/gallery/tags/${tag.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    ) {
         message.value = `Deleted “${tag.name}”.`;
         emit('changed');
     }
@@ -92,7 +98,13 @@ async function removePerson(person: GalleryPerson) {
         ))
     )
         return;
-    if ((await api('DELETE', `/gallery/people/${person.id}`, undefined, { toast: 'Deleted' })).ok) {
+    if (
+        (
+            await api('DELETE', `/gallery/people/${person.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    ) {
         message.value = `Removed “${person.name}”.`;
         emit('changed');
     }

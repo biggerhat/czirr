@@ -21,7 +21,12 @@ import {
     SheetTitle,
     SheetFooter,
 } from '@/components/ui/sheet';
-import { EVENT_COLORS, getEventColor, formatEventTime, formatEventDateFull } from '@/lib/calendar';
+import {
+    EVENT_COLORS,
+    getEventColor,
+    formatEventTime,
+    formatEventDateFull,
+} from '@/lib/calendar';
 import { humanReadableRRule } from '@/lib/recurrence';
 import type { CalendarEvent, EditMode } from '@/types/calendar';
 
@@ -37,14 +42,20 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     'update:open': [value: boolean];
-    edit: [event: CalendarEvent, editMode: EditMode | null, occurrenceStart: string | null];
+    edit: [
+        event: CalendarEvent,
+        editMode: EditMode | null,
+        occurrenceStart: string | null,
+    ];
     delete: [eventId: number | string, isRecurring: boolean];
     'log-expense': [event: CalendarEvent];
     'add-income': [event: CalendarEvent];
 }>();
 
 const page = usePage();
-const isOwner = computed(() => props.event?.user_id === (page.props.auth as any)?.user?.id);
+const isOwner = computed(
+    () => props.event?.user_id === (page.props.auth as any)?.user?.id,
+);
 const colors = computed(() => {
     if (!props.event) return EVENT_COLORS.blue;
     return EVENT_COLORS[getEventColor(props.event)] ?? EVENT_COLORS.blue;
@@ -135,58 +146,117 @@ async function handleDelete(deleteMode: string) {
         <SheetContent side="right" class="overflow-y-auto">
             <SheetHeader>
                 <div class="flex items-center gap-2">
-                    <div :class="['w-3 h-3 rounded-full shrink-0', colors.dot]" />
+                    <div
+                        :class="['h-3 w-3 shrink-0 rounded-full', colors.dot]"
+                    />
                     <SheetTitle class="text-lg">{{ event?.title }}</SheetTitle>
                 </div>
                 <SheetDescription v-if="event?.description" as-child>
-                    <RichText :value="event.description" class="text-sm text-muted-foreground" />
+                    <RichText
+                        :value="event.description"
+                        class="text-sm text-muted-foreground"
+                    />
                 </SheetDescription>
             </SheetHeader>
 
             <div v-if="event" class="space-y-4 px-4">
                 <div class="flex items-start gap-3 text-sm">
-                    <Clock class="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                    <Clock
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
                     <div>
-                        <div>{{ formatEventDateFull(event.starts_at, timezone) }}</div>
-                        <div v-if="event.is_all_day" class="text-muted-foreground">All day</div>
+                        <div>
+                            {{ formatEventDateFull(event.starts_at, timezone) }}
+                        </div>
+                        <div
+                            v-if="event.is_all_day"
+                            class="text-muted-foreground"
+                        >
+                            All day
+                        </div>
                         <template v-else>
                             <div class="text-muted-foreground">
-                                {{ formatEventTime(event.starts_at, timezone) }} – {{ formatEventTime(event.ends_at, timezone) }}
+                                {{ formatEventTime(event.starts_at, timezone) }}
+                                – {{ formatEventTime(event.ends_at, timezone) }}
                             </div>
                         </template>
                     </div>
                 </div>
 
                 <!-- Event type -->
-                <div v-if="event.event_type" class="flex items-start gap-3 text-sm">
-                    <Tag class="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <div class="text-muted-foreground">{{ event.event_type.name }}</div>
+                <div
+                    v-if="event.event_type"
+                    class="flex items-start gap-3 text-sm"
+                >
+                    <Tag
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
+                    <div class="text-muted-foreground">
+                        {{ event.event_type.name }}
+                    </div>
                 </div>
 
                 <!-- Recurrence info -->
-                <div v-if="recurrenceDescription" class="flex items-start gap-3 text-sm">
-                    <Repeat class="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                    <div class="text-muted-foreground">{{ recurrenceDescription }}</div>
+                <div
+                    v-if="recurrenceDescription"
+                    class="flex items-start gap-3 text-sm"
+                >
+                    <Repeat
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
+                    <div class="text-muted-foreground">
+                        {{ recurrenceDescription }}
+                    </div>
                 </div>
 
-                <div v-if="event.family_members && event.family_members.length > 0" class="flex items-start gap-3 text-sm">
-                    <Users class="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                <div
+                    v-if="
+                        event.family_members && event.family_members.length > 0
+                    "
+                    class="flex items-start gap-3 text-sm"
+                >
+                    <Users
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
                     <div class="space-y-0.5">
-                        <div v-for="fm in event.family_members" :key="fm.id" class="flex items-center gap-2 text-sm">
-                            <div :class="['w-2.5 h-2.5 rounded-full shrink-0', EVENT_COLORS[fm.color]?.dot ?? 'bg-blue-500']" />
+                        <div
+                            v-for="fm in event.family_members"
+                            :key="fm.id"
+                            class="flex items-center gap-2 text-sm"
+                        >
+                            <div
+                                :class="[
+                                    'h-2.5 w-2.5 shrink-0 rounded-full',
+                                    EVENT_COLORS[fm.color]?.dot ??
+                                        'bg-blue-500',
+                                ]"
+                            />
                             <span>{{ fm.nickname ?? fm.name }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="event.owner" class="flex items-start gap-3 text-sm">
-                    <Users class="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                    <Users
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
                     <div>
-                        <div class="text-muted-foreground">Created by {{ event.owner.name }}</div>
-                        <div v-if="event.attendees?.length > 0" class="space-y-0.5 mt-1">
-                            <div v-for="a in event.attendees" :key="a.id" class="text-sm">
+                        <div class="text-muted-foreground">
+                            Created by {{ event.owner.name }}
+                        </div>
+                        <div
+                            v-if="event.attendees?.length > 0"
+                            class="mt-1 space-y-0.5"
+                        >
+                            <div
+                                v-for="a in event.attendees"
+                                :key="a.id"
+                                class="text-sm"
+                            >
                                 {{ a.name }}
-                                <span class="text-xs text-muted-foreground">({{ a.pivot?.status ?? 'pending' }})</span>
+                                <span class="text-xs text-muted-foreground"
+                                    >({{ a.pivot?.status ?? 'pending' }})</span
+                                >
                             </div>
                         </div>
                     </div>
@@ -203,14 +273,24 @@ async function handleDelete(deleteMode: string) {
             </div>
 
             <SheetFooter v-if="isOwner">
-                <div class="space-y-2 w-full">
+                <div class="w-full space-y-2">
                     <div class="flex gap-2">
-                        <Button variant="outline" size="sm" class="flex-1" @click="handleEditClick">
-                            <Pencil class="h-3.5 w-3.5 mr-1" />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            class="flex-1"
+                            @click="handleEditClick"
+                        >
+                            <Pencil class="mr-1 h-3.5 w-3.5" />
                             Edit
                         </Button>
-                        <Button variant="destructive" size="sm" class="flex-1" @click="handleDeleteClick">
-                            <Trash2 class="h-3.5 w-3.5 mr-1" />
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            class="flex-1"
+                            @click="handleDeleteClick"
+                        >
+                            <Trash2 class="mr-1 h-3.5 w-3.5" />
                             Delete
                         </Button>
                     </div>
@@ -219,17 +299,29 @@ async function handleDelete(deleteMode: string) {
         </SheetContent>
     </Sheet>
 
-    <Dialog :open="showDeleteConfirmDialog" @update:open="showDeleteConfirmDialog = $event">
+    <Dialog
+        :open="showDeleteConfirmDialog"
+        @update:open="showDeleteConfirmDialog = $event"
+    >
         <DialogContent class="sm:max-w-md">
             <DialogHeader>
                 <DialogTitle>Delete event?</DialogTitle>
                 <DialogDescription>
-                    This will permanently delete "{{ event?.title }}". This cannot be undone.
+                    This will permanently delete "{{ event?.title }}". This
+                    cannot be undone.
                 </DialogDescription>
             </DialogHeader>
             <DialogFooter class="gap-2">
-                <Button variant="outline" @click="showDeleteConfirmDialog = false">Cancel</Button>
-                <Button variant="destructive" :disabled="isDeleting" @click="confirmDelete">
+                <Button
+                    variant="outline"
+                    @click="showDeleteConfirmDialog = false"
+                    >Cancel</Button
+                >
+                <Button
+                    variant="destructive"
+                    :disabled="isDeleting"
+                    @click="confirmDelete"
+                >
                     {{ isDeleting ? 'Deleting...' : 'Delete' }}
                 </Button>
             </DialogFooter>

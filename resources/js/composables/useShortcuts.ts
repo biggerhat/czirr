@@ -21,7 +21,11 @@ export const NAV_SHORTCUTS: { keys: string; label: string; href: string }[] = [
 const isTyping = (t: EventTarget | null) => {
     const el = t as HTMLElement | null;
 
-    return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+    return (
+        !!el &&
+        (el.isContentEditable ||
+            ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
+    );
 };
 
 export function useShortcuts() {
@@ -31,7 +35,8 @@ export function useShortcuts() {
     function onKey(e: KeyboardEvent) {
         if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
         // Don't steal keys while a dialog is open.
-        if (document.querySelector('[role="dialog"]') && !shortcutsState.open) return;
+        if (document.querySelector('[role="dialog"]') && !shortcutsState.open)
+            return;
 
         if (e.key === '?') {
             e.preventDefault();
@@ -42,7 +47,9 @@ export function useShortcuts() {
         if (pendingG) {
             pendingG = false;
             clearTimeout(timer);
-            const hit = NAV_SHORTCUTS.find((s) => s.keys === `g ${e.key.toLowerCase()}`);
+            const hit = NAV_SHORTCUTS.find(
+                (s) => s.keys === `g ${e.key.toLowerCase()}`,
+            );
             if (hit) {
                 e.preventDefault();
                 shortcutsState.open = false;

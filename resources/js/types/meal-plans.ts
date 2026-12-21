@@ -22,7 +22,16 @@ export type MealPlanEntry = {
     date: string;
     meal_type: MealType;
     recipe_id: number | null;
-    recipe?: Pick<Recipe, 'id' | 'name' | 'description' | 'prep_time' | 'cook_time' | 'servings' | 'difficulty'> | null;
+    recipe?: Pick<
+        Recipe,
+        | 'id'
+        | 'name'
+        | 'description'
+        | 'prep_time'
+        | 'cook_time'
+        | 'servings'
+        | 'difficulty'
+    > | null;
     name: string;
     description: string | null;
     created_at: string;

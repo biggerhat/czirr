@@ -219,7 +219,9 @@ function startEdit(item: FamilyListItem) {
     editQty.value = item.quantity ?? '';
     editNotes.value = item.notes ?? '';
     editCategory.value = item.category ?? '';
-    editAssignee.value = item.assigned_member_id ? String(item.assigned_member_id) : '';
+    editAssignee.value = item.assigned_member_id
+        ? String(item.assigned_member_id)
+        : '';
     editDue.value = item.due_on ?? '';
 }
 
@@ -269,7 +271,8 @@ const vSwipeRow = swipeRowDirective;
 
 // Swipe-to-delete asks first: a stray swipe shouldn't remove someone's item.
 async function swipeDelete(item: FamilyListItem) {
-    if (await ask(`Remove "${item.name}" from the list?`)) await deleteItem(item);
+    if (await ask(`Remove "${item.name}" from the list?`))
+        await deleteItem(item);
 }
 
 async function deleteItem(item: FamilyListItem) {
@@ -460,14 +463,21 @@ function onListSaved() {
                                             {{ item.notes }}
                                         </p>
                                         <div
-                                            v-if="item.assigned_member_id || item.due_on"
+                                            v-if="
+                                                item.assigned_member_id ||
+                                                item.due_on
+                                            "
                                             class="mt-1 flex flex-wrap gap-1.5 text-xs"
                                         >
                                             <span
                                                 v-if="item.assigned_member_id"
                                                 class="rounded-full bg-secondary px-2 py-0.5"
                                             >
-                                                {{ memberLabel(item.assigned_member_id) }}
+                                                {{
+                                                    memberLabel(
+                                                        item.assigned_member_id,
+                                                    )
+                                                }}
                                             </span>
                                             <span
                                                 v-if="item.due_on"
@@ -478,7 +488,11 @@ function onListSaved() {
                                                         : 'bg-secondary'
                                                 "
                                             >
-                                                {{ isOverdue(item) ? 'Overdue · ' : 'Due ' }}{{ dueLabel(item.due_on) }}
+                                                {{
+                                                    isOverdue(item)
+                                                        ? 'Overdue · '
+                                                        : 'Due '
+                                                }}{{ dueLabel(item.due_on) }}
                                             </span>
                                         </div>
                                     </div>
@@ -537,7 +551,10 @@ function onListSaved() {
                                                 {{ a }}
                                             </option>
                                         </select>
-                                        <div v-if="canAssign" class="flex flex-wrap gap-2">
+                                        <div
+                                            v-if="canAssign"
+                                            class="flex flex-wrap gap-2"
+                                        >
                                             <select
                                                 v-model="editAssignee"
                                                 aria-label="Assigned to"

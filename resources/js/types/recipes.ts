@@ -1,7 +1,8 @@
 import type { FamilyMember } from './calendar';
 
 export type RecipeDifficulty = 'easy' | 'medium' | 'hard';
-export type CookbookVisibility = 'everyone' | 'parents' | 'children' | 'specific';
+export type CookbookVisibility =
+    'everyone' | 'parents' | 'children' | 'specific';
 
 export type Cuisine = {
     id: number;

@@ -63,7 +63,9 @@ async function rotateFeed() {
 }
 
 async function disableFeed() {
-    const res = await api('DELETE', '/settings/calendar-feed', undefined, { toast: 'Deleted' });
+    const res = await api('DELETE', '/settings/calendar-feed', undefined, {
+        toast: 'Deleted',
+    });
     if (res.ok) feedUrl.value = null;
 }
 

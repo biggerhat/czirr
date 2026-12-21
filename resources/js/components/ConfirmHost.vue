@@ -24,9 +24,13 @@ import { confirmState, settleConfirm } from '@/composables/useConfirm';
                 </DialogDescription>
             </DialogHeader>
             <DialogFooter class="gap-2">
-                <Button variant="outline" @click="settleConfirm(false)">Cancel</Button>
+                <Button variant="outline" @click="settleConfirm(false)"
+                    >Cancel</Button
+                >
                 <Button
-                    :variant="confirmState.destructive ? 'destructive' : 'default'"
+                    :variant="
+                        confirmState.destructive ? 'destructive' : 'default'
+                    "
                     @click="settleConfirm(true)"
                 >
                     {{ confirmState.confirmText }}

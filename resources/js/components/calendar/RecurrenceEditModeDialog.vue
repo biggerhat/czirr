@@ -41,12 +41,17 @@ function handleCancel() {
         <DialogContent :show-close-button="false">
             <DialogHeader>
                 <DialogTitle>
-                    {{ action === 'edit' ? 'Edit Recurring Event' : 'Delete Recurring Event' }}
+                    {{
+                        action === 'edit'
+                            ? 'Edit Recurring Event'
+                            : 'Delete Recurring Event'
+                    }}
                 </DialogTitle>
                 <DialogDescription>
-                    {{ action === 'edit'
-                        ? 'How would you like to edit this recurring event?'
-                        : 'How would you like to delete this recurring event?'
+                    {{
+                        action === 'edit'
+                            ? 'How would you like to edit this recurring event?'
+                            : 'How would you like to delete this recurring event?'
                     }}
                 </DialogDescription>
             </DialogHeader>
@@ -54,15 +59,21 @@ function handleCancel() {
             <RadioGroup v-model="selectedMode" class="py-2">
                 <div class="flex items-center gap-2">
                     <RadioGroupItem id="mode-single" value="single" />
-                    <Label for="mode-single" class="cursor-pointer">This event only</Label>
+                    <Label for="mode-single" class="cursor-pointer"
+                        >This event only</Label
+                    >
                 </div>
                 <div class="flex items-center gap-2">
                     <RadioGroupItem id="mode-future" value="future" />
-                    <Label for="mode-future" class="cursor-pointer">This and following events</Label>
+                    <Label for="mode-future" class="cursor-pointer"
+                        >This and following events</Label
+                    >
                 </div>
                 <div class="flex items-center gap-2">
                     <RadioGroupItem id="mode-all" value="all" />
-                    <Label for="mode-all" class="cursor-pointer">All events</Label>
+                    <Label for="mode-all" class="cursor-pointer"
+                        >All events</Label
+                    >
                 </div>
             </RadioGroup>
 

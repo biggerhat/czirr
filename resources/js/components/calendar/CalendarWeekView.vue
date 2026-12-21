@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { toLocalDateString, getLocalHour, getLocalMinute, EVENT_COLORS, getEventColor } from '@/lib/calendar';
+import {
+    toLocalDateString,
+    getLocalHour,
+    getLocalMinute,
+    EVENT_COLORS,
+    getEventColor,
+} from '@/lib/calendar';
 import type { CalendarEvent } from '@/types/calendar';
 import CalendarEventChip from './CalendarEventChip.vue';
 
@@ -31,12 +37,12 @@ const todayStr = computed(() => toLocalDateString(new Date(), props.timezone));
 
 function getTimedEvents(date: Date): CalendarEvent[] {
     const key = toLocalDateString(date, props.timezone);
-    return (props.eventsByDate.get(key) ?? []).filter(e => !e.is_all_day);
+    return (props.eventsByDate.get(key) ?? []).filter((e) => !e.is_all_day);
 }
 
 function getAllDayEvents(date: Date): CalendarEvent[] {
     const key = toLocalDateString(date, props.timezone);
-    return (props.eventsByDate.get(key) ?? []).filter(e => e.is_all_day);
+    return (props.eventsByDate.get(key) ?? []).filter((e) => e.is_all_day);
 }
 
 function getEventStyle(event: CalendarEvent): Record<string, string> {
@@ -47,8 +53,8 @@ function getEventStyle(event: CalendarEvent): Record<string, string> {
     const endHour = getLocalHour(end, props.timezone);
     const endMinute = getLocalMinute(end, props.timezone);
 
-    const top = (startHour * 60 + startMinute);
-    const duration = Math.max(20, (endHour * 60 + endMinute) - top);
+    const top = startHour * 60 + startMinute;
+    const duration = Math.max(20, endHour * 60 + endMinute - top);
 
     return {
         top: `${top}px`,
@@ -64,12 +70,15 @@ function formatHour(h: number): string {
 }
 
 function formatDayHeader(date: Date): string {
-    return date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
+    return date.toLocaleDateString(undefined, {
+        weekday: 'short',
+        day: 'numeric',
+    });
 }
 </script>
 
 <template>
-    <div class="border border-border rounded-lg overflow-hidden">
+    <div class="overflow-hidden rounded-lg border border-border">
         <!-- Day headers -->
         <div class="grid grid-cols-[60px_repeat(7,1fr)] border-b border-border">
             <div class="border-r border-border" />
@@ -77,8 +86,10 @@ function formatDayHeader(date: Date): string {
                 v-for="day in days"
                 :key="day.toISOString()"
                 :class="[
-                    'text-center py-2 text-sm font-medium border-r border-border',
-                    toLocalDateString(day, timezone) === todayStr ? 'bg-primary/10 text-primary' : 'text-muted-foreground',
+                    'border-r border-border py-2 text-center text-sm font-medium',
+                    toLocalDateString(day, timezone) === todayStr
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-muted-foreground',
                 ]"
             >
                 {{ formatDayHeader(day) }}
@@ -87,13 +98,15 @@ function formatDayHeader(date: Date): string {
 
         <!-- All-day strip -->
         <div class="grid grid-cols-[60px_repeat(7,1fr)] border-b border-border">
-            <div class="border-r border-border px-1 py-1 text-xs text-muted-foreground text-right">
+            <div
+                class="border-r border-border px-1 py-1 text-right text-xs text-muted-foreground"
+            >
                 all-day
             </div>
             <div
                 v-for="day in days"
                 :key="'allday-' + day.toISOString()"
-                class="border-r border-border p-0.5 min-h-[28px]"
+                class="min-h-[28px] border-r border-border p-0.5"
             >
                 <CalendarEventChip
                     v-for="event in getAllDayEvents(day)"
@@ -107,17 +120,22 @@ function formatDayHeader(date: Date): string {
         </div>
 
         <!-- Time grid -->
-        <div class="overflow-y-auto max-h-[600px]">
-            <div class="grid grid-cols-[60px_repeat(7,1fr)] relative" style="height: 1440px;">
+        <div class="max-h-[600px] overflow-y-auto">
+            <div
+                class="relative grid grid-cols-[60px_repeat(7,1fr)]"
+                style="height: 1440px"
+            >
                 <!-- Hour labels -->
-                <div class="border-r border-border relative">
+                <div class="relative border-r border-border">
                     <div
                         v-for="hour in hours"
                         :key="hour"
-                        class="absolute w-full text-right pr-2 text-xs text-muted-foreground"
+                        class="absolute w-full pr-2 text-right text-xs text-muted-foreground"
                         :style="{ top: `${hour * 60}px`, height: '60px' }"
                     >
-                        <span class="-translate-y-1/2 inline-block">{{ formatHour(hour) }}</span>
+                        <span class="inline-block -translate-y-1/2">{{
+                            formatHour(hour)
+                        }}</span>
                     </div>
                 </div>
 
@@ -125,8 +143,10 @@ function formatDayHeader(date: Date): string {
                 <div
                     v-for="day in days"
                     :key="'col-' + day.toISOString()"
-                    class="border-r border-border relative"
-                    @click="$emit('select-date', toLocalDateString(day, timezone))"
+                    class="relative border-r border-border"
+                    @click="
+                        $emit('select-date', toLocalDateString(day, timezone))
+                    "
                 >
                     <!-- Hour lines -->
                     <div
@@ -140,10 +160,13 @@ function formatDayHeader(date: Date): string {
                         v-for="event in getTimedEvents(day)"
                         :key="event.id"
                         :class="[
-                            'absolute left-0.5 right-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium overflow-hidden cursor-pointer border transition-opacity hover:opacity-80 z-10',
-                            EVENT_COLORS[getEventColor(event)]?.bg ?? EVENT_COLORS.blue.bg,
-                            EVENT_COLORS[getEventColor(event)]?.text ?? EVENT_COLORS.blue.text,
-                            EVENT_COLORS[getEventColor(event)]?.border ?? EVENT_COLORS.blue.border,
+                            'absolute right-0.5 left-0.5 z-10 cursor-pointer overflow-hidden rounded-md border px-1.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80',
+                            EVENT_COLORS[getEventColor(event)]?.bg ??
+                                EVENT_COLORS.blue.bg,
+                            EVENT_COLORS[getEventColor(event)]?.text ??
+                                EVENT_COLORS.blue.text,
+                            EVENT_COLORS[getEventColor(event)]?.border ??
+                                EVENT_COLORS.blue.border,
                         ]"
                         :style="getEventStyle(event)"
                         @click.stop="$emit('select-event', event)"

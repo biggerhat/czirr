@@ -271,10 +271,7 @@ async function save() {
                                 {{ rotationIds.map(memberName).join(' → ') }}
                                 → back to {{ memberName(rotationIds[0]) }}.
                             </p>
-                            <p
-                                v-else
-                                class="text-xs text-warning"
-                            >
+                            <p v-else class="text-xs text-warning">
                                 Pick at least two people or nothing will rotate.
                             </p>
                             <p

@@ -12,14 +12,19 @@ defineProps<{
 <template>
     <div class="space-y-3">
         <div class="flex items-start justify-between gap-2">
-            <span class="font-medium truncate">{{ recipe.name }}</span>
+            <span class="truncate font-medium">{{ recipe.name }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-            <Badge :class="DIFFICULTY_COLORS[recipe.difficulty]" variant="secondary">
+            <Badge
+                :class="DIFFICULTY_COLORS[recipe.difficulty]"
+                variant="secondary"
+            >
                 {{ DIFFICULTY_LABELS[recipe.difficulty] }}
             </Badge>
-            <Badge v-if="recipe.cuisine" variant="outline">{{ recipe.cuisine.name }}</Badge>
+            <Badge v-if="recipe.cuisine" variant="outline">{{
+                recipe.cuisine.name
+            }}</Badge>
         </div>
 
         <div class="flex items-center gap-3 text-sm text-muted-foreground">
@@ -33,8 +38,16 @@ defineProps<{
             </span>
         </div>
 
-        <div v-if="recipe.tags && recipe.tags.length > 0" class="flex flex-wrap gap-1">
-            <Badge v-for="tag in recipe.tags" :key="tag.id" variant="outline" class="text-xs">
+        <div
+            v-if="recipe.tags && recipe.tags.length > 0"
+            class="flex flex-wrap gap-1"
+        >
+            <Badge
+                v-for="tag in recipe.tags"
+                :key="tag.id"
+                variant="outline"
+                class="text-xs"
+            >
                 {{ tag.name }}
             </Badge>
         </div>

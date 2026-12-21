@@ -26,10 +26,13 @@ export function useConfirm() {
         confirmState.resolve?.(false);
 
         const destructive =
-            options.destructive ?? /\b(delete|remove|discard|permanently)\b/i.test(message);
+            options.destructive ??
+            /\b(delete|remove|discard|permanently)\b/i.test(message);
         confirmState.message = message;
-        confirmState.title = options.title ?? (destructive ? 'Delete?' : 'Are you sure?');
-        confirmState.confirmText = options.confirmText ?? (destructive ? 'Delete' : 'Confirm');
+        confirmState.title =
+            options.title ?? (destructive ? 'Delete?' : 'Are you sure?');
+        confirmState.confirmText =
+            options.confirmText ?? (destructive ? 'Delete' : 'Confirm');
         confirmState.destructive = destructive;
         confirmState.open = true;
 

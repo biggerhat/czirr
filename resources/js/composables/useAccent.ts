@@ -15,7 +15,8 @@ export const ACCENTS = [
 export type AccentKey = (typeof ACCENTS)[number]['key'];
 
 const DEFAULT: AccentKey = 'blue';
-const valid = (v: string | null): v is AccentKey => ACCENTS.some((a) => a.key === v);
+const valid = (v: string | null): v is AccentKey =>
+    ACCENTS.some((a) => a.key === v);
 
 const accent = ref<AccentKey>(DEFAULT);
 
@@ -25,7 +26,9 @@ function apply(key: AccentKey) {
     // Tint the phone's browser bar / installed-app title bar to match.
     const swatch = ACCENTS.find((a) => a.key === key)?.swatch;
     if (swatch) {
-        let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        let meta = document.querySelector<HTMLMetaElement>(
+            'meta[name="theme-color"]',
+        );
         if (!meta) {
             meta = document.createElement('meta');
             meta.name = 'theme-color';

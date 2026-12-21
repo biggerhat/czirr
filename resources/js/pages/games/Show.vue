@@ -60,7 +60,14 @@ async function submitRound() {
 }
 
 async function undo() {
-    if ((await api('DELETE', `/games/${props.game.id}/rounds`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (
+        (
+            await api('DELETE', `/games/${props.game.id}/rounds`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
 }
 async function finish() {
     if (!(await ask('End the game and crown the leader?'))) return;
@@ -68,7 +75,13 @@ async function finish() {
 }
 async function remove() {
     if (!(await ask('Delete this game?'))) return;
-    if ((await api('DELETE', `/games/${props.game.id}`, undefined, { toast: 'Deleted' })).ok)
+    if (
+        (
+            await api('DELETE', `/games/${props.game.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
         router.visit('/games');
 }
 </script>
@@ -165,10 +178,7 @@ async function remove() {
                             >
                         </div>
                     </div>
-                    <p
-                        v-if="error"
-                        class="text-sm text-destructive"
-                    >
+                    <p v-if="error" class="text-sm text-destructive">
                         {{ error }}
                     </p>
                     <Button :disabled="busy" @click="submitRound"

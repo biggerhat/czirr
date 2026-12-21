@@ -40,8 +40,17 @@ export function confetti(origin?: Origin, count = 90): void {
 
     // Use the accent colour plus a few friendly extras.
     const accent =
-        getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2563eb';
-    const colors = [accent, '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#06b6d4'];
+        getComputedStyle(document.documentElement)
+            .getPropertyValue('--primary')
+            .trim() || '#2563eb';
+    const colors = [
+        accent,
+        '#f59e0b',
+        '#10b981',
+        '#ec4899',
+        '#8b5cf6',
+        '#06b6d4',
+    ];
 
     const parts = Array.from({ length: count }, () => {
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
@@ -103,7 +112,8 @@ export function floatText(text: string, origin?: Origin): void {
         fontSize: '1.25rem',
         color: 'var(--primary)',
         textShadow: '0 1px 2px rgb(0 0 0 / 0.15)',
-        transition: 'transform 0.9s cubic-bezier(.2,.8,.2,1), opacity 0.9s ease-out',
+        transition:
+            'transform 0.9s cubic-bezier(.2,.8,.2,1), opacity 0.9s ease-out',
         opacity: '1',
     });
     document.body.appendChild(el);

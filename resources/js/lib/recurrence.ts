@@ -2,12 +2,7 @@ import type { Weekday } from 'rrule';
 import { RRule } from 'rrule';
 
 export type RecurrenceFrequency =
-    | 'none'
-    | 'daily'
-    | 'weekday'
-    | 'weekly'
-    | 'monthly'
-    | 'yearly';
+    'none' | 'daily' | 'weekday' | 'weekly' | 'monthly' | 'yearly';
 export type RecurrenceEndType = 'never' | 'until' | 'count';
 
 export type RecurrenceConfig = {

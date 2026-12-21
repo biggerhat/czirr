@@ -124,10 +124,7 @@ async function start() {
                         </select>
                         <Button @click="start">Start</Button>
                     </div>
-                    <p
-                        v-if="error"
-                        class="text-sm text-destructive"
-                    >
+                    <p v-if="error" class="text-sm text-destructive">
                         {{ error }}
                     </p>
                 </CardContent>

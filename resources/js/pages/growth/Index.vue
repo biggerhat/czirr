@@ -326,7 +326,9 @@ async function save() {
 async function remove(m: GrowthMeasurement) {
     if (!(await ask(`Delete the ${formatDate(m.measured_on)} measurement?`)))
         return;
-    const res = await api('DELETE', `/growth/${m.id}`, undefined, { toast: 'Deleted' });
+    const res = await api('DELETE', `/growth/${m.id}`, undefined, {
+        toast: 'Deleted',
+    });
     if (res.ok) router.reload();
 }
 
@@ -347,7 +349,9 @@ const tableRows = computed(() => [...props.measurements].reverse());
         <PageShell width="2xl" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Growth</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Growth
+                    </h1>
                     <p class="text-sm text-muted-foreground">
                         Height, weight and more over time, compared with CDC
                         averages for age.
@@ -395,7 +399,12 @@ const tableRows = computed(() => [...props.measurements].reverse());
                     :aria-pressed="m.id === selectedId"
                     @click="pickMember(m.id)"
                 >
-                    <MemberAvatar :name="m.name" :color="m.color" :src="m.avatar_url" size="xs" />
+                    <MemberAvatar
+                        :name="m.name"
+                        :color="m.color"
+                        :src="m.avatar_url"
+                        size="xs"
+                    />
                     {{ m.name }}
                 </button>
             </div>

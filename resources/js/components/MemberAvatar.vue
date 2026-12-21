@@ -29,7 +29,11 @@ const initials = computed(() => {
     const words = props.name.trim().split(/\s+/).filter(Boolean);
     if (words.length === 0) return '?';
 
-    return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[words.length - 1][0]).toUpperCase();
+    return (
+        words.length === 1
+            ? words[0].slice(0, 2)
+            : words[0][0] + words[words.length - 1][0]
+    ).toUpperCase();
 });
 
 // Solid (not translucent) colours: avatars also sit on selected chips and tinted cards, where a
@@ -38,7 +42,8 @@ const SOLID: Record<string, string> = {
     rose: 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
     orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-100',
     amber: 'bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100',
-    emerald: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
+    emerald:
+        'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
     cyan: 'bg-cyan-100 text-cyan-900 dark:bg-cyan-900 dark:text-cyan-100',
     blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100',
     violet: 'bg-violet-100 text-violet-800 dark:bg-violet-900 dark:text-violet-100',

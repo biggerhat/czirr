@@ -134,9 +134,7 @@ function formatDateHeading(dateKey: string): string {
                         <div class="text-xs text-muted-foreground">
                             <template v-if="event.is_all_day">All day</template>
                             <template v-else>
-                                {{
-                                    formatEventTime(event.starts_at, timezone)
-                                }}
+                                {{ formatEventTime(event.starts_at, timezone) }}
                                 – {{ formatEventTime(event.ends_at, timezone) }}
                             </template>
                         </div>

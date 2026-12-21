@@ -5,7 +5,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 
 type Chore = { name: string; done: boolean };
-type Person = { id: number; name: string; color: string; avatar_url: string | null; items: Chore[] };
+type Person = {
+    id: number;
+    name: string;
+    color: string;
+    avatar_url: string | null;
+    items: Chore[];
+};
 type Photo = {
     id: number;
     url: string;
@@ -235,7 +241,12 @@ async function fullscreen() {
                         <div
                             class="mb-1 flex items-center gap-2 text-xl font-medium"
                         >
-                            <MemberAvatar :name="p.name" :color="p.color" :src="p.avatar_url" size="md" />
+                            <MemberAvatar
+                                :name="p.name"
+                                :color="p.color"
+                                :src="p.avatar_url"
+                                size="md"
+                            />
                             {{ p.name }}
                         </div>
                         <ul class="space-y-1 text-lg">

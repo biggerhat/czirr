@@ -22,7 +22,12 @@ const color = {
                 class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
                 :role="t.tone === 'error' ? 'alert' : 'status'"
             >
-                <component :is="icon[t.tone]" class="mt-0.5 size-4 shrink-0" :class="color[t.tone]" aria-hidden="true" />
+                <component
+                    :is="icon[t.tone]"
+                    class="mt-0.5 size-4 shrink-0"
+                    :class="color[t.tone]"
+                    aria-hidden="true"
+                />
                 <p class="min-w-0 flex-1">{{ t.message }}</p>
                 <button
                     type="button"

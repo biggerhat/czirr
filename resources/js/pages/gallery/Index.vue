@@ -1,6 +1,21 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Check, Download, FolderPlus, Image as ImageIcon, Link2, Lock, MapPin, Play, Star, Tag, Trash2, Upload, X, SlidersHorizontal } from 'lucide-vue-next';
+import {
+    Check,
+    Download,
+    FolderPlus,
+    Image as ImageIcon,
+    Link2,
+    Lock,
+    MapPin,
+    Play,
+    Star,
+    Tag,
+    Trash2,
+    Upload,
+    X,
+    SlidersHorizontal,
+} from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AlbumPrivacyDialog from '@/components/gallery/AlbumPrivacyDialog.vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
@@ -380,7 +395,13 @@ async function patchItem(id: number, changes: Record<string, unknown>) {
 }
 async function removeItem(id: number) {
     if (!(await ask('Delete this item permanently?'))) return;
-    if ((await api('DELETE', `/gallery/items/${id}`, undefined, { toast: 'Deleted' })).ok) {
+    if (
+        (
+            await api('DELETE', `/gallery/items/${id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    ) {
         const idx = items.value.findIndex((i) => i.id === id);
         items.value.splice(idx, 1);
         if (!items.value.length) openIndex.value = null;
@@ -482,7 +503,13 @@ async function deleteAlbum() {
         ))
     )
         return;
-    if ((await api('DELETE', `/gallery/albums/${a.id}`, undefined, { toast: 'Deleted' })).ok)
+    if (
+        (
+            await api('DELETE', `/gallery/albums/${a.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
         visit({ album: null });
 }
 
@@ -1313,11 +1340,7 @@ const SORTS = [
                     <X class="size-4" />
                 </Button>
             </div>
-            <p
-                v-if="error"
-                class="text-sm text-destructive"
-                role="alert"
-            >
+            <p v-if="error" class="text-sm text-destructive" role="alert">
                 {{ error }}
             </p>
             <p
