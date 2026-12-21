@@ -98,6 +98,29 @@ describe('smoke', () => {
         await page.waitForURL(/\/pets$/);
     });
 
+    test('add something a kid said, find it, and delete it', async () => {
+        const quote = `Smoke quote ${Date.now()}`;
+        await page.goto(`${BASE}/memories`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: /^add/i }).first().click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('button', { name: /^\S+$/ }).first().waitFor();
+        await dialog
+            .locator('button[aria-pressed]')
+            .filter({ hasNotText: /^(Said|Memory|Milestone)$/ })
+            .first()
+            .click();
+        await dialog.getByLabel('What they said').fill(quote);
+        await dialog.getByRole('button', { name: /^save$/i }).click();
+        await page.getByText(quote).first().waitFor();
+
+        await page.getByRole('button', { name: 'Delete' }).first().click();
+        await page
+            .getByRole('button', { name: /delete/i })
+            .last()
+            .click();
+        await page.getByText(quote).waitFor({ state: 'detached' });
+    });
+
     test('the calendar agenda loads without errors', async () => {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));

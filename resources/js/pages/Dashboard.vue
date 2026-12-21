@@ -65,6 +65,15 @@ const props = defineProps<{
         years_ago: number;
         date: string;
     }[];
+    memoryThrowbacks?: {
+        id: number;
+        kind: string;
+        title: string | null;
+        body: string;
+        who: string | null;
+        age: string | null;
+        years_ago: number;
+    }[];
     latestPost: { body: string; author: string | null; pinned: boolean } | null;
     todaysBills: UpcomingBill[];
     todaysChores: ChoreAssignment[];
@@ -321,6 +330,46 @@ function pinnedListProgress(list: FamilyList): string {
                             </span>
                         </Link>
                     </div>
+                </div>
+                <div
+                    v-if="memoryThrowbacks?.length"
+                    class="rounded-lg border p-3 md:col-span-2"
+                    :class="{ hidden: layout.isHidden('photos') }"
+                    :style="layout.orderOf('photos')"
+                >
+                    <h3 class="mb-2 text-sm font-semibold">
+                        <Link href="/memories" class="hover:underline">
+                            Remember this?
+                        </Link>
+                    </h3>
+                    <ul class="space-y-2">
+                        <li
+                            v-for="m in memoryThrowbacks"
+                            :key="m.id"
+                            class="text-sm"
+                        >
+                            <span class="text-xs text-muted-foreground">
+                                {{ m.years_ago }} year{{
+                                    m.years_ago === 1 ? '' : 's'
+                                }}
+                                ago<template v-if="m.who">
+                                    · {{ m.who
+                                    }}<template v-if="m.age">
+                                        , {{ m.age }}</template
+                                    ></template
+                                >
+                            </span>
+                            <p class="break-words">
+                                <span v-if="m.title" class="font-medium"
+                                    >{{ m.title }} —
+                                </span>
+                                <template v-if="m.kind === 'quote'"
+                                    >“{{ m.body }}”</template
+                                >
+                                <template v-else>{{ m.body }}</template>
+                            </p>
+                        </li>
+                    </ul>
                 </div>
                 <!-- Today's Bills -->
                 <div

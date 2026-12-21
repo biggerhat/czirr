@@ -29,6 +29,7 @@ use App\Models\MealPlanEntry;
 use App\Models\MediaItem;
 use App\Models\Medication;
 use App\Models\MedicationDose;
+use App\Models\Memory;
 use App\Models\PantryItem;
 use App\Models\Pet;
 use App\Models\PetLog;
@@ -58,7 +59,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', Memory::class => 'memories', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', SavingsEntry::class => 'savings',
         Pet::class => 'pets', PetRecord::class => 'pets', PetMedication::class => 'pets', PetMedicationDose::class => 'pets', PetLog::class => 'pets', PetWeight::class => 'pets',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',

@@ -147,10 +147,26 @@ class DashboardController extends Controller
                 ])->values()->all();
         })();
 
+        $memoryThrowbacks = fn () => ! $user->can('memories.view') ? [] : \App\Models\Memory::where('user_id', $ownerId)
+            ->whereMonth('happened_on', $today->month)->whereDay('happened_on', $today->day)
+            ->whereYear('happened_on', '<', $today->year)
+            ->with('speaker:id,name,nickname,birthdate')
+            ->orderByDesc('happened_on')->limit(3)->get()
+            ->map(fn (\App\Models\Memory $m) => [
+                'id' => $m->id,
+                'kind' => $m->kind,
+                'title' => $m->title,
+                'body' => \Illuminate\Support\Str::limit($m->body, 180),
+                'who' => $m->speaker?->display_name,
+                'age' => $m->speakerAge(),
+                'years_ago' => $today->year - $m->happened_on->year,
+            ])->values()->all();
+
         return Inertia::render('Dashboard', [
             'getStarted' => app(\App\Services\GetStarted::class)->for($user),
             'headsUp' => app(\App\Services\HeadsUp::class)->for($user),
             'onThisDay' => Inertia::defer(fn () => $onThisDay(), 'secondary'),
+            'memoryThrowbacks' => Inertia::defer(fn () => $memoryThrowbacks(), 'secondary'),
             'pendingApprovals' => $pendingApprovals,
             'mySavings' => $mySavings,
             'latestPost' => $latestPost,

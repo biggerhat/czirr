@@ -230,6 +230,11 @@ class User extends Authenticatable
         return $this->hasMany(RecipeTag::class);
     }
 
+    public function memories(): HasMany
+    {
+        return $this->hasMany(Memory::class);
+    }
+
     public function savingsEntries(): HasMany
     {
         return $this->hasMany(SavingsEntry::class);

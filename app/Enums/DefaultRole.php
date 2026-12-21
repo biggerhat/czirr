@@ -44,6 +44,10 @@ enum DefaultRole: string
                 Permission::PetsView->value,
                 Permission::PetsCreate->value,
 
+                // Kids can read the family journal and add their own entries; editing/removing stays with parents
+                Permission::MemoriesView->value,
+                Permission::MemoriesCreate->value,
+
                 // Kids can look at the charts, parents record the numbers
                 Permission::GrowthView->value,
             ],

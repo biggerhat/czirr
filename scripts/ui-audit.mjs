@@ -48,6 +48,7 @@ const DEFAULT_PAGES = [
     '/family',
     '/info',
     '/growth',
+    '/memories',
     '/health',
     '/pets',
     '/contacts',

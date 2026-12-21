@@ -40,6 +40,7 @@ use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MealPlanController;
 use App\Http\Controllers\MedicationController;
+use App\Http\Controllers\MemoryController;
 use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
 use App\Http\Controllers\PetCareController;
@@ -238,6 +239,12 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('maintenance/{task}/done', [MaintenanceController::class, 'complete'])->middleware('permission:chores.edit')->name('maintenance.done');
 
     // Growth tracking (height / weight vs. CDC reference curves)
+    // Memories & things the kids said (kids: view + add; parents edit/delete)
+    Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');
+    Route::post('memories', [MemoryController::class, 'store'])->middleware(['permission:memories.create', 'throttle:60,1'])->name('memories.store');
+    Route::put('memories/{memory}', [MemoryController::class, 'update'])->middleware('permission:memories.edit')->name('memories.update');
+    Route::delete('memories/{memory}', [MemoryController::class, 'destroy'])->middleware('permission:memories.delete')->name('memories.destroy');
+
     Route::get('growth', [GrowthController::class, 'index'])->middleware('permission:growth.view')->name('growth.index');
     Route::post('growth', [GrowthController::class, 'store'])->middleware('permission:growth.create')->name('growth.store');
     Route::put('growth/{measurement}', [GrowthController::class, 'update'])->middleware('permission:growth.edit')->name('growth.update');

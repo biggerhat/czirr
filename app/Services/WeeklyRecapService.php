@@ -15,7 +15,7 @@ class WeeklyRecapService
 {
     public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -88,8 +88,27 @@ class WeeklyRecapService
                 : 0,
             'ahead' => array_slice($ahead, 0, 8),
             'birthdays' => $birthdays,
+            'quotes' => $user->can('memories.view') ? $this->quotes($ownerId, $weekStart, $weekEnd) : [],
             'pets' => $user->can('pets.view') ? $this->pets($ownerId, $weekStart, $weekEnd, $nextMonday) : [],
         ];
+    }
+
+    /**
+     * Things the kids said this week (newest first, a handful at most).
+     *
+     * @return list<array{who: string, age: string|null, text: string}>
+     */
+    private function quotes(int $ownerId, Carbon $weekStart, Carbon $weekEnd): array
+    {
+        return \App\Models\Memory::where('user_id', $ownerId)->where('kind', 'quote')
+            ->whereBetween('happened_on', [$weekStart->toDateString().' 00:00:00', $weekEnd->toDateString().' 23:59:59'])
+            ->with('speaker:id,name,nickname,birthdate')
+            ->orderByDesc('happened_on')->orderByDesc('id')->limit(5)->get()
+            ->map(fn (\App\Models\Memory $m) => [
+                'who' => $m->speaker ? $m->speaker->display_name : 'Someone',
+                'age' => $m->speakerAge(),
+                'text' => \Illuminate\Support\Str::limit($m->body, 200),
+            ])->all();
     }
 
     /**
@@ -119,6 +138,6 @@ class WeeklyRecapService
     public function isEmpty(array $recap): bool
     {
         return $recap['leaders'] === [] && $recap['chores_done'] === 0 && $recap['bills_paid'] === 0
-            && $recap['goals_reached'] === [] && $recap['photos_added'] === 0 && $recap['ahead'] === [] && $recap['birthdays'] === [];
+            && $recap['goals_reached'] === [] && $recap['photos_added'] === 0 && $recap['ahead'] === [] && $recap['birthdays'] === [] && ($recap['quotes'] ?? []) === [];
     }
 }
