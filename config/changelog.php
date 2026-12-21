@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2026-12-22-automations',
+        'date' => '2026-12-22',
+        'title' => 'Automations',
+        'summary' => 'Hook the family app up to the rest of your home.',
+        'items' => [
+            ['new', 'Webhooks: a token can now send the whole family a notification, so Home Assistant or any service can say "garage door open" or "package delivered". Settings → Integrations has copy-and-paste setups for Home Assistant and Siri Shortcuts.'],
+        ],
+        'behind' => [
+            'New token ability notify:send and POST /api/v1/notify (needs a parent account).',
+        ],
+        'prs' => [],
+    ],
+    [
         'id' => '2026-12-21-connections',
         'date' => '2026-12-21',
         'title' => 'Connections',

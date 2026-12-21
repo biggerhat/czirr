@@ -129,6 +129,14 @@ const curlToday = computed(
     () =>
         `curl ${props.baseUrl}/today \\\n  -H "Authorization: Bearer ${exampleToken.value}"`,
 );
+const curlNotify = computed(
+    () =>
+        `curl -X POST ${props.baseUrl}/notify \\\n  -H "Authorization: Bearer ${exampleToken.value}" \\\n  -H "Accept: application/json" \\\n  -d title="Garage door open" -d body="It has been open for 10 minutes"`,
+);
+const homeAssistant = computed(
+    () =>
+        `# configuration.yaml\nrest_command:\n  czirr_add_item:\n    url: "${props.baseUrl}/lists/items"\n    method: POST\n    headers:\n      Authorization: "Bearer ${exampleToken.value}"\n      Accept: "application/json"\n    payload: "list=Groceries&item={{ item }}"\n    content_type: "application/x-www-form-urlencoded"\n  czirr_notify:\n    url: "${props.baseUrl}/notify"\n    method: POST\n    headers:\n      Authorization: "Bearer ${exampleToken.value}"\n      Accept: "application/json"\n    payload: "title={{ title }}"\n    content_type: "application/x-www-form-urlencoded"`,
+);
 </script>
 
 <template>
@@ -218,6 +226,11 @@ const curlToday = computed(
                             tabindex="0"
                             class="overflow-x-auto rounded-md bg-muted p-3"
                         ><code>{{ curlPet }}</code></pre>
+                        <p class="font-medium">Notify the family (webhook)</p>
+                        <pre
+                            tabindex="0"
+                            class="overflow-x-auto rounded-md bg-muted p-3"
+                        ><code>{{ curlNotify }}</code></pre>
                         <p class="font-medium">
                             Read today (events, chores, meals, bills)
                         </p>
@@ -225,6 +238,22 @@ const curlToday = computed(
                             tabindex="0"
                             class="overflow-x-auto rounded-md bg-muted p-3"
                         ><code>{{ curlToday }}</code></pre>
+                        <p class="font-medium">Home Assistant</p>
+                        <pre
+                            tabindex="0"
+                            class="overflow-x-auto rounded-md bg-muted p-3"
+                        ><code>{{ homeAssistant }}</code></pre>
+                        <p class="font-medium">Siri Shortcuts</p>
+                        <p class="text-muted-foreground">
+                            New shortcut → add "Ask for Input" (text) → add "Get
+                            contents of URL": URL
+                            <code>{{ baseUrl }}/lists/items</code>, method POST,
+                            header <code>Authorization</code> =
+                            <code>Bearer {{ exampleToken }}</code
+                            >, request body Form with <code>list</code> =
+                            Groceries and <code>item</code> = Provided Input.
+                            Say "Hey Siri, add to groceries".
+                        </p>
                     </div>
                 </div>
             </div>

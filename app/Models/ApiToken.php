@@ -20,6 +20,7 @@ class ApiToken extends Model
         'today:read' => "Read today's events, chores, meals and bills",
         'lists:add' => 'Add items to a list',
         'pets:log' => 'Log a pet activity (fed, walked, …)',
+        'notify:send' => 'Send the family a notification (for webhooks like "garage door open")',
     ];
 
     public const MAX_PER_USER = 10;

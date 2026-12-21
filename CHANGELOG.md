@@ -2,6 +2,18 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Automations — December 22, 2026
+
+*Hook the family app up to the rest of your home.*
+
+### New
+
+- Webhooks: a token can now send the whole family a notification, so Home Assistant or any service can say "garage door open" or "package delivered". Settings → Integrations has copy-and-paste setups for Home Assistant and Siri Shortcuts.
+
+### Behind the scenes
+
+- New token ability notify:send and POST /api/v1/notify (needs a parent account).
+
 ## Connections — December 21, 2026
 
 *Bring the outside world into the family app.*
