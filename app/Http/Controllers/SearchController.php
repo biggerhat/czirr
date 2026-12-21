@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Chore;
 use App\Models\Contact;
 use App\Models\Event;
+use App\Models\FamilyDocument;
 use App\Models\FamilyList;
 use App\Models\FamilyMember;
 use App\Models\MediaItem;
@@ -91,6 +92,14 @@ class SearchController extends Controller
                 ->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'address']);
             $sections[] = ['key' => 'places', 'label' => 'Places', 'items' => $rows->map(fn ($p) => [
                 'title' => $p->name, 'hint' => $p->address, 'href' => "/places/{$p->id}",
+            ])->all()];
+        }
+
+        if ($user->can('documents.view')) {
+            $rows = FamilyDocument::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('notes', 'like', $like))
+                ->orderBy('title')->limit(self::LIMIT)->get(['id', 'title', 'category']);
+            $sections[] = ['key' => 'documents', 'label' => 'Documents', 'items' => $rows->map(fn ($d) => [
+                'title' => $d->title, 'hint' => ucfirst($d->category), 'href' => '/documents',
             ])->all()];
         }
 

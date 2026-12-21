@@ -92,6 +92,12 @@ enum Permission: string
     case PlacesEdit = 'places.edit';
     case PlacesDelete = 'places.delete';
 
+    // Family documents (passports, insurance…) — parents only by default
+    case DocumentsView = 'documents.view';
+    case DocumentsCreate = 'documents.create';
+    case DocumentsEdit = 'documents.edit';
+    case DocumentsDelete = 'documents.delete';
+
     // Growth tracking
     case GrowthView = 'growth.view';
     case GrowthCreate = 'growth.create';

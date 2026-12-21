@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Documents — December 24, 2026
+
+*Passports, insurance cards and records, all in one private place.*
+
+### New
+
+- Documents: keep passports, insurance cards, vaccination records and school forms (a photo or PDF, plus notes like a policy number) under Family → Documents, filed by person and type. Only parents can see them.
+- Renewal reminders: give a document an expiry date and you get a nudge 60 days, 30 days and 7 days before, and on the day.
+
+### Behind the scenes
+
+- New documents.* permissions (parents only); reseed with RoleAndPermissionSeeder on existing installs.
+- The test suite now runs with a 512 MB memory limit.
+
+<sub>Pull requests: #84</sub>
+
 ## Scan it instead of typing it — December 23, 2026
 
 *Take a photo; check it; save it.*

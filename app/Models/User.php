@@ -242,6 +242,11 @@ class User extends Authenticatable
         return $this->hasMany(RecipeTag::class);
     }
 
+    public function familyDocuments(): HasMany
+    {
+        return $this->hasMany(FamilyDocument::class);
+    }
+
     public function places(): HasMany
     {
         return $this->hasMany(Place::class);
