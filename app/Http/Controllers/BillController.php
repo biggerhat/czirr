@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Budgeting\BillRequest;
 use App\Models\Bill;
 use App\Services\BudgetService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class BillController extends Controller
 {
@@ -14,19 +14,9 @@ class BillController extends Controller
         private BudgetService $budgetService
     ) {}
 
-    public function store(Request $request): JsonResponse
+    public function store(BillRequest $request): JsonResponse
     {
-        $ownerId = $request->user()->familyOwnerId();
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'budget_category_id' => ['required', Rule::exists('budget_categories', 'id')->where('user_id', $ownerId)],
-            'start_date' => ['required', 'date'],
-            'frequency' => ['required', 'string', 'in:once,weekly,biweekly,monthly,quarterly,yearly'],
-            'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $owner = $request->user()->familyOwner();
         $bill = $this->budgetService->createBillWithEvent($owner, $validated);
@@ -34,23 +24,12 @@ class BillController extends Controller
         return response()->json($bill, 201);
     }
 
-    public function update(Request $request, Bill $bill): JsonResponse
+    public function update(BillRequest $request, Bill $bill): JsonResponse
     {
         if ($bill->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
-
-        $ownerId = $request->user()->familyOwnerId();
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'budget_category_id' => ['required', Rule::exists('budget_categories', 'id')->where('user_id', $ownerId)],
-            'start_date' => ['required', 'date'],
-            'frequency' => ['required', 'string', 'in:once,weekly,biweekly,monthly,quarterly,yearly'],
-            'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $bill = $this->budgetService->updateBillEvent($bill, $validated);
 

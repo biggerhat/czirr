@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Recipes\RecipeRequest;
 use App\Models\Cuisine;
 use App\Models\FamilyMember;
 use App\Models\Recipe;
 use App\Models\RecipeTag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -91,30 +91,9 @@ class RecipeController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(RecipeRequest $request): JsonResponse
     {
-        $ownerId = $request->user()->familyOwnerId();
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'ingredients' => ['required', 'array', 'min:1'],
-            'ingredients.*.name' => ['required', 'string', 'max:255'],
-            'ingredients.*.quantity' => ['nullable', 'string', 'max:100'],
-            'ingredients.*.unit' => ['nullable', 'string', 'max:50'],
-            'ingredients.*.notes' => ['nullable', 'string', 'max:255'],
-            'instructions' => ['required', 'string', 'max:40000', fn ($a, $v, $fail) => \App\Support\RichText::text($v) === '' ? $fail('The instructions field is required.') : null],
-            'prep_time' => ['required', 'integer', 'min:0'],
-            'cook_time' => ['required', 'integer', 'min:0'],
-            'servings' => ['required', 'integer', 'min:1'],
-            'image_url' => ['nullable', 'string', 'max:2048'],
-            'source_url' => ['nullable', 'string', 'max:2048'],
-            'cuisine_id' => ['nullable', 'integer', Rule::exists('cuisines', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'difficulty' => ['required', 'string', Rule::in(array_column(\App\Enums\RecipeDifficulty::cases(), 'value'))],
-            'tag_ids' => ['nullable', 'array'],
-            'tag_ids.*' => ['integer', Rule::exists('recipe_tags', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'notes' => ['nullable', 'string', 'max:40000'],
-        ]);
+        $validated = $request->validated();
 
         $tagIds = $validated['tag_ids'] ?? [];
         unset($validated['tag_ids']);
@@ -128,34 +107,12 @@ class RecipeController extends Controller
         return response()->json($recipe->load(['cuisine', 'tags']), 201);
     }
 
-    public function update(Request $request, Recipe $recipe): JsonResponse
+    public function update(RecipeRequest $request, Recipe $recipe): JsonResponse
     {
         if ($recipe->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
-
-        $ownerId = $request->user()->familyOwnerId();
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'ingredients' => ['required', 'array', 'min:1'],
-            'ingredients.*.name' => ['required', 'string', 'max:255'],
-            'ingredients.*.quantity' => ['nullable', 'string', 'max:100'],
-            'ingredients.*.unit' => ['nullable', 'string', 'max:50'],
-            'ingredients.*.notes' => ['nullable', 'string', 'max:255'],
-            'instructions' => ['required', 'string', 'max:40000', fn ($a, $v, $fail) => \App\Support\RichText::text($v) === '' ? $fail('The instructions field is required.') : null],
-            'prep_time' => ['required', 'integer', 'min:0'],
-            'cook_time' => ['required', 'integer', 'min:0'],
-            'servings' => ['required', 'integer', 'min:1'],
-            'image_url' => ['nullable', 'string', 'max:2048'],
-            'source_url' => ['nullable', 'string', 'max:2048'],
-            'cuisine_id' => ['nullable', 'integer', Rule::exists('cuisines', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'difficulty' => ['required', 'string', Rule::in(array_column(\App\Enums\RecipeDifficulty::cases(), 'value'))],
-            'tag_ids' => ['nullable', 'array'],
-            'tag_ids.*' => ['integer', Rule::exists('recipe_tags', 'id')->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $ownerId))],
-            'notes' => ['nullable', 'string', 'max:40000'],
-        ]);
+        $validated = $request->validated();
 
         $tagIds = $validated['tag_ids'] ?? [];
         unset($validated['tag_ids']);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Contacts\ContactRequest;
 use App\Models\Contact;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -42,21 +43,9 @@ class ContactController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ContactRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'string', 'email', 'max:255'],
-            'address_line_1' => ['nullable', 'string', 'max:255'],
-            'address_line_2' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:255'],
-            'state' => ['nullable', 'string', 'max:255'],
-            'zip' => ['nullable', 'string', 'max:255'],
-            'date_of_birth' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string', 'max:20000'],
-        ]);
+        $validated = $request->validated();
 
         $owner = $request->user()->familyOwner();
         $contact = $owner->contacts()->create($validated);
@@ -66,25 +55,13 @@ class ContactController extends Controller
         return response()->json($contact, 201);
     }
 
-    public function update(Request $request, Contact $contact): JsonResponse
+    public function update(ContactRequest $request, Contact $contact): JsonResponse
     {
         if ($contact->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'first_name' => ['required', 'string', 'max:255'],
-            'last_name' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'string', 'email', 'max:255'],
-            'address_line_1' => ['nullable', 'string', 'max:255'],
-            'address_line_2' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:255'],
-            'state' => ['nullable', 'string', 'max:255'],
-            'zip' => ['nullable', 'string', 'max:255'],
-            'date_of_birth' => ['nullable', 'date'],
-            'notes' => ['nullable', 'string', 'max:20000'],
-        ]);
+        $validated = $request->validated();
 
         $contact->update($validated);
 

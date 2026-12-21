@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Budgeting\IncomeRequest;
 use App\Models\Income;
 use App\Services\BudgetService;
 use Illuminate\Http\JsonResponse;
@@ -13,16 +14,9 @@ class IncomeController extends Controller
         private BudgetService $budgetService
     ) {}
 
-    public function store(Request $request): JsonResponse
+    public function store(IncomeRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'start_date' => ['required', 'date'],
-            'frequency' => ['required', 'string', 'in:once,weekly,biweekly,monthly,quarterly,yearly'],
-            'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $owner = $request->user()->familyOwner();
         $income = $this->budgetService->createIncomeWithEvent($owner, $validated);
@@ -30,20 +24,13 @@ class IncomeController extends Controller
         return response()->json($income, 201);
     }
 
-    public function update(Request $request, Income $income): JsonResponse
+    public function update(IncomeRequest $request, Income $income): JsonResponse
     {
         if ($income->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:0'],
-            'start_date' => ['required', 'date'],
-            'frequency' => ['required', 'string', 'in:once,weekly,biweekly,monthly,quarterly,yearly'],
-            'is_active' => ['boolean'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $income = $this->budgetService->updateIncomeEvent($income, $validated);
 

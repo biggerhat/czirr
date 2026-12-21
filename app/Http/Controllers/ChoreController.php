@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Chores\ChoreRequest;
 use App\Models\Chore;
 use App\Models\ChoreCompletion;
 use App\Models\FamilyMember;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -67,19 +67,9 @@ class ChoreController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(ChoreRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['boolean'],
-            'points' => ['sometimes', 'integer', 'min:1', 'max:1000'],
-            'requires_approval' => ['sometimes', 'boolean'],
-            'rotates_weekly' => ['sometimes', 'boolean'],
-            'rotation_paused' => ['sometimes', 'boolean'],
-            'rotation_member_ids' => ['sometimes', 'array', 'max:20'],
-            'rotation_member_ids.*' => ['integer', 'distinct', Rule::exists('family_members', 'id')->where('user_id', $request->user()->familyOwnerId())],
-        ]);
+        $validated = $request->validated();
 
         $owner = $request->user()->familyOwner();
         /** @var Chore $chore */
@@ -89,23 +79,13 @@ class ChoreController extends Controller
         return response()->json($chore, 201);
     }
 
-    public function update(Request $request, Chore $chore): JsonResponse
+    public function update(ChoreRequest $request, Chore $chore): JsonResponse
     {
         if ($chore->user_id !== $request->user()->familyOwnerId()) {
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'is_active' => ['boolean'],
-            'points' => ['sometimes', 'integer', 'min:1', 'max:1000'],
-            'requires_approval' => ['sometimes', 'boolean'],
-            'rotates_weekly' => ['sometimes', 'boolean'],
-            'rotation_paused' => ['sometimes', 'boolean'],
-            'rotation_member_ids' => ['sometimes', 'array', 'max:20'],
-            'rotation_member_ids.*' => ['integer', 'distinct', Rule::exists('family_members', 'id')->where('user_id', $request->user()->familyOwnerId())],
-        ]);
+        $validated = $request->validated();
 
         $wasActive = $chore->rotates_weekly && ! $chore->rotation_paused;
         $chore->update(Arr::except($validated, ['rotation_member_ids']));
