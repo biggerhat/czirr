@@ -6,7 +6,11 @@ use App\Models\Chore;
 use App\Models\Contact;
 use App\Models\Event;
 use App\Models\FamilyList;
+use App\Models\FamilyMember;
 use App\Models\MediaItem;
+use App\Models\Memory;
+use App\Models\Pet;
+use App\Models\Place;
 use App\Models\Recipe;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +74,39 @@ class SearchController extends Controller
             $rows = $query->orderBy('first_name')->limit(self::LIMIT)->get(['id', 'first_name', 'last_name']);
             $sections[] = ['key' => 'contacts', 'label' => 'Contacts', 'items' => $rows->map(fn ($c) => [
                 'title' => trim($c->first_name.' '.$c->last_name), 'href' => '/contacts',
+            ])->all()];
+        }
+
+        if ($user->can('pets.view')) {
+            $rows = Pet::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('breed', 'like', $like))
+                ->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'species', 'breed']);
+            $sections[] = ['key' => 'pets', 'label' => 'Pets', 'items' => $rows->map(fn ($p) => [
+                'title' => $p->name, 'hint' => $p->breed ?: ucfirst($p->species), 'href' => "/pets/{$p->id}",
+            ])->all()];
+        }
+
+        if ($user->can('places.view')) {
+            $rows = Place::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)
+                ->orWhere('address', 'like', $like)->orWhere('best_for', 'like', $like))
+                ->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'address']);
+            $sections[] = ['key' => 'places', 'label' => 'Places', 'items' => $rows->map(fn ($p) => [
+                'title' => $p->name, 'hint' => $p->address, 'href' => "/places/{$p->id}",
+            ])->all()];
+        }
+
+        if ($user->can('memories.view')) {
+            $count = Memory::where('user_id', $owner)->where(fn ($w) => $w->where('body', 'like', $like)->orWhere('title', 'like', $like))->count();
+            $sections[] = ['key' => 'memories', 'label' => 'Memories', 'items' => $count ? [[
+                'title' => "$count matching ".($count === 1 ? 'entry' : 'entries'),
+                'href' => '/memories?q='.rawurlencode($q),
+            ]] : []];
+        }
+
+        if ($user->can('family.view')) {
+            $rows = FamilyMember::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('nickname', 'like', $like))
+                ->orderBy('name')->limit(self::LIMIT)->get();
+            $sections[] = ['key' => 'family', 'label' => 'Family', 'items' => $rows->map(fn ($m) => [
+                'title' => $m->display_name, 'href' => '/family',
             ])->all()];
         }
 
