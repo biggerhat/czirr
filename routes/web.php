@@ -403,6 +403,10 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::put('bills/{bill}', [BillController::class, 'update'])->middleware('permission:budgeting.edit');
     Route::delete('bills/{bill}', [BillController::class, 'destroy'])->middleware('permission:budgeting.delete');
 
+    // Photo → proposal (Claude API); nothing is saved until the person confirms
+    Route::post('scan/receipt', [\App\Http\Controllers\ScanController::class, 'receipt'])->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('scan.receipt');
+    Route::post('scan/flyer', [\App\Http\Controllers\ScanController::class, 'flyer'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.flyer');
+
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
     Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:budgeting.create');
     Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:budgeting.delete');

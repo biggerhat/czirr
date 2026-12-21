@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Scan it instead of typing it — December 23, 2026
+
+*Take a photo; check it; save it.*
+
+### New
+
+- Scan a receipt: on the Budget page take a photo of a receipt and the expense form opens already filled in (shop, date, total and a suggested category) for you to check and save.
+- Scan a flyer: from the calendar's filter menu, photograph a school note or flyer and tick which dates to put on the calendar.
+
+### Improved
+
+- Scanning needs an API key to be switched on, and photos are read once and never kept.
+
+### Behind the scenes
+
+- Photo scanning uses the Claude API through the official PHP SDK. It only proposes: everything saved goes through the existing expense and event endpoints.
+
+<sub>Pull requests: #83</sub>
+
 ## Automations — December 22, 2026
 
 *Hook the family app up to the rest of your home.*

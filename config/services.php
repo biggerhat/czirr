@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // Photo scanning (receipts, flyers). Off until a key is set; the photo is sent to Anthropic once and never stored.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_SCAN_MODEL', 'claude-opus-5-5'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

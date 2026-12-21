@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2026-12-23-scanning',
+        'date' => '2026-12-23',
+        'title' => 'Scan it instead of typing it',
+        'summary' => 'Take a photo; check it; save it.',
+        'items' => [
+            ['new', 'Scan a receipt: on the Budget page take a photo of a receipt and the expense form opens already filled in (shop, date, total and a suggested category) for you to check and save.'],
+            ['new', 'Scan a flyer: from the calendar\'s filter menu, photograph a school note or flyer and tick which dates to put on the calendar.'],
+            ['better', 'Scanning needs an API key to be switched on, and photos are read once and never kept.'],
+        ],
+        'behind' => [
+            'Photo scanning uses the Claude API through the official PHP SDK. It only proposes: everything saved goes through the existing expense and event endpoints.',
+        ],
+        'prs' => [83],
+    ],
+    [
         'id' => '2026-12-22-automations',
         'date' => '2026-12-22',
         'title' => 'Automations',

@@ -52,6 +52,8 @@ class HandleInertiaRequests extends Middleware
                 : null,
             // The newest release id: the sidebar shows a dot until this person has opened What's new.
             'latestRelease' => config('changelog.0.id'),
+            // Receipt / flyer scanning is offered only when a Claude API key is configured.
+            'scanEnabled' => filled(config('services.anthropic.key')),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'familyRole' => fn () => $user?->myFamilyMember()?->role?->value,
             'permissions' => fn () => $user

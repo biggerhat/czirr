@@ -28,7 +28,9 @@ const props = defineProps<{
         name: string;
         amount: number;
         budget_category_id: number;
-        bill_id: number;
+        bill_id?: number;
+        date?: string | null;
+        notes?: string | null;
     } | null;
 }>();
 
@@ -67,9 +69,10 @@ watch(
 
         const today = new Date();
         date.value =
+            props.prefill?.date ??
             props.defaultDate ??
             `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        notes.value = '';
+        notes.value = props.prefill?.notes ?? '';
     },
 );
 

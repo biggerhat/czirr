@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Deferred, router } from '@inertiajs/vue3';
+import { Head, Deferred, router, usePage } from '@inertiajs/vue3';
 import {
     CalendarRange,
     Check,
@@ -42,6 +42,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { usePermissions } from '@/composables/usePermissions';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS } from '@/lib/calendar';
 import { uploadPhoto } from '@/lib/image';
@@ -190,8 +191,54 @@ const expensePrefill = ref<{
     name: string;
     amount: number;
     budget_category_id: number;
-    bill_id: number;
+    bill_id?: number;
+    date?: string | null;
+    notes?: string | null;
 } | null>(null);
+
+// Scan a receipt: the photo is read by Claude, then the normal expense form opens pre-filled to confirm.
+const page = usePage<{ scanEnabled?: boolean }>();
+const receiptInput = ref<HTMLInputElement | null>(null);
+const scanning = ref(false);
+
+async function scanReceipt(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    scanning.value = true;
+    try {
+        const res = await uploadPhoto<{
+            merchant: string;
+            date: string | null;
+            total: number | null;
+            category: string | null;
+            notes: string | null;
+            message?: string;
+        }>('/scan/receipt', file);
+        if (!res.ok || !res.data) {
+            toast.error(
+                res.data?.message ?? "Couldn't read that receipt. Try again.",
+            );
+
+            return;
+        }
+        const match = props.categories.find(
+            (c) => c.name === res.data?.category,
+        );
+        expensePrefill.value = {
+            name: res.data.merchant,
+            amount: res.data.total ?? 0,
+            budget_category_id: (match ?? props.categories[0])?.id,
+            date: res.data.date,
+            notes: res.data.notes,
+        };
+        showExpenseModal.value = true;
+        toast.info('Check the details, then save.');
+    } finally {
+        scanning.value = false;
+    }
+}
 const showIncomeModal = ref(false);
 const editingIncome = ref<Income | null>(null);
 
@@ -903,6 +950,32 @@ function getCategoryDotClass(category: BudgetCategory): string {
                 <div class="mb-3 flex items-center justify-between">
                     <h3 class="text-lg font-semibold">Expenses</h3>
                     <div class="flex items-center gap-2">
+                        <template
+                            v-if="
+                                page.props.scanEnabled &&
+                                can('budgeting.create')
+                            "
+                        >
+                            <input
+                                ref="receiptInput"
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                class="sr-only"
+                                tabindex="-1"
+                                aria-label="Receipt photo"
+                                @change="scanReceipt"
+                            />
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                :disabled="scanning"
+                                @click="receiptInput?.click()"
+                            >
+                                <Camera class="mr-1 h-4 w-4" />
+                                {{ scanning ? 'Reading…' : 'Scan receipt' }}
+                            </Button>
+                        </template>
                         <Button
                             size="sm"
                             variant="outline"
