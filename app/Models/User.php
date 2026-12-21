@@ -89,6 +89,12 @@ class User extends Authenticatable
         return $this->hasMany(Event::class);
     }
 
+    /** @return HasMany<CalendarSubscription, $this> */
+    public function calendarSubscriptions(): HasMany
+    {
+        return $this->hasMany(CalendarSubscription::class);
+    }
+
     public function attendingEvents(): BelongsToMany
     {
         return $this->belongsToMany(Event::class, 'event_attendees')

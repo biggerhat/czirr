@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Filter, Plus } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
@@ -120,6 +121,14 @@ const views: { label: string; value: CalendarView }[] = [
                         >
                             Income
                         </DropdownMenuCheckboxItem>
+                        <DropdownMenuCheckboxItem
+                            :model-value="!hiddenSources.has('subscription')"
+                            @update:model-value="
+                                emit('toggle-source', 'subscription')
+                            "
+                        >
+                            Subscribed calendars
+                        </DropdownMenuCheckboxItem>
                         <template v-if="eventTypes.length > 0">
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Event types</DropdownMenuLabel>
@@ -134,6 +143,13 @@ const views: { label: string; value: CalendarView }[] = [
                                 {{ et.name }}
                             </DropdownMenuCheckboxItem>
                         </template>
+                        <DropdownMenuSeparator />
+                        <Link
+                            href="/calendar/subscriptions"
+                            class="block rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+                        >
+                            Subscribe to a calendar…
+                        </Link>
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <Button

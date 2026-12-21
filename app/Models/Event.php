@@ -61,6 +61,12 @@ class Event extends Model
         return $this->belongsTo(Contact::class);
     }
 
+    /** @return BelongsTo<CalendarSubscription, $this> */
+    public function calendarSubscription(): BelongsTo
+    {
+        return $this->belongsTo(CalendarSubscription::class);
+    }
+
     public function eventType(): BelongsTo
     {
         return $this->belongsTo(EventType::class);

@@ -52,7 +52,9 @@ class CalendarFeedService
         $canSeeBudget = $user->can('budgeting.view');
         $canSeePets = $user->can('pets.view');
 
+        // Subscribed outside calendars are never re-exported (it would loop back into their own feed).
         return Event::where('user_id', $ownerId)
+            ->where(fn ($q) => $q->whereNull('source')->orWhere('source', '!=', 'subscription'))
             ->when(! $canSeeBudget, fn ($q) => $q->where(
                 fn ($q) => $q->whereNull('source')->orWhereNotIn('source', ['bill', 'income'])
             ))

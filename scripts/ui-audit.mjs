@@ -51,6 +51,7 @@ const DEFAULT_PAGES = [
     '/memories',
     '/places',
     '/whats-new',
+    '/calendar/subscriptions',
     '/health',
     '/pets',
     '/contacts',

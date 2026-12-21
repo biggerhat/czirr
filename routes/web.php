@@ -102,6 +102,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Calendar (no specific permission — all authenticated family members can view)
     Route::get('calendar', [CalendarController::class, 'index'])->name('calendar.index');
 
+    // Subscribed outside calendars (school, sports…): read-only copies kept in step with their .ics link
+    Route::get('calendar/subscriptions', [\App\Http\Controllers\CalendarSubscriptionController::class, 'index'])->middleware('permission:events.view')->name('calendar.subscriptions');
+    Route::post('calendar/subscriptions', [\App\Http\Controllers\CalendarSubscriptionController::class, 'store'])->middleware(['permission:events.edit', 'throttle:10,1'])->name('calendar.subscriptions.store');
+    Route::put('calendar/subscriptions/{subscription}', [\App\Http\Controllers\CalendarSubscriptionController::class, 'update'])->middleware('permission:events.edit')->name('calendar.subscriptions.update');
+    Route::post('calendar/subscriptions/{subscription}/sync', [\App\Http\Controllers\CalendarSubscriptionController::class, 'sync'])->middleware('throttle:10,1')->name('calendar.subscriptions.sync');
+    Route::delete('calendar/subscriptions/{subscription}', [\App\Http\Controllers\CalendarSubscriptionController::class, 'destroy'])->name('calendar.subscriptions.destroy');
+
     // Events
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::post('events', [EventController::class, 'store'])->middleware('permission:events.create')->name('events.store');

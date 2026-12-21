@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { Pencil, Trash2, Clock, Users, Repeat, Tag } from 'lucide-vue-next';
+import {
+    CalendarDays,
+    Pencil,
+    Trash2,
+    Clock,
+    Users,
+    Repeat,
+    Tag,
+} from 'lucide-vue-next';
 import { ref, computed } from 'vue';
 import RecurrenceEditModeDialog from '@/components/calendar/RecurrenceEditModeDialog.vue';
 import RichText from '@/components/RichText.vue';
@@ -236,6 +244,22 @@ async function handleDelete(deleteMode: string) {
                     </div>
                 </div>
 
+                <div
+                    v-if="event.calendar_subscription"
+                    class="flex items-start gap-3 text-sm"
+                >
+                    <CalendarDays
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+                    />
+                    <div class="text-muted-foreground">
+                        From the subscribed calendar
+                        <span class="font-medium text-foreground">{{
+                            event.calendar_subscription.name
+                        }}</span>
+                        — read-only here.
+                    </div>
+                </div>
+
                 <div v-if="event.owner" class="flex items-start gap-3 text-sm">
                     <Users
                         class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
@@ -272,7 +296,7 @@ async function handleDelete(deleteMode: string) {
                 </Link>
             </div>
 
-            <SheetFooter v-if="isOwner">
+            <SheetFooter v-if="isOwner && event?.source !== 'subscription'">
                 <div class="w-full space-y-2">
                     <div class="flex gap-2">
                         <Button
