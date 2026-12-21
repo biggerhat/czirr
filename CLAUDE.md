@@ -197,6 +197,7 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 
 - **Never use `window.confirm`/`alert`.** `const { confirm } = useConfirm(); if (!(await confirm('Delete this?'))) return;` shows the styled dialog (wording with "delete/remove" gets the red button). `ConfirmHost` and `Toaster` are mounted once in `AppSidebarLayout`.
 - **Feedback:** `api()` toasts failures the user can't otherwise see (network, 403, 419, 429, 5xx; 422 stays inline) and accepts `{ toast: 'Deleted' }` as a 4th argument for success messages; use `toast.success()/error()` from `composables/useToast` elsewhere.
+- **Search:** Ctrl+K / `SearchController` returns one section per feature the viewer may see (recipes, lists, events, chores, contacts, pets, places, memories, family, photos). Give a new feature a section there (permission-gated, owner-scoped, LIKE wildcards escaped) and a test in `SearchTest`.
 - **Shortcuts:** `useShortcuts` (mounted in `AppSidebarLayout`) handles `g`+letter navigation and `?` (cheat sheet); add new ones to `NAV_SHORTCUTS` in `composables/useShortcuts.ts`. The first-run checklist is `App\Services\GetStarted` (shown to `family.edit` users until all steps are done) — add a step there when a feature needs setup.
 - Every page needs a `<Head title>` and exactly one `<h1>` (visible, or `sr-only` when the layout already shows the title). The layout provides a skip-to-content link (`#main-content`).
 

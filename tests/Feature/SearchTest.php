@@ -2,6 +2,7 @@
 
 use App\Models\Contact;
 use App\Models\FamilyList;
+use App\Models\FamilyMember;
 use App\Models\Recipe;
 
 test('search finds things across the app and respects permissions and family scope', function () {
@@ -30,4 +31,43 @@ test('lists follow visibility and guests are turned away', function () {
 
     auth()->logout();
     $this->getJson('/search?q=camping')->assertUnauthorized();
+});
+
+test('search also finds pets, places, memories and family members, scoped to the family', function () {
+    $user = createAdminUser();
+    $other = createAdminUser();
+    $o = $user->familyOwner();
+
+    $pet = $o->pets()->create(['name' => 'Biscuit Jr', 'species' => 'dog', 'breed' => 'Beagle']);
+    $place = $o->places()->create(['name' => 'Biscuit Creek Park', 'category' => 'park', 'status' => 'want', 'address' => '1 Creek Rd']);
+    $o->memories()->create(['kind' => 'quote', 'body' => 'Biscuit is a good boy', 'happened_on' => '2026-06-01']);
+    $o->memories()->create(['kind' => 'memory', 'body' => 'Unrelated', 'happened_on' => '2026-06-01']);
+    FamilyMember::factory()->create(['user_id' => $user->id, 'name' => 'Biscuit Baker', 'nickname' => null]);
+    $other->familyOwner()->places()->create(['name' => 'Biscuit Secret Spot', 'category' => 'park', 'status' => 'want']);
+    $other->familyOwner()->pets()->create(['name' => 'Biscuit Elsewhere', 'species' => 'cat']);
+
+    $byKey = collect($this->actingAs($user)->getJson('/search?q=biscuit')->assertOk()->json('sections'))->keyBy('key');
+
+    expect($byKey['pets']['items'])->toHaveCount(1)->and($byKey['pets']['items'][0]['href'])->toBe("/pets/{$pet->id}")
+        ->and($byKey['places']['items'])->toHaveCount(1)->and($byKey['places']['items'][0]['href'])->toBe("/places/{$place->id}")
+        ->and($byKey['memories']['items'][0]['title'])->toBe('1 matching entry')
+        ->and($byKey['memories']['items'][0]['href'])->toBe('/memories?q=biscuit')
+        ->and($byKey['family']['items'][0]['title'])->toBe('Biscuit Baker');
+});
+
+test('search sections follow the viewer\'s permissions', function () {
+    $child = createUserWithRole('child');
+    $child->familyOwner()->places()->create(['name' => 'Zebra Zoo', 'category' => 'other', 'status' => 'want']);
+    $child->familyOwner()->pets()->create(['name' => 'Zebra Pet', 'species' => 'dog']);
+
+    $keys = collect($this->actingAs($child)->getJson('/search?q=zebra')->json('sections'))->pluck('key');
+
+    expect($keys)->toContain('places')->toContain('pets');
+
+    // Take the permission away and the section disappears.
+    $child->revokePermissionTo('places.view');
+    $child->roles->each(fn ($r) => $r->revokePermissionTo('places.view'));
+    app(Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    $keys = collect($this->actingAs($child->fresh())->getJson('/search?q=zebra')->json('sections'))->pluck('key');
+    expect($keys)->not->toContain('places')->toContain('pets');
 });
