@@ -13,4 +13,6 @@ export type NavItem = {
     isActive?: boolean;
     /** Custom "is this entry active for the current path?" (hub entries covering several pages). */
     active?: (path: string) => boolean;
+    /** Show a small "new" dot next to the title while this returns true. */
+    dot?: () => boolean;
 };

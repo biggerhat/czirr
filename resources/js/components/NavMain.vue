@@ -41,6 +41,12 @@ function isActive(item: NavItem): boolean {
                         <Link :href="item.href" prefetch cache-for="30s">
                             <component :is="item.icon" />
                             <span>{{ item.title }}</span>
+                            <span
+                                v-if="item.dot?.()"
+                                class="ml-auto size-2 rounded-full bg-primary"
+                                role="img"
+                                aria-label="New"
+                            />
                         </Link>
                     </SidebarMenuButton>
                 </SidebarMenuItem>

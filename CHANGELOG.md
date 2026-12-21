@@ -1,0 +1,265 @@
+# Changelog
+
+What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
+
+## Memories and places — December 21, 2026
+
+*Keep the things the kids say and the places you love.*
+
+### New
+
+- Memories: write down the funny things the kids say, little moments and milestones. A quote shows who said it and how old they were that day ("Sam, 4y 2m"). Tag who was there, attach photos from the gallery, search and filter, and print the lot.
+- Places: remember parks, playgrounds, trails and favourite spots with notes, good-to-know ticks (restrooms, shade, fenced…), photos, links, ratings and a log of every visit.
+- "Pick one for us" suggests a favourite or wish-list place, "Open in Maps" jumps to directions, and "Plan a visit" puts it on the family calendar.
+- A "Remember this?" card on the dashboard shows what was said or remembered on this day in earlier years.
+- What's new: a plain-language history of every change, newest first, with a dot in the menu when there is something you haven't seen.
+
+### Improved
+
+- Year in review now has "Said & remembered" and "Places" cards, and the Sunday recap includes the week's quotes and an idea for a place to try.
+- Search (Ctrl+K) also finds pets, places, memories and family members.
+- No signal at the park? Memories and visits you write offline are kept on the phone and sent as soon as you're back online.
+
+### Behind the scenes
+
+- Form Requests for savings, rewards, cookbooks, recipes, contacts, chores, bills and income.
+- A backup restore drill (backup, wipe every table, restore, compare) now runs in the test suite.
+- The frontend is formatted with Prettier once and CI now enforces it.
+
+<sub>Pull requests: #68, #69, #70, #71, #72, #73, #74, #75, #76, #77, #78</sub>
+
+## Faster and calmer — December 20, 2026
+
+*A site-wide tune-up: quicker pages, a snappier calendar and clearer screens.*
+
+### New
+
+- Pets: record a pet's parents and where it came from (the breeder, shelter or person, with their contact details) for your records.
+
+### Improved
+
+- The calendar loads far faster (a busy month went from about two seconds to a third of a second) and nearby months are ready before you flip to them.
+- The dashboard shows "Heads up" first, loads its heavier cards a moment later, and keeps the set-up checklist small. Pages open faster when you tap a tab, and the font is now served by us instead of an outside site.
+- The agenda says "Today — nothing planned" on quiet days, and "Add chore" is a clearly labelled button.
+- Success, warning and error colours are consistent in light and dark mode and stay readable at the largest text size.
+
+### Fixed
+
+- Daily repeating events that started more than two years ago no longer vanish from the calendar.
+
+### Behind the scenes
+
+- Safety net: a family's data can never be reached from another family's account, even by a coding mistake, and a test checks every route.
+- Browser smoke tests, a clean type check and Form Requests for pets and the gallery.
+- Grocery list generation moved into its own service; the gallery album actions were split out of the gallery controller; deploy steps added to the README.
+
+<sub>Pull requests: #56, #57, #58, #59, #60, #61, #62, #63, #64, #65, #66, #67</sub>
+
+## Pet tracking — December 19, 2026
+
+*Everything for the family pets in one place.*
+
+### New
+
+- Pets: a profile for each pet with a photo, vet, insurance, microchip, food and allergies.
+- Vaccines, vet visits, grooming and supplies with costs and "next due" dates that appear on the calendar and can be booked as budget expenses.
+- Medicines with dose reminders (and a nudge if one is still not given), plus mealtime reminders.
+- One-tap logs for fed, walked and potty (the kids can do these), weight tracking, and private documents such as vaccine certificates.
+
+### Improved
+
+- The dashboard "Heads up" and the weekly recap mention overdue vet items and unfed pets, and "Make it a chore" turns a walk into a chore.
+
+### Fixed
+
+- Birthdays that had already passed this year now roll over to next year in the daily digest.
+- Pet dates showed as "NaN" and the pet tab bar was clipped on phones.
+
+### Behind the scenes
+
+- Dependency updates (security and minor versions) for PHP and JavaScript packages and GitHub Actions.
+
+<sub>Pull requests: #38, #39, #46, #49, #51, #52, #53, #54, #55</sub>
+
+## Better recipes, kid mode and a richer recap — December 1, 2026
+
+*Recipes got a real editor, and kids get a simpler app.*
+
+### New
+
+- A rich-text editor (bold, lists, headings, links) for recipe instructions and notes, event descriptions, and maintenance and contact notes. Older plain text still works.
+- Recipes: upload your own photo, save a copy, scale ingredients with a servings stepper, add them to a shopping list (skipping pantry staples), and print cleanly. Imported recipes arrive as numbered steps.
+- Kid mode: children land on a simple My Day screen with just their chores, rewards, games and photos.
+
+### Improved
+
+- The Sunday recap now covers savings goals reached, photos added, and next week's events and birthdays.
+
+### Behind the scenes
+
+- Content-Security-Policy added (report-only first) to harden the site against injected scripts.
+- A backup restore into an empty database was checked table by table.
+
+<sub>Pull requests: #36, #37</sub>
+
+## Look and feel — November 30, 2026
+
+*Faces, celebrations and personal touches.*
+
+### New
+
+- A new family logo and branded sign-in pages.
+- Avatars: everyone gets coloured initials, or a photo you upload on the Family page.
+- Celebrations: floating "+points" when you tick a chore and confetti when you finish the day or reach a savings goal (switch them off in settings).
+- Swipe a list row to tick or remove it, swipe the calendar to change period, and pull down to refresh.
+- Make it yours: reorder or hide dashboard cards, pick a text size, and reduce animations.
+
+### Improved
+
+- Friendlier "nothing here yet" screens, an offline banner and a page-load bar.
+
+### Behind the scenes
+
+- A repeatable UI audit (`npm run audit:ui`) that checks overflow, accessibility, titles and console errors on every page.
+
+<sub>Pull requests: #35</sub>
+
+## Simpler navigation and colour themes — November 29, 2026
+
+*The menu went from 33 entries to 19, and the app can wear your colour.*
+
+### New
+
+- Related pages share one menu entry with tabs: Chores (Chores, Scoreboard, Rewards, Savings), Game night and Family.
+- Eight accent colours, in light and dark, chosen per device in Settings → Appearance.
+- A phone tab bar (Home, Calendar, My Day, Lists, More), a "Heads up" card for things that need a person, and a first-run set-up checklist.
+- Keyboard shortcuts (press ? to see them) and tidy confirmation pop-ups instead of the browser's.
+
+### Improved
+
+- Forms and pop-ups now scroll on small screens, fields no longer make iPhones zoom, and tap targets are bigger.
+- The Family page records birth dates and sex, which adds birthdays to the calendar and powers growth charts.
+
+<sub>Pull requests: #34</sub>
+
+## Growth, health, rides and more — November 29, 2026
+
+*A big batch of new tools for running the household.*
+
+### New
+
+- Growth: height, weight and head size charts compared with CDC percentiles, in ft/lb or cm/kg.
+- Medications with a shared dose log and reminders.
+- Rides: a carpool schedule with per-day swaps and driver reminders.
+- Maintenance tracker for the home, car, pets and health, with reminders.
+- Plan a trip: builds a packing list for each person.
+- Chore weekly rotation, photo proof for chores that need approval, and a weekly allowance that pays itself into savings with goals to save towards.
+- Event reminders, birthdays from family members, drag an event to another day, and assignable list items with due dates.
+- Board polls, a family info cheat sheet, recipe cooking mode (steps, timers, stay-awake), and "what can I cook?" from your pantry.
+- Receipt photos on expenses, a wall-tablet display, global search (Ctrl+K), a notification centre, and a year in review.
+
+### Improved
+
+- Gallery: tag people who aren't family, private albums for chosen members, comment alerts, and share photos straight from your phone's Share menu.
+
+### Fixed
+
+- The installed-app (PWA) setup was quietly broken and now works, so notifications and the app shell behave properly. Reinstall or reopen the app once.
+
+### Behind the scenes
+
+- Nightly database backups to the photo storage with a restore command, and an admin health page (scheduler, queue, backups).
+
+<sub>Pull requests: #33</sub>
+
+## Photo and video gallery — November 28, 2026
+
+*Private family photos and videos, stored on Backblaze.*
+
+### New
+
+- Upload photos and videos (up to 4 GB each) straight from the browser, with duplicates spotted.
+- Albums, tags and "who's in it", favourites, bulk actions, filters that live in the address bar, and endless scrolling.
+- A viewer and slideshow for photos and video, comments and emoji reactions, and monthly auto-albums.
+- Share links for people outside the family (with optional expiry and no location exposed), and zip downloads.
+- Photos can link to events and recipes, locations are read from the photo, and the dashboard has an "On this day" card.
+
+### Behind the scenes
+
+- Upgraded to Inertia v3 and a bundle of tested dependency updates.
+
+<sub>Pull requests: #22, #30, #31, #32</sub>
+
+## Reminders, rewards and game night — November 21, 2026
+
+*The app now reaches out instead of waiting to be opened.*
+
+### New
+
+- A daily digest and a Sunday recap by email or push notification, plus alerts for reward requests.
+- My Day for kids and a rewards shop where points can be spent.
+- A calendar feed you can subscribe to from your phone's calendar app.
+- Shopping lists with aisles and live updates, and a dinner helper (copy a week, get ideas, rate meals, import a recipe from a web page).
+- Game night: a scorekeeper (with a Farkle preset), Connect Four, tic-tac-toe duels, a memory-match game and a wins leaderboard.
+
+### Improved
+
+- Pages update live when someone else makes a change (optional).
+
+### Behind the scenes
+
+- Static analysis, linting and CI; a security-hardening and accessibility pass; workflow hardening and repo files.
+
+<sub>Pull requests: #18, #19</sub>
+
+## Yahtzee — May 12, 2026
+
+*Play Yahtzee against another family member.*
+
+### New
+
+- Yahtzee with proper scorecards: roll, hold the dice you want to keep, and score each category, with the Yahtzee bonus.
+
+<sub>Pull requests: #17</sub>
+
+## Chore points and leaderboards — February 25, 2026
+
+*Chores became a game.*
+
+### New
+
+- Earn points for chores, with streak bonuses and a family leaderboard.
+
+### Improved
+
+- Faster pages from fewer database queries and a front-end clean-up.
+
+### Fixed
+
+- Permission and dashboard problems for family members.
+
+<sub>Pull requests: #13, #14, #15, #16</sub>
+
+## The first release — February 23, 2026
+
+*Calendar, lists and the first round of polish.*
+
+### New
+
+- Calendar event types with filtering.
+- Pin your important lists, and more ways to repeat a bill.
+- Install it as an app on your phone (PWA), with faster loading from caching.
+
+### Improved
+
+- A much better phone layout and readability, including the chore chart.
+
+### Fixed
+
+- A handful of early bugs on the homepage and calendar.
+
+### Behind the scenes
+
+- Automated tests, PHPStan and code-style linting were added.
+
+<sub>Pull requests: #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11, #12</sub>

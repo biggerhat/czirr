@@ -335,6 +335,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('notifications', [\App\Http\Controllers\NotificationCenterController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read', [\App\Http\Controllers\NotificationCenterController::class, 'readAll'])->name('notifications.read-all');
     Route::post('notifications/{id}/read', [\App\Http\Controllers\NotificationCenterController::class, 'read'])->name('notifications.read');
+    Route::get('whats-new', \App\Http\Controllers\ChangelogController::class)->name('whats-new');
     Route::get('year-in-review', \App\Http\Controllers\YearInReviewController::class)->name('year-in-review');
     Route::get('search', \App\Http\Controllers\SearchController::class)->middleware('throttle:60,1')->name('search');
 

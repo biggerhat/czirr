@@ -50,6 +50,8 @@ class HandleInertiaRequests extends Middleware
             'realtime' => fn () => $user && \App\Support\FamilyRealtime::enabled()
                 ? ['familyId' => $user->familyOwnerId()]
                 : null,
+            // The newest release id: the sidebar shows a dot until this person has opened What's new.
+            'latestRelease' => config('changelog.0.id'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'familyRole' => fn () => $user?->myFamilyMember()?->role?->value,
             'permissions' => fn () => $user

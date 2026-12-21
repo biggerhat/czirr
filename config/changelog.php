@@ -1,0 +1,230 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| What's new
+|--------------------------------------------------------------------------
+|
+| One source for the in-app "What's new" page and CHANGELOG.md (regenerate it with
+| `php artisan changelog:export`; a test fails if the two drift apart).
+|
+| Newest release first. Write for the family, not for developers: say what a person can now
+| do. Each item is [type, text] with type new | better | fixed. Anything only a developer
+| cares about (refactors, tests, tooling, dependency bumps) goes in `behind`.
+| `prs` are the GitHub pull request numbers the release is made of.
+|
+*/
+
+return [
+    [
+        'id' => '2026-12-21-memories-places',
+        'date' => '2026-12-21',
+        'title' => 'Memories and places',
+        'summary' => 'Keep the things the kids say and the places you love.',
+        'items' => [
+            ['new', 'Memories: write down the funny things the kids say, little moments and milestones. A quote shows who said it and how old they were that day ("Sam, 4y 2m"). Tag who was there, attach photos from the gallery, search and filter, and print the lot.'],
+            ['new', 'Places: remember parks, playgrounds, trails and favourite spots with notes, good-to-know ticks (restrooms, shade, fenced…), photos, links, ratings and a log of every visit.'],
+            ['new', '"Pick one for us" suggests a favourite or wish-list place, "Open in Maps" jumps to directions, and "Plan a visit" puts it on the family calendar.'],
+            ['new', 'A "Remember this?" card on the dashboard shows what was said or remembered on this day in earlier years.'],
+            ['better', 'Year in review now has "Said & remembered" and "Places" cards, and the Sunday recap includes the week\'s quotes and an idea for a place to try.'],
+            ['new', 'What\'s new: a plain-language history of every change, newest first, with a dot in the menu when there is something you haven\'t seen.'],
+            ['better', 'Search (Ctrl+K) also finds pets, places, memories and family members.'],
+            ['better', 'No signal at the park? Memories and visits you write offline are kept on the phone and sent as soon as you\'re back online.'],
+        ],
+        'behind' => [
+            'Form Requests for savings, rewards, cookbooks, recipes, contacts, chores, bills and income.',
+            'A backup restore drill (backup, wipe every table, restore, compare) now runs in the test suite.',
+            'The frontend is formatted with Prettier once and CI now enforces it.',
+        ],
+        'prs' => [68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78],
+    ],
+    [
+        'id' => '2026-12-20-speed-polish',
+        'date' => '2026-12-20',
+        'title' => 'Faster and calmer',
+        'summary' => 'A site-wide tune-up: quicker pages, a snappier calendar and clearer screens.',
+        'items' => [
+            ['better', 'The calendar loads far faster (a busy month went from about two seconds to a third of a second) and nearby months are ready before you flip to them.'],
+            ['fixed', 'Daily repeating events that started more than two years ago no longer vanish from the calendar.'],
+            ['better', 'The dashboard shows "Heads up" first, loads its heavier cards a moment later, and keeps the set-up checklist small. Pages open faster when you tap a tab, and the font is now served by us instead of an outside site.'],
+            ['better', 'The agenda says "Today — nothing planned" on quiet days, and "Add chore" is a clearly labelled button.'],
+            ['better', 'Success, warning and error colours are consistent in light and dark mode and stay readable at the largest text size.'],
+            ['new', 'Pets: record a pet\'s parents and where it came from (the breeder, shelter or person, with their contact details) for your records.'],
+        ],
+        'behind' => [
+            'Safety net: a family\'s data can never be reached from another family\'s account, even by a coding mistake, and a test checks every route.',
+            'Browser smoke tests, a clean type check and Form Requests for pets and the gallery.',
+            'Grocery list generation moved into its own service; the gallery album actions were split out of the gallery controller; deploy steps added to the README.',
+        ],
+        'prs' => [56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67],
+    ],
+    [
+        'id' => '2026-12-19-pets',
+        'date' => '2026-12-19',
+        'title' => 'Pet tracking',
+        'summary' => 'Everything for the family pets in one place.',
+        'items' => [
+            ['new', 'Pets: a profile for each pet with a photo, vet, insurance, microchip, food and allergies.'],
+            ['new', 'Vaccines, vet visits, grooming and supplies with costs and "next due" dates that appear on the calendar and can be booked as budget expenses.'],
+            ['new', 'Medicines with dose reminders (and a nudge if one is still not given), plus mealtime reminders.'],
+            ['new', 'One-tap logs for fed, walked and potty (the kids can do these), weight tracking, and private documents such as vaccine certificates.'],
+            ['better', 'The dashboard "Heads up" and the weekly recap mention overdue vet items and unfed pets, and "Make it a chore" turns a walk into a chore.'],
+            ['fixed', 'Birthdays that had already passed this year now roll over to next year in the daily digest.'],
+            ['fixed', 'Pet dates showed as "NaN" and the pet tab bar was clipped on phones.'],
+        ],
+        'behind' => [
+            'Dependency updates (security and minor versions) for PHP and JavaScript packages and GitHub Actions.',
+        ],
+        'prs' => [38, 39, 46, 49, 51, 52, 53, 54, 55],
+    ],
+    [
+        'id' => '2026-12-01-rich-text-recipes',
+        'date' => '2026-12-01',
+        'title' => 'Better recipes, kid mode and a richer recap',
+        'summary' => 'Recipes got a real editor, and kids get a simpler app.',
+        'items' => [
+            ['new', 'A rich-text editor (bold, lists, headings, links) for recipe instructions and notes, event descriptions, and maintenance and contact notes. Older plain text still works.'],
+            ['new', 'Recipes: upload your own photo, save a copy, scale ingredients with a servings stepper, add them to a shopping list (skipping pantry staples), and print cleanly. Imported recipes arrive as numbered steps.'],
+            ['new', 'Kid mode: children land on a simple My Day screen with just their chores, rewards, games and photos.'],
+            ['better', 'The Sunday recap now covers savings goals reached, photos added, and next week\'s events and birthdays.'],
+        ],
+        'behind' => [
+            'Content-Security-Policy added (report-only first) to harden the site against injected scripts.',
+            'A backup restore into an empty database was checked table by table.',
+        ],
+        'prs' => [36, 37],
+    ],
+    [
+        'id' => '2026-11-30-look-feel',
+        'date' => '2026-11-30',
+        'title' => 'Look and feel',
+        'summary' => 'Faces, celebrations and personal touches.',
+        'items' => [
+            ['new', 'A new family logo and branded sign-in pages.'],
+            ['new', 'Avatars: everyone gets coloured initials, or a photo you upload on the Family page.'],
+            ['new', 'Celebrations: floating "+points" when you tick a chore and confetti when you finish the day or reach a savings goal (switch them off in settings).'],
+            ['new', 'Swipe a list row to tick or remove it, swipe the calendar to change period, and pull down to refresh.'],
+            ['new', 'Make it yours: reorder or hide dashboard cards, pick a text size, and reduce animations.'],
+            ['better', 'Friendlier "nothing here yet" screens, an offline banner and a page-load bar.'],
+        ],
+        'behind' => [
+            'A repeatable UI audit (`npm run audit:ui`) that checks overflow, accessibility, titles and console errors on every page.',
+        ],
+        'prs' => [35],
+    ],
+    [
+        'id' => '2026-11-29-navigation-themes',
+        'date' => '2026-11-29',
+        'title' => 'Simpler navigation and colour themes',
+        'summary' => 'The menu went from 33 entries to 19, and the app can wear your colour.',
+        'items' => [
+            ['new', 'Related pages share one menu entry with tabs: Chores (Chores, Scoreboard, Rewards, Savings), Game night and Family.'],
+            ['new', 'Eight accent colours, in light and dark, chosen per device in Settings → Appearance.'],
+            ['new', 'A phone tab bar (Home, Calendar, My Day, Lists, More), a "Heads up" card for things that need a person, and a first-run set-up checklist.'],
+            ['new', 'Keyboard shortcuts (press ? to see them) and tidy confirmation pop-ups instead of the browser\'s.'],
+            ['better', 'Forms and pop-ups now scroll on small screens, fields no longer make iPhones zoom, and tap targets are bigger.'],
+            ['better', 'The Family page records birth dates and sex, which adds birthdays to the calendar and powers growth charts.'],
+        ],
+        'behind' => [],
+        'prs' => [34],
+    ],
+    [
+        'id' => '2026-11-29-big-batch',
+        'date' => '2026-11-29',
+        'title' => 'Growth, health, rides and more',
+        'summary' => 'A big batch of new tools for running the household.',
+        'items' => [
+            ['new', 'Growth: height, weight and head size charts compared with CDC percentiles, in ft/lb or cm/kg.'],
+            ['new', 'Medications with a shared dose log and reminders.'],
+            ['new', 'Rides: a carpool schedule with per-day swaps and driver reminders.'],
+            ['new', 'Maintenance tracker for the home, car, pets and health, with reminders.'],
+            ['new', 'Plan a trip: builds a packing list for each person.'],
+            ['new', 'Chore weekly rotation, photo proof for chores that need approval, and a weekly allowance that pays itself into savings with goals to save towards.'],
+            ['new', 'Event reminders, birthdays from family members, drag an event to another day, and assignable list items with due dates.'],
+            ['new', 'Board polls, a family info cheat sheet, recipe cooking mode (steps, timers, stay-awake), and "what can I cook?" from your pantry.'],
+            ['new', 'Receipt photos on expenses, a wall-tablet display, global search (Ctrl+K), a notification centre, and a year in review.'],
+            ['better', 'Gallery: tag people who aren\'t family, private albums for chosen members, comment alerts, and share photos straight from your phone\'s Share menu.'],
+            ['fixed', 'The installed-app (PWA) setup was quietly broken and now works, so notifications and the app shell behave properly. Reinstall or reopen the app once.'],
+        ],
+        'behind' => [
+            'Nightly database backups to the photo storage with a restore command, and an admin health page (scheduler, queue, backups).',
+        ],
+        'prs' => [33],
+    ],
+    [
+        'id' => '2026-11-28-gallery',
+        'date' => '2026-11-28',
+        'title' => 'Photo and video gallery',
+        'summary' => 'Private family photos and videos, stored on Backblaze.',
+        'items' => [
+            ['new', 'Upload photos and videos (up to 4 GB each) straight from the browser, with duplicates spotted.'],
+            ['new', 'Albums, tags and "who\'s in it", favourites, bulk actions, filters that live in the address bar, and endless scrolling.'],
+            ['new', 'A viewer and slideshow for photos and video, comments and emoji reactions, and monthly auto-albums.'],
+            ['new', 'Share links for people outside the family (with optional expiry and no location exposed), and zip downloads.'],
+            ['new', 'Photos can link to events and recipes, locations are read from the photo, and the dashboard has an "On this day" card.'],
+        ],
+        'behind' => [
+            'Upgraded to Inertia v3 and a bundle of tested dependency updates.',
+        ],
+        'prs' => [22, 30, 31, 32],
+    ],
+    [
+        'id' => '2026-11-21-engagement-games',
+        'date' => '2026-11-21',
+        'title' => 'Reminders, rewards and game night',
+        'summary' => 'The app now reaches out instead of waiting to be opened.',
+        'items' => [
+            ['new', 'A daily digest and a Sunday recap by email or push notification, plus alerts for reward requests.'],
+            ['new', 'My Day for kids and a rewards shop where points can be spent.'],
+            ['new', 'A calendar feed you can subscribe to from your phone\'s calendar app.'],
+            ['new', 'Shopping lists with aisles and live updates, and a dinner helper (copy a week, get ideas, rate meals, import a recipe from a web page).'],
+            ['new', 'Game night: a scorekeeper (with a Farkle preset), Connect Four, tic-tac-toe duels, a memory-match game and a wins leaderboard.'],
+            ['better', 'Pages update live when someone else makes a change (optional).'],
+        ],
+        'behind' => [
+            'Static analysis, linting and CI; a security-hardening and accessibility pass; workflow hardening and repo files.',
+        ],
+        'prs' => [18, 19],
+    ],
+    [
+        'id' => '2026-05-12-yahtzee',
+        'date' => '2026-05-12',
+        'title' => 'Yahtzee',
+        'summary' => 'Play Yahtzee against another family member.',
+        'items' => [
+            ['new', 'Yahtzee with proper scorecards: roll, hold the dice you want to keep, and score each category, with the Yahtzee bonus.'],
+        ],
+        'behind' => [],
+        'prs' => [17],
+    ],
+    [
+        'id' => '2026-02-25-chore-points',
+        'date' => '2026-02-25',
+        'title' => 'Chore points and leaderboards',
+        'summary' => 'Chores became a game.',
+        'items' => [
+            ['new', 'Earn points for chores, with streak bonuses and a family leaderboard.'],
+            ['fixed', 'Permission and dashboard problems for family members.'],
+            ['better', 'Faster pages from fewer database queries and a front-end clean-up.'],
+        ],
+        'behind' => [],
+        'prs' => [13, 14, 15, 16],
+    ],
+    [
+        'id' => '2026-02-23-first-release',
+        'date' => '2026-02-23',
+        'title' => 'The first release',
+        'summary' => 'Calendar, lists and the first round of polish.',
+        'items' => [
+            ['new', 'Calendar event types with filtering.'],
+            ['new', 'Pin your important lists, and more ways to repeat a bill.'],
+            ['new', 'Install it as an app on your phone (PWA), with faster loading from caching.'],
+            ['better', 'A much better phone layout and readability, including the chore chart.'],
+            ['fixed', 'A handful of early bugs on the homepage and calendar.'],
+        ],
+        'behind' => [
+            'Automated tests, PHPStan and code-style linting were added.',
+        ],
+        'prs' => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    ],
+];
