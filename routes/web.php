@@ -45,6 +45,8 @@ use App\Http\Controllers\MyDayController;
 use App\Http\Controllers\PantryController;
 use App\Http\Controllers\PetCareController;
 use App\Http\Controllers\PetController;
+use App\Http\Controllers\PlaceController;
+use App\Http\Controllers\PlaceExtrasController;
 use App\Http\Controllers\RecipeActionsController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\RecipeImportController;
@@ -239,6 +241,22 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('maintenance/{task}/done', [MaintenanceController::class, 'complete'])->middleware('permission:chores.edit')->name('maintenance.done');
 
     // Growth tracking (height / weight vs. CDC reference curves)
+    // Places to remember (kids: view + add; parents edit/delete). Photo/link/visit routes come first so
+    // `places/photos/…` is never read as a place id.
+    Route::get('places/photos/{photo}', [PlaceExtrasController::class, 'photo'])->middleware('permission:places.view')->name('places.photos.show');
+    Route::delete('places/photos/{photo}', [PlaceExtrasController::class, 'destroyPhoto'])->middleware('permission:places.edit')->name('places.photos.destroy');
+    Route::delete('places/links/{link}', [PlaceExtrasController::class, 'destroyLink'])->middleware('permission:places.edit')->name('places.links.destroy');
+    Route::delete('places/visits/{visit}', [PlaceExtrasController::class, 'destroyVisit'])->middleware('permission:places.edit')->name('places.visits.destroy');
+    Route::get('places', [PlaceController::class, 'index'])->middleware('permission:places.view')->name('places.index');
+    Route::post('places', [PlaceController::class, 'store'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.store');
+    Route::get('places/{place}', [PlaceController::class, 'show'])->middleware('permission:places.view')->name('places.show');
+    Route::put('places/{place}', [PlaceController::class, 'update'])->middleware('permission:places.edit')->name('places.update');
+    Route::delete('places/{place}', [PlaceController::class, 'destroy'])->middleware('permission:places.delete')->name('places.destroy');
+    Route::post('places/{place}/photos', [PlaceExtrasController::class, 'storePhoto'])->middleware(['permission:places.create', 'throttle:30,1'])->name('places.photos.store');
+    Route::post('places/{place}/cover', [PlaceExtrasController::class, 'cover'])->middleware('permission:places.edit')->name('places.cover');
+    Route::post('places/{place}/links', [PlaceExtrasController::class, 'storeLink'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.links.store');
+    Route::post('places/{place}/visits', [PlaceExtrasController::class, 'storeVisit'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.visits.store');
+
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');
     Route::post('memories', [MemoryController::class, 'store'])->middleware(['permission:memories.create', 'throttle:60,1'])->name('memories.store');

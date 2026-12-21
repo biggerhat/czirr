@@ -71,7 +71,7 @@ const allNavItems: NavItemWithPermission[] = [
     { title: 'Chores', href: '/chores', icon: ClipboardList, group: 'Chores & fun', active: hubMatch('chores') },
     { title: 'Game night', href: '/games', icon: Gamepad2, anyPermission: ['lists.view'], group: 'Chores & fun', active: hubMatch('games') },
 
-    { title: 'Family', href: '/family', icon: Users, anyPermission: ['family.view', 'growth.view', 'memories.view'], group: 'Family', active: hubMatch('family') },
+    { title: 'Family', href: '/family', icon: Users, anyPermission: ['family.view', 'growth.view', 'memories.view', 'places.view'], group: 'Family', active: hubMatch('family') },
     { title: 'Pets', href: '/pets', icon: PawPrint, permission: 'pets.view', group: 'Family' },
     { title: 'Contacts', href: '/contacts', icon: BookUser, group: 'Family' },
     { title: 'Gallery', href: '/gallery', icon: Images, permission: 'gallery.view', group: 'Family' },

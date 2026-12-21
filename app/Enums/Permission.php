@@ -86,6 +86,12 @@ enum Permission: string
     case MemoriesEdit = 'memories.edit';
     case MemoriesDelete = 'memories.delete';
 
+    // Places to remember
+    case PlacesView = 'places.view';
+    case PlacesCreate = 'places.create';
+    case PlacesEdit = 'places.edit';
+    case PlacesDelete = 'places.delete';
+
     // Growth tracking
     case GrowthView = 'growth.view';
     case GrowthCreate = 'growth.create';
