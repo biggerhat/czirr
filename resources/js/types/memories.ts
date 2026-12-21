@@ -7,6 +7,13 @@ export type MemoryPerson = {
     avatar_url?: string | null;
 };
 
+export type MemoryPhoto = {
+    id: number;
+    type: string;
+    thumb_url: string | null;
+    url: string | null;
+};
+
 export type MemoryEntry = {
     id: number;
     kind: MemoryKind;
@@ -19,6 +26,8 @@ export type MemoryEntry = {
     age: string | null;
     /** Ids of the other people who were part of it. */
     people: number[];
+    /** Gallery photos/videos attached to the entry (empty without gallery access). */
+    photos: MemoryPhoto[];
 };
 
 export type MemoryFilters = {

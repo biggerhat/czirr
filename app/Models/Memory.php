@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class Memory extends Model
 {
+    public const MAX_PHOTOS = 12;
+
     public const KINDS = ['quote', 'memory', 'milestone'];
 
     protected $fillable = ['author_id', 'family_member_id', 'kind', 'title', 'body', 'happened_on'];
@@ -39,6 +41,16 @@ class Memory extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    /**
+     * Gallery items attached to this entry (ready ones only).
+     *
+     * @return BelongsToMany<MediaItem, $this>
+     */
+    public function photos(): BelongsToMany
+    {
+        return $this->belongsToMany(MediaItem::class, 'memory_media_item')->where('media_items.status', 'ready');
     }
 
     /** @return BelongsToMany<FamilyMember, $this> */
