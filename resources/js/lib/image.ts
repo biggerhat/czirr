@@ -59,9 +59,15 @@ export async function uploadPhoto(
 }
 
 /** Centre-crop to a square and shrink (profile photos: small files, no odd aspect ratios). */
-export async function squareCrop(file: File, size = 320, quality = 0.88): Promise<Blob> {
+export async function squareCrop(
+    file: File,
+    size = 320,
+    quality = 0.88,
+): Promise<Blob> {
     try {
-        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const bitmap = await createImageBitmap(file, {
+            imageOrientation: 'from-image',
+        });
         const side = Math.min(bitmap.width, bitmap.height);
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = Math.min(size, side);
@@ -79,7 +85,9 @@ export async function squareCrop(file: File, size = 320, quality = 0.88): Promis
                 canvas.height,
             );
         bitmap.close();
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, 'image/jpeg', quality),
+        );
 
         return blob ?? file;
     } catch {
@@ -95,10 +103,18 @@ export async function uploadAvatar(url: string, file: File) {
         method: 'POST',
         headers: {
             Accept: 'application/json',
-            'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''),
+            'X-XSRF-TOKEN': decodeURIComponent(
+                document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+            ),
         },
         body,
     });
 
-    return { ok: res.ok, status: res.status, data: (await res.json().catch(() => null)) as { avatar_url?: string } | null };
+    return {
+        ok: res.ok,
+        status: res.status,
+        data: (await res.json().catch(() => null)) as {
+            avatar_url?: string;
+        } | null,
+    };
 }

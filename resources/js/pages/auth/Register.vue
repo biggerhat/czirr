@@ -32,7 +32,6 @@ import { store } from '@/routes/register';
                         type="text"
                         required
                         autofocus
-                       
                         autocomplete="name"
                         name="name"
                         placeholder="Full name"
@@ -46,7 +45,6 @@ import { store } from '@/routes/register';
                         id="email"
                         type="email"
                         required
-                       
                         autocomplete="email"
                         name="email"
                         placeholder="email@example.com"
@@ -60,7 +58,6 @@ import { store } from '@/routes/register';
                         id="password"
                         type="password"
                         required
-                       
                         autocomplete="new-password"
                         name="password"
                         placeholder="Password"
@@ -74,7 +71,6 @@ import { store } from '@/routes/register';
                         id="password_confirmation"
                         type="password"
                         required
-                       
                         autocomplete="new-password"
                         name="password_confirmation"
                         placeholder="Confirm password"
@@ -85,7 +81,6 @@ import { store } from '@/routes/register';
                 <Button
                     type="submit"
                     class="mt-2 w-full"
-                   
                     :disabled="processing"
                     data-test="register-user-button"
                 >
@@ -96,10 +91,7 @@ import { store } from '@/routes/register';
 
             <div class="text-center text-sm text-muted-foreground">
                 Already have an account?
-                <TextLink
-                    :href="login()"
-                    class="underline underline-offset-4"
-                   
+                <TextLink :href="login()" class="underline underline-offset-4"
                     >Log in</TextLink
                 >
             </div>

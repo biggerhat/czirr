@@ -13,14 +13,19 @@ const THRESHOLD = 90;
  */
 export const vSwipeRow: Directive<HTMLElement, Handlers> = {
     mounted(el, binding) {
-        const store: Store = { h: binding.value ?? {}, cleanup: () => undefined };
+        const store: Store = {
+            h: binding.value ?? {},
+            cleanup: () => undefined,
+        };
         let sx = 0;
         let sy = 0;
         let mode: 'idle' | 'pending' | 'horizontal' | 'vertical' = 'idle';
         let dx = 0;
 
         const reset = (animate: boolean) => {
-            el.style.transition = animate ? 'transform .2s ease, background-color .2s ease' : '';
+            el.style.transition = animate
+                ? 'transform .2s ease, background-color .2s ease'
+                : '';
             el.style.transform = '';
             el.style.backgroundColor = '';
         };
@@ -44,7 +49,8 @@ export const vSwipeRow: Directive<HTMLElement, Handlers> = {
 
                     return;
                 }
-                if (Math.abs(x) > 12 && Math.abs(x) > Math.abs(y) * 1.5) mode = 'horizontal';
+                if (Math.abs(x) > 12 && Math.abs(x) > Math.abs(y) * 1.5)
+                    mode = 'horizontal';
                 else return;
             }
             // Only directions that have an action respond.

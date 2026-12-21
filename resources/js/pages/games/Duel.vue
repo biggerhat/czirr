@@ -73,7 +73,13 @@ async function play(index: number) {
 
 async function remove() {
     if (!(await ask('Delete this game?'))) return;
-    if ((await api('DELETE', `/games/duels/${props.game.id}`, undefined, { toast: 'Deleted' })).ok)
+    if (
+        (
+            await api('DELETE', `/games/duels/${props.game.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
         router.visit('/games/duels');
 }
 

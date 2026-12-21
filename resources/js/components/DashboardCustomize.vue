@@ -11,15 +11,24 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { DASHBOARD_WIDGETS, useDashboardLayout } from '@/composables/useDashboardLayout';
+import {
+    DASHBOARD_WIDGETS,
+    useDashboardLayout,
+} from '@/composables/useDashboardLayout';
 
 const layout = useDashboardLayout();
 const open = ref(false);
-const label = (k: string) => DASHBOARD_WIDGETS.find((w) => w.key === k)?.label ?? k;
+const label = (k: string) =>
+    DASHBOARD_WIDGETS.find((w) => w.key === k)?.label ?? k;
 </script>
 
 <template>
-    <Button variant="ghost" size="sm" class="text-muted-foreground" @click="open = true">
+    <Button
+        variant="ghost"
+        size="sm"
+        class="text-muted-foreground"
+        @click="open = true"
+    >
         <SlidersHorizontal class="mr-1.5 size-4" aria-hidden="true" /> Customize
     </Button>
 
@@ -28,17 +37,26 @@ const label = (k: string) => DASHBOARD_WIDGETS.find((w) => w.key === k)?.label ?
             <DialogHeader>
                 <DialogTitle>Customize your dashboard</DialogTitle>
                 <DialogDescription>
-                    Choose which cards to show and in what order. This is saved on this device.
+                    Choose which cards to show and in what order. This is saved
+                    on this device.
                 </DialogDescription>
             </DialogHeader>
             <ul class="divide-y rounded-lg border">
-                <li v-for="(k, i) in layout.order.value" :key="k" class="flex items-center gap-3 px-3 py-2">
+                <li
+                    v-for="(k, i) in layout.order.value"
+                    :key="k"
+                    class="flex items-center gap-3 px-3 py-2"
+                >
                     <Checkbox
                         :id="`dw-${k}`"
                         :model-value="!layout.isHidden(k)"
                         @update:model-value="layout.toggle(k)"
                     />
-                    <label :for="`dw-${k}`" class="flex-1 cursor-pointer text-sm">{{ label(k) }}</label>
+                    <label
+                        :for="`dw-${k}`"
+                        class="flex-1 cursor-pointer text-sm"
+                        >{{ label(k) }}</label
+                    >
                     <Button
                         variant="ghost"
                         size="icon"

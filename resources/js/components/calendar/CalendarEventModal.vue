@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { CalendarDays, FileText, DollarSign, Receipt, Check, Plus } from 'lucide-vue-next';
+import {
+    CalendarDays,
+    FileText,
+    DollarSign,
+    Receipt,
+    Check,
+    Plus,
+} from 'lucide-vue-next';
 import { ref, computed, watch, nextTick } from 'vue';
 import RecurrenceEditor from '@/components/calendar/RecurrenceEditor.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
@@ -25,9 +32,18 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { EVENT_COLORS, toLocalDateString } from '@/lib/calendar';
 import type { RecurrenceConfig } from '@/lib/recurrence';
-import { defaultRecurrenceConfig, buildRRuleString, parseRRuleString } from '@/lib/recurrence';
+import {
+    defaultRecurrenceConfig,
+    buildRRuleString,
+    parseRRuleString,
+} from '@/lib/recurrence';
 import type { BudgetCategory } from '@/types/budgeting';
-import type { CalendarEvent, EditMode, EventType, FamilyMember } from '@/types/calendar';
+import type {
+    CalendarEvent,
+    EditMode,
+    EventType,
+    FamilyMember,
+} from '@/types/calendar';
 
 export type EntryType = 'event' | 'bill' | 'expense' | 'income';
 
@@ -86,7 +102,8 @@ const reminderOptions = computed(() =>
           ],
 );
 watch(isAllDay, () => {
-    if (!reminderOptions.value.some(([v]) => v === reminder.value)) reminder.value = 'none';
+    if (!reminderOptions.value.some(([v]) => v === reminder.value))
+        reminder.value = 'none';
 });
 const allEventTypes = ref<EventType[]>([]);
 const newTypeName = ref('');
@@ -101,7 +118,9 @@ const budgetCategoryId = ref('');
 
 // --- Bill fields ---
 const billStartDate = ref('');
-const billFrequency = ref<'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly'>('monthly');
+const billFrequency = ref<
+    'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly'
+>('monthly');
 const billIsActive = ref(true);
 
 // --- Expense fields ---
@@ -109,9 +128,10 @@ const expenseDate = ref('');
 
 // --- Income fields ---
 const incomeStartDate = ref('');
-const incomeFrequency = ref<'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly'>('monthly');
+const incomeFrequency = ref<
+    'once' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly'
+>('monthly');
 const incomeIsActive = ref(true);
-
 
 // Hide recurrence editor when editing a single occurrence
 const showRecurrenceEditor = computed(() => props.editMode !== 'single');
@@ -129,7 +149,11 @@ const sheetTitle = computed(() => {
     }[entryType.value];
 });
 
-const entryTypes: { value: EntryType; label: string; icon: typeof CalendarDays }[] = [
+const entryTypes: {
+    value: EntryType;
+    label: string;
+    icon: typeof CalendarDays;
+}[] = [
     { value: 'event', label: 'Event', icon: CalendarDays },
     { value: 'bill', label: 'Bill', icon: FileText },
     { value: 'expense', label: 'Expense', icon: Receipt },
@@ -142,7 +166,11 @@ watch([startDate, startTime], () => {
     if (startDate.value > endDate.value) {
         endDate.value = startDate.value;
     }
-    if (!isAllDay.value && startDate.value === endDate.value && startTime.value >= endTime.value) {
+    if (
+        !isAllDay.value &&
+        startDate.value === endDate.value &&
+        startTime.value >= endTime.value
+    ) {
         const [h, m] = startTime.value.split(':').map(Number);
         const newH = Math.min(h + 1, 23);
         endTime.value = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -154,7 +182,11 @@ watch(endDate, () => {
     if (endDate.value < startDate.value) {
         endDate.value = startDate.value;
     }
-    if (!isAllDay.value && startDate.value === endDate.value && endTime.value <= startTime.value) {
+    if (
+        !isAllDay.value &&
+        startDate.value === endDate.value &&
+        endTime.value <= startTime.value
+    ) {
         const [h, m] = startTime.value.split(':').map(Number);
         const newH = Math.min(h + 1, 23);
         endTime.value = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -163,7 +195,11 @@ watch(endDate, () => {
 
 watch(endTime, () => {
     if (isInitializing.value) return;
-    if (!isAllDay.value && startDate.value === endDate.value && endTime.value <= startTime.value) {
+    if (
+        !isAllDay.value &&
+        startDate.value === endDate.value &&
+        endTime.value <= startTime.value
+    ) {
         const [h, m] = startTime.value.split(':').map(Number);
         const newH = Math.min(h + 1, 23);
         endTime.value = `${String(newH).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -172,88 +208,114 @@ watch(endTime, () => {
 
 const endDateError = computed(() => {
     if (isAllDay.value) {
-        return endDate.value < startDate.value ? 'End date cannot be before start date' : null;
+        return endDate.value < startDate.value
+            ? 'End date cannot be before start date'
+            : null;
     }
-    if (endDate.value < startDate.value) return 'End date cannot be before start date';
+    if (endDate.value < startDate.value)
+        return 'End date cannot be before start date';
     if (startDate.value === endDate.value && endTime.value <= startTime.value) {
         return 'End time must be after start time';
     }
     return null;
 });
 
-watch(() => props.open, (open) => {
-    if (!open) return;
-    errors.value = {};
-    isInitializing.value = true;
+watch(
+    () => props.open,
+    (open) => {
+        if (!open) return;
+        errors.value = {};
+        isInitializing.value = true;
 
-    // Set entry type
-    entryType.value = isEditing.value ? 'event' : props.defaultEntryType;
+        // Set entry type
+        entryType.value = isEditing.value ? 'event' : props.defaultEntryType;
 
-    allEventTypes.value = [...props.eventTypes];
+        allEventTypes.value = [...props.eventTypes];
 
-    if (props.event) {
-        // Editing an existing event
-        title.value = props.event.title;
-        description.value = props.event.description ?? '';
-        isAllDay.value = props.event.is_all_day;
-        familyMemberIds.value = (props.event.family_members ?? []).map(fm => fm.id);
-        recurrenceConfig.value = parseRRuleString(props.event.rrule);
-        eventTypeId.value = props.event.event_type_id ? String(props.event.event_type_id) : 'none';
-        reminder.value = props.event.reminder_minutes != null ? String(props.event.reminder_minutes) : 'none';
+        if (props.event) {
+            // Editing an existing event
+            title.value = props.event.title;
+            description.value = props.event.description ?? '';
+            isAllDay.value = props.event.is_all_day;
+            familyMemberIds.value = (props.event.family_members ?? []).map(
+                (fm) => fm.id,
+            );
+            recurrenceConfig.value = parseRRuleString(props.event.rrule);
+            eventTypeId.value = props.event.event_type_id
+                ? String(props.event.event_type_id)
+                : 'none';
+            reminder.value =
+                props.event.reminder_minutes != null
+                    ? String(props.event.reminder_minutes)
+                    : 'none';
 
-        const start = new Date(props.event.starts_at);
-        const end = new Date(props.event.ends_at);
-        startDate.value = toLocalDateString(start, props.timezone);
-        endDate.value = toLocalDateString(end, props.timezone);
+            const start = new Date(props.event.starts_at);
+            const end = new Date(props.event.ends_at);
+            startDate.value = toLocalDateString(start, props.timezone);
+            endDate.value = toLocalDateString(end, props.timezone);
 
-        if (!props.event.is_all_day) {
-            startTime.value = start.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: props.timezone });
-            endTime.value = end.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: props.timezone });
+            if (!props.event.is_all_day) {
+                startTime.value = start.toLocaleTimeString('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: props.timezone,
+                });
+                endTime.value = end.toLocaleTimeString('en-GB', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: props.timezone,
+                });
+            }
+        } else {
+            const today =
+                props.defaultDate ??
+                toLocalDateString(new Date(), props.timezone);
+
+            // Event defaults
+            title.value = '';
+            description.value = '';
+            startDate.value = today;
+            endDate.value = today;
+            startTime.value = '09:00';
+            endTime.value = '10:00';
+            isAllDay.value = false;
+            familyMemberIds.value = [];
+            recurrenceConfig.value = defaultRecurrenceConfig();
+            eventTypeId.value = 'none';
+            reminder.value = 'none';
+
+            // Budget defaults
+            budgetName.value = '';
+            budgetAmount.value = '';
+            budgetNotes.value = '';
+            budgetCategoryId.value =
+                props.categories.length > 0
+                    ? String(props.categories[0].id)
+                    : '';
+
+            // Bill
+            billStartDate.value = today;
+            billFrequency.value = 'monthly';
+            billIsActive.value = true;
+
+            // Expense
+            expenseDate.value = today;
+
+            // Income
+            incomeStartDate.value = today;
+            incomeFrequency.value = 'monthly';
+            incomeIsActive.value = true;
         }
-    } else {
-        const today = props.defaultDate ?? toLocalDateString(new Date(), props.timezone);
 
-        // Event defaults
-        title.value = '';
-        description.value = '';
-        startDate.value = today;
-        endDate.value = today;
-        startTime.value = '09:00';
-        endTime.value = '10:00';
-        isAllDay.value = false;
-        familyMemberIds.value = [];
-        recurrenceConfig.value = defaultRecurrenceConfig();
-        eventTypeId.value = 'none';
-        reminder.value = 'none';
-
-        // Budget defaults
-        budgetName.value = '';
-        budgetAmount.value = '';
-        budgetNotes.value = '';
-        budgetCategoryId.value = props.categories.length > 0 ? String(props.categories[0].id) : '';
-
-        // Bill
-        billStartDate.value = today;
-        billFrequency.value = 'monthly';
-        billIsActive.value = true;
-
-        // Expense
-        expenseDate.value = today;
-
-        // Income
-        incomeStartDate.value = today;
-        incomeFrequency.value = 'monthly';
-        incomeIsActive.value = true;
-    }
-
-    nextTick(() => {
-        isInitializing.value = false;
-    });
-});
+        nextTick(() => {
+            isInitializing.value = false;
+        });
+    },
+);
 
 function toggleFamilyMember(id: number) {
     if (familyMemberIds.value.includes(id)) {
-        familyMemberIds.value = familyMemberIds.value.filter(i => i !== id);
+        familyMemberIds.value = familyMemberIds.value.filter((i) => i !== id);
     } else {
         familyMemberIds.value = [...familyMemberIds.value, id];
     }
@@ -262,7 +324,7 @@ function toggleFamilyMember(id: number) {
 function getHeaders() {
     return {
         'Content-Type': 'application/json',
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
         'X-XSRF-TOKEN': decodeURIComponent(
             document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -296,8 +358,11 @@ async function createEventType() {
 }
 
 async function saveEvent() {
-    const rrule = showRecurrenceEditor.value ? buildRRuleString(recurrenceConfig.value) : null;
-    const isRecurring = !!rrule || !!props.event?.rrule || !!props.event?.is_occurrence;
+    const rrule = showRecurrenceEditor.value
+        ? buildRRuleString(recurrenceConfig.value)
+        : null;
+    const isRecurring =
+        !!rrule || !!props.event?.rrule || !!props.event?.is_occurrence;
 
     const body: Record<string, unknown> = {
         title: title.value,
@@ -310,8 +375,10 @@ async function saveEvent() {
         family_member_ids: familyMemberIds.value,
         timezone: props.timezone,
         rrule,
-        event_type_id: eventTypeId.value !== 'none' ? parseInt(eventTypeId.value) : null,
-        reminder_minutes: reminder.value !== 'none' ? parseInt(reminder.value) : null,
+        event_type_id:
+            eventTypeId.value !== 'none' ? parseInt(eventTypeId.value) : null,
+        reminder_minutes:
+            reminder.value !== 'none' ? parseInt(reminder.value) : null,
     };
 
     if (props.editMode) {
@@ -342,7 +409,9 @@ async function saveEvent() {
         const data = await response.json();
         errors.value = data.errors ?? {};
     } else {
-        errors.value = { title: [`Save failed (${response.status}). Please try again.`] };
+        errors.value = {
+            title: [`Save failed (${response.status}). Please try again.`],
+        };
     }
 }
 
@@ -370,7 +439,9 @@ async function saveBill() {
         const data = await response.json();
         errors.value = data.errors ?? {};
     } else {
-        errors.value = { name: [`Save failed (${response.status}). Please try again.`] };
+        errors.value = {
+            name: [`Save failed (${response.status}). Please try again.`],
+        };
     }
 }
 
@@ -396,7 +467,9 @@ async function saveExpense() {
         const data = await response.json();
         errors.value = data.errors ?? {};
     } else {
-        errors.value = { name: [`Save failed (${response.status}). Please try again.`] };
+        errors.value = {
+            name: [`Save failed (${response.status}). Please try again.`],
+        };
     }
 }
 
@@ -423,7 +496,9 @@ async function saveIncome() {
         const data = await response.json();
         errors.value = data.errors ?? {};
     } else {
-        errors.value = { name: [`Save failed (${response.status}). Please try again.`] };
+        errors.value = {
+            name: [`Save failed (${response.status}). Please try again.`],
+        };
     }
 }
 
@@ -455,18 +530,26 @@ async function save() {
             </SheetHeader>
 
             <form @submit.prevent="save" class="flex flex-1 flex-col">
-                <div class="space-y-4 px-4 flex-1">
+                <div class="flex-1 space-y-4 px-4">
                     <!-- Type selector (create only) -->
-                    <div v-if="!isEditing" class="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
+                    <div
+                        v-if="!isEditing"
+                        class="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1"
+                    >
                         <button
                             v-for="t in entryTypes"
                             :key="t.value"
                             type="button"
                             class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors"
-                            :class="entryType === t.value
-                                ? 'bg-background text-foreground shadow-sm'
-                                : 'text-muted-foreground hover:text-foreground'"
-                            @click="entryType = t.value; errors = {}"
+                            :class="
+                                entryType === t.value
+                                    ? 'bg-background text-foreground shadow-sm'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            "
+                            @click="
+                                entryType = t.value;
+                                errors = {};
+                            "
                         >
                             <component :is="t.icon" class="h-3.5 w-3.5" />
                             {{ t.label }}
@@ -477,13 +560,29 @@ async function save() {
                     <template v-if="isEditing || entryType === 'event'">
                         <div class="space-y-2">
                             <Label for="title">Title</Label>
-                            <Input id="title" v-model="title" placeholder="Event title" required />
-                            <p v-if="errors.title" class="text-sm text-destructive">{{ errors.title[0] }}</p>
+                            <Input
+                                id="title"
+                                v-model="title"
+                                placeholder="Event title"
+                                required
+                            />
+                            <p
+                                v-if="errors.title"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.title[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="description">Description</Label>
-                            <RichTextEditor id="description" v-model="description" label="Description" placeholder="Optional description" min-height="6rem" />
+                            <RichTextEditor
+                                id="description"
+                                v-model="description"
+                                label="Description"
+                                placeholder="Optional description"
+                                min-height="6rem"
+                            />
                         </div>
 
                         <div class="space-y-2">
@@ -494,7 +593,9 @@ async function save() {
                                         <SelectValue placeholder="None" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="none">None</SelectItem>
+                                        <SelectItem value="none"
+                                            >None</SelectItem
+                                        >
                                         <SelectItem
                                             v-for="et in allEventTypes"
                                             :key="et.id"
@@ -504,18 +605,35 @@ async function save() {
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <Button aria-label="Add" type="button" variant="outline" size="icon" class="shrink-0" @click="showTypeCreate = !showTypeCreate">
+                                <Button
+                                    aria-label="Add"
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    class="shrink-0"
+                                    @click="showTypeCreate = !showTypeCreate"
+                                >
                                     <Plus class="h-4 w-4" />
                                 </Button>
                             </div>
-                            <div v-if="showTypeCreate" class="flex items-center gap-2">
+                            <div
+                                v-if="showTypeCreate"
+                                class="flex items-center gap-2"
+                            >
                                 <Input
                                     v-model="newTypeName"
                                     placeholder="e.g. Meetings"
-                                    class="h-8 text-sm flex-1"
+                                    class="h-8 flex-1 text-sm"
                                     @keydown.enter.prevent="createEventType"
                                 />
-                                <Button type="button" size="sm" :disabled="isCreatingType || !newTypeName.trim()" @click="createEventType">
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    :disabled="
+                                        isCreatingType || !newTypeName.trim()
+                                    "
+                                    @click="createEventType"
+                                >
                                     {{ isCreatingType ? 'Adding...' : 'Add' }}
                                 </Button>
                             </div>
@@ -524,12 +642,21 @@ async function save() {
                         <div class="space-y-2">
                             <Label for="event-reminder">Remind me</Label>
                             <Select v-model="reminder">
-                                <SelectTrigger id="event-reminder" class="w-full">
+                                <SelectTrigger
+                                    id="event-reminder"
+                                    class="w-full"
+                                >
                                     <SelectValue placeholder="No reminder" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="none">No reminder</SelectItem>
-                                    <SelectItem v-for="[v, label] in reminderOptions" :key="v" :value="v">
+                                    <SelectItem value="none"
+                                        >No reminder</SelectItem
+                                    >
+                                    <SelectItem
+                                        v-for="[v, label] in reminderOptions"
+                                        :key="v"
+                                        :value="v"
+                                    >
                                         {{ label }}
                                     </SelectItem>
                                 </SelectContent>
@@ -537,38 +664,71 @@ async function save() {
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <Checkbox id="is_all_day" :model-value="isAllDay" @update:model-value="isAllDay = !!$event" />
-                            <Label for="is_all_day" class="cursor-pointer">All day event</Label>
+                            <Checkbox
+                                id="is_all_day"
+                                :model-value="isAllDay"
+                                @update:model-value="isAllDay = !!$event"
+                            />
+                            <Label for="is_all_day" class="cursor-pointer"
+                                >All day event</Label
+                            >
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <Label for="start_date">Start Date</Label>
-                                <Input id="start_date" type="date" v-model="startDate" required />
+                                <Input
+                                    id="start_date"
+                                    type="date"
+                                    v-model="startDate"
+                                    required
+                                />
                             </div>
                             <div v-if="!isAllDay" class="space-y-2">
                                 <Label for="start_time">Start Time</Label>
-                                <Input id="start_time" type="time" v-model="startTime" required />
+                                <Input
+                                    id="start_time"
+                                    type="time"
+                                    v-model="startTime"
+                                    required
+                                />
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
                                 <Label for="end_date">End Date</Label>
-                                <Input id="end_date" type="date" v-model="endDate" :min="startDate" required />
+                                <Input
+                                    id="end_date"
+                                    type="date"
+                                    v-model="endDate"
+                                    :min="startDate"
+                                    required
+                                />
                             </div>
                             <div v-if="!isAllDay" class="space-y-2">
                                 <Label for="end_time">End Time</Label>
-                                <Input id="end_time" type="time" v-model="endTime" required />
+                                <Input
+                                    id="end_time"
+                                    type="time"
+                                    v-model="endTime"
+                                    required
+                                />
                             </div>
                         </div>
                         <p v-if="endDateError" class="text-sm text-destructive">
                             {{ endDateError }}
                         </p>
-                        <p v-else-if="errors.starts_at || errors.ends_at" class="text-sm text-destructive">
+                        <p
+                            v-else-if="errors.starts_at || errors.ends_at"
+                            class="text-sm text-destructive"
+                        >
                             {{ errors.starts_at?.[0] || errors.ends_at?.[0] }}
                         </p>
 
-                        <RecurrenceEditor v-if="showRecurrenceEditor" v-model="recurrenceConfig" />
+                        <RecurrenceEditor
+                            v-if="showRecurrenceEditor"
+                            v-model="recurrenceConfig"
+                        />
 
                         <div v-if="familyMembers.length > 0" class="space-y-2">
                             <Label>Family Members</Label>
@@ -576,24 +736,44 @@ async function save() {
                                 <div
                                     v-for="member in familyMembers"
                                     :key="member.id"
-                                    class="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted cursor-pointer"
+                                    class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
                                     @click="toggleFamilyMember(member.id)"
                                 >
                                     <div
                                         :class="[
                                             'flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border shadow-xs',
                                             familyMemberIds.includes(member.id)
-                                                ? 'bg-primary border-primary text-primary-foreground'
+                                                ? 'border-primary bg-primary text-primary-foreground'
                                                 : 'border-input',
                                         ]"
                                     >
-                                        <Check v-if="familyMemberIds.includes(member.id)" class="h-3 w-3" />
+                                        <Check
+                                            v-if="
+                                                familyMemberIds.includes(
+                                                    member.id,
+                                                )
+                                            "
+                                            class="h-3 w-3"
+                                        />
                                     </div>
-                                    <div :class="['w-2.5 h-2.5 rounded-full shrink-0', EVENT_COLORS[member.color]?.dot ?? 'bg-blue-500']" />
-                                    <span class="text-sm">{{ member.nickname ?? member.name }}</span>
+                                    <div
+                                        :class="[
+                                            'h-2.5 w-2.5 shrink-0 rounded-full',
+                                            EVENT_COLORS[member.color]?.dot ??
+                                                'bg-blue-500',
+                                        ]"
+                                    />
+                                    <span class="text-sm">{{
+                                        member.nickname ?? member.name
+                                    }}</span>
                                 </div>
                             </div>
-                            <p v-if="errors.family_member_ids" class="text-sm text-destructive">{{ errors.family_member_ids[0] }}</p>
+                            <p
+                                v-if="errors.family_member_ids"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.family_member_ids[0] }}
+                            </p>
                         </div>
                     </template>
 
@@ -601,21 +781,46 @@ async function save() {
                     <template v-else-if="entryType === 'bill'">
                         <div class="space-y-2">
                             <Label for="bill-name">Name</Label>
-                            <Input id="bill-name" v-model="budgetName" placeholder="e.g. Rent, Netflix" required />
-                            <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
+                            <Input
+                                id="bill-name"
+                                v-model="budgetName"
+                                placeholder="e.g. Rent, Netflix"
+                                required
+                            />
+                            <p
+                                v-if="errors.name"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.name[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="bill-amount">Amount</Label>
-                            <Input id="bill-amount" v-model="budgetAmount" type="number" step="0.01" min="0" placeholder="0.00" required />
-                            <p v-if="errors.amount" class="text-sm text-destructive">{{ errors.amount[0] }}</p>
+                            <Input
+                                id="bill-amount"
+                                v-model="budgetAmount"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="0.00"
+                                required
+                            />
+                            <p
+                                v-if="errors.amount"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.amount[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label>Category</Label>
                             <Select v-model="budgetCategoryId">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select category" />
+                                    <SelectValue
+                                        placeholder="Select category"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem
@@ -627,13 +832,28 @@ async function save() {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                            <p v-if="errors.budget_category_id" class="text-sm text-destructive">{{ errors.budget_category_id[0] }}</p>
+                            <p
+                                v-if="errors.budget_category_id"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.budget_category_id[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="bill-start-date">Start Date</Label>
-                            <Input id="bill-start-date" v-model="billStartDate" type="date" required />
-                            <p v-if="errors.start_date" class="text-sm text-destructive">{{ errors.start_date[0] }}</p>
+                            <Input
+                                id="bill-start-date"
+                                v-model="billStartDate"
+                                type="date"
+                                required
+                            />
+                            <p
+                                v-if="errors.start_date"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.start_date[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
@@ -644,23 +864,45 @@ async function save() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="once">Once</SelectItem>
-                                    <SelectItem value="weekly">Weekly</SelectItem>
-                                    <SelectItem value="biweekly">Biweekly</SelectItem>
-                                    <SelectItem value="monthly">Monthly</SelectItem>
-                                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                                    <SelectItem value="yearly">Yearly</SelectItem>
+                                    <SelectItem value="weekly"
+                                        >Weekly</SelectItem
+                                    >
+                                    <SelectItem value="biweekly"
+                                        >Biweekly</SelectItem
+                                    >
+                                    <SelectItem value="monthly"
+                                        >Monthly</SelectItem
+                                    >
+                                    <SelectItem value="quarterly"
+                                        >Quarterly</SelectItem
+                                    >
+                                    <SelectItem value="yearly"
+                                        >Yearly</SelectItem
+                                    >
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="bill-notes">Notes</Label>
-                            <Textarea id="bill-notes" v-model="budgetNotes" placeholder="Optional notes" />
+                            <Textarea
+                                id="bill-notes"
+                                v-model="budgetNotes"
+                                placeholder="Optional notes"
+                            />
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <Checkbox id="bill-active" :model-value="billIsActive" @update:model-value="billIsActive = $event as boolean" />
-                            <Label for="bill-active" class="cursor-pointer">Active</Label>
+                            <Checkbox
+                                id="bill-active"
+                                :model-value="billIsActive"
+                                @update:model-value="
+                                    billIsActive = $event as boolean
+                                "
+                            />
+                            <Label for="bill-active" class="cursor-pointer"
+                                >Active</Label
+                            >
                         </div>
                     </template>
 
@@ -668,21 +910,46 @@ async function save() {
                     <template v-else-if="entryType === 'expense'">
                         <div class="space-y-2">
                             <Label for="expense-name">Name</Label>
-                            <Input id="expense-name" v-model="budgetName" placeholder="e.g. Groceries" required />
-                            <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
+                            <Input
+                                id="expense-name"
+                                v-model="budgetName"
+                                placeholder="e.g. Groceries"
+                                required
+                            />
+                            <p
+                                v-if="errors.name"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.name[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="expense-amount">Amount</Label>
-                            <Input id="expense-amount" v-model="budgetAmount" type="number" step="0.01" min="0" placeholder="0.00" required />
-                            <p v-if="errors.amount" class="text-sm text-destructive">{{ errors.amount[0] }}</p>
+                            <Input
+                                id="expense-amount"
+                                v-model="budgetAmount"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="0.00"
+                                required
+                            />
+                            <p
+                                v-if="errors.amount"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.amount[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label>Category</Label>
                             <Select v-model="budgetCategoryId">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Select category" />
+                                    <SelectValue
+                                        placeholder="Select category"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem
@@ -694,18 +961,37 @@ async function save() {
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
-                            <p v-if="errors.budget_category_id" class="text-sm text-destructive">{{ errors.budget_category_id[0] }}</p>
+                            <p
+                                v-if="errors.budget_category_id"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.budget_category_id[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="expense-date">Date</Label>
-                            <Input id="expense-date" v-model="expenseDate" type="date" required />
-                            <p v-if="errors.date" class="text-sm text-destructive">{{ errors.date[0] }}</p>
+                            <Input
+                                id="expense-date"
+                                v-model="expenseDate"
+                                type="date"
+                                required
+                            />
+                            <p
+                                v-if="errors.date"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.date[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="expense-notes">Notes</Label>
-                            <Textarea id="expense-notes" v-model="budgetNotes" placeholder="Optional notes" />
+                            <Textarea
+                                id="expense-notes"
+                                v-model="budgetNotes"
+                                placeholder="Optional notes"
+                            />
                         </div>
                     </template>
 
@@ -713,20 +999,53 @@ async function save() {
                     <template v-else-if="entryType === 'income'">
                         <div class="space-y-2">
                             <Label for="income-name">Name</Label>
-                            <Input id="income-name" v-model="budgetName" placeholder="e.g. Salary, Freelance" required />
-                            <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
+                            <Input
+                                id="income-name"
+                                v-model="budgetName"
+                                placeholder="e.g. Salary, Freelance"
+                                required
+                            />
+                            <p
+                                v-if="errors.name"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.name[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="income-amount">Amount</Label>
-                            <Input id="income-amount" v-model="budgetAmount" type="number" step="0.01" min="0" placeholder="0.00" required />
-                            <p v-if="errors.amount" class="text-sm text-destructive">{{ errors.amount[0] }}</p>
+                            <Input
+                                id="income-amount"
+                                v-model="budgetAmount"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                placeholder="0.00"
+                                required
+                            />
+                            <p
+                                v-if="errors.amount"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.amount[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="income-start-date">Start Date</Label>
-                            <Input id="income-start-date" v-model="incomeStartDate" type="date" required />
-                            <p v-if="errors.start_date" class="text-sm text-destructive">{{ errors.start_date[0] }}</p>
+                            <Input
+                                id="income-start-date"
+                                v-model="incomeStartDate"
+                                type="date"
+                                required
+                            />
+                            <p
+                                v-if="errors.start_date"
+                                class="text-sm text-destructive"
+                            >
+                                {{ errors.start_date[0] }}
+                            </p>
                         </div>
 
                         <div class="space-y-2">
@@ -737,34 +1056,71 @@ async function save() {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="once">Once</SelectItem>
-                                    <SelectItem value="weekly">Weekly</SelectItem>
-                                    <SelectItem value="biweekly">Biweekly</SelectItem>
-                                    <SelectItem value="monthly">Monthly</SelectItem>
-                                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                                    <SelectItem value="yearly">Yearly</SelectItem>
+                                    <SelectItem value="weekly"
+                                        >Weekly</SelectItem
+                                    >
+                                    <SelectItem value="biweekly"
+                                        >Biweekly</SelectItem
+                                    >
+                                    <SelectItem value="monthly"
+                                        >Monthly</SelectItem
+                                    >
+                                    <SelectItem value="quarterly"
+                                        >Quarterly</SelectItem
+                                    >
+                                    <SelectItem value="yearly"
+                                        >Yearly</SelectItem
+                                    >
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="income-notes">Notes</Label>
-                            <Textarea id="income-notes" v-model="budgetNotes" placeholder="Optional notes" />
+                            <Textarea
+                                id="income-notes"
+                                v-model="budgetNotes"
+                                placeholder="Optional notes"
+                            />
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <Checkbox id="income-active" :model-value="incomeIsActive" @update:model-value="incomeIsActive = $event as boolean" />
-                            <Label for="income-active" class="cursor-pointer">Active</Label>
+                            <Checkbox
+                                id="income-active"
+                                :model-value="incomeIsActive"
+                                @update:model-value="
+                                    incomeIsActive = $event as boolean
+                                "
+                            />
+                            <Label for="income-active" class="cursor-pointer"
+                                >Active</Label
+                            >
                         </div>
                     </template>
                 </div>
 
                 <SheetFooter>
                     <div class="flex gap-2">
-                        <Button type="button" variant="outline" class="flex-1" @click="$emit('update:open', false)">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="flex-1"
+                            @click="$emit('update:open', false)"
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" class="flex-1" :disabled="isSaving">
-                            {{ isSaving ? 'Saving...' : (isEditing ? 'Update' : 'Create') }}
+                        <Button
+                            type="submit"
+                            class="flex-1"
+                            :disabled="isSaving"
+                        >
+                            {{
+                                isSaving
+                                    ? 'Saving...'
+                                    : isEditing
+                                      ? 'Update'
+                                      : 'Create'
+                            }}
                         </Button>
                     </div>
                 </SheetFooter>

@@ -513,7 +513,8 @@ async function save() {
                                 class="h-8 text-sm"
                             />
                         </div>
-                        <Button aria-label="Delete ingredient"
+                        <Button
+                            aria-label="Delete ingredient"
                             type="button"
                             variant="ghost"
                             size="icon"
@@ -535,7 +536,14 @@ async function save() {
                 <!-- Instructions -->
                 <div class="space-y-2">
                     <Label for="recipe-instructions">Instructions</Label>
-                    <RichTextEditor id="recipe-instructions" v-model="instructions" label="Instructions" placeholder="Step-by-step instructions… (a numbered list works well)" min-height="12rem" :invalid="!!errors.instructions" />
+                    <RichTextEditor
+                        id="recipe-instructions"
+                        v-model="instructions"
+                        label="Instructions"
+                        placeholder="Step-by-step instructions… (a numbered list works well)"
+                        min-height="12rem"
+                        :invalid="!!errors.instructions"
+                    />
                     <p
                         v-if="errors.instructions"
                         class="text-sm text-destructive"
@@ -686,7 +694,13 @@ async function save() {
                 <!-- Notes -->
                 <div class="space-y-2">
                     <Label for="recipe-notes">Notes</Label>
-                    <RichTextEditor id="recipe-notes" v-model="notes" label="Notes" placeholder="Personal notes, substitutions, serving ideas…" min-height="6rem" />
+                    <RichTextEditor
+                        id="recipe-notes"
+                        v-model="notes"
+                        label="Notes"
+                        placeholder="Personal notes, substitutions, serving ideas…"
+                        min-height="6rem"
+                    />
                     <p v-if="errors.notes" class="text-sm text-destructive">
                         {{ errors.notes[0] }}
                     </p>

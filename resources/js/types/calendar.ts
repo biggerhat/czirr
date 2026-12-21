@@ -5,7 +5,15 @@ export type EventType = {
     name: string;
 };
 
-export type EventColor = 'rose' | 'orange' | 'amber' | 'emerald' | 'cyan' | 'blue' | 'violet' | 'pink';
+export type EventColor =
+    | 'rose'
+    | 'orange'
+    | 'amber'
+    | 'emerald'
+    | 'cyan'
+    | 'blue'
+    | 'violet'
+    | 'pink';
 
 export type EventAttendee = {
     id: number;

@@ -38,7 +38,10 @@ defineProps<Props>();
                 Settings
             </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem class="cursor-pointer" @select="shortcutsState.open = true">
+        <DropdownMenuItem
+            class="cursor-pointer"
+            @select="shortcutsState.open = true"
+        >
             <Keyboard class="mr-2 h-4 w-4" />
             Keyboard shortcuts
         </DropdownMenuItem>

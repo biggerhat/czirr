@@ -284,8 +284,7 @@ const upperRemaining = computed(() => {
                     <span
                         :class="pc(game.current_turn_user_id).text"
                         class="font-medium"
-                        >{{ game.current_turn_user.name }}</span
-                    >…
+                        >{{ game.current_turn_user.name }}</span>…
                 </span>
                 <span class="text-xs text-muted-foreground">·</span>
                 <span class="text-xs text-muted-foreground">

@@ -23,13 +23,20 @@ defineProps<{
                     >
                         <AppLogoIcon class="size-9 fill-current" />
                     </span>
-                    <span class="text-lg font-semibold tracking-tight">Czirr Family</span>
+                    <span class="text-lg font-semibold tracking-tight"
+                        >Czirr Family</span
+                    >
                 </Link>
 
                 <div class="rounded-2xl border bg-card p-6 shadow-sm">
                     <div class="mb-6 space-y-1.5 text-center">
-                        <h1 class="text-xl font-semibold tracking-tight">{{ title }}</h1>
-                        <p v-if="description" class="text-sm text-muted-foreground">
+                        <h1 class="text-xl font-semibold tracking-tight">
+                            {{ title }}
+                        </h1>
+                        <p
+                            v-if="description"
+                            class="text-sm text-muted-foreground"
+                        >
                             {{ description }}
                         </p>
                     </div>

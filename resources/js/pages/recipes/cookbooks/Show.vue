@@ -59,8 +59,8 @@ const selectedRecipeId = ref<string>('');
 const isAddingRecipe = ref(false);
 
 const availableRecipes = computed(() => {
-    const existingIds = new Set(recipes.value.map(r => r.id));
-    return props.allRecipes.filter(r => !existingIds.has(r.id));
+    const existingIds = new Set(recipes.value.map((r) => r.id));
+    return props.allRecipes.filter((r) => !existingIds.has(r.id));
 });
 
 async function addRecipe() {
@@ -71,7 +71,7 @@ async function addRecipe() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': decodeURIComponent(
                 document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -110,26 +110,47 @@ async function removeRecipe(recipe: Recipe) {
             <div class="flex items-start justify-between gap-4">
                 <div class="space-y-1">
                     <div class="flex items-center gap-3">
-                        <h1 class="text-lg font-semibold">{{ cookbook.name }}</h1>
-                        <Badge variant="outline">{{ COOKBOOK_VISIBILITY_LABELS[cookbook.visibility] }}</Badge>
+                        <h1 class="text-lg font-semibold">
+                            {{ cookbook.name }}
+                        </h1>
+                        <Badge variant="outline">{{
+                            COOKBOOK_VISIBILITY_LABELS[cookbook.visibility]
+                        }}</Badge>
                     </div>
-                    <p v-if="cookbook.description" class="text-sm text-muted-foreground">{{ cookbook.description }}</p>
+                    <p
+                        v-if="cookbook.description"
+                        class="text-sm text-muted-foreground"
+                    >
+                        {{ cookbook.description }}
+                    </p>
                 </div>
                 <div v-if="can.edit" class="flex items-center gap-2">
-                    <Button variant="outline" size="sm" @click="showAddDialog = true">
-                        <Plus class="h-4 w-4 mr-1" />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        @click="showAddDialog = true"
+                    >
+                        <Plus class="mr-1 h-4 w-4" />
                         Add Recipe
                     </Button>
-                    <Button variant="outline" size="sm" @click="showCookbookModal = true">
-                        <Pencil class="h-3.5 w-3.5 mr-1" />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        @click="showCookbookModal = true"
+                    >
+                        <Pencil class="mr-1 h-3.5 w-3.5" />
                         Edit
                     </Button>
                 </div>
             </div>
 
             <!-- Empty state -->
-            <div v-if="recipes.length === 0" class="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
-                No recipes in this cookbook yet. {{ can.edit ? 'Click "Add Recipe" to get started.' : '' }}
+            <div
+                v-if="recipes.length === 0"
+                class="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+            >
+                No recipes in this cookbook yet.
+                {{ can.edit ? 'Click "Add Recipe" to get started.' : '' }}
             </div>
 
             <!-- Recipe grid -->
@@ -138,13 +159,14 @@ async function removeRecipe(recipe: Recipe) {
                     v-for="recipe in recipes"
                     :key="recipe.id"
                     :href="`/recipes/${recipe.id}`"
-                    class="rounded-lg border p-4 hover:border-primary/50 transition-colors"
+                    class="rounded-lg border p-4 transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
-                        <div class="flex-1 min-w-0">
+                        <div class="min-w-0 flex-1">
                             <RecipeCard :recipe="recipe" />
                         </div>
-                        <Button aria-label="Delete recipe"
+                        <Button
+                            aria-label="Delete recipe"
                             v-if="can.edit"
                             variant="ghost"
                             size="icon"
@@ -166,7 +188,10 @@ async function removeRecipe(recipe: Recipe) {
                             Select a recipe to add to "{{ cookbook.name }}".
                         </DialogDescription>
                     </DialogHeader>
-                    <div v-if="availableRecipes.length === 0" class="py-4 text-sm text-muted-foreground text-center">
+                    <div
+                        v-if="availableRecipes.length === 0"
+                        class="py-4 text-center text-sm text-muted-foreground"
+                    >
                         All recipes are already in this cookbook.
                     </div>
                     <div v-else class="py-4">
@@ -186,7 +211,9 @@ async function removeRecipe(recipe: Recipe) {
                         </Select>
                     </div>
                     <DialogFooter class="gap-2">
-                        <Button variant="outline" @click="showAddDialog = false">Cancel</Button>
+                        <Button variant="outline" @click="showAddDialog = false"
+                            >Cancel</Button
+                        >
                         <Button
                             :disabled="!selectedRecipeId || isAddingRecipe"
                             @click="addRecipe"

@@ -45,13 +45,21 @@ const { isCurrentUrl } = useCurrentUrl();
     <div class="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
         <div>
             <h2 class="text-2xl font-semibold tracking-tight">Settings</h2>
-            <p class="text-sm text-muted-foreground">Manage your profile and account settings</p>
+            <p class="text-sm text-muted-foreground">
+                Manage your profile and account settings
+            </p>
         </div>
 
         <div class="flex flex-col gap-6 lg:flex-row lg:gap-10">
             <!-- A scrollable tab strip on phones, a vertical list on desktop -->
-            <nav aria-label="Settings" class="-mx-1 overflow-x-auto lg:mx-0 lg:w-52 lg:shrink-0 lg:overflow-visible" data-print-hide>
-                <ul class="flex w-max min-w-full gap-1 border-b px-1 lg:w-auto lg:min-w-0 lg:flex-col lg:border-b-0 lg:px-0">
+            <nav
+                aria-label="Settings"
+                class="-mx-1 overflow-x-auto lg:mx-0 lg:w-52 lg:shrink-0 lg:overflow-visible"
+                data-print-hide
+            >
+                <ul
+                    class="flex w-max min-w-full gap-1 border-b px-1 lg:w-auto lg:min-w-0 lg:flex-col lg:border-b-0 lg:px-0"
+                >
                     <li v-for="item in sidebarNavItems" :key="toUrl(item.href)">
                         <Link
                             :href="item.href"
@@ -61,9 +69,15 @@ const { isCurrentUrl } = useCurrentUrl();
                                     ? 'border-primary text-foreground lg:bg-accent'
                                     : 'border-transparent text-muted-foreground hover:text-foreground lg:hover:bg-accent/60'
                             "
-                            :aria-current="isCurrentUrl(item.href) ? 'page' : undefined"
+                            :aria-current="
+                                isCurrentUrl(item.href) ? 'page' : undefined
+                            "
                         >
-                            <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                            <component
+                                :is="item.icon"
+                                class="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
                             {{ item.title }}
                         </Link>
                     </li>

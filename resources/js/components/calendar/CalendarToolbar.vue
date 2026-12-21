@@ -30,7 +30,9 @@ const emit = defineEmits<{
     'toggle-event-type': [id: number];
 }>();
 
-const hasActiveFilter = computed(() => props.hiddenSources.size > 0 || props.hiddenEventTypes.size > 0);
+const hasActiveFilter = computed(
+    () => props.hiddenSources.size > 0 || props.hiddenEventTypes.size > 0,
+);
 
 const views: { label: string; value: CalendarView }[] = [
     { label: 'Month', value: 'month' },
@@ -45,20 +47,34 @@ const views: { label: string; value: CalendarView }[] = [
         <!-- Top row: nav + title + desktop actions -->
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-                <Button aria-label="Previous" variant="outline" size="icon" @click="$emit('prev')">
+                <Button
+                    aria-label="Previous"
+                    variant="outline"
+                    size="icon"
+                    @click="$emit('prev')"
+                >
                     <ChevronLeft class="h-4 w-4" />
                 </Button>
-                <Button aria-label="Next" variant="outline" size="icon" @click="$emit('next')">
+                <Button
+                    aria-label="Next"
+                    variant="outline"
+                    size="icon"
+                    @click="$emit('next')"
+                >
                     <ChevronRight class="h-4 w-4" />
                 </Button>
                 <Button variant="outline" size="sm" @click="$emit('today')">
                     Today
                 </Button>
-                <h2 class="text-lg font-semibold ml-2 hidden sm:block">{{ title }}</h2>
+                <h2 class="ml-2 hidden text-lg font-semibold sm:block">
+                    {{ title }}
+                </h2>
             </div>
 
             <div class="flex items-center gap-2">
-                <div class="hidden sm:flex rounded-lg border border-border overflow-hidden">
+                <div
+                    class="hidden overflow-hidden rounded-lg border border-border sm:flex"
+                >
                     <button
                         v-for="v in views"
                         :key="v.value"
@@ -66,7 +82,7 @@ const views: { label: string; value: CalendarView }[] = [
                             'px-3 py-1.5 text-sm font-medium transition-colors',
                             view === v.value
                                 ? 'bg-primary text-primary-foreground'
-                                : 'hover:bg-muted text-muted-foreground',
+                                : 'text-muted-foreground hover:bg-muted',
                         ]"
                         @click="$emit('update:view', v.value)"
                     >
@@ -75,7 +91,12 @@ const views: { label: string; value: CalendarView }[] = [
                 </div>
                 <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                        <Button variant="outline" size="icon" class="relative" aria-label="Filter calendars">
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            class="relative"
+                            aria-label="Filter calendars"
+                        >
                             <Filter class="h-4 w-4" />
                             <span
                                 v-if="hasActiveFilter"
@@ -93,7 +114,9 @@ const views: { label: string; value: CalendarView }[] = [
                         </DropdownMenuCheckboxItem>
                         <DropdownMenuCheckboxItem
                             :model-value="!hiddenSources.has('income')"
-                            @update:model-value="emit('toggle-source', 'income')"
+                            @update:model-value="
+                                emit('toggle-source', 'income')
+                            "
                         >
                             Income
                         </DropdownMenuCheckboxItem>
@@ -104,14 +127,20 @@ const views: { label: string; value: CalendarView }[] = [
                                 v-for="et in eventTypes"
                                 :key="et.id"
                                 :model-value="!hiddenEventTypes.has(et.id)"
-                                @update:model-value="emit('toggle-event-type', et.id)"
+                                @update:model-value="
+                                    emit('toggle-event-type', et.id)
+                                "
                             >
                                 {{ et.name }}
                             </DropdownMenuCheckboxItem>
                         </template>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button size="sm" aria-label="New event" @click="$emit('new-event')">
+                <Button
+                    size="sm"
+                    aria-label="New event"
+                    @click="$emit('new-event')"
+                >
                     <Plus class="h-4 w-4 sm:mr-1" />
                     <span class="hidden sm:inline">New Event</span>
                 </Button>
@@ -121,7 +150,11 @@ const views: { label: string; value: CalendarView }[] = [
         <!-- Mobile second row: title + view toggle -->
         <div class="flex flex-col gap-2 sm:hidden">
             <h2 class="text-sm font-semibold">{{ title }}</h2>
-            <div class="grid grid-cols-4 overflow-hidden rounded-lg border border-border" role="group" aria-label="Calendar view">
+            <div
+                class="grid grid-cols-4 overflow-hidden rounded-lg border border-border"
+                role="group"
+                aria-label="Calendar view"
+            >
                 <button
                     v-for="v in views"
                     :key="v.value"
@@ -129,7 +162,7 @@ const views: { label: string; value: CalendarView }[] = [
                         'min-h-10 px-2 py-2 text-sm font-medium transition-colors',
                         view === v.value
                             ? 'bg-primary text-primary-foreground'
-                            : 'hover:bg-muted text-muted-foreground',
+                            : 'text-muted-foreground hover:bg-muted',
                     ]"
                     :aria-pressed="view === v.value"
                     @click="$emit('update:view', v.value)"

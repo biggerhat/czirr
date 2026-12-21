@@ -46,24 +46,32 @@ const categoryId = ref('');
 const date = ref('');
 const notes = ref('');
 
-watch(() => props.open, (open) => {
-    if (!open) return;
-    errors.value = {};
+watch(
+    () => props.open,
+    (open) => {
+        if (!open) return;
+        errors.value = {};
 
-    if (props.prefill) {
-        name.value = props.prefill.name;
-        amount.value = String(props.prefill.amount);
-        categoryId.value = String(props.prefill.budget_category_id);
-    } else {
-        name.value = '';
-        amount.value = '';
-        categoryId.value = props.categories.length > 0 ? String(props.categories[0].id) : '';
-    }
+        if (props.prefill) {
+            name.value = props.prefill.name;
+            amount.value = String(props.prefill.amount);
+            categoryId.value = String(props.prefill.budget_category_id);
+        } else {
+            name.value = '';
+            amount.value = '';
+            categoryId.value =
+                props.categories.length > 0
+                    ? String(props.categories[0].id)
+                    : '';
+        }
 
-    const today = new Date();
-    date.value = props.defaultDate ?? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    notes.value = '';
-});
+        const today = new Date();
+        date.value =
+            props.defaultDate ??
+            `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        notes.value = '';
+    },
+);
 
 async function save() {
     isSaving.value = true;
@@ -86,7 +94,7 @@ async function save() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': decodeURIComponent(
                     document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
@@ -102,7 +110,9 @@ async function save() {
             const data = await response.json();
             errors.value = data.errors ?? {};
         } else {
-            errors.value = { name: [`Save failed (${response.status}). Please try again.`] };
+            errors.value = {
+                name: [`Save failed (${response.status}). Please try again.`],
+            };
         }
     } finally {
         isSaving.value = false;
@@ -118,17 +128,37 @@ async function save() {
             </SheetHeader>
 
             <form @submit.prevent="save" class="flex flex-1 flex-col">
-                <div class="space-y-4 px-4 flex-1">
+                <div class="flex-1 space-y-4 px-4">
                     <div class="space-y-2">
                         <Label for="expense-name">Name</Label>
-                        <Input id="expense-name" v-model="name" placeholder="e.g. Groceries" required />
-                        <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name[0] }}</p>
+                        <Input
+                            id="expense-name"
+                            v-model="name"
+                            placeholder="e.g. Groceries"
+                            required
+                        />
+                        <p v-if="errors.name" class="text-sm text-destructive">
+                            {{ errors.name[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
                         <Label for="expense-amount">Amount</Label>
-                        <Input id="expense-amount" v-model="amount" type="number" step="0.01" min="0" placeholder="0.00" required />
-                        <p v-if="errors.amount" class="text-sm text-destructive">{{ errors.amount[0] }}</p>
+                        <Input
+                            id="expense-amount"
+                            v-model="amount"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            placeholder="0.00"
+                            required
+                        />
+                        <p
+                            v-if="errors.amount"
+                            class="text-sm text-destructive"
+                        >
+                            {{ errors.amount[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
@@ -147,27 +177,52 @@ async function save() {
                                 </SelectItem>
                             </SelectContent>
                         </Select>
-                        <p v-if="errors.budget_category_id" class="text-sm text-destructive">{{ errors.budget_category_id[0] }}</p>
+                        <p
+                            v-if="errors.budget_category_id"
+                            class="text-sm text-destructive"
+                        >
+                            {{ errors.budget_category_id[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
                         <Label for="expense-date">Date</Label>
-                        <Input id="expense-date" v-model="date" type="date" required />
-                        <p v-if="errors.date" class="text-sm text-destructive">{{ errors.date[0] }}</p>
+                        <Input
+                            id="expense-date"
+                            v-model="date"
+                            type="date"
+                            required
+                        />
+                        <p v-if="errors.date" class="text-sm text-destructive">
+                            {{ errors.date[0] }}
+                        </p>
                     </div>
 
                     <div class="space-y-2">
                         <Label for="expense-notes">Notes</Label>
-                        <Textarea id="expense-notes" v-model="notes" placeholder="Optional notes" />
+                        <Textarea
+                            id="expense-notes"
+                            v-model="notes"
+                            placeholder="Optional notes"
+                        />
                     </div>
                 </div>
 
                 <SheetFooter>
-                    <div class="flex gap-2 w-full">
-                        <Button type="button" variant="outline" class="flex-1" @click="$emit('update:open', false)">
+                    <div class="flex w-full gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="flex-1"
+                            @click="$emit('update:open', false)"
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" class="flex-1" :disabled="isSaving">
+                        <Button
+                            type="submit"
+                            class="flex-1"
+                            :disabled="isSaving"
+                        >
                             {{ isSaving ? 'Saving...' : 'Create' }}
                         </Button>
                     </div>

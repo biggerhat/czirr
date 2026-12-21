@@ -50,12 +50,12 @@ function isCurrentMonth(date: Date): boolean {
 </script>
 
 <template>
-    <div class="border-l border-t border-border rounded-lg overflow-hidden">
+    <div class="overflow-hidden rounded-lg border-t border-l border-border">
         <div class="grid grid-cols-7">
             <div
                 v-for="name in dayNames"
                 :key="name"
-                class="border-b border-r border-border px-2 py-2 text-center text-xs font-medium text-muted-foreground bg-muted/50"
+                class="border-r border-b border-border bg-muted/50 px-2 py-2 text-center text-xs font-medium text-muted-foreground"
             >
                 {{ name }}
             </div>

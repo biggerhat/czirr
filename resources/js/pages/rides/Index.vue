@@ -195,9 +195,12 @@ async function save() {
             res.message ?? 'Could not save — check the time and dates.';
 }
 async function remove(r: RideDef) {
-    if (!(await ask(`Delete "${r.title}" and all its future rides?`)))
-        return;
-    if ((await api('DELETE', `/rides/${r.id}`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (!(await ask(`Delete "${r.title}" and all its future rides?`))) return;
+    if (
+        (await api('DELETE', `/rides/${r.id}`, undefined, { toast: 'Deleted' }))
+            .ok
+    )
+        reload();
 }
 const memberName = (id: number | null) =>
     props.members.find((m) => m.id === id)?.name ?? null;

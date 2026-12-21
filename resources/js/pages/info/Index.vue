@@ -111,14 +111,23 @@ async function copy(e: Entry) {
 async function print() {
     const secrets = props.entries.filter((e) => e.is_secret);
     const before = new Set(revealed.value);
-    if (secrets.length && (await ask('Include the hidden passwords and codes on the printout?', { title: 'Print', confirmText: 'Include them', destructive: false }))) {
+    if (
+        secrets.length &&
+        (await ask('Include the hidden passwords and codes on the printout?', {
+            title: 'Print',
+            confirmText: 'Include them',
+            destructive: false,
+        }))
+    ) {
         revealed.value = new Set(secrets.map((e) => e.id));
     }
     await nextTick();
     window.print();
     revealed.value = before;
 }
-const printedOn = new Date().toLocaleDateString(undefined, { dateStyle: 'long' });
+const printedOn = new Date().toLocaleDateString(undefined, {
+    dateStyle: 'long',
+});
 
 const open = ref(false);
 const editingId = ref<number | null>(null);
@@ -162,7 +171,10 @@ async function save() {
 
 async function remove(e: Entry) {
     if (!(await ask(`Delete "${e.label}"?`))) return;
-    if ((await api('DELETE', `/info/${e.id}`, undefined, { toast: 'Deleted' })).ok)
+    if (
+        (await api('DELETE', `/info/${e.id}`, undefined, { toast: 'Deleted' }))
+            .ok
+    )
         router.reload({ only: ['entries'] });
 }
 
@@ -184,8 +196,12 @@ const missing = (section: string) =>
         <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Family info</h1>
-                    <p class="hidden text-xs text-muted-foreground print:block">Printed {{ printedOn }}</p>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Family info
+                    </h1>
+                    <p class="hidden text-xs text-muted-foreground print:block">
+                        Printed {{ printedOn }}
+                    </p>
                     <p class="text-sm text-muted-foreground">
                         The cheat sheet for babysitters and grandparents —
                         Wi-Fi, doctors, allergies, codes.

@@ -25,10 +25,19 @@ function load() {
     try {
         const raw = JSON.parse(localStorage.getItem(STORAGE) ?? 'null');
         if (raw && Array.isArray(raw.order)) {
-            const known = raw.order.filter((k: string) => defaults.includes(k as WidgetKey)) as WidgetKey[];
+            const known = raw.order.filter((k: string) =>
+                defaults.includes(k as WidgetKey),
+            ) as WidgetKey[];
             // New widgets added later slot in at the end.
-            order.value = [...known, ...defaults.filter((k) => !known.includes(k))];
-            hidden.value = new Set((raw.hidden ?? []).filter((k: string) => defaults.includes(k as WidgetKey)));
+            order.value = [
+                ...known,
+                ...defaults.filter((k) => !known.includes(k)),
+            ];
+            hidden.value = new Set(
+                (raw.hidden ?? []).filter((k: string) =>
+                    defaults.includes(k as WidgetKey),
+                ),
+            );
         }
     } catch {
         /* corrupt or unavailable storage: use defaults */
@@ -37,7 +46,10 @@ function load() {
 
 function save() {
     try {
-        localStorage.setItem(STORAGE, JSON.stringify({ order: order.value, hidden: [...hidden.value] }));
+        localStorage.setItem(
+            STORAGE,
+            JSON.stringify({ order: order.value, hidden: [...hidden.value] }),
+        );
     } catch {
         /* ignore */
     }

@@ -18,5 +18,10 @@ const content = computed(() => props.html ?? asHtml(props.value));
 
 <template>
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <div v-if="content" class="rich" :class="{ 'rich-steps': steps }" v-html="content" />
+    <div
+        v-if="content"
+        class="rich"
+        :class="{ 'rich-steps': steps }"
+        v-html="content"
+    />
 </template>

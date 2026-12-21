@@ -52,7 +52,12 @@ export async function api<T = unknown>(
         }
         if (!options.quiet) toast.error(FAILURE_MESSAGES[0]);
 
-        return { ok: false, status: 0, data: null, message: FAILURE_MESSAGES[0] };
+        return {
+            ok: false,
+            status: 0,
+            data: null,
+            message: FAILURE_MESSAGES[0],
+        };
     }
 
     const data = res.status === 204 ? null : await res.json().catch(() => null);
@@ -62,7 +67,10 @@ export async function api<T = unknown>(
     } else if (!options.quiet) {
         // Validation errors (422) are shown inline by the form; everything else the user
         // can't otherwise see, so say so.
-        const generic = res.status >= 500 ? 'Something went wrong on our end. Please try again.' : null;
+        const generic =
+            res.status >= 500
+                ? 'Something went wrong on our end. Please try again.'
+                : null;
         const message = FAILURE_MESSAGES[res.status] ?? generic;
         if (message) toast.error(message);
     }

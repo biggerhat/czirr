@@ -66,7 +66,10 @@ watch(isLoading, (loading) => {
     if (!loading) firstLoadDone.value = true;
 });
 
-const { onTouchStart: swipeStart, onTouchEnd: swipeEnd } = useSwipe(goNext, goPrev);
+const { onTouchStart: swipeStart, onTouchEnd: swipeEnd } = useSwipe(
+    goNext,
+    goPrev,
+);
 
 const defaultEntryType = ref<EntryType>('event');
 

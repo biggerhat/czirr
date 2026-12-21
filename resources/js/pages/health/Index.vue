@@ -161,13 +161,16 @@ async function save() {
 }
 
 async function remove(m: Med) {
-    if (
-        !(await ask(
-            `Delete ${m.name} for ${m.member} and its dose history?`,
-        ))
-    )
+    if (!(await ask(`Delete ${m.name} for ${m.member} and its dose history?`)))
         return;
-    if ((await api('DELETE', `/health/medications/${m.id}`, undefined, { toast: 'Deleted' })).ok) reload();
+    if (
+        (
+            await api('DELETE', `/health/medications/${m.id}`, undefined, {
+                toast: 'Deleted',
+            })
+        ).ok
+    )
+        reload();
 }
 </script>
 
@@ -178,7 +181,9 @@ async function remove(m: Med) {
         <PageShell width="lg" section="family">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">Medications</h1>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Medications
+                    </h1>
                     <p class="text-sm text-muted-foreground">
                         Tick off each dose so nobody gives it twice. Reminders
                         go to the grown-ups.
@@ -335,7 +340,9 @@ async function remove(m: Med) {
                 title="No medications yet"
                 description="Add a schedule and the grown-ups get a nudge at each dose — and can see when it's been given."
             >
-                <Button v-if="can.create" @click="openNew">Add a medication</Button>
+                <Button v-if="can.create" @click="openNew"
+                    >Add a medication</Button
+                >
             </EmptyState>
 
             <p class="text-xs text-muted-foreground">

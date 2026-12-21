@@ -48,7 +48,6 @@ defineProps<{
                         name="email"
                         required
                         autofocus
-                       
                         autocomplete="email"
                         placeholder="email@example.com"
                     />
@@ -62,7 +61,6 @@ defineProps<{
                             v-if="canResetPassword"
                             :href="request()"
                             class="text-sm"
-                           
                         >
                             Forgot password?
                         </TextLink>
@@ -72,7 +70,6 @@ defineProps<{
                         type="password"
                         name="password"
                         required
-                       
                         autocomplete="current-password"
                         placeholder="Password"
                     />
@@ -89,7 +86,6 @@ defineProps<{
                 <Button
                     type="submit"
                     class="mt-4 w-full"
-                   
                     :disabled="processing"
                     data-test="login-button"
                 >

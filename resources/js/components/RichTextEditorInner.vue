@@ -96,7 +96,10 @@ function applyLink() {
         chain?.unsetLink().run();
     } else {
         if (!/^(https?:\/\/|mailto:|tel:)/i.test(url)) url = `https://${url}`;
-        if (editor.value?.state.selection.empty && !editor.value.isActive('link')) {
+        if (
+            editor.value?.state.selection.empty &&
+            !editor.value.isActive('link')
+        ) {
             // Nothing selected: insert the address itself as a clickable link.
             chain
                 ?.insertContent({
@@ -127,18 +130,147 @@ const btn =
             role="toolbar"
             aria-label="Formatting"
         >
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('bold') && 'bg-accent text-foreground']" aria-label="Bold" title="Bold (Ctrl+B)" :aria-pressed="editor.isActive('bold')" @click="editor.chain().focus().toggleBold().run()"><Bold class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('italic') && 'bg-accent text-foreground']" aria-label="Italic" title="Italic (Ctrl+I)" :aria-pressed="editor.isActive('italic')" @click="editor.chain().focus().toggleItalic().run()"><Italic class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('underline') && 'bg-accent text-foreground']" aria-label="Underline" title="Underline (Ctrl+U)" :aria-pressed="editor.isActive('underline')" @click="editor.chain().focus().toggleUnderline().run()"><UnderlineIcon class="size-4" /></button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('bold') && 'bg-accent text-foreground',
+                ]"
+                aria-label="Bold"
+                title="Bold (Ctrl+B)"
+                :aria-pressed="editor.isActive('bold')"
+                @click="editor.chain().focus().toggleBold().run()"
+            >
+                <Bold class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('italic') && 'bg-accent text-foreground',
+                ]"
+                aria-label="Italic"
+                title="Italic (Ctrl+I)"
+                :aria-pressed="editor.isActive('italic')"
+                @click="editor.chain().focus().toggleItalic().run()"
+            >
+                <Italic class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('underline') && 'bg-accent text-foreground',
+                ]"
+                aria-label="Underline"
+                title="Underline (Ctrl+U)"
+                :aria-pressed="editor.isActive('underline')"
+                @click="editor.chain().focus().toggleUnderline().run()"
+            >
+                <UnderlineIcon class="size-4" />
+            </button>
             <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('heading') && 'bg-accent text-foreground']" aria-label="Heading" title="Heading" :aria-pressed="editor.isActive('heading')" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()"><Heading2 class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('bulletList') && 'bg-accent text-foreground']" aria-label="Bulleted list" title="Bulleted list" :aria-pressed="editor.isActive('bulletList')" @click="editor.chain().focus().toggleBulletList().run()"><List class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('orderedList') && 'bg-accent text-foreground']" aria-label="Numbered list" title="Numbered list" :aria-pressed="editor.isActive('orderedList')" @click="editor.chain().focus().toggleOrderedList().run()"><ListOrdered class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('blockquote') && 'bg-accent text-foreground']" aria-label="Quote" title="Quote" :aria-pressed="editor.isActive('blockquote')" @click="editor.chain().focus().toggleBlockquote().run()"><Quote class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="[btn, editor.isActive('link') && 'bg-accent text-foreground']" aria-label="Link" title="Link" :aria-pressed="editor.isActive('link')" @click="openLink"><Link2 class="size-4" /></button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('heading') && 'bg-accent text-foreground',
+                ]"
+                aria-label="Heading"
+                title="Heading"
+                :aria-pressed="editor.isActive('heading')"
+                @click="
+                    editor.chain().focus().toggleHeading({ level: 3 }).run()
+                "
+            >
+                <Heading2 class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('bulletList') &&
+                        'bg-accent text-foreground',
+                ]"
+                aria-label="Bulleted list"
+                title="Bulleted list"
+                :aria-pressed="editor.isActive('bulletList')"
+                @click="editor.chain().focus().toggleBulletList().run()"
+            >
+                <List class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('orderedList') &&
+                        'bg-accent text-foreground',
+                ]"
+                aria-label="Numbered list"
+                title="Numbered list"
+                :aria-pressed="editor.isActive('orderedList')"
+                @click="editor.chain().focus().toggleOrderedList().run()"
+            >
+                <ListOrdered class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('blockquote') &&
+                        'bg-accent text-foreground',
+                ]"
+                aria-label="Quote"
+                title="Quote"
+                :aria-pressed="editor.isActive('blockquote')"
+                @click="editor.chain().focus().toggleBlockquote().run()"
+            >
+                <Quote class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="[
+                    btn,
+                    editor.isActive('link') && 'bg-accent text-foreground',
+                ]"
+                aria-label="Link"
+                title="Link"
+                :aria-pressed="editor.isActive('link')"
+                @click="openLink"
+            >
+                <Link2 class="size-4" />
+            </button>
             <span class="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-            <button type="button" @mousedown.prevent :class="btn" aria-label="Undo" title="Undo" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()"><Undo2 class="size-4" /></button>
-            <button type="button" @mousedown.prevent :class="btn" aria-label="Redo" title="Redo" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()"><Redo2 class="size-4" /></button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="btn"
+                aria-label="Undo"
+                title="Undo"
+                :disabled="!editor.can().undo()"
+                @click="editor.chain().focus().undo().run()"
+            >
+                <Undo2 class="size-4" />
+            </button>
+            <button
+                type="button"
+                @mousedown.prevent
+                :class="btn"
+                aria-label="Redo"
+                title="Redo"
+                :disabled="!editor.can().redo()"
+                @click="editor.chain().focus().redo().run()"
+            >
+                <Redo2 class="size-4" />
+            </button>
         </div>
 
         <form
@@ -157,8 +289,19 @@ const btn =
                 class="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-base sm:text-sm"
                 @keydown.esc.prevent="linkOpen = false"
             />
-            <button type="submit" class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">Apply</button>
-            <button type="button" class="rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent" @click="linkOpen = false">Cancel</button>
+            <button
+                type="submit"
+                class="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+            >
+                Apply
+            </button>
+            <button
+                type="button"
+                class="rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent"
+                @click="linkOpen = false"
+            >
+                Cancel
+            </button>
         </form>
 
         <EditorContent

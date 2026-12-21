@@ -61,7 +61,10 @@ const props = defineProps<{
     };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Chores', href: '/chores' }, { title: 'Scoreboard' }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Chores', href: '/chores' },
+    { title: 'Scoreboard' },
+];
 
 const medalColors = ['text-yellow-500', 'text-gray-400', 'text-amber-700'];
 const rankBgClasses = [
@@ -81,10 +84,9 @@ function formatWeekLabel(dateStr: string): string {
 function navigateWeek(offset: number) {
     const d = new Date(props.weekStart + 'T00:00:00');
     d.setDate(d.getDate() + offset * 7);
-    router.visit(
-        `/scoreboard?week=${d.toISOString().slice(0, 10)}`,
-        { preserveState: true },
-    );
+    router.visit(`/scoreboard?week=${d.toISOString().slice(0, 10)}`, {
+        preserveState: true,
+    });
 }
 
 const weeklyLeader = computed(() => props.scoreboard.weekly[0] ?? null);
@@ -214,9 +216,7 @@ function nextMilestone(streak: number): StreakMilestone | null {
 }
 
 function earnedMilestones(streak: number): StreakMilestone[] {
-    return props.scoreboard.milestones.filter(
-        (m) => streak >= m.days_required,
-    );
+    return props.scoreboard.milestones.filter((m) => streak >= m.days_required);
 }
 
 function streakFlameColor(streak: number): string {
@@ -244,7 +244,8 @@ function streakFlameColor(streak: number): string {
 
             <!-- Week Navigation -->
             <div class="flex items-center justify-center gap-3">
-                <Button aria-label="Previous"
+                <Button
+                    aria-label="Previous"
                     variant="outline"
                     size="icon"
                     class="h-8 w-8"
@@ -252,12 +253,11 @@ function streakFlameColor(streak: number): string {
                 >
                     <ChevronLeft class="h-4 w-4" />
                 </Button>
-                <span
-                    class="min-w-[180px] text-center text-sm font-medium"
-                >
+                <span class="min-w-[180px] text-center text-sm font-medium">
                     {{ formatWeekLabel(weekStart) }}
                 </span>
-                <Button aria-label="Next"
+                <Button
+                    aria-label="Next"
                     variant="outline"
                     size="icon"
                     class="h-8 w-8"
@@ -273,13 +273,11 @@ function streakFlameColor(streak: number): string {
                 class="relative overflow-hidden rounded-xl border-2 border-yellow-300 bg-gradient-to-br from-yellow-50 via-amber-50 to-orange-50 p-3 sm:p-5 dark:border-yellow-700 dark:from-yellow-900/20 dark:via-amber-900/15 dark:to-orange-900/10"
             >
                 <div
-                    class="absolute -right-4 -top-4 hidden text-yellow-200/30 sm:block dark:text-yellow-700/20"
+                    class="absolute -top-4 -right-4 hidden text-yellow-200/30 sm:block dark:text-yellow-700/20"
                 >
                     <Trophy class="h-28 w-28" />
                 </div>
-                <div
-                    class="relative flex items-center gap-3 sm:gap-4"
-                >
+                <div class="relative flex items-center gap-3 sm:gap-4">
                     <div
                         class="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100 sm:h-14 sm:w-14 dark:bg-yellow-800/40"
                     >
@@ -288,7 +286,9 @@ function streakFlameColor(streak: number): string {
                         />
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-[10px] font-medium uppercase tracking-wider text-yellow-600 sm:text-xs dark:text-yellow-400">
+                        <div
+                            class="text-[10px] font-medium tracking-wider text-yellow-600 uppercase sm:text-xs dark:text-yellow-400"
+                        >
                             Weekly Leader
                         </div>
                         <div
@@ -296,25 +296,25 @@ function streakFlameColor(streak: number): string {
                         >
                             <span
                                 class="h-2.5 w-2.5 shrink-0 rounded-full sm:h-3 sm:w-3"
-                                :class="EVENT_COLORS[weeklyLeader.color as keyof typeof EVENT_COLORS]?.dot ?? 'bg-gray-400'"
+                                :class="
+                                    EVENT_COLORS[
+                                        weeklyLeader.color as keyof typeof EVENT_COLORS
+                                    ]?.dot ?? 'bg-gray-400'
+                                "
                             />
-                            <span class="truncate">{{ weeklyLeader.name }}</span>
+                            <span class="truncate">{{
+                                weeklyLeader.name
+                            }}</span>
                         </div>
-                        <div
-                            class="text-xs text-muted-foreground sm:text-sm"
-                        >
+                        <div class="text-xs text-muted-foreground sm:text-sm">
                             {{ weeklyLeader.chore_points }}
                             chores
-                            <template
-                                v-if="weeklyLeader.bonus_points"
-                            >
+                            <template v-if="weeklyLeader.bonus_points">
                                 +
                                 {{ weeklyLeader.bonus_points }}
                                 bonus</template
                             >
-                            <template
-                                v-if="weeklyLeader.streak_bonus"
-                            >
+                            <template v-if="weeklyLeader.streak_bonus">
                                 +
                                 {{ weeklyLeader.streak_bonus }}
                                 streak</template
@@ -323,7 +323,7 @@ function streakFlameColor(streak: number): string {
                     </div>
                     <div class="shrink-0 text-right">
                         <div
-                            class="text-2xl font-bold tabular-nums text-yellow-700 sm:text-3xl dark:text-yellow-300"
+                            class="text-2xl font-bold text-yellow-700 tabular-nums sm:text-3xl dark:text-yellow-300"
                         >
                             {{ weeklyLeader.weekly_total }}
                         </div>
@@ -340,9 +340,7 @@ function streakFlameColor(streak: number): string {
                 <!-- Weekly Leaderboard -->
                 <Card>
                     <CardHeader>
-                        <CardTitle
-                            class="flex items-center gap-2"
-                        >
+                        <CardTitle class="flex items-center gap-2">
                             <Star class="h-4 w-4" />
                             Weekly Leaderboard
                         </CardTitle>
@@ -355,16 +353,11 @@ function streakFlameColor(streak: number): string {
                             <Star
                                 class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
                             />
-                            <p
-                                class="text-sm text-muted-foreground"
-                            >
+                            <p class="text-sm text-muted-foreground">
                                 No scores this week yet.
                             </p>
-                            <p
-                                class="mt-1 text-xs text-muted-foreground"
-                            >
-                                Complete chores to earn
-                                points!
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                Complete chores to earn points!
                             </p>
                         </div>
                         <div v-else class="space-y-2">
@@ -372,11 +365,13 @@ function streakFlameColor(streak: number): string {
                                 v-for="(score, i) in scoreboard.weekly"
                                 :key="score.family_member_id"
                                 class="flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors sm:gap-3 sm:px-3 sm:py-2.5"
-                                :class="i < 3 && score.weekly_total > 0 ? rankBgClasses[i] : 'border-transparent'"
+                                :class="
+                                    i < 3 && score.weekly_total > 0
+                                        ? rankBgClasses[i]
+                                        : 'border-transparent'
+                                "
                             >
-                                <div
-                                    class="w-5 shrink-0 text-center sm:w-6"
-                                >
+                                <div class="w-5 shrink-0 text-center sm:w-6">
                                     <Medal
                                         v-if="i < 3 && score.weekly_total > 0"
                                         class="mx-auto h-4 w-4 sm:h-5 sm:w-5"
@@ -385,55 +380,41 @@ function streakFlameColor(streak: number): string {
                                     <span
                                         v-else
                                         class="text-xs text-muted-foreground sm:text-sm"
-                                        >{{
-                                            i + 1
-                                        }}</span
+                                        >{{ i + 1 }}</span
                                     >
                                 </div>
                                 <span
                                     class="h-2.5 w-2.5 shrink-0 rounded-full sm:h-3 sm:w-3"
-                                    :class="EVENT_COLORS[score.color as keyof typeof EVENT_COLORS]?.dot ?? 'bg-gray-400'"
+                                    :class="
+                                        EVENT_COLORS[
+                                            score.color as keyof typeof EVENT_COLORS
+                                        ]?.dot ?? 'bg-gray-400'
+                                    "
                                 />
                                 <span
                                     class="min-w-0 flex-1 truncate text-sm font-medium"
-                                    >{{
-                                        score.name
-                                    }}</span
+                                    >{{ score.name }}</span
                                 >
-                                <div
-                                    class="shrink-0 text-right"
-                                >
+                                <div class="shrink-0 text-right">
                                     <div
                                         class="text-sm font-semibold tabular-nums"
                                     >
-                                        {{
-                                            score.weekly_total
-                                        }}
+                                        {{ score.weekly_total }}
                                         pts
                                     </div>
                                     <div
                                         class="hidden text-xs text-muted-foreground sm:block"
                                     >
-                                        {{
-                                            score.chore_points
-                                        }}
+                                        {{ score.chore_points }}
                                         chores
-                                        <template
-                                            v-if="score.bonus_points"
-                                        >
+                                        <template v-if="score.bonus_points">
                                             +
-                                            {{
-                                                score.bonus_points
-                                            }}
+                                            {{ score.bonus_points }}
                                             bonus</template
                                         >
-                                        <template
-                                            v-if="score.streak_bonus"
-                                        >
+                                        <template v-if="score.streak_bonus">
                                             +
-                                            {{
-                                                score.streak_bonus
-                                            }}
+                                            {{ score.streak_bonus }}
                                             streak</template
                                         >
                                     </div>
@@ -446,9 +427,7 @@ function streakFlameColor(streak: number): string {
                 <!-- Overall Leaderboard -->
                 <Card>
                     <CardHeader>
-                        <CardTitle
-                            class="flex items-center gap-2"
-                        >
+                        <CardTitle class="flex items-center gap-2">
                             <Trophy class="h-4 w-4" />
                             All-Time Leaderboard
                         </CardTitle>
@@ -461,9 +440,7 @@ function streakFlameColor(streak: number): string {
                             <Trophy
                                 class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
                             />
-                            <p
-                                class="text-sm text-muted-foreground"
-                            >
+                            <p class="text-sm text-muted-foreground">
                                 No scores yet.
                             </p>
                         </div>
@@ -472,11 +449,13 @@ function streakFlameColor(streak: number): string {
                                 v-for="(score, i) in scoreboard.overall"
                                 :key="score.family_member_id"
                                 class="flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors sm:gap-3 sm:px-3 sm:py-2.5"
-                                :class="i < 3 && score.total > 0 ? rankBgClasses[i] : 'border-transparent'"
+                                :class="
+                                    i < 3 && score.total > 0
+                                        ? rankBgClasses[i]
+                                        : 'border-transparent'
+                                "
                             >
-                                <div
-                                    class="w-5 shrink-0 text-center sm:w-6"
-                                >
+                                <div class="w-5 shrink-0 text-center sm:w-6">
                                     <Medal
                                         v-if="i < 3 && score.total > 0"
                                         class="mx-auto h-4 w-4 sm:h-5 sm:w-5"
@@ -485,27 +464,24 @@ function streakFlameColor(streak: number): string {
                                     <span
                                         v-else
                                         class="text-xs text-muted-foreground sm:text-sm"
-                                        >{{
-                                            i + 1
-                                        }}</span
+                                        >{{ i + 1 }}</span
                                     >
                                 </div>
                                 <span
                                     class="h-2.5 w-2.5 shrink-0 rounded-full sm:h-3 sm:w-3"
-                                    :class="EVENT_COLORS[score.color as keyof typeof EVENT_COLORS]?.dot ?? 'bg-gray-400'"
+                                    :class="
+                                        EVENT_COLORS[
+                                            score.color as keyof typeof EVENT_COLORS
+                                        ]?.dot ?? 'bg-gray-400'
+                                    "
                                 />
                                 <span
                                     class="min-w-0 flex-1 truncate text-sm font-medium"
-                                    >{{
-                                        score.name
-                                    }}</span
+                                    >{{ score.name }}</span
                                 >
                                 <span
                                     class="shrink-0 text-sm font-semibold tabular-nums"
-                                    >{{
-                                        score.total
-                                    }}
-                                    pts</span
+                                    >{{ score.total }} pts</span
                                 >
                             </div>
                         </div>
@@ -515,9 +491,7 @@ function streakFlameColor(streak: number): string {
                 <!-- Streaks -->
                 <Card>
                     <CardHeader>
-                        <CardTitle
-                            class="flex items-center gap-2"
-                        >
+                        <CardTitle class="flex items-center gap-2">
                             <Flame class="h-4 w-4" />
                             Streaks
                         </CardTitle>
@@ -530,16 +504,11 @@ function streakFlameColor(streak: number): string {
                             <Flame
                                 class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
                             />
-                            <p
-                                class="text-sm text-muted-foreground"
-                            >
+                            <p class="text-sm text-muted-foreground">
                                 No streak data yet.
                             </p>
-                            <p
-                                class="mt-1 text-xs text-muted-foreground"
-                            >
-                                Complete all daily chores
-                                to build a streak!
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                Complete all daily chores to build a streak!
                             </p>
                         </div>
                         <div v-else class="space-y-5">
@@ -547,81 +516,89 @@ function streakFlameColor(streak: number): string {
                                 v-for="score in scoreboard.weekly"
                                 :key="score.family_member_id"
                             >
-                                <div
-                                    class="mb-2 flex items-center gap-2"
-                                >
+                                <div class="mb-2 flex items-center gap-2">
                                     <span
                                         class="h-2.5 w-2.5 shrink-0 rounded-full"
-                                        :class="EVENT_COLORS[score.color as keyof typeof EVENT_COLORS]?.dot ?? 'bg-gray-400'"
+                                        :class="
+                                            EVENT_COLORS[
+                                                score.color as keyof typeof EVENT_COLORS
+                                            ]?.dot ?? 'bg-gray-400'
+                                        "
                                     />
-                                    <span
-                                        class="text-sm font-medium"
-                                        >{{
-                                            score.name
-                                        }}</span
-                                    >
+                                    <span class="text-sm font-medium">{{
+                                        score.name
+                                    }}</span>
                                     <span
                                         class="ml-auto flex items-center gap-1 text-sm font-semibold"
                                     >
                                         <Flame
                                             v-if="score.streak >= 3"
                                             class="h-4 w-4"
-                                            :class="streakFlameColor(score.streak)"
+                                            :class="
+                                                streakFlameColor(score.streak)
+                                            "
                                         />
-                                        {{
-                                            score.streak
-                                        }}
-                                        day{{
-                                            score.streak !== 1
-                                                ? 's'
-                                                : ''
-                                        }}
+                                        {{ score.streak }}
+                                        day{{ score.streak !== 1 ? 's' : '' }}
                                     </span>
                                 </div>
                                 <!-- Segmented progress bar -->
-                                <div
-                                    class="flex gap-0.5"
-                                >
+                                <div class="flex gap-0.5">
                                     <div
                                         v-for="(
                                             milestone, mi
                                         ) in scoreboard.milestones"
                                         :key="milestone.id"
                                         class="relative h-3 flex-1 overflow-hidden rounded-full"
-                                        :class="mi === 0 ? 'rounded-l-full' : mi === scoreboard.milestones.length - 1 ? 'rounded-r-full' : ''"
+                                        :class="
+                                            mi === 0
+                                                ? 'rounded-l-full'
+                                                : mi ===
+                                                    scoreboard.milestones
+                                                        .length -
+                                                        1
+                                                  ? 'rounded-r-full'
+                                                  : ''
+                                        "
                                     >
                                         <div
                                             class="absolute inset-0 bg-muted"
                                         />
                                         <div
-                                            v-if="score.streak >= milestone.days_required"
+                                            v-if="
+                                                score.streak >=
+                                                milestone.days_required
+                                            "
                                             class="absolute inset-0 rounded-full bg-gradient-to-r from-orange-400 to-orange-500"
                                         />
                                         <div
-                                            v-else-if="mi === 0 ? score.streak > 0 : score.streak > (scoreboard.milestones[mi - 1]?.days_required ?? 0)"
+                                            v-else-if="
+                                                mi === 0
+                                                    ? score.streak > 0
+                                                    : score.streak >
+                                                      (scoreboard.milestones[
+                                                          mi - 1
+                                                      ]?.days_required ?? 0)
+                                            "
                                             class="absolute inset-0 rounded-full bg-gradient-to-r from-orange-400 to-orange-500"
                                             :style="{
-                                                width:
-                                                    (() => {
-                                                        const prev =
-                                                            mi ===
-                                                            0
-                                                                ? 0
-                                                                : scoreboard
-                                                                      .milestones[
-                                                                      mi -
-                                                                          1
-                                                                  ]
-                                                                      ?.days_required ??
-                                                                  0;
-                                                        const range =
-                                                            milestone.days_required -
-                                                            prev;
-                                                        const progress =
-                                                            score.streak -
-                                                            prev;
-                                                        return `${Math.min(100, (progress / range) * 100)}%`;
-                                                    })(),
+                                                width: (() => {
+                                                    const prev =
+                                                        mi === 0
+                                                            ? 0
+                                                            : (scoreboard
+                                                                  .milestones[
+                                                                  mi - 1
+                                                              ]
+                                                                  ?.days_required ??
+                                                              0);
+                                                    const range =
+                                                        milestone.days_required -
+                                                        prev;
+                                                    const progress =
+                                                        score.streak - prev;
+                                                    return `${Math.min(100, (progress / range) * 100)}%`;
+                                                })(),
                                             }"
                                         />
                                     </div>
@@ -636,11 +613,9 @@ function streakFlameColor(streak: number): string {
                                         )"
                                         :key="milestone.id"
                                         variant="secondary"
-                                        class="text-[10px] px-1.5 py-0"
+                                        class="px-1.5 py-0 text-[10px]"
                                     >
-                                        {{
-                                            milestone.days_required
-                                        }}d +{{
+                                        {{ milestone.days_required }}d +{{
                                             milestone.bonus_points
                                         }}pts
                                     </Badge>
@@ -650,14 +625,12 @@ function streakFlameColor(streak: number): string {
                                     >
                                         Next:
                                         {{
-                                            nextMilestone(
-                                                score.streak,
-                                            )!.days_required
+                                            nextMilestone(score.streak)!
+                                                .days_required
                                         }}
                                         days (+{{
-                                            nextMilestone(
-                                                score.streak,
-                                            )!.bonus_points
+                                            nextMilestone(score.streak)!
+                                                .bonus_points
                                         }}
                                         pts)
                                     </span>
@@ -665,8 +638,7 @@ function streakFlameColor(streak: number): string {
                                         v-else-if="score.streak > 0"
                                         class="ml-auto text-xs text-muted-foreground"
                                     >
-                                        All milestones
-                                        reached!
+                                        All milestones reached!
                                     </span>
                                 </div>
                             </div>
@@ -679,9 +651,7 @@ function streakFlameColor(streak: number): string {
                     <CardHeader
                         class="flex-row items-center justify-between space-y-0"
                     >
-                        <CardTitle
-                            class="flex items-center gap-2"
-                        >
+                        <CardTitle class="flex items-center gap-2">
                             <Gift class="h-4 w-4" />
                             Bonus Objectives
                         </CardTitle>
@@ -710,9 +680,7 @@ function streakFlameColor(streak: number): string {
                                     <div
                                         class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 sm:flex"
                                     >
-                                        <Star
-                                            class="h-4 w-4 text-primary"
-                                        />
+                                        <Star class="h-4 w-4 text-primary" />
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <div
@@ -724,21 +692,14 @@ function streakFlameColor(streak: number): string {
                                             v-if="obj.description"
                                             class="mt-0.5 hidden text-xs text-muted-foreground sm:block"
                                         >
-                                            {{
-                                                obj.description
-                                            }}
+                                            {{ obj.description }}
                                         </div>
                                     </div>
                                     <Badge
                                         class="shrink-0 bg-primary/10 text-primary"
-                                        >{{
-                                            obj.points
-                                        }}
-                                        pts</Badge
+                                        >{{ obj.points }} pts</Badge
                                     >
-                                    <div
-                                        class="flex shrink-0 gap-1"
-                                    >
+                                    <div class="flex shrink-0 gap-1">
                                         <Button
                                             size="sm"
                                             @click="openClaim(obj)"
@@ -763,18 +724,12 @@ function streakFlameColor(streak: number): string {
                                 </div>
                             </div>
                         </div>
-                        <div
-                            v-else
-                            class="mb-4 py-6 text-center"
-                        >
+                        <div v-else class="mb-4 py-6 text-center">
                             <Gift
                                 class="mx-auto mb-2 h-8 w-8 text-muted-foreground/30"
                             />
-                            <p
-                                class="text-sm text-muted-foreground"
-                            >
-                                No bonus objectives
-                                available.
+                            <p class="text-sm text-muted-foreground">
+                                No bonus objectives available.
                             </p>
                             <p
                                 v-if="can.create"
@@ -787,7 +742,7 @@ function streakFlameColor(streak: number): string {
                         <!-- Claimed -->
                         <div v-if="claimedObjectives.length > 0">
                             <div
-                                class="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                                class="mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase"
                             >
                                 Completed
                             </div>
@@ -799,29 +754,19 @@ function streakFlameColor(streak: number): string {
                                 >
                                     <span
                                         class="flex-1 truncate line-through"
-                                        >{{
-                                            obj.name
-                                        }}</span
+                                        >{{ obj.name }}</span
                                     >
-                                    <span
-                                        class="shrink-0 text-xs"
-                                    >
+                                    <span class="shrink-0 text-xs">
                                         {{
-                                            obj.claimed_by_member
-                                                ?.nickname ||
-                                            obj
-                                                .claimed_by_member
-                                                ?.name ||
+                                            obj.claimed_by_member?.nickname ||
+                                            obj.claimed_by_member?.name ||
                                             'Unknown'
                                         }}
                                     </span>
                                     <Badge
                                         variant="outline"
                                         class="shrink-0 text-xs"
-                                        >{{
-                                            obj.points
-                                        }}
-                                        pts</Badge
+                                        >{{ obj.points }} pts</Badge
                                     >
                                 </div>
                             </div>
@@ -837,19 +782,11 @@ function streakFlameColor(streak: number): string {
             >
                 <DialogContent class="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle
-                            >Create Bonus
-                            Objective</DialogTitle
-                        >
+                        <DialogTitle>Create Bonus Objective</DialogTitle>
                     </DialogHeader>
-                    <form
-                        class="space-y-4"
-                        @submit.prevent="createBonus"
-                    >
+                    <form class="space-y-4" @submit.prevent="createBonus">
                         <div class="space-y-2">
-                            <Label for="bonus-name"
-                                >Name</Label
-                            >
+                            <Label for="bonus-name">Name</Label>
                             <Input
                                 id="bonus-name"
                                 v-model="bonusName"
@@ -860,15 +797,11 @@ function streakFlameColor(streak: number): string {
                                 v-if="bonusErrors.name"
                                 class="text-sm text-destructive"
                             >
-                                {{
-                                    bonusErrors.name[0]
-                                }}
+                                {{ bonusErrors.name[0] }}
                             </p>
                         </div>
                         <div class="space-y-2">
-                            <Label for="bonus-desc"
-                                >Description</Label
-                            >
+                            <Label for="bonus-desc">Description</Label>
                             <Textarea
                                 id="bonus-desc"
                                 v-model="bonusDescription"
@@ -876,9 +809,7 @@ function streakFlameColor(streak: number): string {
                             />
                         </div>
                         <div class="space-y-2">
-                            <Label for="bonus-points"
-                                >Points</Label
-                            >
+                            <Label for="bonus-points">Points</Label>
                             <Input
                                 id="bonus-points"
                                 v-model.number="bonusPoints"
@@ -890,10 +821,7 @@ function streakFlameColor(streak: number): string {
                                 v-if="bonusErrors.points"
                                 class="text-sm text-destructive"
                             >
-                                {{
-                                    bonusErrors
-                                        .points[0]
-                                }}
+                                {{ bonusErrors.points[0] }}
                             </p>
                         </div>
                         <DialogFooter>
@@ -903,15 +831,8 @@ function streakFlameColor(streak: number): string {
                                 @click="showCreateBonus = false"
                                 >Cancel</Button
                             >
-                            <Button
-                                type="submit"
-                                :disabled="isSavingBonus"
-                            >
-                                {{
-                                    isSavingBonus
-                                        ? 'Creating...'
-                                        : 'Create'
-                                }}
+                            <Button type="submit" :disabled="isSavingBonus">
+                                {{ isSavingBonus ? 'Creating...' : 'Create' }}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -926,17 +847,12 @@ function streakFlameColor(streak: number): string {
                 <DialogContent class="sm:max-w-sm">
                     <DialogHeader>
                         <DialogTitle
-                            >Claim "{{
-                                claimingObjective?.name
-                            }}"</DialogTitle
+                            >Claim "{{ claimingObjective?.name }}"</DialogTitle
                         >
                     </DialogHeader>
                     <div class="space-y-4">
                         <div class="space-y-2">
-                            <Label
-                                >Who completed
-                                this?</Label
-                            >
+                            <Label>Who completed this?</Label>
                             <Select v-model="claimMemberId">
                                 <SelectTrigger>
                                     <SelectValue
@@ -965,11 +881,7 @@ function streakFlameColor(streak: number): string {
                             :disabled="!claimMemberId || isClaiming"
                             @click="confirmClaim"
                         >
-                            {{
-                                isClaiming
-                                    ? 'Claiming...'
-                                    : 'Claim'
-                            }}
+                            {{ isClaiming ? 'Claiming...' : 'Claim' }}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

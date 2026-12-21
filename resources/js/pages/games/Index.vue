@@ -95,7 +95,9 @@ const standings = (g: Game) =>
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="lg" section="games">
             <div class="flex items-center justify-between gap-2">
-                <h1 class="text-2xl font-semibold tracking-tight">Game night</h1>
+                <h1 class="text-2xl font-semibold tracking-tight">
+                    Game night
+                </h1>
                 <Button v-if="canCreate" size="sm" @click="showNew = !showNew">
                     <Plus class="size-4" /> New game
                 </Button>
@@ -182,10 +184,7 @@ const standings = (g: Game) =>
                             Lowest score wins
                         </label>
                     </div>
-                    <p
-                        v-if="error"
-                        class="text-sm text-destructive"
-                    >
+                    <p v-if="error" class="text-sm text-destructive">
                         {{ error }}
                     </p>
                     <Button :disabled="busy" @click="create">Start</Button>

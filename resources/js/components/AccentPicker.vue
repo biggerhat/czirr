@@ -9,9 +9,14 @@ const { accent, setAccent } = useAccent();
     <fieldset class="space-y-3">
         <legend class="text-sm font-medium">Accent colour</legend>
         <p class="text-sm text-muted-foreground">
-            Colours buttons, links and highlights. It's saved to your account, so it follows you to every device you log in on.
+            Colours buttons, links and highlights. It's saved to your account,
+            so it follows you to every device you log in on.
         </p>
-        <div class="grid grid-cols-4 gap-3 sm:grid-cols-8" role="radiogroup" aria-label="Accent colour">
+        <div
+            class="grid grid-cols-4 gap-3 sm:grid-cols-8"
+            role="radiogroup"
+            aria-label="Accent colour"
+        >
             <button
                 v-for="a in ACCENTS"
                 :key="a.key"
@@ -23,12 +28,28 @@ const { accent, setAccent } = useAccent();
             >
                 <span
                     class="flex size-10 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-background transition-shadow"
-                    :class="accent === a.key ? 'ring-2 ring-foreground' : 'group-hover:ring-2 group-hover:ring-border'"
+                    :class="
+                        accent === a.key
+                            ? 'ring-2 ring-foreground'
+                            : 'group-hover:ring-2 group-hover:ring-border'
+                    "
                     :style="{ backgroundColor: a.swatch }"
                 >
-                    <Check v-if="accent === a.key" class="size-5" aria-hidden="true" />
+                    <Check
+                        v-if="accent === a.key"
+                        class="size-5"
+                        aria-hidden="true"
+                    />
                 </span>
-                <span class="text-xs" :class="accent === a.key ? 'font-medium' : 'text-muted-foreground'">{{ a.label }}</span>
+                <span
+                    class="text-xs"
+                    :class="
+                        accent === a.key
+                            ? 'font-medium'
+                            : 'text-muted-foreground'
+                    "
+                    >{{ a.label }}</span
+                >
             </button>
         </div>
     </fieldset>

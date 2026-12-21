@@ -245,6 +245,6 @@ Business logic for complex features lives in `app/Services/` (e.g., `ChoreScoreS
 ## Code Style
 
 - PHP: Laravel Pint (laravel preset), enforced in CI
-- JS/TS/Vue: ESLint (Vue 3 essential + TypeScript) + Prettier (single quotes, 4-space indent, 80-char width)
+- JS/TS/Vue: ESLint (Vue 3 essential + TypeScript) + Prettier (single quotes, 4-space indent, 80-char width). CI runs `npm run format:check`, so run `npm run format` before pushing (format only the files you touched while a branch is open, so diffs stay small).
 - Import sorting enforced: builtin → external → internal → parent → sibling → index
 - Type-only imports must use `import type` syntax
