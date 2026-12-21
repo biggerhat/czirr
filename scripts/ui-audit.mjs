@@ -50,6 +50,7 @@ const DEFAULT_PAGES = [
     '/growth',
     '/memories',
     '/places',
+    '/whats-new',
     '/health',
     '/pets',
     '/contacts',

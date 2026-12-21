@@ -14,6 +14,7 @@ import {
     MessagesSquare,
     PawPrint,
     Refrigerator,
+    Gift,
     Sparkles,
     Sun,
     Tv,
@@ -36,6 +37,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { usePermissions } from '@/composables/usePermissions';
+import { useWhatsNew } from '@/composables/useWhatsNew';
 import { SECTIONS } from '@/lib/sections';
 import { type NavItem } from '@/types';
 import AppLogo from './AppLogo.vue';
@@ -161,6 +163,13 @@ const allNavItems: NavItemWithPermission[] = [
         icon: Sparkles,
         group: 'Family',
     },
+    {
+        title: "What's new",
+        href: '/whats-new',
+        icon: Gift,
+        group: 'Family',
+        dot: () => hasNew.value,
+    },
 
     {
         title: 'System health',
@@ -172,6 +181,7 @@ const allNavItems: NavItemWithPermission[] = [
 ];
 
 const page = usePage();
+const { hasNew } = useWhatsNew();
 const kidMode = computed(
     () => (page.props as { kidMode?: boolean }).kidMode === true,
 );
