@@ -121,6 +121,38 @@ describe('smoke', () => {
         await page.getByText(quote).waitFor({ state: 'detached' });
     });
 
+    test('a quote written without signal is kept and sent when back online', async () => {
+        const quote = `Offline quote ${Date.now()}`;
+        await page.goto(`${BASE}/memories`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: /^add/i }).first().click();
+        const dialog = page.getByRole('dialog');
+        await dialog
+            .locator('button[aria-pressed]')
+            .filter({ hasNotText: /^(Said|Memory|Milestone)$/ })
+            .first()
+            .click();
+        await dialog.getByLabel('What they said').fill(quote);
+
+        await page.context().setOffline(true);
+        await dialog.getByRole('button', { name: /^save$/i }).click();
+        await page
+            .getByText(/saved on this device/i)
+            .first()
+            .waitFor();
+        assert.equal(await page.getByText(quote).count(), 0);
+
+        await page.context().setOffline(false);
+        await page.getByText('Synced 1 saved entry').waitFor();
+        await page.getByText(quote).first().waitFor();
+
+        await page.getByRole('button', { name: 'Delete' }).first().click();
+        await page
+            .getByRole('button', { name: /delete/i })
+            .last()
+            .click();
+        await page.getByText(quote).waitFor({ state: 'detached' });
+    });
+
     test('save a place, log a visit, and delete it', async () => {
         const name = `Smoke Park ${Date.now()}`;
         await page.goto(`${BASE}/places`, { waitUntil: 'networkidle' });

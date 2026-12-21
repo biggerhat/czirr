@@ -1,4 +1,5 @@
 import { toast } from '@/composables/useToast';
+import { enqueue } from '@/lib/offlineQueue';
 
 type ApiOptions = {
     /** Shown as a toast when the request succeeds ("Deleted", "Saved"). */
@@ -19,7 +20,14 @@ export async function api<T = unknown>(
     url: string,
     body?: unknown,
     options: ApiOptions = {},
-): Promise<{ ok: boolean; status: number; data: T | null; message?: string }> {
+): Promise<{
+    ok: boolean;
+    status: number;
+    data: T | null;
+    message?: string;
+    /** True when there was no connection and the request was kept on this device to send later. */
+    queued?: boolean;
+}> {
     let res: Response;
     try {
         res = await fetch(url, {
@@ -34,6 +42,14 @@ export async function api<T = unknown>(
             body: body === undefined ? undefined : JSON.stringify(body),
         });
     } catch {
+        // No connection: a few "jot it down" creations wait on the device and sync later.
+        if (enqueue(method, url, body)) {
+            toast.info(
+                "No signal — saved on this device. It will send when you're back online.",
+            );
+
+            return { ok: true, status: 202, data: null, queued: true };
+        }
         if (!options.quiet) toast.error(FAILURE_MESSAGES[0]);
 
         return { ok: false, status: 0, data: null, message: FAILURE_MESSAGES[0] };
