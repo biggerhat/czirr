@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     AlertTriangle,
     ChevronRight,
@@ -17,9 +17,11 @@ import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
+import WeatherCard from '@/components/weather/WeatherCard.vue';
 import { useDashboardLayout } from '@/composables/useDashboardLayout';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { EVENT_COLORS, getEventColor, formatEventTime } from '@/lib/calendar';
+import type { Forecast } from '@/lib/weather';
 import { type BreadcrumbItem } from '@/types';
 import type { UpcomingBill } from '@/types/budgeting';
 import type { CalendarEvent } from '@/types/calendar';
@@ -57,6 +59,10 @@ const props = defineProps<{
     }[];
     pendingApprovals: number;
     mySavings: number | null;
+    /** Deferred: null = forecast unavailable. */
+    weather?: Forecast | null;
+    weatherConfigured: boolean;
+    canSetWeather: boolean;
     /** Deferred: arrives a moment after first paint. */
     onThisDay?: {
         id: number;
@@ -301,6 +307,18 @@ function pinnedListProgress(list: FamilyList): string {
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
+                <WeatherCard
+                    :forecast="weather"
+                    :configured="weatherConfigured"
+                    :can-set="canSetWeather"
+                    :class="{ hidden: layout.isHidden('weather') }"
+                    :style="layout.orderOf('weather')"
+                    @changed="
+                        router.reload({
+                            only: ['weather', 'weatherConfigured'],
+                        })
+                    "
+                />
                 <div
                     v-if="onThisDay?.length"
                     class="rounded-lg border p-3 md:col-span-2"

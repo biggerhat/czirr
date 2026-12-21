@@ -109,6 +109,12 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('calendar/subscriptions/{subscription}/sync', [\App\Http\Controllers\CalendarSubscriptionController::class, 'sync'])->middleware('throttle:10,1')->name('calendar.subscriptions.sync');
     Route::delete('calendar/subscriptions/{subscription}', [\App\Http\Controllers\CalendarSubscriptionController::class, 'destroy'])->name('calendar.subscriptions.destroy');
 
+    // Weather (Open-Meteo); the family chooses a location once
+    Route::get('weather', [\App\Http\Controllers\WeatherController::class, 'show'])->name('weather.show');
+    Route::get('weather/search', [\App\Http\Controllers\WeatherController::class, 'search'])->middleware('throttle:30,1')->name('weather.search');
+    Route::put('weather', [\App\Http\Controllers\WeatherController::class, 'update'])->name('weather.update');
+    Route::delete('weather', [\App\Http\Controllers\WeatherController::class, 'destroy'])->name('weather.destroy');
+
     // Events
     Route::get('events', [EventController::class, 'index'])->name('events.index');
     Route::post('events', [EventController::class, 'store'])->middleware('permission:events.create')->name('events.store');

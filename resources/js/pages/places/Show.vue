@@ -37,6 +37,7 @@ import {
     mapsUrl,
     uploadFile,
 } from '@/lib/places';
+import { outdoorNote, weatherIcon, type Forecast } from '@/lib/weather';
 import type { BreadcrumbItem } from '@/types';
 import type {
     PlaceCan,
@@ -178,10 +179,28 @@ function nextSaturday(): string {
     return d.toLocaleDateString('en-CA');
 }
 
+const forecast = ref<Forecast | null>(null);
+const planDay = computed(
+    () => forecast.value?.days.find((d) => d.date === plan.value.date) ?? null,
+);
+
+async function loadForecast() {
+    if (forecast.value) return;
+    try {
+        const res = await fetch('/weather', {
+            headers: { Accept: 'application/json' },
+        });
+        if (res.ok) forecast.value = (await res.json()).forecast;
+    } catch {
+        /* the hint is optional */
+    }
+}
+
 function openPlan() {
     plan.value = { date: nextSaturday(), time: '' };
     planError.value = '';
     planOpen.value = true;
+    void loadForecast();
 }
 
 async function savePlan() {
@@ -686,6 +705,26 @@ async function removeVisit(v: PlaceVisit) {
                             required
                         />
                     </div>
+                    <p
+                        v-if="planDay"
+                        class="flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm"
+                    >
+                        <component
+                            :is="weatherIcon(planDay.icon)"
+                            class="size-5 shrink-0 text-primary"
+                            aria-hidden="true"
+                        />
+                        <span>
+                            {{ planDay.label }}, {{ planDay.high }}°/{{
+                                planDay.low
+                            }}°
+                            <span
+                                v-if="outdoorNote(planDay)"
+                                class="font-medium text-warning"
+                                >— {{ outdoorNote(planDay) }}</span
+                            >
+                        </span>
+                    </p>
                     <div class="space-y-2">
                         <Label for="plan-time">Time (optional)</Label>
                         <Input id="plan-time" v-model="plan.time" type="time" />

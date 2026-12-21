@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 
 export const DASHBOARD_WIDGETS = [
+    { key: 'weather', label: 'Weather' },
     { key: 'bills', label: "Today's bills" },
     { key: 'events', label: "Today's events" },
     { key: 'meals', label: "Today's meals" },
