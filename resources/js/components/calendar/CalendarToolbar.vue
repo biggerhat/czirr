@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Filter, Plus } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
     DropdownMenuContent,
+    DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
@@ -21,7 +22,10 @@ const props = defineProps<{
     hiddenEventTypes: Set<number>;
 }>();
 
+const page = usePage<{ scanEnabled?: boolean }>();
+
 const emit = defineEmits<{
+    'scan-flyer': [];
     prev: [];
     next: [];
     today: [];
@@ -150,6 +154,12 @@ const views: { label: string; value: CalendarView }[] = [
                         >
                             Subscribe to a calendar…
                         </Link>
+                        <DropdownMenuItem
+                            v-if="page.props.scanEnabled"
+                            @select="emit('scan-flyer')"
+                        >
+                            Scan a flyer…
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <Button

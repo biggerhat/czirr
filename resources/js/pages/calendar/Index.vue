@@ -9,6 +9,7 @@ import type { EntryType } from '@/components/calendar/CalendarEventModal.vue';
 import CalendarMonthView from '@/components/calendar/CalendarMonthView.vue';
 import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
+import FlyerScanDialog from '@/components/calendar/FlyerScanDialog.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/composables/useCalendar';
 import { useSwipe } from '@/composables/useSwipe';
@@ -32,6 +33,7 @@ defineProps<{
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Calendar' }];
 const firstLoadDone = ref(false);
+const showFlyerScan = ref(false);
 
 const {
     view,
@@ -55,6 +57,7 @@ const {
     openEventDetail,
     loadEvents,
     onEventSaved,
+    refresh,
     onEventDeleted,
     hiddenSources,
     toggleSource,
@@ -145,6 +148,7 @@ function handleBudgetSaved() {
                 @today="goToday"
                 @update:view="view = $event"
                 @new-event="handleNewEvent"
+                @scan-flyer="showFlyerScan = true"
                 @toggle-source="toggleSource"
                 @toggle-event-type="toggleEventType"
             />
@@ -219,6 +223,13 @@ function handleBudgetSaved() {
                 @update:open="showEventModal = $event"
                 @saved="onEventSaved"
                 @budget-saved="handleBudgetSaved"
+            />
+
+            <FlyerScanDialog
+                :open="showFlyerScan"
+                :timezone="timezone"
+                @update:open="showFlyerScan = $event"
+                @saved="refresh"
             />
 
             <CalendarEventDetail

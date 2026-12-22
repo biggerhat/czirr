@@ -350,6 +350,12 @@ export function useCalendar() {
         }
     }
 
+    /** Drop cached months and re-fetch (after events were added in bulk, e.g. a scanned flyer). */
+    function refresh() {
+        rangeCache.clear();
+        loadEvents();
+    }
+
     function onEventSaved(event: CalendarEvent, isRecurring?: boolean) {
         rangeCache.clear();
         if (isRecurring) {
@@ -424,6 +430,7 @@ export function useCalendar() {
         closeModals,
         loadEvents,
         onEventSaved,
+        refresh,
         onEventDeleted,
         hiddenSources,
         toggleSource,

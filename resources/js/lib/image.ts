@@ -30,13 +30,13 @@ export async function downscale(
 }
 
 /** POST a photo as multipart (the shared `api()` helper only does JSON). */
-export async function uploadPhoto(
+export async function uploadPhoto<T = { proof_url?: string }>(
     url: string,
     file: File,
 ): Promise<{
     ok: boolean;
     status: number;
-    data: { proof_url?: string } | null;
+    data: T | null;
 }> {
     const body = new FormData();
     body.append('photo', await downscale(file), 'photo.jpg');
