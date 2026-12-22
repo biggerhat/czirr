@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Forms within thumb reach — December 31, 2026
+
+*On a phone, forms now rise from the bottom of the screen.*
+
+### Improved
+
+- On phones, dialogs and side panels now slide up from the bottom as sheets, so the buttons and fields are where your thumb already is. Desktop is unchanged.
+
+### Behind the scenes
+
+- Dialog and right-side Sheet components use max-sm bottom-sheet classes (rounded top, 90dvh max, safe-area padding).
+
+<sub>Pull requests: #91</sub>
+
 ## Make the menu yours — December 30, 2026
 
 *Show less, reach the things you use faster.*
