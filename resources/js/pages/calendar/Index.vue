@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import CalendarAgendaView from '@/components/calendar/CalendarAgendaView.vue';
 import CalendarDayView from '@/components/calendar/CalendarDayView.vue';
@@ -11,6 +11,7 @@ import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
 import FindTimeDialog from '@/components/calendar/FindTimeDialog.vue';
 import FlyerScanDialog from '@/components/calendar/FlyerScanDialog.vue';
+import HolidaysDialog from '@/components/calendar/HolidaysDialog.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/composables/useCalendar';
 import { useSwipe } from '@/composables/useSwipe';
@@ -27,6 +28,7 @@ import type {
 } from '@/types/calendar';
 
 defineProps<{
+    holidays: { country: string | null; countries: string[]; canEdit: boolean };
     familyMembers: FamilyMember[];
     budgetCategories: BudgetCategory[];
     eventTypes: EventType[];
@@ -35,6 +37,7 @@ defineProps<{
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Calendar' }];
 const firstLoadDone = ref(false);
 const showFlyerScan = ref(false);
+const showHolidays = ref(false);
 
 const {
     view,
@@ -74,6 +77,11 @@ const { onTouchStart: swipeStart, onTouchEnd: swipeEnd } = useSwipe(
     goNext,
     goPrev,
 );
+
+function onHolidaysSaved() {
+    router.reload({ only: ['holidays'] });
+    refresh();
+}
 
 const defaultEntryType = ref<EntryType>('event');
 const showFindTime = ref(false);
@@ -174,6 +182,7 @@ function handleBudgetSaved() {
                 @new-event="handleNewEvent"
                 @scan-flyer="showFlyerScan = true"
                 @find-time="showFindTime = true"
+                @edit-holidays="showHolidays = true"
                 @toggle-source="toggleSource"
                 @toggle-event-type="toggleEventType"
             />
@@ -262,6 +271,13 @@ function handleBudgetSaved() {
                 @pick="handlePickTime"
             />
 
+            <HolidaysDialog
+                :open="showHolidays"
+                :country="holidays.country"
+                :countries="holidays.countries"
+                @update:open="showHolidays = $event"
+                @saved="onHolidaysSaved"
+            />
             <FlyerScanDialog
                 :open="showFlyerScan"
                 :timezone="timezone"

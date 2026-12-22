@@ -40,7 +40,9 @@ class EventController extends Controller
         $cacheKey = "calendar:json:{$userId}:{$version}:".md5("{$start->timestamp}:{$end->timestamp}");
 
         // The encoded JSON is cached, so a warm hit skips unserialising and re-encoding a large array.
-        $json = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId, $start, $end, $timezone) {
+        $country = $request->user()->familyOwner()->holiday_country;
+
+        $json = Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId, $start, $end, $timezone, $country) {
             // Pre-fetch attended event IDs to avoid repeated correlated subqueries
             $attendeeEventIds = DB::table('event_attendees')
                 ->where('user_id', $userId)
@@ -91,6 +93,7 @@ class EventController extends Controller
                 collect($regularEvents)
                     ->concat($occurrences)
                     ->concat($exceptions)
+                    ->concat($country ? $this->holidayEvents($country, $userId, $start, $end) : [])
                     ->sortBy('starts_at')
                     ->values()
                     ->toArray(),
@@ -99,6 +102,30 @@ class EventController extends Controller
         });
 
         return JsonResponse::fromJsonString($json);
+    }
+
+    /**
+     * Public holidays as read-only, all-day pseudo events (`source` = holiday, string id). They are never stored.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function holidayEvents(string $country, int $ownerId, Carbon $start, Carbon $end): array
+    {
+        return array_map(fn (array $h) => [
+            'id' => 'holiday-'.$h['date'].'-'.md5($h['name']),
+            'user_id' => $ownerId,
+            'title' => $h['name'],
+            'description' => null,
+            // Midday UTC, like every all-day event, so the date holds in any timezone.
+            'starts_at' => Carbon::parse($h['date'], 'UTC')->midDay()->toIso8601String(),
+            'ends_at' => Carbon::parse($h['date'], 'UTC')->midDay()->toIso8601String(),
+            'is_all_day' => true,
+            'rrule' => null,
+            'source' => 'holiday',
+            'event_type_id' => null,
+            'attendees' => [],
+            'family_members' => [],
+        ], app(\App\Services\HolidayService::class)->between($country, $start->copy()->subDay(), $end));
     }
 
     public function store(StoreEventRequest $request): JsonResponse

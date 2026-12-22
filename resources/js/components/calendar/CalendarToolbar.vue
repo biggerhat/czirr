@@ -27,6 +27,7 @@ const page = usePage<{ scanEnabled?: boolean }>();
 const emit = defineEmits<{
     'scan-flyer': [];
     'find-time': [];
+    'edit-holidays': [];
     prev: [];
     next: [];
     today: [];
@@ -134,6 +135,14 @@ const views: { label: string; value: CalendarView }[] = [
                         >
                             Subscribed calendars
                         </DropdownMenuCheckboxItem>
+                        <DropdownMenuCheckboxItem
+                            :model-value="!hiddenSources.has('holiday')"
+                            @update:model-value="
+                                emit('toggle-source', 'holiday')
+                            "
+                        >
+                            Holidays
+                        </DropdownMenuCheckboxItem>
                         <template v-if="eventTypes.length > 0">
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel>Event types</DropdownMenuLabel>
@@ -157,6 +166,9 @@ const views: { label: string; value: CalendarView }[] = [
                         </Link>
                         <DropdownMenuItem @select="emit('find-time')">
                             Find a time…
+                        </DropdownMenuItem>
+                        <DropdownMenuItem @select="emit('edit-holidays')">
+                            Holidays…
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             v-if="page.props.scanEnabled"

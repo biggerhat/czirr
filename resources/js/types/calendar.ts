@@ -51,7 +51,7 @@ export type CalendarEvent = {
     ends_at: string;
     is_all_day: boolean;
     rrule?: string | null;
-    source?: 'bill' | 'income' | 'subscription' | 'pet' | null;
+    source?: 'bill' | 'income' | 'subscription' | 'pet' | 'holiday' | null;
     calendar_subscription?: { id: number; name: string; color: string } | null;
     event_type_id?: number | null;
     reminder_minutes?: number | null;

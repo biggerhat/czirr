@@ -80,6 +80,7 @@ export const EVENT_COLORS: Record<EventColor, ColorClasses> = {
 export function getEventColor(event: CalendarEvent): EventColor {
     if (event.source === 'bill') return 'rose';
     if (event.source === 'income') return 'emerald';
+    if (event.source === 'holiday') return 'amber';
     const sub = event.calendar_subscription?.color as EventColor | undefined;
     if (sub && sub in EVENT_COLORS) return sub;
     // A member's colour might not be in the palette (older data, custom values): fall back to blue.
