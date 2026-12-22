@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-14-birthday-countdown',
+        'date' => '2027-01-14',
+        'title' => 'Birthday countdown fix',
+        'summary' => 'Birthday countdowns always point at the next birthday.',
+        'items' => [
+            ['fixed', 'The "birthday is in N days" hint on Gifts could show a wrong or negative number, counting from the last birthday. It now always counts to the next one, in your own timezone.'],
+        ],
+        'behind' => [
+            'CalendarDate::nextAnnual compares plain calendar dates (Feb 29 falls back to Feb 28); used by gifts and the daily digest.',
+        ],
+        'prs' => [105],
+    ],
+    [
         'id' => '2027-01-13-gatherings',
         'date' => '2027-01-13',
         'title' => 'Plan a party',

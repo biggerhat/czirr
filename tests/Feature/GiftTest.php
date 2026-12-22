@@ -79,3 +79,18 @@ test('gifts show in search for parents only', function () {
     $res = $this->actingAs($kid)->getJson('/search?q=telescope')->assertOk()->json();
     expect(collect($res['sections'] ?? $res)->firstWhere('key', 'gifts'))->toBeNull();
 });
+
+test('the birthday hint counts to the NEXT birthday, never a negative number', function () {
+    $owner = createAdminUser();
+    $owner->forceFill(['timezone' => 'America/Chicago'])->save();
+    \Carbon\Carbon::setTestNow('2027-06-10 03:00:00'); // still June 9 in Chicago
+    foreach ([['Past', '2015-03-02'], ['Today', '2015-06-09'], ['Soon', '2015-06-20'], ['Leap', '2016-02-29']] as [$n, $b]) {
+        \App\Models\FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => $n, 'nickname' => null, 'birthdate' => $b]);
+    }
+    $this->actingAs($owner)->get('/gifts')->assertInertia(function ($p) {
+        $days = collect($p->toArray()['props']['birthdays'])->pluck('days', 'name');
+        expect($days['Today'])->toBe(0)->and($days['Soon'])->toBe(11)->and($days->has('Past'))->toBeFalse()
+            ->and($days->every(fn ($d) => $d >= 0))->toBeTrue();
+    });
+    \Carbon\Carbon::setTestNow();
+});

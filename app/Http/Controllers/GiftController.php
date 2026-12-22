@@ -45,12 +45,9 @@ class GiftController extends Controller
             ])->values(),
             // Birthdays coming up that could use a gift idea.
             'birthdays' => $members->filter(fn (FamilyMember $m): bool => $m->birthdate !== null)->map(function (FamilyMember $m) use ($today) {
-                $next = $m->birthdate->copy()->year($today->year)->startOfDay();
-                if ($next->lt($today)) {
-                    $next->addYear();
-                }
+                $next = \App\Support\CalendarDate::nextAnnual($m->birthdate, $today);
 
-                return ['member_id' => $m->id, 'name' => $m->display_name, 'on' => $next->toDateString(), 'days' => (int) $today->diffInDays($next)];
+                return ['member_id' => $m->id, 'name' => $m->display_name, 'on' => $next->toDateString(), 'days' => \App\Support\CalendarDate::daysBetween($today, $next)];
             })->filter(fn ($b) => $b['days'] <= 60)->sortBy('days')->values(),
             'can' => ['create' => $user->can('gifts.create'), 'edit' => $user->can('gifts.edit'), 'delete' => $user->can('gifts.delete')],
         ]);
@@ -106,8 +103,7 @@ class GiftController extends Controller
             $birth = FamilyMember::where('user_id', $request->user()->familyOwnerId())->find($d['family_member_id'])?->birthdate;
             if ($birth) {
                 $today = $request->user()->localNow()->startOfDay();
-                $next = $birth->copy()->year($today->year)->startOfDay();
-                $d['occasion_on'] = ($next->lt($today) ? $next->addYear() : $next)->toDateString();
+                $d['occasion_on'] = \App\Support\CalendarDate::nextAnnual($birth, $today)->toDateString();
             }
         }
 
