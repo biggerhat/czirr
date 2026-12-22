@@ -70,7 +70,7 @@ class HolidayService
 
             return collect($r->json())
                 ->filter(fn ($h) => is_array($h) && ($h['global'] ?? true) !== false && isset($h['date'], $h['name']))
-                ->map(fn (array $h) => ['date' => (string) $h['date'], 'name' => (string) ($h['name'] ?? $h['localName'])])
+                ->map(fn (array $h) => ['date' => (string) $h['date'], 'name' => (string) $h['name']])
                 ->filter(fn ($h) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $h['date']) === 1)
                 ->sortBy('date')->values()->all();
         } catch (\Throwable) {
