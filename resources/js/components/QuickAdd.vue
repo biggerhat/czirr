@@ -32,7 +32,7 @@ import { api } from '@/lib/api';
 const { can } = usePermissions();
 
 type Mode = 'menu' | 'event' | 'list' | 'memory';
-type ListChoice = { id: number; name: string; type: string };
+type ListChoice = { id: number; name: string };
 
 const open = ref(false);
 const mode = ref<Mode>('menu');

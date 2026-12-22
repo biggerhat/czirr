@@ -16,8 +16,8 @@ class QuickAddController extends Controller
         $lists = $user->can('lists.edit')
             ? FamilyList::visibleTo($user)
                 ->orderByDesc('is_pinned')->orderByDesc('updated_at')
-                ->limit(60)->get(['id', 'name', 'type'])
-                ->map(fn (FamilyList $l) => ['id' => $l->id, 'name' => $l->name, 'type' => $l->type->value])
+                ->limit(60)->get(['id', 'name'])
+                ->map(fn (FamilyList $l) => ['id' => $l->id, 'name' => $l->name])
                 ->values()
             : collect();
 
