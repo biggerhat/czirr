@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Gift ideas and holiday shopping — January 10, 2027
+
+*A private list so nothing gets forgotten.*
+
+### New
+
+- Family → Gifts (parents only, so surprises stay secret): jot down ideas for family and friends, with occasion, date, price and a link.
+- Move each gift from idea to bought to wrapped to given, and see what is still left to buy and what you have spent.
+- Upcoming birthdays offer a one-tap \"add an idea\", and Heads up warns when a gift is not bought yet and the day is close.
+
+### Behind the scenes
+
+- gift_ideas table; gifts.* permissions are parents-only (child role has none; run the RoleAndPermissionSeeder); url validated as http/https.
+
+<sub>Pull requests: #101</sub>
+
 ## Play videos on the TV — January 9, 2027
 
 *A cast button for gallery videos.*

@@ -265,6 +265,12 @@ class User extends Authenticatable
         return $this->hasMany(ReadingLog::class);
     }
 
+    /** @return HasMany<GiftIdea, $this> */
+    public function giftIdeas(): HasMany
+    {
+        return $this->hasMany(GiftIdea::class);
+    }
+
     public function memories(): HasMany
     {
         return $this->hasMany(Memory::class);

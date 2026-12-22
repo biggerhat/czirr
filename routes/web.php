@@ -34,6 +34,7 @@ use App\Http\Controllers\GalleryPersonController;
 use App\Http\Controllers\GalleryShareController;
 use App\Http\Controllers\GalleryTagController;
 use App\Http\Controllers\GalleryToolsController;
+use App\Http\Controllers\GiftController;
 use App\Http\Controllers\GridGameController;
 use App\Http\Controllers\GrowthController;
 use App\Http\Controllers\IncomeController;
@@ -295,6 +296,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
     Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
     Route::delete('school/reading/{reading}', [SchoolController::class, 'destroyReading'])->middleware('permission:school.delete')->name('school.reading.destroy');
+
+    // Gift ideas (parents only)
+    Route::get('gifts', [GiftController::class, 'index'])->middleware('permission:gifts.view')->name('gifts.index');
+    Route::post('gifts', [GiftController::class, 'store'])->middleware(['permission:gifts.create', 'throttle:60,1'])->name('gifts.store');
+    Route::put('gifts/{gift}', [GiftController::class, 'update'])->middleware('permission:gifts.edit')->name('gifts.update');
+    Route::patch('gifts/{gift}/status', [GiftController::class, 'status'])->middleware('permission:gifts.edit')->name('gifts.status');
+    Route::delete('gifts/{gift}', [GiftController::class, 'destroy'])->middleware('permission:gifts.delete')->name('gifts.destroy');
 
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');

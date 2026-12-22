@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
+use App\Models\GiftIdea;
 use App\Models\MaintenanceTask;
 use App\Models\Medication;
 use App\Models\Pet;
@@ -98,6 +99,20 @@ class HeadsUp
             }
             if ($soon->isNotEmpty()) {
                 $items[] = ['key' => 'school-soon', 'text' => $soon->count() === 1 ? "{$soon->first()->title} is due ".($soon->first()->due_on->toDateString() === $date ? 'today' : 'tomorrow') : "{$soon->count()} school items are due today or tomorrow", 'href' => '/school', 'tone' => 'warn'];
+            }
+        }
+
+        if ($user->can('gifts.view')) {
+            $unbought = GiftIdea::with('member:id,name,nickname')->where('user_id', $ownerId)->where('status', 'idea')->whereNotNull('occasion_on')
+                ->whereCalendarDay('occasion_on', '>=', $today->toDateString())
+                ->whereCalendarDay('occasion_on', '<=', $today->copy()->addDays(14)->toDateString())->orderBy('occasion_on')->get();
+            if ($unbought->isNotEmpty()) {
+                $first = $unbought->first();
+                $days = (int) $today->diffInDays($first->occasion_on);
+                $who = $first->family_member_id ? $first->member->display_name : $first->recipient_name;
+                $items[] = ['key' => 'gift-soon', 'text' => $unbought->count() === 1
+                    ? "A gift for {$who} isn't bought yet (".($days === 0 ? 'today' : "in {$days} day".($days === 1 ? '' : 's')).')'
+                    : "{$unbought->count()} gifts aren't bought yet (next: {$who} in {$days} days)", 'href' => '/gifts', 'tone' => 'warn'];
             }
         }
 

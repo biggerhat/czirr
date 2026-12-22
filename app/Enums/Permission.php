@@ -92,6 +92,12 @@ enum Permission: string
     case SchoolEdit = 'school.edit';
     case SchoolDelete = 'school.delete';
 
+    // Gift ideas & holiday shopping — parents only by default (surprises)
+    case GiftsView = 'gifts.view';
+    case GiftsCreate = 'gifts.create';
+    case GiftsEdit = 'gifts.edit';
+    case GiftsDelete = 'gifts.delete';
+
     // Places to remember
     case PlacesView = 'places.view';
     case PlacesCreate = 'places.create';

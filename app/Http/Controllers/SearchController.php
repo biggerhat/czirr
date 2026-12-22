@@ -119,6 +119,14 @@ class SearchController extends Controller
             ])->all()];
         }
 
+        if ($user->can('gifts.view')) {
+            $rows = \App\Models\GiftIdea::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('recipient_name', 'like', $like))
+                ->orderBy('title')->limit(self::LIMIT)->get(['id', 'title', 'status']);
+            $sections[] = ['key' => 'gifts', 'label' => 'Gifts', 'items' => $rows->map(fn ($g) => [
+                'title' => $g->title, 'hint' => ucfirst($g->status), 'href' => '/gifts',
+            ])->all()];
+        }
+
         if ($user->can('family.view')) {
             $rows = FamilyMember::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('nickname', 'like', $like))
                 ->orderBy('name')->limit(self::LIMIT)->get();

@@ -131,6 +131,7 @@ const allNavItems: NavItemWithPermission[] = [
             'family.view',
             'growth.view',
             'memories.view',
+            'gifts.view',
             'school.view',
             'places.view',
         ],

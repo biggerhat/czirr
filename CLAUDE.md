@@ -168,6 +168,9 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 ### School tracker
 
 `school_items` (owner `user_id`, `family_member_id`, `kind` = assignment|form, `due_on` — required for homework, optional for forms —, plain-text `notes`, `done_at`) and `reading_logs` (title, `read_on`, optional minutes) behind `SchoolController` → `school/Index` (Family hub tab). Permissions `school.*`: kids hold view + create, and tick items off through `POST school/items/{id}/toggle` (needs `school.create`, deliberately not `school.edit`); editing/deleting stay with parents. `done_at` isn't fillable. Surfaces: Heads up (`school-late` / `school-soon`), `school:remind` (hourly, 7 am local, one alert a day listing what is past due/due today/tomorrow), Ctrl+K. No reward points for homework yet (points come from `ChoreScoreService`; wire it in there if wanted). Existing installs need `php artisan migrate` and `php artisan db:seed --class=RoleAndPermissionSeeder`.
+### Gifts (parents only)
+
+`gift_ideas` (owner `user_id`; recipient = `family_member_id` **or** typed `recipient_name`; `occasion` + `occasion_on`, `price_cents`, http/https-only `url`, `status` idea|bought|wrapped|given) behind `GiftController` → `gifts/Index` (Family hub tab). `gifts.*` is in `Permission` but the **child role holds none** (it's the surprise list), so kids get a 403 and never see it in search. A "Birthday" idea for a member with a birth date defaults `occasion_on` to their next birthday; Heads up (`gift-soon`) flags ideas still at `idea` within 14 days. Status moves through `PATCH gifts/{id}/status` (`gifts.edit`). Existing installs need `php artisan migrate` and `php artisan db:seed --class=RoleAndPermissionSeeder`.
 
 ### What's new (changelog)
 
