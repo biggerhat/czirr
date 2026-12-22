@@ -57,6 +57,7 @@ use App\Http\Controllers\RewardController;
 use App\Http\Controllers\RideController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavingsController;
+use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\ScoreboardController;
 use App\Http\Controllers\ScoreGameController;
 use App\Http\Controllers\TripController;
@@ -285,6 +286,15 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware('permission:documents.view')->name('documents.file');
     Route::post('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:30,1'])->name('documents.update');
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
+
+    // School tracker (kids: view + add + tick off; parents edit/delete)
+    Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');
+    Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
+    Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
+    Route::post('school/items/{item}/toggle', [SchoolController::class, 'toggle'])->middleware('permission:school.create')->name('school.items.toggle');
+    Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
+    Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
+    Route::delete('school/reading/{reading}', [SchoolController::class, 'destroyReading'])->middleware('permission:school.delete')->name('school.reading.destroy');
 
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');

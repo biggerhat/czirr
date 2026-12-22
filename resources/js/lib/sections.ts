@@ -91,6 +91,12 @@ export const SECTIONS: Record<
                 permission: 'memories.view',
             },
             {
+                title: 'School',
+                href: '/school',
+                match: /^\/school(\/|$)/,
+                permission: 'school.view',
+            },
+            {
                 title: 'Places',
                 href: '/places',
                 match: /^\/places(\/|$)/,

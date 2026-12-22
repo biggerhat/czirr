@@ -48,6 +48,10 @@ enum DefaultRole: string
                 Permission::MemoriesView->value,
                 Permission::MemoriesCreate->value,
 
+                // Kids can see their school list, add to it and tick things off; editing/removing stays with parents
+                Permission::SchoolView->value,
+                Permission::SchoolCreate->value,
+
                 // Kids can browse places and add their own finds, photos and visits; editing/removing stays with parents
                 Permission::PlacesView->value,
                 Permission::PlacesCreate->value,

@@ -111,6 +111,14 @@ class SearchController extends Controller
             ]] : []];
         }
 
+        if ($user->can('school.view')) {
+            $rows = \App\Models\SchoolItem::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('subject', 'like', $like))
+                ->orderByRaw('done_at IS NOT NULL')->orderBy('due_on')->limit(self::LIMIT)->get(['id', 'title', 'subject', 'kind']);
+            $sections[] = ['key' => 'school', 'label' => 'School', 'items' => $rows->map(fn ($i) => [
+                'title' => $i->title, 'hint' => $i->kind === 'form' ? 'Form' : ($i->subject ?: 'Homework'), 'href' => '/school',
+            ])->all()];
+        }
+
         if ($user->can('family.view')) {
             $rows = FamilyMember::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('nickname', 'like', $like))
                 ->orderBy('name')->limit(self::LIMIT)->get();

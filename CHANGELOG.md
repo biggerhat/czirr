@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## School, in one place — January 8, 2027
+
+*Homework, permission slips and reading, with reminders.*
+
+### New
+
+- Family → School keeps each child's homework (with subject and due date), forms to sign and return, and a reading log with minutes for the week.
+- Kids can add things and tick them off themselves; parents edit and delete.
+- Anything past due or due today or tomorrow appears in Heads up on the dashboard, and you get a morning reminder at 7:00.
+
+### Behind the scenes
+
+- school_items (assignment|form) and reading_logs; new school.* permissions (run the RoleAndPermissionSeeder); school:remind hourly (fires at local 7, once a day per person).
+
+<sub>Pull requests: #99</sub>
+
 ## Pets in your photos — January 7, 2027
 
 *Tag the dog and the cat, too.*

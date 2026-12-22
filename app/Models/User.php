@@ -253,6 +253,18 @@ class User extends Authenticatable
         return $this->hasMany(Place::class);
     }
 
+    /** @return HasMany<SchoolItem, $this> */
+    public function schoolItems(): HasMany
+    {
+        return $this->hasMany(SchoolItem::class);
+    }
+
+    /** @return HasMany<ReadingLog, $this> */
+    public function readingLogs(): HasMany
+    {
+        return $this->hasMany(ReadingLog::class);
+    }
+
     public function memories(): HasMany
     {
         return $this->hasMany(Memory::class);
