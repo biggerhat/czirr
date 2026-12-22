@@ -29,7 +29,11 @@ class FamilyInfoEntry extends Model
 
     protected $fillable = ['section', 'label', 'value', 'is_secret', 'contact_id'];
 
-    /** The address-book entry this line points at (its live details are shown on the page). */
+    /**
+     * The address-book entry this line points at (its live details are shown on the page).
+     *
+     * @return BelongsTo<Contact, $this>
+     */
     public function contact(): BelongsTo
     {
         return $this->belongsTo(Contact::class);

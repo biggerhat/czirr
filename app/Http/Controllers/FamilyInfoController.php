@@ -73,6 +73,7 @@ class FamilyInfoController extends Controller
     {
         abort_unless($entry->user_id === $request->user()->familyOwnerId(), 403);
 
+        /** @var Contact $contact */
         $contact = $request->user()->familyOwner()->contacts()->create($request->validated());
         $entry->update(['contact_id' => $contact->id, 'value' => FamilyInfoEntry::snapshot($contact)]);
 
