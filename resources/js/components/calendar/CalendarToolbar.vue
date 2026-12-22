@@ -26,6 +26,7 @@ const page = usePage<{ scanEnabled?: boolean }>();
 
 const emit = defineEmits<{
     'scan-flyer': [];
+    'find-time': [];
     prev: [];
     next: [];
     today: [];
@@ -154,6 +155,9 @@ const views: { label: string; value: CalendarView }[] = [
                         >
                             Subscribe to a calendar…
                         </Link>
+                        <DropdownMenuItem @select="emit('find-time')">
+                            Find a time…
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                             v-if="page.props.scanEnabled"
                             @select="emit('scan-flyer')"

@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-03-find-a-time',
+        'date' => '2027-01-03',
+        'title' => 'No more double-booking',
+        'summary' => 'The calendar now tells you who is busy, and finds a time that works.',
+        'items' => [
+            ['new', 'When you tag people on a new event, a yellow heads-up appears if any of them is already busy at that time (nothing is blocked; it just tells you).'],
+            ['new', 'Find a time: from the calendar menu, pick who needs to be there and how long, and see the open slots. Tap one and the event form opens already filled in.'],
+        ],
+        'behind' => [
+            'Availability service (timed events only; all-day items never block; repeating events expanded), GET /events/conflicts and /events/free-times, scoped to the family and throttled.',
+        ],
+        'prs' => [94],
+    ],
+    [
         'id' => '2027-01-01-info-contacts',
         'date' => '2027-01-01',
         'title' => 'Family info and Contacts, together',

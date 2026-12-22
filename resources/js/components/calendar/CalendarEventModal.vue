@@ -58,6 +58,7 @@ const props = defineProps<{
     defaultEntryType: EntryType;
     editMode: EditMode | null;
     occurrenceStart: string | null;
+    prefill?: { start: string; end: string; memberIds: number[] } | null;
 }>();
 
 const emit = defineEmits<{
@@ -280,6 +281,11 @@ watch(
             endTime.value = '10:00';
             isAllDay.value = false;
             familyMemberIds.value = [];
+            if (props.prefill) {
+                startTime.value = props.prefill.start;
+                endTime.value = props.prefill.end;
+                familyMemberIds.value = [...props.prefill.memberIds];
+            }
             recurrenceConfig.value = defaultRecurrenceConfig();
             eventTypeId.value = 'none';
             reminder.value = 'none';
@@ -355,6 +361,78 @@ async function createEventType() {
     } finally {
         isCreatingType.value = false;
     }
+}
+
+type Conflict = {
+    title: string;
+    starts_at: string;
+    ends_at: string;
+    people: string[];
+};
+const conflicts = ref<Conflict[]>([]);
+let conflictTimer: ReturnType<typeof setTimeout> | undefined;
+
+// Warn (never block) when someone tagged is already busy at this time.
+watch(
+    [
+        () => props.open,
+        entryType,
+        startDate,
+        startTime,
+        endDate,
+        endTime,
+        isAllDay,
+        familyMemberIds,
+    ],
+    () => {
+        clearTimeout(conflictTimer);
+        conflicts.value = [];
+        if (
+            !props.open ||
+            entryType.value !== 'event' ||
+            isAllDay.value ||
+            familyMemberIds.value.length === 0 ||
+            endDateError.value
+        ) {
+            return;
+        }
+        conflictTimer = setTimeout(async () => {
+            const params = new URLSearchParams({
+                start: `${startDate.value} ${startTime.value}`,
+                end: `${endDate.value} ${endTime.value}`,
+                timezone: props.timezone,
+            });
+            familyMemberIds.value.forEach((id) =>
+                params.append('member_ids[]', String(id)),
+            );
+            if (props.event) {
+                params.set(
+                    'exclude',
+                    String(props.event.master_event_id ?? props.event.id),
+                );
+            }
+            try {
+                const res = await fetch(`/events/conflicts?${params}`, {
+                    headers: { Accept: 'application/json' },
+                });
+                if (res.ok) conflicts.value = (await res.json()).conflicts;
+            } catch {
+                /* offline: no warning */
+            }
+        }, 400);
+    },
+    { deep: true },
+);
+
+function conflictTime(c: Conflict): string {
+    const fmt = (iso: string) =>
+        new Date(iso).toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+            timeZone: props.timezone,
+        });
+
+    return `${fmt(c.starts_at)}–${fmt(c.ends_at)}`;
 }
 
 async function saveEvent() {
@@ -774,6 +852,24 @@ async function save() {
                             >
                                 {{ errors.family_member_ids[0] }}
                             </p>
+                        </div>
+                        <div
+                            v-if="conflicts.length"
+                            class="space-y-1 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm"
+                            role="status"
+                        >
+                            <p class="font-medium text-warning">
+                                Heads up — someone is already busy then
+                            </p>
+                            <ul class="space-y-0.5 text-foreground">
+                                <li v-for="(c, i) in conflicts" :key="i">
+                                    {{ c.people.join(', ') }}:
+                                    {{ c.title }}
+                                    <span class="text-muted-foreground"
+                                        >({{ conflictTime(c) }})</span
+                                    >
+                                </li>
+                            </ul>
                         </div>
                     </template>
 

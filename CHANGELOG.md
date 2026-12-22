@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## No more double-booking — January 3, 2027
+
+*The calendar now tells you who is busy, and finds a time that works.*
+
+### New
+
+- When you tag people on a new event, a yellow heads-up appears if any of them is already busy at that time (nothing is blocked; it just tells you).
+- Find a time: from the calendar menu, pick who needs to be there and how long, and see the open slots. Tap one and the event form opens already filled in.
+
+### Behind the scenes
+
+- Availability service (timed events only; all-day items never block; repeating events expanded), GET /events/conflicts and /events/free-times, scoped to the family and throttled.
+
+<sub>Pull requests: #94</sub>
+
 ## Family info and Contacts, together — January 1, 2027
 
 *One place for each person's number.*
