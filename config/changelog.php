@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2026-12-28-quick-add',
+        'date' => '2026-12-28',
+        'title' => 'One + to add anything',
+        'summary' => 'Jot it down without hunting for the right page.',
+        'items' => [
+            ['new', 'A + button on every screen. Tap it to add an event, put something on a list, or save a memory in a few seconds, or jump straight to adding a chore, expense or photo.'],
+        ],
+        'behind' => [
+            'QuickAdd.vue (bottom sheet) posts to the existing /events, /lists/{id}/items and /memories endpoints; GET /quick-add/options returns the lists the person may add to. Page bottom padding grew so the button never covers content.',
+        ],
+        'prs' => [88],
+    ],
+    [
         'id' => '2026-12-27-warm-look',
         'date' => '2026-12-27',
         'title' => 'A warmer, friendlier look',
