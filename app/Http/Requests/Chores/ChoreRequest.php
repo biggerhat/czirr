@@ -18,7 +18,7 @@ class ChoreRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:20000'],
             'is_active' => ['boolean'],
             'points' => ['sometimes', 'integer', 'min:1', 'max:1000'],
             'requires_approval' => ['sometimes', 'boolean'],

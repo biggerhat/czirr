@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-15-rich-text-more',
+        'date' => '2027-01-15',
+        'title' => 'Formatting in more places',
+        'summary' => 'Bold, lists and links for family info, board posts, chores and meal notes.',
+        'items' => [
+            ['new', 'Family info details, board posts, chore descriptions and meal plan notes now have the same formatting editor as recipes: bold, lists, headings and links. Older plain text keeps working.'],
+            ['better', 'Board posts can be longer (up to 10,000 characters), and copying a family info line copies clean text.'],
+            ['fixed', 'Dependency updates close all open security alerts and keep the offline app intact.'],
+        ],
+        'behind' => [
+            'Rich text via RichTextCast on FamilyInfoEntry, BoardPost, Chore and MealPlanEntry; board posts lose the Ctrl+Enter shortcut (the editor swallows it). Security dependency overrides (terser, cross-spawn, minimatch via workbox-build glob).',
+        ],
+        'prs' => [40, 41],
+    ],
+    [
         'id' => '2027-01-14-birthday-countdown',
         'date' => '2027-01-14',
         'title' => 'Birthday countdown fix',

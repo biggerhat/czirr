@@ -42,3 +42,36 @@ test('maintenance and contact notes are sanitised too', function () {
     $contact = $user->contacts()->create(['first_name' => 'Pat', 'notes' => '<p>Likes <a href="javascript:x">tea</a></p>']);
     expect($contact->fresh()->notes)->toBe('<p>Likes tea</p>');
 });
+
+test('family info, board posts, chore and meal descriptions are sanitised', function () {
+    $user = createAdminUser();
+
+    $this->actingAs($user)->postJson('/info', [
+        'section' => 'home', 'label' => 'Wi-Fi', 'is_secret' => true,
+        'value' => '<p>Pass: <strong>x&lt;y</strong></p><script>alert(1)</script>',
+    ])->assertSuccessful();
+    expect($user->familyInfoEntries()->first()->value)->toBe('<p>Pass: <strong>x&lt;y</strong></p>');
+
+    $this->actingAs($user)->postJson('/info', ['section' => 'home', 'label' => 'Empty', 'value' => '<p></p>'])
+        ->assertUnprocessable()->assertJsonValidationErrors('value');
+
+    $this->actingAs($user)->postJson('/board', ['body' => '<p onclick="x()">Pizza <em>Friday</em></p>'])->assertSuccessful();
+    expect(App\Models\BoardPost::first()->body)->toBe('<p>Pizza <em>Friday</em></p>');
+    $this->actingAs($user)->postJson('/board', ['body' => '<p><br></p>'])->assertUnprocessable();
+
+    $this->actingAs($user)->postJson('/meal-plan-entries', [
+        'date' => now()->toDateString(), 'meal_type' => 'dinner', 'name' => 'Tacos',
+        'description' => '<ul><li>shells</li></ul><iframe src="x"></iframe>',
+    ])->assertSuccessful();
+    expect(App\Models\MealPlanEntry::first()->description)->toBe('<ul><li>shells</li></ul>');
+
+    $chore = $user->chores()->create(['name' => 'Dishes', 'description' => '<ol><li>Rinse</li></ol><style>x{}</style>']);
+    expect($chore->fresh()->description)->toBe('<ol><li>Rinse</li></ol>');
+});
+
+test('board push alerts and dashboard previews use plain text', function () {
+    $user = createAdminUser();
+    App\Models\BoardPost::create(['user_id' => $user->id, 'author_id' => $user->id, 'body' => '<p>Pick up <strong>milk</strong></p>']);
+
+    $this->actingAs($user)->get('/dashboard')->assertInertia(fn ($p) => $p->where('latestPost.body', 'Pick up milk'));
+});

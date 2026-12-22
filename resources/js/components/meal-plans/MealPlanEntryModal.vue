@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Search } from 'lucide-vue-next';
 import { ref, computed, watch } from 'vue';
+import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { Textarea } from '@/components/ui/textarea';
+import { htmlToText } from '@/lib/richtext';
 import type { CustomMeal, MealPlanEntry, MealType } from '@/types/meal-plans';
 import { MEAL_TYPE_LABELS, MEAL_TYPES } from '@/types/meal-plans';
 import type { Recipe } from '@/types/recipes';
@@ -47,7 +48,7 @@ const formDate = ref('');
 const formMealType = ref<MealType>('dinner');
 const recipeId = ref<number | null>(null);
 const name = ref('');
-const description = ref('');
+const description = ref<string | null>(null);
 const useRecipe = ref(false);
 const recipeSearch = ref('');
 const customSearch = ref('');
@@ -77,14 +78,14 @@ watch(
             formMealType.value = props.entry.meal_type;
             recipeId.value = props.entry.recipe_id;
             name.value = props.entry.name;
-            description.value = props.entry.description ?? '';
+            description.value = props.entry.description ?? null;
             useRecipe.value = !!props.entry.recipe_id;
         } else {
             formDate.value = props.date ?? '';
             formMealType.value = props.mealType ?? 'dinner';
             recipeId.value = null;
             name.value = '';
-            description.value = '';
+            description.value = null;
             useRecipe.value = false;
         }
     },
@@ -98,7 +99,7 @@ function selectRecipe(recipe: Pick<Recipe, 'id' | 'name'>) {
 
 function selectCustomMeal(meal: CustomMeal) {
     name.value = meal.name;
-    description.value = meal.description ?? '';
+    description.value = meal.description ?? null;
     customSearch.value = '';
 }
 
@@ -315,7 +316,7 @@ async function save() {
                                         v-if="meal.description"
                                         class="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground"
                                     >
-                                        {{ meal.description }}
+                                        {{ htmlToText(meal.description) }}
                                     </span>
                                 </button>
                                 <div
@@ -349,9 +350,11 @@ async function save() {
                     <!-- Description (always available) -->
                     <div class="space-y-2">
                         <Label for="entry-description">Description</Label>
-                        <Textarea
+                        <RichTextEditor
                             id="entry-description"
                             v-model="description"
+                            label="Description"
+                            min-height="6rem"
                             placeholder="Optional notes"
                         />
                         <p
