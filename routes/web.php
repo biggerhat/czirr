@@ -191,6 +191,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('meal-plans/generate-grocery-list', [MealPlanController::class, 'generateGroceryList'])->middleware('permission:meal-plans.generate-grocery-list');
 
     // Pantry staples (skipped when generating grocery lists)
+    // Barcode → product name (Open Food Facts); used by the list and pantry add rows
+    Route::get('products/barcode/{code}', [\App\Http\Controllers\ProductController::class, 'barcode'])->middleware(['permission:lists.view', 'throttle:30,1'])->name('products.barcode');
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::get('pantry/cook-with', [PantryController::class, 'cookWith'])->middleware('permission:recipes.view')->name('pantry.cook-with');
     Route::post('pantry', [PantryController::class, 'store'])->middleware('permission:meal-plans.edit')->name('pantry.store');
