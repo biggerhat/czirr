@@ -25,13 +25,15 @@ class GiftController extends Controller
 
         $members = FamilyMember::where('user_id', $ownerId)->orderBy('name')->get(['id', 'name', 'nickname', 'birthdate']);
 
+        $byId = $members->keyBy('id');
+
         return Inertia::render('gifts/Index', [
             'today' => $today->toDateString(),
             'members' => $members->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name]),
             'gifts' => $gifts->map(fn (GiftIdea $g) => [
                 'id' => $g->id,
                 'family_member_id' => $g->family_member_id,
-                'recipient' => $g->family_member_id ? ($members->firstWhere('id', $g->family_member_id)?->display_name ?? 'Someone') : $g->recipient_name,
+                'recipient' => $g->family_member_id ? ($byId->get($g->family_member_id)->display_name ?? 'Someone') : $g->recipient_name,
                 'recipient_name' => $g->recipient_name,
                 'title' => $g->title,
                 'occasion' => $g->occasion,
@@ -42,7 +44,7 @@ class GiftController extends Controller
                 'notes' => $g->notes,
             ])->values(),
             // Birthdays coming up that could use a gift idea.
-            'birthdays' => $members->filter(fn ($m) => $m->birthdate)->map(function (FamilyMember $m) use ($today) {
+            'birthdays' => $members->filter(fn (FamilyMember $m): bool => $m->birthdate !== null)->map(function (FamilyMember $m) use ($today) {
                 $next = $m->birthdate->copy()->year($today->year)->startOfDay();
                 if ($next->lt($today)) {
                     $next->addYear();

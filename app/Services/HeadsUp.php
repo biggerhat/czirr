@@ -109,7 +109,7 @@ class HeadsUp
             if ($unbought->isNotEmpty()) {
                 $first = $unbought->first();
                 $days = (int) $today->diffInDays($first->occasion_on);
-                $who = $first->member?->display_name ?? $first->recipient_name;
+                $who = $first->family_member_id ? $first->member->display_name : $first->recipient_name;
                 $items[] = ['key' => 'gift-soon', 'text' => $unbought->count() === 1
                     ? "A gift for {$who} isn't bought yet (".($days === 0 ? 'today' : "in {$days} day".($days === 1 ? '' : 's')).')'
                     : "{$unbought->count()} gifts aren't bought yet (next: {$who} in {$days} days)", 'href' => '/gifts', 'tone' => 'warn'];
