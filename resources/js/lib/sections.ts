@@ -73,6 +73,12 @@ export const SECTIONS: Record<
                 permission: 'family.view',
             },
             {
+                title: 'Meeting',
+                href: '/meeting',
+                match: /^\/meeting(\/|$)/,
+                permission: 'family.view',
+            },
+            {
                 title: 'Info',
                 href: '/info',
                 match: /^\/info(\/|$)/,
