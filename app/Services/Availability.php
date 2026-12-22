@@ -22,7 +22,7 @@ class Availability
      * @param  list<int>  $memberIds
      * @return list<array{id: int|string, title: string, starts_at: Carbon, ends_at: Carbon, people: list<string>}>
      */
-    public function busy(int $ownerId, array $memberIds, Carbon $from, Carbon $to, ?int $excludeEventId = null, string $timezone = 'UTC'): array
+    public function busy(int $ownerId, array $memberIds, CarbonInterface $from, CarbonInterface $to, ?int $excludeEventId = null, string $timezone = 'UTC'): array
     {
         if ($memberIds === []) {
             return [];
@@ -54,7 +54,7 @@ class Availability
             'id' => $e->id, 'title' => $e->title, 'starts_at' => $e->starts_at, 'ends_at' => $e->ends_at, 'event' => $e,
         ])->all();
 
-        foreach ($this->recurring->expandEventsForRange($masters, $from->copy()->subDay(), $to, $timezone) as $occ) {
+        foreach ($this->recurring->expandEventsForRange($masters, Carbon::instance($from)->subDay(), Carbon::instance($to), $timezone) as $occ) {
             $rows[] = [
                 'id' => $occ['id'], 'title' => $occ['title'],
                 'starts_at' => Carbon::parse($occ['starts_at']), 'ends_at' => Carbon::parse($occ['ends_at']),
