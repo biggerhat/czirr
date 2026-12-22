@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-11-vehicles',
+        'date' => '2027-01-11',
+        'title' => 'Vehicles',
+        'summary' => 'Service history and what is due next, for every car.',
+        'items' => [
+            ['new', 'Vehicles (Home & money, parents only): add each car, then log oil changes, tires, repairs, registration and insurance with date, odometer and cost. Set when it is due again.'],
+            ['new', 'Overdue and coming-up jobs show in Heads up, and you get a reminder 14 days, 7 days and the day it is due. Logging the job again clears the old due date.'],
+            ['new', 'Each car shows what you have spent on it this year.'],
+        ],
+        'behind' => [
+            'vehicles and vehicle_records; vehicles.* is parents-only (run the RoleAndPermissionSeeder); vehicles:remind hourly (fires at local 9, deduped by due date).',
+        ],
+        'prs' => [102],
+    ],
+    [
         'id' => '2027-01-10-gifts',
         'date' => '2027-01-10',
         'title' => 'Gift ideas and holiday shopping',

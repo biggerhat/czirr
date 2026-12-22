@@ -13,6 +13,8 @@ use App\Models\PetMedication;
 use App\Models\PetRecord;
 use App\Models\SchoolItem;
 use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\VehicleRecord;
 
 /**
  * "Things that need a person" for the dashboard: only what's actionable right now, each
@@ -99,6 +101,30 @@ class HeadsUp
             }
             if ($soon->isNotEmpty()) {
                 $items[] = ['key' => 'school-soon', 'text' => $soon->count() === 1 ? "{$soon->first()->title} is due ".($soon->first()->due_on->toDateString() === $date ? 'today' : 'tomorrow') : "{$soon->count()} school items are due today or tomorrow", 'href' => '/school', 'tone' => 'warn'];
+            }
+        }
+
+        if ($user->can('vehicles.view')) {
+            $date = $today->toDateString();
+            $soonDate = $today->copy()->addDays(14)->toDateString();
+            $vehicles = Vehicle::where('user_id', $ownerId)->where('is_active', true)->with('records')->get();
+            $due = collect();
+            foreach ($vehicles as $v) {
+                foreach ($v->records->whereNotNull('next_due_on') as $r) {
+                    /** @var VehicleRecord $r */
+                    if ($r->next_due_on !== null && $r->next_due_on->toDateString() <= $soonDate
+                        && ! $v->records->contains(fn (VehicleRecord $n) => $n->title === $r->title && $n->occurred_on->gt($r->occurred_on))) {
+                        $due->push(['title' => $r->title, 'vehicle' => $v->name, 'late' => $r->next_due_on->toDateString() < $date]);
+                    }
+                }
+            }
+            $late = $due->where('late', true);
+            if ($late->isNotEmpty()) {
+                $items[] = ['key' => 'vehicle-late', 'text' => $late->count() === 1 ? "{$late->first()['title']} is overdue on {$late->first()['vehicle']}" : "{$late->count()} vehicle jobs are overdue", 'href' => '/vehicles', 'tone' => 'danger'];
+            }
+            $soonRows = $due->where('late', false);
+            if ($soonRows->isNotEmpty()) {
+                $items[] = ['key' => 'vehicle-soon', 'text' => $soonRows->count() === 1 ? "{$soonRows->first()['title']} is due soon on {$soonRows->first()['vehicle']}" : "{$soonRows->count()} vehicle jobs are due in the next two weeks", 'href' => '/vehicles', 'tone' => 'warn'];
             }
         }
 
