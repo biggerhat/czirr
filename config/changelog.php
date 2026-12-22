@@ -17,31 +17,6 @@
 
 return [
     [
-        'id' => '2027-01-02-checklist',
-        'date' => '2027-01-02',
-        'title' => 'Get set up, with the new stuff',
-        'summary' => 'The setup checklist now points at the newer features.',
-        'items' => [
-            ['better', 'The "Get set up" card now suggests (as optional extras) adding your town for the weather, filling in the family cheat sheet and storing important documents. They never bring the checklist back if you had already finished it.'],
-        ],
-        'behind' => [
-            'GetStarted steps gain an `optional` flag: listed and ticked off, excluded from total/done/completion.',
-        ],
-        'prs' => [93],
-        'id' => '2027-01-07-pets-in-photos',
-        'date' => '2027-01-07',
-        'title' => 'Pets in your photos',
-        'summary' => 'Tag the dog and the cat, too.',
-        'items' => [
-            ['new', 'Pets now appear under \"Who\'s in it\" on every photo, next to family and friends. Tag one photo or select many and tag them together.'],
-            ['new', 'Filter the gallery by pet, and open \"Photos of Biscuit\" straight from a pet\'s page.'],
-        ],
-        'behind' => [
-            'media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.',
-        ],
-        'prs' => [98],
-    ],
-    [
         'id' => '2027-01-06-holidays',
         'date' => '2027-01-06',
         'title' => 'Holidays on the calendar',
@@ -88,6 +63,31 @@ return [
             'Availability service (timed events only; all-day items never block; repeating events expanded), GET /events/conflicts and /events/free-times, scoped to the family and throttled.',
         ],
         'prs' => [94],
+    ],
+    [
+        'id' => '2027-01-02-checklist',
+        'date' => '2027-01-02',
+        'title' => 'Get set up, with the new stuff',
+        'summary' => 'The setup checklist now points at the newer features.',
+        'items' => [
+            ['better', 'The "Get set up" card now suggests (as optional extras) adding your town for the weather, filling in the family cheat sheet and storing important documents. They never bring the checklist back if you had already finished it.'],
+        ],
+        'behind' => [
+            'GetStarted steps gain an `optional` flag: listed and ticked off, excluded from total/done/completion.',
+        ],
+        'prs' => [93],
+        'id' => '2027-01-07-pets-in-photos',
+        'date' => '2027-01-07',
+        'title' => 'Pets in your photos',
+        'summary' => 'Tag the dog and the cat, too.',
+        'items' => [
+            ['new', 'Pets now appear under \"Who\'s in it\" on every photo, next to family and friends. Tag one photo or select many and tag them together.'],
+            ['new', 'Filter the gallery by pet, and open \"Photos of Biscuit\" straight from a pet\'s page.'],
+        ],
+        'behind' => [
+            'media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.',
+        ],
+        'prs' => [98],
     ],
     [
         'id' => '2027-01-01-info-contacts',
