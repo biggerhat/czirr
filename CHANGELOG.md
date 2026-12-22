@@ -2,6 +2,28 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Formatting in more places — January 15, 2027
+
+*Bold, lists and links for family info, board posts, chores and meal notes.*
+
+### New
+
+- Family info details, board posts, chore descriptions and meal plan notes now have the same formatting editor as recipes: bold, lists, headings and links. Older plain text keeps working.
+
+### Improved
+
+- Board posts can be longer (up to 10,000 characters), and copying a family info line copies clean text.
+
+### Fixed
+
+- Dependency updates close all open security alerts and keep the offline app intact.
+
+### Behind the scenes
+
+- Rich text via RichTextCast on FamilyInfoEntry, BoardPost, Chore and MealPlanEntry; board posts lose the Ctrl+Enter shortcut (the editor swallows it). Security dependency overrides (terser, cross-spawn, minimatch via workbox-build glob).
+
+<sub>Pull requests: #40, #41</sub>
+
 ## Birthday countdown fix — January 14, 2027
 
 *Birthday countdowns always point at the next birthday.*
