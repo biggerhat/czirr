@@ -121,6 +121,12 @@ export const SECTIONS: Record<
                 permission: 'growth.view',
             },
             {
+                title: 'Records',
+                href: '/health-records',
+                match: /^\/health-records(\/|$)/,
+                permission: 'growth.view',
+            },
+            {
                 title: 'Medications',
                 href: '/health',
                 match: /^\/health(\/|$)/,
