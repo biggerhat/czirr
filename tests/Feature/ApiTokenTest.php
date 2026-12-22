@@ -148,3 +148,15 @@ test('the API is throttled per token', function () {
     // Another token (another device) has its own allowance.
     $this->getJson('/api/v1/today', bearer(tokenFor($user, ['today:read'])))->assertOk();
 });
+
+test('the notify webhook alerts the whole family, needs a parent token, and validates', function () {
+    Illuminate\Support\Facades\Notification::fake();
+    $parent = createAdminUser();
+
+    $this->postJson('/api/v1/notify', ['title' => 'Garage door open', 'body' => '10 minutes'], bearer(tokenFor($parent, ['notify:send'])))
+        ->assertStatus(202)->assertJson(['sent_to' => 1]);
+    Illuminate\Support\Facades\Notification::assertSentTo($parent, App\Notifications\PushAlert::class, fn ($n) => $n->title === 'Garage door open');
+
+    $this->postJson('/api/v1/notify', ['body' => 'no title'], bearer(tokenFor($parent, ['notify:send'])))->assertStatus(422);
+    $this->postJson('/api/v1/notify', ['title' => 'x'], bearer(tokenFor($parent, ['today:read'])))->assertForbidden();
+});

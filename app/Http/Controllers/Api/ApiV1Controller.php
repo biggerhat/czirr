@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\FamilyList;
+use App\Models\FamilyMember;
 use App\Models\Pet;
 use App\Models\PetLog;
+use App\Models\User;
+use App\Notifications\PushAlert;
 use App\Services\DailyDigestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,5 +94,27 @@ class ApiV1Controller extends Controller
         $log->save();
 
         return response()->json(['pet' => $pet->name, 'kind' => $log->kind, 'id' => $log->id], 201);
+    }
+
+    /** An incoming webhook: tell everyone in the family something happened (garage left open, package arrived…). */
+    public function notify(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->can('family.edit'), 403, 'Only a parent account can send family notifications.');
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:80'],
+            'body' => ['nullable', 'string', 'max:240'],
+        ]);
+
+        $ownerId = $user->familyOwnerId();
+        $ids = FamilyMember::where('user_id', $ownerId)->whereNotNull('linked_user_id')->pluck('linked_user_id')->push($ownerId)->unique();
+        $recipients = User::whereIn('id', $ids)->get();
+
+        foreach ($recipients as $recipient) {
+            $recipient->notify(new PushAlert(title: $data['title'], body: $data['body'] ?? '', url: '/dashboard', tag: 'webhook'));
+        }
+
+        return response()->json(['sent_to' => $recipients->count()], 202);
     }
 }

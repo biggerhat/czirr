@@ -13,4 +13,5 @@ Route::middleware(['throttle:api-token'])->group(function () {
     Route::get('today', [ApiV1Controller::class, 'today'])->middleware('api.token:today:read');
     Route::post('lists/items', [ApiV1Controller::class, 'addListItem'])->middleware('api.token:lists:add');
     Route::post('pets/logs', [ApiV1Controller::class, 'logPet'])->middleware('api.token:pets:log');
+    Route::post('notify', [ApiV1Controller::class, 'notify'])->middleware('api.token:notify:send');
 });
