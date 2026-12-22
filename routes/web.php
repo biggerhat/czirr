@@ -221,6 +221,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('family/{familyMember}/avatar', [FamilyAvatarController::class, 'destroy'])->name('family.avatar.destroy');
 
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
+    Route::get('meeting', [\App\Http\Controllers\FamilyMeetingController::class, 'index'])->middleware('permission:family.view')->name('meeting.index');
+    Route::put('meeting', [\App\Http\Controllers\FamilyMeetingController::class, 'update'])->middleware(['permission:family.edit', 'throttle:60,1'])->name('meeting.update');
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');
     Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
     Route::post('info/{entry}/contact', [FamilyInfoController::class, 'saveAsContact'])->middleware(['permission:family.edit', 'permission:contacts.create', 'throttle:30,1'])->name('info.contact');

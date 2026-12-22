@@ -23,6 +23,7 @@ const PAGES: Record<string, string[]> = {
     documents: ['documents/'],
     maintenance: ['maintenance/'],
     info: ['info/'],
+    meeting: ['meeting/'],
     health: ['health/'],
     pets: ['pets/', 'Dashboard'],
     rides: ['rides/'],

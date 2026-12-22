@@ -158,6 +158,9 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 ### Availability (conflicts & find a time)
 
 `Availability` says who is busy when: a person is busy during every **timed** event that tags them (or that their linked login attends); all-day items never block and an event tagging nobody says nothing about anybody. Repeating events are expanded through `RecurringEventService` starting a day early (an occurrence that began before the window can still overlap it). `GET /events/conflicts` feeds the warning in the event form (warn, never block; `exclude` = the event being edited) and `GET /events/free-times` the calendar's "Find a time" dialog (8am–9pm local, one suggestion per gap). Member ids are validated against the viewer's family.
+### Family meeting
+
+`family_meetings` (owner `user_id`, `week_of` = the Monday, free-text `notes` ≤10000, unique per family+week) behind `/meeting` (`family.view`; notes need `family.edit`). `FamilyMeetingService::week()` just assembles the week from existing data (`DailyDigestService::events/birthdays`, meal plan entries, `Bill::nextDueDate`), each part gated by the viewer's permissions. The page opens on the coming week from Friday; `?week=` overrides. Look the week up with `whereCalendarDay`, never `=`.
 
 ### What's new (changelog)
 

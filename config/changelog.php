@@ -17,6 +17,18 @@
 
 return [
     [
+        'id' => '2027-01-04-family-meeting',
+        'date' => '2027-01-04',
+        'title' => 'Family meeting',
+        'summary' => 'The week ahead on one page, with room for decisions.',
+        'items' => [
+            ['new', 'Family → Meeting shows the whole week at a glance: each day\'s events and dinners, birthdays and bills due. From Friday it opens on the coming week.'],
+            ['new', 'A shared notes box for each week, so what you decide on Sunday night is still there on Wednesday. Print it for the fridge.'],
+        ],
+        'behind' => [
+            'family_meetings (one row per family per Monday, looked up with whereCalendarDay), FamilyMeetingService reusing the digest\'s events/birthdays, realtime-enabled.',
+        ],
+        'prs' => [95],
         'id' => '2027-01-03-find-a-time',
         'date' => '2027-01-03',
         'title' => 'No more double-booking',
