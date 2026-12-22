@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FamilyRole;
 use App\Models\FamilyMember;
 use App\Models\Ride;
 use App\Services\RideSchedule;
@@ -26,7 +27,15 @@ class RideController extends Controller
         $name = fn (?int $id) => $id ? $members->firstWhere('id', $id)?->display_name : null;
         $me = $members->firstWhere('linked_user_id', $user->id);
 
+        // Fairness at a glance: drives in the last 8 weeks for every parent (zeros included) and anyone else who drove.
+        $drives = $this->schedule->tally($ownerId, $today, 56);
+        $tally = $members
+            ->filter(fn (FamilyMember $m) => $m->role === FamilyRole::Parent || isset($drives[$m->id]))
+            ->map(fn (FamilyMember $m) => ['member_id' => $m->id, 'name' => $m->display_name, 'drives' => $drives[$m->id] ?? 0])
+            ->sortByDesc('drives')->values();
+
         return Inertia::render('rides/Index', [
+            'tally' => $tally,
             'upcoming' => $this->schedule->occurrences($ownerId, $today, 14)->map(fn ($o) => [
                 'ride_id' => $o['ride']->id,
                 'date' => $o['date'],

@@ -116,3 +116,22 @@ test('too early or too late means no reminder', function () {
     $this->artisan('rides:remind');
     Notification::assertNothingSent();
 });
+
+test('the driving tally counts the last 8 weeks, honours swaps, and includes parents who have not driven', function () {
+    [$owner, $me, $kid] = rideSetup();
+    $other = FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Pat', 'role' => App\Enums\FamilyRole::Parent, 'nickname' => null]);
+    $ride = newRide($owner, ['driver_member_id' => $me->id, 'starts_on' => '2026-01-01']); // Wednesdays
+
+    $tally = fn () => collect($this->actingAs($owner)->get('/rides')->viewData('page')['props']['tally'])->pluck('drives', 'name');
+
+    // Wednesdays in the 56 days before Wed 2026-06-10 (today excluded): Apr 15 … Jun 3 = 8 drives.
+    expect($tally()[$me->display_name])->toBe(8)->and($tally()['Pat'])->toBe(0)->and($tally())->not->toHaveKey('Sam');
+
+    // Pat took over one of those Wednesdays.
+    $ride->overrides()->create(['date' => '2026-05-27', 'driver_member_id' => $other->id]);
+    expect($tally()[$me->display_name])->toBe(7)->and($tally()['Pat'])->toBe(1);
+
+    // A future swap and today's ride are not counted yet.
+    $ride->overrides()->create(['date' => '2026-06-17', 'driver_member_id' => $other->id]);
+    expect($tally()['Pat'])->toBe(1);
+});

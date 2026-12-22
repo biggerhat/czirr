@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2026-12-25-driving-tally',
+        'date' => '2026-12-25',
+        'title' => 'Fair share of the driving',
+        'summary' => 'See at a glance who has been driving.',
+        'items' => [
+            ['new', 'Rides now shows "Who\'s been driving": drives per person over the last eight weeks, counting swaps, so it is easy to see whose turn it is.'],
+        ],
+        'behind' => [
+            'RideSchedule::tally counts finished occurrences only (today and later are excluded).',
+        ],
+        'prs' => [85],
+    ],
+    [
         'id' => '2026-12-24-documents',
         'date' => '2026-12-24',
         'title' => 'Documents',

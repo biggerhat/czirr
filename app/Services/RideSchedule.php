@@ -36,4 +36,22 @@ class RideSchedule
 
         return $out->sortBy(fn ($o) => $o['date'].' '.$o['time'])->values();
     }
+
+    /**
+     * How many drives each person has done in the $days days *before* $today (today is not counted: it hasn't
+     * happened yet). A per-date override counts for whoever it names; rides with no driver count for nobody.
+     *
+     * @return array<int, int> member id => drives
+     */
+    public function tally(int $ownerId, CarbonInterface $today, int $days = 56): array
+    {
+        $counts = [];
+        foreach ($this->occurrences($ownerId, $today->copy()->subDays($days), $days) as $o) {
+            if ($o['driver_member_id']) {
+                $counts[$o['driver_member_id']] = ($counts[$o['driver_member_id']] ?? 0) + 1;
+            }
+        }
+
+        return $counts;
+    }
 }

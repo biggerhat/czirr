@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Fair share of the driving — December 25, 2026
+
+*See at a glance who has been driving.*
+
+### New
+
+- Rides now shows "Who's been driving": drives per person over the last eight weeks, counting swaps, so it is easy to see whose turn it is.
+
+### Behind the scenes
+
+- RideSchedule::tally counts finished occurrences only (today and later are excluded).
+
+<sub>Pull requests: #85</sub>
+
 ## Documents — December 24, 2026
 
 *Passports, insurance cards and records, all in one private place.*

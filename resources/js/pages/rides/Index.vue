@@ -51,6 +51,7 @@ type RideDef = {
 
 const props = defineProps<{
     upcoming: Occurrence[];
+    tally: { member_id: number; name: string; drives: number }[];
     rides: RideDef[];
     members: { id: number; name: string }[];
     myMemberId: number | null;
@@ -223,6 +224,40 @@ const memberName = (id: number | null) =>
                     ><Plus class="mr-1 size-4" /> Add weekly ride</Button
                 >
             </div>
+
+            <section
+                v-if="tally.some((t) => t.drives > 0)"
+                class="rounded-lg border p-4"
+                aria-labelledby="tally-heading"
+            >
+                <h2 id="tally-heading" class="text-sm font-semibold">
+                    Who's been driving
+                </h2>
+                <p class="mb-3 text-xs text-muted-foreground">
+                    Drives in the last 8 weeks, swaps included.
+                </p>
+                <ul class="space-y-2">
+                    <li
+                        v-for="t in tally"
+                        :key="t.member_id"
+                        class="flex items-center gap-3 text-sm"
+                    >
+                        <span class="w-24 shrink-0 truncate">{{ t.name }}</span>
+                        <span
+                            class="h-2 rounded-full bg-primary"
+                            :style="{
+                                width: `${(t.drives / Math.max(...tally.map((x) => x.drives))) * 100}%`,
+                                minWidth: t.drives ? '0.5rem' : '0',
+                            }"
+                            aria-hidden="true"
+                        />
+                        <span
+                            class="shrink-0 text-muted-foreground tabular-nums"
+                            >{{ t.drives }}</span
+                        >
+                    </li>
+                </ul>
+            </section>
 
             <p
                 v-if="upcoming.length === 0"
