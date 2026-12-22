@@ -18,6 +18,7 @@ class NavPrefs
     /** @return array{simple: bool, tabs: list<string>} */
     public static function for(?User $user): array
     {
+        /** @var mixed $raw the column is cast to array, but may hold anything older code wrote */
         $raw = $user?->nav_prefs;
         $tabs = collect(is_array($raw) ? ($raw['tabs'] ?? []) : [])
             ->filter(fn ($t) => in_array($t, self::TABS, true))
