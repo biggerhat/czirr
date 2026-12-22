@@ -86,6 +86,12 @@ enum Permission: string
     case MemoriesEdit = 'memories.edit';
     case MemoriesDelete = 'memories.delete';
 
+    // School tracker (homework, forms, reading log)
+    case SchoolView = 'school.view';
+    case SchoolCreate = 'school.create';
+    case SchoolEdit = 'school.edit';
+    case SchoolDelete = 'school.delete';
+
     // Places to remember
     case PlacesView = 'places.view';
     case PlacesCreate = 'places.create';

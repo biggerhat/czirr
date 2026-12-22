@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-08-school',
+        'date' => '2027-01-08',
+        'title' => 'School, in one place',
+        'summary' => 'Homework, permission slips and reading, with reminders.',
+        'items' => [
+            ['new', 'Family → School keeps each child\'s homework (with subject and due date), forms to sign and return, and a reading log with minutes for the week.'],
+            ['new', 'Kids can add things and tick them off themselves; parents edit and delete.'],
+            ['new', 'Anything past due or due today or tomorrow appears in Heads up on the dashboard, and you get a morning reminder at 7:00.'],
+        ],
+        'behind' => [
+            'school_items (assignment|form) and reading_logs; new school.* permissions (run the RoleAndPermissionSeeder); school:remind hourly (fires at local 7, once a day per person).',
+        ],
+        'prs' => [99],
+    ],
+    [
         'id' => '2027-01-07-pets-in-photos',
         'date' => '2027-01-07',
         'title' => 'Pets in your photos',

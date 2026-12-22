@@ -10,6 +10,7 @@ use App\Models\Pet;
 use App\Models\PetLog;
 use App\Models\PetMedication;
 use App\Models\PetRecord;
+use App\Models\SchoolItem;
 use App\Models\User;
 
 /**
@@ -83,6 +84,20 @@ class HeadsUp
             });
             if ($unfed->isNotEmpty()) {
                 $items[] = ['key' => 'pet-fed', 'text' => 'Has '.$unfed->pluck('name')->take(3)->implode(', ').' been fed?', 'href' => '/pets', 'tone' => 'warn'];
+            }
+        }
+
+        if ($user->can('school.view')) {
+            $date = $today->toDateString();
+            $open = SchoolItem::where('user_id', $ownerId)->whereNull('done_at')->whereNotNull('due_on')
+                ->whereCalendarDay('due_on', '<=', $today->copy()->addDay()->toDateString())->get();
+            $late = $open->filter(fn (SchoolItem $i) => $i->due_on->toDateString() < $date);
+            $soon = $open->reject(fn (SchoolItem $i) => $i->due_on->toDateString() < $date);
+            if ($late->isNotEmpty()) {
+                $items[] = ['key' => 'school-late', 'text' => $late->count() === 1 ? "{$late->first()->title} is past due" : "{$late->count()} school items are past due", 'href' => '/school', 'tone' => 'danger'];
+            }
+            if ($soon->isNotEmpty()) {
+                $items[] = ['key' => 'school-soon', 'text' => $soon->count() === 1 ? "{$soon->first()->title} is due ".($soon->first()->due_on->toDateString() === $date ? 'today' : 'tomorrow') : "{$soon->count()} school items are due today or tomorrow", 'href' => '/school', 'tone' => 'warn'];
             }
         }
 

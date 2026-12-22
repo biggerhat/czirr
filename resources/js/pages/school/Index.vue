@@ -1,0 +1,587 @@
+<script setup lang="ts">
+import { Head, router } from '@inertiajs/vue3';
+import {
+    BookOpen,
+    CheckCircle2,
+    Circle,
+    FileSignature,
+    GraduationCap,
+    Plus,
+    Trash2,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import EmptyState from '@/components/EmptyState.vue';
+import MemberAvatar from '@/components/MemberAvatar.vue';
+import PageShell from '@/components/PageShell.vue';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useConfirm } from '@/composables/useConfirm';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
+import type { BreadcrumbItem } from '@/types';
+
+type Member = {
+    id: number;
+    name: string;
+    color: string | null;
+    avatar_url: string | null;
+};
+type Item = {
+    id: number;
+    family_member_id: number;
+    kind: 'assignment' | 'form';
+    title: string;
+    subject: string | null;
+    due_on: string | null;
+    notes: string | null;
+    done: boolean;
+};
+type Log = {
+    id: number;
+    family_member_id: number;
+    title: string;
+    read_on: string;
+    minutes: number | null;
+    notes: string | null;
+};
+
+const props = defineProps<{
+    today: string;
+    members: Member[];
+    items: Item[];
+    reading: Log[];
+    week_minutes: Record<string, number>;
+    can: { create: boolean; edit: boolean; delete: boolean };
+}>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Family', href: '/family' },
+    { title: 'School' },
+];
+const { confirm } = useConfirm();
+
+const tab = ref<'assignment' | 'form' | 'reading'>('assignment');
+const who = ref<number | ''>('');
+const member = (id: number) => props.members.find((m) => m.id === id);
+
+const shown = computed(() =>
+    props.items.filter(
+        (i) =>
+            i.kind === tab.value &&
+            (!who.value || i.family_member_id === who.value),
+    ),
+);
+const shownReading = computed(() =>
+    props.reading.filter((l) => !who.value || l.family_member_id === who.value),
+);
+const openCount = (kind: string) =>
+    props.items.filter((i) => i.kind === kind && !i.done).length;
+
+function dueLabel(i: Item): { text: string; late: boolean } | null {
+    if (!i.due_on) return null;
+    const d = new Date(`${i.due_on}T12:00:00`);
+    const text = d.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    });
+    if (i.done) return { text, late: false };
+    if (i.due_on < props.today)
+        return { text: `Past due · ${text}`, late: true };
+    if (i.due_on === props.today) return { text: 'Due today', late: false };
+
+    return { text: `Due ${text}`, late: false };
+}
+
+async function toggle(i: Item) {
+    const res = await api('POST', `/school/items/${i.id}/toggle`);
+    if (res.ok) router.reload({ only: ['items'] });
+}
+
+async function remove(i: Item) {
+    if (!(await confirm(`Delete "${i.title}"?`))) return;
+    const res = await api('DELETE', `/school/items/${i.id}`, undefined, {
+        toast: 'Deleted',
+    });
+    if (res.ok) router.reload({ only: ['items'] });
+}
+
+async function removeLog(l: Log) {
+    if (!(await confirm(`Delete "${l.title}" from the reading log?`))) return;
+    const res = await api('DELETE', `/school/reading/${l.id}`, undefined, {
+        toast: 'Deleted',
+    });
+    if (res.ok) router.reload({ only: ['reading', 'week_minutes'] });
+}
+
+// ── add / edit dialog ──
+const open = ref(false);
+const editing = ref<Item | null>(null);
+const saving = ref(false);
+const error = ref<string | null>(null);
+const form = ref({
+    family_member_id: 0,
+    title: '',
+    subject: '',
+    due_on: '',
+    notes: '',
+    read_on: props.today,
+    minutes: '' as number | '',
+});
+
+function openAdd() {
+    editing.value = null;
+    error.value = null;
+    form.value = {
+        family_member_id: Number(who.value) || props.members[0]?.id || 0,
+        title: '',
+        subject: '',
+        due_on: '',
+        notes: '',
+        read_on: props.today,
+        minutes: '',
+    };
+    open.value = true;
+}
+function openEdit(i: Item) {
+    editing.value = i;
+    error.value = null;
+    form.value = {
+        ...form.value,
+        family_member_id: i.family_member_id,
+        title: i.title,
+        subject: i.subject ?? '',
+        due_on: i.due_on ?? '',
+        notes: i.notes ?? '',
+    };
+    open.value = true;
+}
+
+async function save() {
+    saving.value = true;
+    error.value = null;
+    const f = form.value;
+    const res =
+        tab.value === 'reading'
+            ? await api('POST', '/school/reading', {
+                  family_member_id: f.family_member_id,
+                  title: f.title,
+                  read_on: f.read_on,
+                  minutes: f.minutes || null,
+                  notes: f.notes || null,
+              })
+            : await api(
+                  editing.value ? 'PUT' : 'POST',
+                  editing.value
+                      ? `/school/items/${editing.value.id}`
+                      : '/school/items',
+                  {
+                      family_member_id: f.family_member_id,
+                      kind: tab.value,
+                      title: f.title,
+                      subject: f.subject || null,
+                      due_on: f.due_on || null,
+                      notes: f.notes || null,
+                  },
+              );
+    saving.value = false;
+    if (!res.ok) {
+        error.value = res.message ?? 'Could not save that.';
+        return;
+    }
+    open.value = false;
+    router.reload({ only: ['items', 'reading', 'week_minutes'] });
+}
+
+const tabs = [
+    { key: 'assignment', label: 'Homework', icon: GraduationCap },
+    { key: 'form', label: 'Forms', icon: FileSignature },
+    { key: 'reading', label: 'Reading', icon: BookOpen },
+] as const;
+const canEditRow = computed(() => props.can.edit);
+</script>
+
+<template>
+    <Head title="School" />
+
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <PageShell width="lg" section="family">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        School
+                    </h1>
+                    <p class="text-sm text-muted-foreground">
+                        Homework, permission slips and reading, with deadlines
+                        you'll actually see.
+                    </p>
+                </div>
+                <Button v-if="can.create" @click="openAdd">
+                    <Plus class="mr-1 size-4" />
+                    {{
+                        tab === 'reading'
+                            ? 'Log reading'
+                            : tab === 'form'
+                              ? 'Add a form'
+                              : 'Add homework'
+                    }}
+                </Button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div
+                    role="tablist"
+                    class="inline-flex rounded-xl border bg-card p-1 shadow-card"
+                >
+                    <button
+                        v-for="t in tabs"
+                        :key="t.key"
+                        role="tab"
+                        type="button"
+                        :aria-selected="tab === t.key"
+                        class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm"
+                        :class="
+                            tab === t.key
+                                ? 'bg-primary text-primary-foreground'
+                                : 'text-muted-foreground'
+                        "
+                        @click="tab = t.key"
+                    >
+                        <component :is="t.icon" class="size-4" />
+                        {{ t.label }}
+                        <span
+                            v-if="t.key !== 'reading' && openCount(t.key)"
+                            class="rounded-full bg-background/20 px-1.5 text-xs"
+                            >{{ openCount(t.key) }}</span
+                        >
+                    </button>
+                </div>
+                <select
+                    v-model="who"
+                    aria-label="Show one child"
+                    class="h-9 rounded-md border bg-background px-2 text-sm"
+                >
+                    <option value="">Everyone</option>
+                    <option v-for="m in members" :key="m.id" :value="m.id">
+                        {{ m.name }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Homework & forms -->
+            <template v-if="tab !== 'reading'">
+                <EmptyState
+                    v-if="!shown.length"
+                    :icon="tab === 'form' ? FileSignature : GraduationCap"
+                    :title="
+                        tab === 'form'
+                            ? 'No forms to sign'
+                            : 'No homework on the list'
+                    "
+                    :description="
+                        tab === 'form'
+                            ? 'Add permission slips and forms with their deadline, and tick them off once they are signed and back at school.'
+                            : 'Add what is due and when. It shows up on the dashboard and you get a reminder in the morning.'
+                    "
+                >
+                    <Button v-if="can.create" @click="openAdd">
+                        <Plus class="mr-1 size-4" /> Add one
+                    </Button>
+                </EmptyState>
+                <ul v-else class="space-y-2">
+                    <li
+                        v-for="i in shown"
+                        :key="i.id"
+                        class="flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-card"
+                        :class="i.done ? 'opacity-60' : ''"
+                    >
+                        <button
+                            v-if="can.create"
+                            type="button"
+                            class="mt-0.5 text-primary"
+                            :aria-label="
+                                i.done
+                                    ? `Mark ${i.title} not done`
+                                    : `Mark ${i.title} done`
+                            "
+                            @click="toggle(i)"
+                        >
+                            <CheckCircle2 v-if="i.done" class="size-6" />
+                            <Circle v-else class="size-6" />
+                        </button>
+                        <div class="min-w-0 flex-1">
+                            <p
+                                class="font-medium"
+                                :class="i.done ? 'line-through' : ''"
+                            >
+                                {{ i.title }}
+                            </p>
+                            <p
+                                class="flex flex-wrap items-center gap-x-2 text-sm"
+                            >
+                                <span
+                                    v-if="member(i.family_member_id)"
+                                    class="flex items-center gap-1 text-muted-foreground"
+                                >
+                                    <MemberAvatar
+                                        :name="member(i.family_member_id)!.name"
+                                        :color="
+                                            member(i.family_member_id)!.color
+                                        "
+                                        :src="
+                                            member(i.family_member_id)!
+                                                .avatar_url
+                                        "
+                                        size="xs"
+                                    />
+                                    {{ member(i.family_member_id)!.name }}
+                                </span>
+                                <span
+                                    v-if="i.subject"
+                                    class="text-muted-foreground"
+                                    >· {{ i.subject }}</span
+                                >
+                                <span
+                                    v-if="dueLabel(i)"
+                                    :class="
+                                        dueLabel(i)!.late
+                                            ? 'font-medium text-destructive'
+                                            : 'text-muted-foreground'
+                                    "
+                                    >· {{ dueLabel(i)!.text }}</span
+                                >
+                            </p>
+                            <p
+                                v-if="i.notes"
+                                class="mt-1 text-sm whitespace-pre-line text-muted-foreground"
+                            >
+                                {{ i.notes }}
+                            </p>
+                        </div>
+                        <div class="flex shrink-0 gap-1">
+                            <Button
+                                v-if="canEditRow"
+                                variant="ghost"
+                                size="sm"
+                                @click="openEdit(i)"
+                                >Edit</Button
+                            >
+                            <Button
+                                v-if="can.delete"
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`Delete ${i.title}`"
+                                @click="remove(i)"
+                            >
+                                <Trash2 class="size-4" />
+                            </Button>
+                        </div>
+                    </li>
+                </ul>
+            </template>
+
+            <!-- Reading log -->
+            <template v-else>
+                <div
+                    v-if="members.some((m) => week_minutes[m.id])"
+                    class="flex flex-wrap gap-2"
+                >
+                    <span
+                        v-for="m in members.filter((x) => week_minutes[x.id])"
+                        :key="m.id"
+                        class="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-sm shadow-card"
+                    >
+                        <MemberAvatar
+                            :name="m.name"
+                            :color="m.color"
+                            :src="m.avatar_url"
+                            size="xs"
+                        />
+                        {{ m.name }}: {{ week_minutes[m.id] }} min this week
+                    </span>
+                </div>
+                <EmptyState
+                    v-if="!shownReading.length"
+                    :icon="BookOpen"
+                    title="No reading logged yet"
+                    description="Log what was read and for how long. The totals for the week show up here."
+                >
+                    <Button v-if="can.create" @click="openAdd">
+                        <Plus class="mr-1 size-4" /> Log reading
+                    </Button>
+                </EmptyState>
+                <ul v-else class="space-y-2">
+                    <li
+                        v-for="l in shownReading"
+                        :key="l.id"
+                        class="flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-card"
+                    >
+                        <div class="min-w-0 flex-1">
+                            <p class="font-medium">{{ l.title }}</p>
+                            <p class="text-sm text-muted-foreground">
+                                {{ member(l.family_member_id)?.name }} ·
+                                {{
+                                    new Date(
+                                        `${l.read_on}T12:00:00`,
+                                    ).toLocaleDateString(undefined, {
+                                        weekday: 'short',
+                                        month: 'short',
+                                        day: 'numeric',
+                                    })
+                                }}<template v-if="l.minutes">
+                                    · {{ l.minutes }} min</template
+                                >
+                            </p>
+                            <p
+                                v-if="l.notes"
+                                class="mt-1 text-sm text-muted-foreground"
+                            >
+                                {{ l.notes }}
+                            </p>
+                        </div>
+                        <Button
+                            v-if="can.delete"
+                            variant="ghost"
+                            size="icon"
+                            :aria-label="`Delete ${l.title}`"
+                            @click="removeLog(l)"
+                        >
+                            <Trash2 class="size-4" />
+                        </Button>
+                    </li>
+                </ul>
+            </template>
+        </PageShell>
+
+        <Dialog v-model:open="open">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>
+                        {{
+                            tab === 'reading'
+                                ? 'Log reading'
+                                : tab === 'form'
+                                  ? editing
+                                      ? 'Edit form'
+                                      : 'Add a form'
+                                  : editing
+                                    ? 'Edit homework'
+                                    : 'Add homework'
+                        }}
+                    </DialogTitle>
+                </DialogHeader>
+                <form class="space-y-3" @submit.prevent="save">
+                    <label class="block space-y-1 text-sm font-medium">
+                        Who
+                        <select
+                            v-model="form.family_member_id"
+                            class="w-full rounded-md border border-input bg-background px-3 py-2"
+                        >
+                            <option
+                                v-for="m in members"
+                                :key="m.id"
+                                :value="m.id"
+                            >
+                                {{ m.name }}
+                            </option>
+                        </select>
+                    </label>
+                    <label class="block space-y-1 text-sm font-medium">
+                        {{
+                            tab === 'reading'
+                                ? 'Book or story'
+                                : tab === 'form'
+                                  ? 'Form'
+                                  : 'What is it?'
+                        }}
+                        <Input
+                            v-model="form.title"
+                            maxlength="150"
+                            required
+                            :placeholder="
+                                tab === 'form'
+                                    ? 'Field trip permission slip'
+                                    : tab === 'reading'
+                                      ? 'Charlotte\'s Web'
+                                      : 'Chapter 4 worksheet'
+                            "
+                        />
+                    </label>
+                    <template v-if="tab !== 'reading'">
+                        <label
+                            v-if="tab === 'assignment'"
+                            class="block space-y-1 text-sm font-medium"
+                        >
+                            Subject (optional)
+                            <Input
+                                v-model="form.subject"
+                                maxlength="60"
+                                placeholder="Math"
+                            />
+                        </label>
+                        <label class="block space-y-1 text-sm font-medium">
+                            {{
+                                tab === 'form' ? 'Return by (optional)' : 'Due'
+                            }}
+                            <Input
+                                v-model="form.due_on"
+                                type="date"
+                                :required="tab === 'assignment'"
+                            />
+                        </label>
+                    </template>
+                    <template v-else>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="block space-y-1 text-sm font-medium">
+                                Day
+                                <Input
+                                    v-model="form.read_on"
+                                    type="date"
+                                    required
+                                />
+                            </label>
+                            <label class="block space-y-1 text-sm font-medium">
+                                Minutes
+                                <Input
+                                    v-model="form.minutes"
+                                    type="number"
+                                    min="1"
+                                    max="600"
+                                    inputmode="numeric"
+                                />
+                            </label>
+                        </div>
+                    </template>
+                    <label class="block space-y-1 text-sm font-medium">
+                        Notes (optional)
+                        <Textarea
+                            v-model="form.notes"
+                            rows="2"
+                            :maxlength="tab === 'reading' ? 500 : 2000"
+                        />
+                    </label>
+                    <p
+                        v-if="error"
+                        class="text-sm text-destructive"
+                        role="alert"
+                    >
+                        {{ error }}
+                    </p>
+                    <DialogFooter>
+                        <Button type="submit" :disabled="saving">
+                            {{ saving ? 'Saving…' : 'Save' }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    </AppLayout>
+</template>
