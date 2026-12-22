@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2026-12-27-warm-look',
+        'date' => '2026-12-27',
+        'title' => 'A warmer, friendlier look',
+        'summary' => 'Same app, but it now feels like home.',
+        'items' => [
+            ['new', 'A fresh look: warm paper-cream backgrounds, softer rounded corners and gentle shadows, and a friendly serif for page titles. Dark mode is warm too.'],
+            ['new', 'A new default colour, Clay (a warm terracotta). Pick any other colour, including the old blue, in Settings → Appearance.'],
+            ['better', 'Buttons and fields are a little taller and rounder, and press in when you tap them.'],
+        ],
+        'behind' => [
+            'Warm neutral tokens in app.css, Fraunces (self-hosted) for h1/.font-display, shadow-card/shadow-lift utilities, a clay accent and a real graphite accent block.',
+        ],
+        'prs' => [87],
+    ],
+    [
         'id' => '2026-12-26-barcodes',
         'date' => '2026-12-26',
         'title' => 'Scan a barcode',

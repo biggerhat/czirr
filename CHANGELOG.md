@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## A warmer, friendlier look — December 27, 2026
+
+*Same app, but it now feels like home.*
+
+### New
+
+- A fresh look: warm paper-cream backgrounds, softer rounded corners and gentle shadows, and a friendly serif for page titles. Dark mode is warm too.
+- A new default colour, Clay (a warm terracotta). Pick any other colour, including the old blue, in Settings → Appearance.
+
+### Improved
+
+- Buttons and fields are a little taller and rounder, and press in when you tap them.
+
+### Behind the scenes
+
+- Warm neutral tokens in app.css, Fraunces (self-hosted) for h1/.font-display, shadow-card/shadow-lift utilities, a clay accent and a real graphite accent block.
+
+<sub>Pull requests: #87</sub>
+
 ## Scan a barcode — December 26, 2026
 
 *Fill in groceries from the package.*
