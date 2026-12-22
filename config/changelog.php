@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-10-gifts',
+        'date' => '2027-01-10',
+        'title' => 'Gift ideas and holiday shopping',
+        'summary' => 'A private list so nothing gets forgotten.',
+        'items' => [
+            ['new', 'Family → Gifts (parents only, so surprises stay secret): jot down ideas for family and friends, with occasion, date, price and a link.'],
+            ['new', 'Move each gift from idea to bought to wrapped to given, and see what is still left to buy and what you have spent.'],
+            ['new', 'Upcoming birthdays offer a one-tap \"add an idea\", and Heads up warns when a gift is not bought yet and the day is close.'],
+        ],
+        'behind' => [
+            'gift_ideas table; gifts.* permissions are parents-only (child role has none; run the RoleAndPermissionSeeder); url validated as http/https.',
+        ],
+        'prs' => [101],
+    ],
+    [
         'id' => '2027-01-09-cast',
         'date' => '2027-01-09',
         'title' => 'Play videos on the TV',

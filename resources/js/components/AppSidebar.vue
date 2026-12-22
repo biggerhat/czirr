@@ -131,7 +131,11 @@ const allNavItems: NavItemWithPermission[] = [
             'family.view',
             'growth.view',
             'memories.view',
+<<<<<<< HEAD
             'school.view',
+=======
+            'gifts.view',
+>>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
             'places.view',
         ],
         group: 'Family',
