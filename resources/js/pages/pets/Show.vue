@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     Camera,
     Check,
@@ -143,6 +143,10 @@ const props = defineProps<{
 }>();
 
 const { confirm: ask } = useConfirm();
+const canSeePhotos = computed(() =>
+    ((usePage().props.permissions as string[]) ?? []).includes('gallery.view'),
+);
+
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Pets', href: '/pets' },
     { title: props.pet.name },
@@ -636,6 +640,13 @@ async function removePhoto() {
                     <Badge v-if="!pet.is_active" variant="outline">{{
                         pet.passed_on ? 'In loving memory' : 'Paused'
                     }}</Badge>
+                    <Link
+                        v-if="canSeePhotos"
+                        :href="`/gallery?pet=${pet.id}`"
+                        class="mt-1 inline-block text-sm text-primary underline underline-offset-2"
+                    >
+                        Photos of {{ pet.name }}
+                    </Link>
                 </div>
                 <Button
                     v-if="can.edit"

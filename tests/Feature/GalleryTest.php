@@ -181,3 +181,47 @@ test('album names and covers are managed and deleting the account clears the fil
     app(\App\Services\GalleryStorage::class)->purge($user->id);
     Storage::disk('local')->assertMissing($path);
 });
+
+test('pets can be marked as in a photo, filtered on, bulk-added, and stay inside the family', function () {
+    $owner = createAdminUser();
+    $other = createAdminUser();
+    $biscuit = $owner->pets()->create(['name' => 'Biscuit', 'species' => 'dog']);
+    $stranger = $other->pets()->create(['name' => 'Rex', 'species' => 'dog']);
+    $a = uploadMedia($owner);
+    $b = uploadMedia($owner, ['name' => 'two.jpg'], 'other-bytes');
+
+    $this->actingAs($owner)->patchJson("/gallery/items/{$a}", ['pet_ids' => [$biscuit->id]])->assertNoContent();
+    $this->actingAs($owner)->patchJson("/gallery/items/{$a}", ['pet_ids' => [$stranger->id]])->assertUnprocessable();
+
+    $this->actingAs($owner)->get('/gallery')->assertInertia(fn ($p) => $p
+        ->where('pets.0.name', 'Biscuit')->has('pets', 1)
+        ->where('items', fn ($items) => collect($items)->firstWhere('id', $a)['pet_ids'][0] === $biscuit->id));
+
+    $this->actingAs($owner)->get("/gallery?pet={$biscuit->id}")->assertInertia(fn ($p) => $p->has('items', 1)->where('items.0.id', $a));
+
+    $this->actingAs($owner)->postJson('/gallery/bulk', ['action' => 'people_add', 'ids' => [$b], 'pet_ids' => [$biscuit->id]])->assertOk();
+    expect(MediaItem::find($b)->pets()->count())->toBe(1);
+    $this->actingAs($owner)->postJson('/gallery/bulk', ['action' => 'people_remove', 'ids' => [$b], 'pet_ids' => [$biscuit->id]])->assertOk();
+    expect(MediaItem::find($b)->pets()->count())->toBe(0);
+
+    // deleting the pet just detaches it
+    $biscuit->delete();
+    expect(MediaItem::find($a)->pets()->count())->toBe(0);
+});
+
+test('people without pet access neither see pets in the gallery nor change the tags', function () {
+    $owner = createAdminUser();
+    $pet = $owner->pets()->create(['name' => 'Biscuit', 'species' => 'cat']);
+    $id = uploadMedia($owner);
+    MediaItem::find($id)->pets()->attach($pet->id);
+
+    $viewer = User::factory()->create();
+    \App\Models\FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Viewer', 'linked_user_id' => $viewer->id]);
+    $viewer->givePermissionTo(['gallery.view', 'gallery.edit']); // no role, so no pets.view
+    app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+    $this->actingAs($viewer->fresh())->get('/gallery')->assertInertia(fn ($p) => $p->has('pets', 0)
+        ->where('items.0.pet_ids', []));
+    $this->actingAs($viewer->fresh())->patchJson("/gallery/items/{$id}", ['pet_ids' => []])->assertNoContent();
+    expect(MediaItem::find($id)->pets()->count())->toBe(1);
+});

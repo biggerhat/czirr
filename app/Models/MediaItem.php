@@ -77,6 +77,12 @@ class MediaItem extends Model
         return $this->belongsToMany(FamilyMember::class, 'family_member_media_item');
     }
 
+    /** @return BelongsToMany<Pet, $this> */
+    public function pets(): BelongsToMany
+    {
+        return $this->belongsToMany(Pet::class, 'media_item_pet');
+    }
+
     /** @return BelongsToMany<GalleryPerson, $this> */
     public function people(): BelongsToMany
     {

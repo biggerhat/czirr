@@ -33,6 +33,7 @@ import type {
     GalleryFilters,
     GalleryMember,
     GalleryPerson,
+    GalleryPet,
     GalleryShareInfo,
     GalleryTagInfo,
     MediaItem,
@@ -49,6 +50,7 @@ const props = defineProps<{
     tags: GalleryTagInfo[];
     members: GalleryMember[];
     people: GalleryPerson[];
+    pets: GalleryPet[];
     counts: { total: number; unsorted: number; favorites: number };
     shares: GalleryShareInfo[];
     limits: { maxBytes: number };
@@ -64,7 +66,9 @@ const search = ref(props.filters.q ?? '');
 const secondaryCount = computed(
     () =>
         (props.filters.favorites ? 1 : 0) +
-        (props.filters.person || props.filters.guest ? 1 : 0) +
+        (props.filters.person || props.filters.guest || props.filters.pet
+            ? 1
+            : 0) +
         (props.filters.located ? 1 : 0) +
         (props.filters.from ? 1 : 0) +
         (props.filters.to ? 1 : 0),
@@ -94,6 +98,7 @@ function buildQuery(f: GalleryFilters): Record<string, string | number> {
     if (f.located) query.located = 1;
     if (f.person) query.person = f.person;
     if (f.guest) query.guest = f.guest;
+    if (f.pet) query.pet = f.pet;
     if (f.favorites) query.favorites = 1;
     if (f.from) query.from = f.from;
     if (f.to) query.to = f.to;
@@ -130,6 +135,7 @@ const filtersActive = computed(
             props.filters.located ||
             props.filters.person ||
             props.filters.guest ||
+            props.filters.pet ||
             props.filters.favorites ||
             props.filters.from ||
             props.filters.to ||
@@ -147,6 +153,7 @@ function clearFilters() {
         located: false,
         person: null,
         guest: null,
+        pet: null,
         favorites: false,
         from: null,
         to: null,
@@ -366,6 +373,7 @@ function filterPerson(e: Event) {
     visit({
         person: kind === 'm' ? id : null,
         guest: kind === 'g' ? id : null,
+        pet: kind === 'p' ? id : null,
     });
 }
 async function peopleSelected(e: Event) {
@@ -376,7 +384,11 @@ async function peopleSelected(e: Event) {
     if (!id) return;
     await bulk(
         'people_add',
-        kind === 'g' ? { person_ids: [id] } : { member_ids: [id] },
+        kind === 'g'
+            ? { person_ids: [id] }
+            : kind === 'p'
+              ? { pet_ids: [id] }
+              : { member_ids: [id] },
     );
 }
 
@@ -1045,13 +1057,15 @@ const SORTS = [
                     <Star class="size-4" /> Favorites
                 </Button>
                 <select
-                    v-if="members.length || people.length"
+                    v-if="members.length || people.length || pets.length"
                     :value="
                         filters.person
                             ? `m:${filters.person}`
                             : filters.guest
                               ? `g:${filters.guest}`
-                              : ''
+                              : filters.pet
+                                ? `p:${filters.pet}`
+                                : ''
                     "
                     class="h-9 rounded-md border bg-background px-2 text-sm"
                     aria-label="Filter by person"
@@ -1074,6 +1088,15 @@ const SORTS = [
                             :value="`g:${p.id}`"
                         >
                             {{ p.name }} ({{ p.count }})
+                        </option>
+                    </optgroup>
+                    <optgroup v-if="pets.length" label="Pets">
+                        <option
+                            v-for="pt in pets"
+                            :key="`p${pt.id}`"
+                            :value="`p:${pt.id}`"
+                        >
+                            {{ pt.name }}
                         </option>
                     </optgroup>
                 </select>
@@ -1269,7 +1292,7 @@ const SORTS = [
                     <Tag class="size-4" /> Tag
                 </Button>
                 <select
-                    v-if="members.length || people.length"
+                    v-if="members.length || people.length || pets.length"
                     class="h-9 rounded-md border bg-background px-2 text-sm"
                     aria-label="Mark who is in the selected items"
                     :disabled="!selected.size"
@@ -1292,6 +1315,15 @@ const SORTS = [
                             :value="`g:${p.id}`"
                         >
                             {{ p.name }}
+                        </option>
+                    </optgroup>
+                    <optgroup v-if="pets.length" label="Pets">
+                        <option
+                            v-for="pt in pets"
+                            :key="`p${pt.id}`"
+                            :value="`p:${pt.id}`"
+                        >
+                            {{ pt.name }}
                         </option>
                     </optgroup>
                 </select>
@@ -1573,6 +1605,7 @@ const SORTS = [
             :albums="albums"
             :members="members"
             :people="people"
+            :pets="pets"
             :can-edit="can.edit"
             :can-delete="can.delete"
             :tag-suggestions="tagSuggestions"

@@ -17,6 +17,7 @@ export interface MediaItem {
     tags: string[];
     member_ids: number[];
     person_ids: number[];
+    pet_ids?: number[];
     uploader: string | null;
     sort_order: number;
     latitude: number | null;
@@ -48,6 +49,7 @@ export interface GalleryFilters {
     located: boolean;
     person: number | null;
     guest: number | null;
+    pet: number | null;
     favorites: boolean;
     from: string | null;
     to: string | null;
@@ -59,6 +61,10 @@ export interface GalleryPerson {
     id: number;
     name: string;
     count: number;
+}
+export interface GalleryPet {
+    id: number;
+    name: string;
 }
 export interface GalleryMember {
     id: number;
