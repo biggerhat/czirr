@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Chore;
 use App\Models\Event;
+use App\Models\FamilyDocument;
+use App\Models\FamilyInfoEntry;
 use App\Models\FamilyInvite;
 use App\Models\FamilyMember;
 use App\Models\MealPlanEntry;
@@ -15,21 +17,35 @@ use App\Models\User;
  */
 class GetStarted
 {
-    /** @return list<array{key: string, label: string, hint: string, href: string, done: bool}> */
+    /**
+     * `optional` steps are suggestions for newer features: they are listed (and tick off), but never count
+     * towards "all done", so a family that already finished the checklist doesn't get it back.
+     *
+     * @return list<array{key: string, label: string, hint: string, href: string, done: bool, optional: bool}>
+     */
     public function steps(User $user): array
     {
         $ownerId = $user->familyOwnerId();
         $members = FamilyMember::where('user_id', $ownerId)->get(['id', 'birthdate', 'linked_user_id']);
 
-        return [
-            ['key' => 'members', 'label' => 'Add your family', 'hint' => 'Everyone who shares chores, meals and the calendar.', 'href' => '/family', 'done' => $members->count() >= 2],
-            ['key' => 'birthdays', 'label' => 'Add birthdays', 'hint' => 'Get reminders, and unlock growth charts for the kids.', 'href' => '/family', 'done' => $members->whereNotNull('birthdate')->isNotEmpty()],
-            ['key' => 'invite', 'label' => 'Invite someone to log in', 'hint' => 'A partner, a teen or a grandparent — each gets their own account.', 'href' => '/family', 'done' => $members->where('linked_user_id', '!=', $ownerId)->whereNotNull('linked_user_id')->isNotEmpty() || FamilyInvite::where('user_id', $ownerId)->exists()],
-            ['key' => 'notifications', 'label' => 'Turn on notifications', 'hint' => 'Reminders for events, chores and bills — install the app first on iPhone.', 'href' => '/settings/notifications', 'done' => $user->pushSubscriptions()->exists()],
-            ['key' => 'event', 'label' => 'Add something to the calendar', 'hint' => 'A game, an appointment, a birthday party.', 'href' => '/calendar', 'done' => Event::where('user_id', $ownerId)->whereNull('family_member_id')->whereNull('contact_id')->exists()],
-            ['key' => 'chores', 'label' => 'Set up chores', 'hint' => 'Assign them by day, then watch the scoreboard fill up.', 'href' => '/chores', 'done' => Chore::where('user_id', $ownerId)->exists()],
-            ['key' => 'meals', 'label' => 'Plan this week\'s dinners', 'hint' => 'Then build the grocery list in one tap.', 'href' => '/meal-plans', 'done' => MealPlanEntry::where('user_id', $ownerId)->exists()],
+        $steps = [
+            ['key' => 'members', 'label' => 'Add your family', 'hint' => 'Everyone who shares chores, meals and the calendar.', 'href' => '/family', 'optional' => false, 'done' => $members->count() >= 2],
+            ['key' => 'birthdays', 'label' => 'Add birthdays', 'hint' => 'Get reminders, and unlock growth charts for the kids.', 'href' => '/family', 'optional' => false, 'done' => $members->whereNotNull('birthdate')->isNotEmpty()],
+            ['key' => 'invite', 'label' => 'Invite someone to log in', 'hint' => 'A partner, a teen or a grandparent — each gets their own account.', 'href' => '/family', 'optional' => false, 'done' => $members->where('linked_user_id', '!=', $ownerId)->whereNotNull('linked_user_id')->isNotEmpty() || FamilyInvite::where('user_id', $ownerId)->exists()],
+            ['key' => 'notifications', 'label' => 'Turn on notifications', 'hint' => 'Reminders for events, chores and bills — install the app first on iPhone.', 'href' => '/settings/notifications', 'optional' => false, 'done' => $user->pushSubscriptions()->exists()],
+            ['key' => 'event', 'label' => 'Add something to the calendar', 'hint' => 'A game, an appointment, a birthday party.', 'href' => '/calendar', 'optional' => false, 'done' => Event::where('user_id', $ownerId)->whereNull('family_member_id')->whereNull('contact_id')->exists()],
+            ['key' => 'chores', 'label' => 'Set up chores', 'hint' => 'Assign them by day, then watch the scoreboard fill up.', 'href' => '/chores', 'optional' => false, 'done' => Chore::where('user_id', $ownerId)->exists()],
+            ['key' => 'meals', 'label' => 'Plan this week\'s dinners', 'hint' => 'Then build the grocery list in one tap.', 'href' => '/meal-plans', 'optional' => false, 'done' => MealPlanEntry::where('user_id', $ownerId)->exists()],
         ];
+
+        $owner = $user->familyOwner();
+        $steps[] = ['key' => 'weather', 'label' => 'Add your town for the weather', 'hint' => 'The forecast on your dashboard, in the daily email and when planning a visit.', 'href' => '/dashboard', 'optional' => true, 'done' => filled($owner->weather_location)];
+        $steps[] = ['key' => 'info', 'label' => 'Fill in the family cheat sheet', 'hint' => 'Wi-Fi, doctors, allergies and emergency contacts for babysitters and grandparents.', 'href' => '/info', 'optional' => true, 'done' => FamilyInfoEntry::where('user_id', $ownerId)->exists()];
+        if ($user->can('documents.view')) {
+            $steps[] = ['key' => 'documents', 'label' => 'Keep important documents safe', 'hint' => 'Passports, insurance cards and more, with reminders before they expire.', 'href' => '/documents', 'optional' => true, 'done' => FamilyDocument::where('user_id', $ownerId)->exists()];
+        }
+
+        return $steps;
     }
 
     /** Null once all done or when the viewer isn't a manager. */
@@ -39,8 +55,9 @@ class GetStarted
             return null;
         }
         $steps = $this->steps($user);
-        $done = count(array_filter($steps, fn ($s) => $s['done']));
+        $required = array_filter($steps, fn ($s) => ! $s['optional']);
+        $done = count(array_filter($required, fn ($s) => $s['done']));
 
-        return $done === count($steps) ? null : ['steps' => $steps, 'done' => $done, 'total' => count($steps)];
+        return $done === count($required) ? null : ['steps' => $steps, 'done' => $done, 'total' => count($required)];
     }
 }

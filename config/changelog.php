@@ -17,6 +17,17 @@
 
 return [
     [
+        'id' => '2027-01-02-checklist',
+        'date' => '2027-01-02',
+        'title' => 'Get set up, with the new stuff',
+        'summary' => 'The setup checklist now points at the newer features.',
+        'items' => [
+            ['better', 'The "Get set up" card now suggests (as optional extras) adding your town for the weather, filling in the family cheat sheet and storing important documents. They never bring the checklist back if you had already finished it.'],
+        ],
+        'behind' => [
+            'GetStarted steps gain an `optional` flag: listed and ticked off, excluded from total/done/completion.',
+        ],
+        'prs' => [93],
         'id' => '2027-01-07-pets-in-photos',
         'date' => '2027-01-07',
         'title' => 'Pets in your photos',

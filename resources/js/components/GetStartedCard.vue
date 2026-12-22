@@ -10,6 +10,7 @@ type Step = {
     hint: string;
     href: string;
     done: boolean;
+    optional?: boolean;
 };
 
 const props = defineProps<{
@@ -22,7 +23,7 @@ const hidden = ref(false);
 const expanded = ref(false);
 const visibleSteps = computed(() => {
     if (expanded.value) return props.data.steps;
-    const next = props.data.steps.find((s) => !s.done);
+    const next = props.data.steps.find((s) => !s.done && !s.optional);
 
     return next ? [next] : [];
 });
@@ -108,7 +109,11 @@ function dismiss() {
                             "
                         >
                             {{ s.label
-                            }}<span class="sr-only">{{
+                            }}<span
+                                v-if="s.optional"
+                                class="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground"
+                                >optional</span
+                            ><span class="sr-only">{{
                                 s.done ? ' (done)' : ' (to do)'
                             }}</span>
                         </span>
@@ -127,7 +132,7 @@ function dismiss() {
             :aria-expanded="expanded"
             @click="expanded = !expanded"
         >
-            {{ expanded ? 'Show less' : `Show all ${data.total} steps` }}
+            {{ expanded ? 'Show less' : `Show all ${data.steps.length} steps` }}
         </button>
     </section>
 </template>
