@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Play videos on the TV — January 9, 2027
+
+*A cast button for gallery videos.*
+
+### New
+
+- Open a video in the gallery and tap the cast icon to play it on a Chromecast, Google TV or Cast-enabled TV (Chrome and Android), or an Apple TV (Safari). The button only shows when a TV is nearby. Roku and LG TVs without Cast built in won't appear; use your phone's screen mirroring for those.
+
+### Behind the scenes
+
+- Uses the browser's Remote Playback API / AirPlay picker on the lightbox <video>; no SDK, nothing external loaded, no CSP change.
+
+<sub>Pull requests: #100</sub>
+
 ## School, in one place — January 8, 2027
 
 *Homework, permission slips and reading, with reminders.*
@@ -32,6 +46,49 @@ What's changed for the family, newest first. This file is generated from `config
 - media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.
 
 <sub>Pull requests: #98</sub>
+
+## Holidays on the calendar — January 6, 2027
+
+*Public holidays now show up by themselves.*
+
+### New
+
+- Pick your country once (calendar filter menu → Holidays…) and public holidays appear on the calendar for the whole family, every year, with nothing to type in. Hide them any time from the same menu.
+
+### Behind the scenes
+
+- HolidayService reads Nager.Date (free, no key; only a country code and year leave the server; cached 30 days, failures 10 minutes). Holidays are read-only pseudo events (source holiday) added to the /events feed, never stored; users.holiday_country is set by family.edit.
+
+<sub>Pull requests: #97</sub>
+
+## What your subscriptions really cost — January 5, 2027
+
+*Your recurring bills, added up for a year.*
+
+### New
+
+- On the Budget page, a new Recurring costs card adds up your active bills (streaming, insurance, memberships…) into a yearly and monthly total, biggest first, so a yearly \"$139\" and a monthly \"$15.99\" can be compared.
+
+### Behind the scenes
+
+- BudgetInsightsService::recurring() scales weekly/biweekly/monthly/quarterly/yearly bills to a year; one-off and paused bills are skipped.
+
+<sub>Pull requests: #96</sub>
+
+## Family meeting — January 4, 2027
+
+*The week ahead on one page, with room for decisions.*
+
+### New
+
+- Family → Meeting shows the whole week at a glance: each day's events and dinners, birthdays and bills due. From Friday it opens on the coming week.
+- A shared notes box for each week, so what you decide on Sunday night is still there on Wednesday. Print it for the fridge.
+
+### Behind the scenes
+
+- family_meetings (one row per family per Monday, looked up with whereCalendarDay), FamilyMeetingService reusing the digest's events/birthdays, realtime-enabled.
+
+<sub>Pull requests: #95</sub>
 
 ## No more double-booking — January 3, 2027
 
