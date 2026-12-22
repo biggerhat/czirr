@@ -221,6 +221,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');
     Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
+    Route::post('info/{entry}/contact', [FamilyInfoController::class, 'saveAsContact'])->middleware(['permission:family.edit', 'permission:contacts.create', 'throttle:30,1'])->name('info.contact');
     Route::put('info/{entry}', [FamilyInfoController::class, 'update'])->middleware('permission:family.edit')->name('info.update');
     Route::delete('info/{entry}', [FamilyInfoController::class, 'destroy'])->middleware('permission:family.delete')->name('info.destroy');
 

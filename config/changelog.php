@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-01-info-contacts',
+        'date' => '2027-01-01',
+        'title' => 'Family info and Contacts, together',
+        'summary' => 'One place for each person\'s number.',
+        'items' => [
+            ['new', 'On Family info you can now pick someone from your Contacts for a line (the pediatrician, Grandma, the neighbour). Their phone, email and address stay up to date, and the phone number is tap-to-call.'],
+            ['new', 'Already typed a number into Family info? Tap the new person icon to add it to Contacts, and the two stay linked.'],
+        ],
+        'behind' => [
+            'family_info_entries.contact_id (nullOnDelete; value keeps a text snapshot), POST /info/{entry}/contact reusing ContactRequest. Linking needs contacts.view, saving as a contact needs family.edit and contacts.create.',
+        ],
+        'prs' => [92],
+    ],
+    [
         'id' => '2026-12-31-sheets',
         'date' => '2026-12-31',
         'title' => 'Forms within thumb reach',
