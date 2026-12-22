@@ -13,7 +13,7 @@ function busyEvent($owner, array $members, string $title, string $start, string 
 
 test('an overlapping event for a tagged person is reported, others are not', function () {
     $owner = createAdminUser();
-    $alex = FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Alex']);
+    $alex = FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Alex', 'nickname' => null]);
     $jane = FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Jane']);
     busyEvent($owner, [$alex->id], 'Soccer', '2027-03-02 16:00:00', '2027-03-02 17:00:00');
     busyEvent($owner, [$jane->id], 'Piano', '2027-03-02 16:00:00', '2027-03-02 17:00:00');
