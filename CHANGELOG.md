@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Vehicles — January 11, 2027
+
+*Service history and what is due next, for every car.*
+
+### New
+
+- Vehicles (Home & money, parents only): add each car, then log oil changes, tires, repairs, registration and insurance with date, odometer and cost. Set when it is due again.
+- Overdue and coming-up jobs show in Heads up, and you get a reminder 14 days, 7 days and the day it is due. Logging the job again clears the old due date.
+- Each car shows what you have spent on it this year.
+
+### Behind the scenes
+
+- vehicles and vehicle_records; vehicles.* is parents-only (run the RoleAndPermissionSeeder); vehicles:remind hourly (fires at local 9, deduped by due date).
+
+<sub>Pull requests: #102</sub>
+
 ## Gift ideas and holiday shopping — January 10, 2027
 
 *A private list so nothing gets forgotten.*

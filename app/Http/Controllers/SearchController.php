@@ -127,6 +127,14 @@ class SearchController extends Controller
             ])->all()];
         }
 
+        if ($user->can('vehicles.view')) {
+            $rows = \App\Models\Vehicle::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('make', 'like', $like)->orWhere('model', 'like', $like)->orWhere('plate', 'like', $like))
+                ->orderBy('name')->limit(self::LIMIT)->get(['id', 'name', 'make', 'model']);
+            $sections[] = ['key' => 'vehicles', 'label' => 'Vehicles', 'items' => $rows->map(fn ($v) => [
+                'title' => $v->name, 'hint' => trim("{$v->make} {$v->model}") ?: null, 'href' => '/vehicles',
+            ])->all()];
+        }
+
         if ($user->can('family.view')) {
             $rows = FamilyMember::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('nickname', 'like', $like))
                 ->orderBy('name')->limit(self::LIMIT)->get();

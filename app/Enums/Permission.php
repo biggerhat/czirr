@@ -98,6 +98,12 @@ enum Permission: string
     case GiftsEdit = 'gifts.edit';
     case GiftsDelete = 'gifts.delete';
 
+    // Family vehicles & service history — parents only by default
+    case VehiclesView = 'vehicles.view';
+    case VehiclesCreate = 'vehicles.create';
+    case VehiclesEdit = 'vehicles.edit';
+    case VehiclesDelete = 'vehicles.delete';
+
     // Places to remember
     case PlacesView = 'places.view';
     case PlacesCreate = 'places.create';
