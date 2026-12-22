@@ -17,6 +17,17 @@
 
 return [
     [
+        'id' => '2027-01-09-cast',
+        'date' => '2027-01-09',
+        'title' => 'Play videos on the TV',
+        'summary' => 'A cast button for gallery videos.',
+        'items' => [
+            ['new', 'Open a video in the gallery and tap the cast icon to play it on a Chromecast, Google TV or Cast-enabled TV (Chrome and Android), or an Apple TV (Safari). The button only shows when a TV is nearby. Roku and LG TVs without Cast built in won\'t appear; use your phone\'s screen mirroring for those.'],
+        ],
+        'behind' => [
+            'Uses the browser\'s Remote Playback API / AirPlay picker on the lightbox <video>; no SDK, nothing external loaded, no CSP change.',
+        ],
+        'prs' => [100],
         'id' => '2027-01-08-school',
         'date' => '2027-01-08',
         'title' => 'School, in one place',

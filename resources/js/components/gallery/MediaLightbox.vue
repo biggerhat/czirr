@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+    Cast,
     ChevronLeft,
     ChevronRight,
     Download,
@@ -60,6 +61,69 @@ const emit = defineEmits<{
 }>();
 
 const item = computed(() => props.items[props.index]);
+
+// ── Cast to a TV ──
+// The browser's own pickers: Remote Playback (Chromecast / Google TV / Cast-enabled TVs in Chrome and Android)
+// and AirPlay (Safari). The TV fetches the video itself from its signed link. No SDK, nothing external to load.
+type RemoteVideo = HTMLVideoElement & {
+    remote?: {
+        prompt: () => Promise<void>;
+        watchAvailability: (
+            cb: (available: boolean) => void,
+        ) => Promise<number>;
+        cancelWatchAvailability: (id?: number) => Promise<void>;
+    };
+    webkitShowPlaybackTargetPicker?: () => void;
+};
+const videoEl = ref<RemoteVideo | null>(null);
+const canCast = ref(false);
+let castWatch: number | null = null;
+
+async function stopCastWatch() {
+    if (castWatch !== null) {
+        await videoEl.value?.remote
+            ?.cancelWatchAvailability(castWatch)
+            .catch(() => {});
+        castWatch = null;
+    }
+}
+async function setupCast() {
+    await stopCastWatch();
+    canCast.value = false;
+    await nextTick();
+    const v = videoEl.value;
+    if (!v) return;
+    if (v.webkitShowPlaybackTargetPicker) {
+        canCast.value = true; // Safari decides for itself whether any AirPlay target exists
+
+        return;
+    }
+    if (!v.remote) return;
+    try {
+        castWatch = await v.remote.watchAvailability((ok) => {
+            canCast.value = ok;
+        });
+    } catch {
+        // Browsers that can't report availability (some Android builds) still let you open the picker.
+        canCast.value = true;
+    }
+}
+async function cast() {
+    const v = videoEl.value;
+    if (!v) return;
+    if (v.webkitShowPlaybackTargetPicker) {
+        v.webkitShowPlaybackTargetPicker();
+
+        return;
+    }
+    try {
+        await v.remote?.prompt();
+    } catch {
+        // Dismissed the picker, or no device was chosen.
+    }
+}
+watch(() => item.value?.id, setupCast, { immediate: true, flush: 'post' });
+onBeforeUnmount(stopCastWatch);
 const showInfo = ref(false);
 const root = ref<HTMLElement | null>(null);
 const tagDraft = ref('');
@@ -412,6 +476,16 @@ const dateLabel = computed(() =>
                         class="size-5"
                 /></Button>
                 <Button
+                    v-if="item.type === 'video' && canCast"
+                    variant="ghost"
+                    size="icon"
+                    class="text-white hover:bg-white/10 hover:text-white"
+                    aria-label="Play on a TV"
+                    title="Play on a TV"
+                    @click="cast"
+                    ><Cast class="size-5"
+                /></Button>
+                <Button
                     variant="ghost"
                     size="icon"
                     class="hidden text-white hover:bg-white/10 hover:text-white sm:inline-flex"
@@ -448,6 +522,7 @@ const dateLabel = computed(() =>
                     <video
                         v-if="item.type === 'video'"
                         :key="item.id"
+                        ref="videoEl"
                         :src="item.url"
                         :poster="item.thumb_url ?? undefined"
                         class="max-h-full max-w-full"
