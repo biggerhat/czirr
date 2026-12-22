@@ -288,7 +288,6 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:30,1'])->name('documents.update');
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
 
-<<<<<<< HEAD
     // School tracker (kids: view + add + tick off; parents edit/delete)
     Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');
     Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
@@ -297,14 +296,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
     Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
     Route::delete('school/reading/{reading}', [SchoolController::class, 'destroyReading'])->middleware('permission:school.delete')->name('school.reading.destroy');
-=======
+
     // Gift ideas (parents only)
     Route::get('gifts', [GiftController::class, 'index'])->middleware('permission:gifts.view')->name('gifts.index');
     Route::post('gifts', [GiftController::class, 'store'])->middleware(['permission:gifts.create', 'throttle:60,1'])->name('gifts.store');
     Route::put('gifts/{gift}', [GiftController::class, 'update'])->middleware('permission:gifts.edit')->name('gifts.update');
     Route::patch('gifts/{gift}/status', [GiftController::class, 'status'])->middleware('permission:gifts.edit')->name('gifts.status');
     Route::delete('gifts/{gift}', [GiftController::class, 'destroy'])->middleware('permission:gifts.delete')->name('gifts.destroy');
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
 
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');

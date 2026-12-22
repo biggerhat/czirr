@@ -253,7 +253,6 @@ class User extends Authenticatable
         return $this->hasMany(Place::class);
     }
 
-<<<<<<< HEAD
     /** @return HasMany<SchoolItem, $this> */
     public function schoolItems(): HasMany
     {
@@ -264,12 +263,12 @@ class User extends Authenticatable
     public function readingLogs(): HasMany
     {
         return $this->hasMany(ReadingLog::class);
-=======
+    }
+
     /** @return HasMany<GiftIdea, $this> */
     public function giftIdeas(): HasMany
     {
         return $this->hasMany(GiftIdea::class);
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
     }
 
     public function memories(): HasMany

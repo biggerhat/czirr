@@ -91,17 +91,16 @@ export const SECTIONS: Record<
                 permission: 'memories.view',
             },
             {
-<<<<<<< HEAD
                 title: 'School',
                 href: '/school',
                 match: /^\/school(\/|$)/,
                 permission: 'school.view',
-=======
+            },
+            {
                 title: 'Gifts',
                 href: '/gifts',
                 match: /^\/gifts(\/|$)/,
                 permission: 'gifts.view',
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
             },
             {
                 title: 'Places',

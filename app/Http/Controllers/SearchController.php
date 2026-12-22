@@ -111,19 +111,19 @@ class SearchController extends Controller
             ]] : []];
         }
 
-<<<<<<< HEAD
         if ($user->can('school.view')) {
             $rows = \App\Models\SchoolItem::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('subject', 'like', $like))
                 ->orderByRaw('done_at IS NOT NULL')->orderBy('due_on')->limit(self::LIMIT)->get(['id', 'title', 'subject', 'kind']);
             $sections[] = ['key' => 'school', 'label' => 'School', 'items' => $rows->map(fn ($i) => [
                 'title' => $i->title, 'hint' => $i->kind === 'form' ? 'Form' : ($i->subject ?: 'Homework'), 'href' => '/school',
-=======
+            ])->all()];
+        }
+
         if ($user->can('gifts.view')) {
             $rows = \App\Models\GiftIdea::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('recipient_name', 'like', $like))
                 ->orderBy('title')->limit(self::LIMIT)->get(['id', 'title', 'status']);
             $sections[] = ['key' => 'gifts', 'label' => 'Gifts', 'items' => $rows->map(fn ($g) => [
                 'title' => $g->title, 'hint' => ucfirst($g->status), 'href' => '/gifts',
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
             ])->all()];
         }
 

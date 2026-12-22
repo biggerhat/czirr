@@ -88,7 +88,6 @@ class HeadsUp
             }
         }
 
-<<<<<<< HEAD
         if ($user->can('school.view')) {
             $date = $today->toDateString();
             $open = SchoolItem::where('user_id', $ownerId)->whereNull('done_at')->whereNotNull('due_on')
@@ -100,7 +99,9 @@ class HeadsUp
             }
             if ($soon->isNotEmpty()) {
                 $items[] = ['key' => 'school-soon', 'text' => $soon->count() === 1 ? "{$soon->first()->title} is due ".($soon->first()->due_on->toDateString() === $date ? 'today' : 'tomorrow') : "{$soon->count()} school items are due today or tomorrow", 'href' => '/school', 'tone' => 'warn'];
-=======
+            }
+        }
+
         if ($user->can('gifts.view')) {
             $unbought = GiftIdea::with('member:id,name,nickname')->where('user_id', $ownerId)->where('status', 'idea')->whereNotNull('occasion_on')
                 ->whereCalendarDay('occasion_on', '>=', $today->toDateString())
@@ -112,7 +113,6 @@ class HeadsUp
                 $items[] = ['key' => 'gift-soon', 'text' => $unbought->count() === 1
                     ? "A gift for {$who} isn't bought yet (".($days === 0 ? 'today' : "in {$days} day".($days === 1 ? '' : 's')).')'
                     : "{$unbought->count()} gifts aren't bought yet (next: {$who} in {$days} days)", 'href' => '/gifts', 'tone' => 'warn'];
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
             }
         }
 

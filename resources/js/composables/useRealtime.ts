@@ -19,11 +19,8 @@ const PAGES: Record<string, string[]> = {
     pantry: ['pantry/'],
     growth: ['growth/'],
     memories: ['memories/'],
-<<<<<<< HEAD
-    school: ['school/'],
-=======
     gifts: ['gifts/'],
->>>>>>> 0575a70 (feat: gift ideas and holiday shopping (parents only))
+    school: ['school/'],
     places: ['places/'],
     documents: ['documents/'],
     maintenance: ['maintenance/'],
