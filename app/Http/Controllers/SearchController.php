@@ -135,6 +135,14 @@ class SearchController extends Controller
             ])->all()];
         }
 
+        if ($user->can('events.view')) {
+            $rows = \App\Models\Gathering::where('user_id', $owner)->where('title', 'like', $like)
+                ->orderByDesc('starts_at')->limit(self::LIMIT)->get(['id', 'title', 'location']);
+            $sections[] = ['key' => 'gatherings', 'label' => 'Gatherings', 'items' => $rows->map(fn ($g) => [
+                'title' => $g->title, 'hint' => $g->location, 'href' => "/gatherings/{$g->id}",
+            ])->all()];
+        }
+
         if ($user->can('family.view')) {
             $rows = FamilyMember::where('user_id', $owner)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('nickname', 'like', $like))
                 ->orderBy('name')->limit(self::LIMIT)->get();

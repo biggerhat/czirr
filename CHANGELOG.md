@@ -2,6 +2,23 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Plan a party — January 13, 2027
+
+*A guest list, a link for RSVPs, and a potluck sign-up.*
+
+### New
+
+- Gatherings (Plan): set up a birthday or barbecue, keep a guest list, and see who is coming, who might and who has not answered.
+- Share one link. Guests answer yes, maybe or no, say how many are coming and leave a note, without needing an account. They only see the party details, never your guest list or anything else about the family.
+- Potluck: list the dishes you need, and guests pick one or add their own. Each dish can be claimed once, and if someone backs out their dish frees up.
+- Add the party to the family calendar with one tap.
+
+### Behind the scenes
+
+- gatherings, gathering_guests and gathering_dishes; reuses events.* permissions. The public link is a 40-character token stored hashed (and encrypted so the host can copy it again); RSVP posts are throttled to 20/min.
+
+<sub>Pull requests: #104</sub>
+
 ## Health records for everyone — January 12, 2027
 
 *Vaccines and visits, kept per person.*

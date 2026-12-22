@@ -34,6 +34,7 @@ use App\Http\Controllers\GalleryPersonController;
 use App\Http\Controllers\GalleryShareController;
 use App\Http\Controllers\GalleryTagController;
 use App\Http\Controllers\GalleryToolsController;
+use App\Http\Controllers\GatheringController;
 use App\Http\Controllers\GiftController;
 use App\Http\Controllers\GridGameController;
 use App\Http\Controllers\GrowthController;
@@ -58,6 +59,7 @@ use App\Http\Controllers\RecipeTagController;
 use App\Http\Controllers\RewardController;
 use App\Http\Controllers\RideController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\RsvpController;
 use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\ScoreboardController;
@@ -79,6 +81,9 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::get('s/{token}/zip', [GalleryShareController::class, 'zip'])->where('token', '[A-Za-z0-9]{40}')->name('gallery.shared.zip');
     Route::get('s/file/{share}/{mediaItem}/{kind}', [GalleryShareController::class, 'file'])->middleware('signed')->name('gallery.shared.file');
 });
+// Public RSVP page (no login): unguessable token, hashed at rest; answers are rate-limited per address.
+Route::get('rsvp/{token}', [RsvpController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:60,1')->name('rsvp.show');
+Route::post('rsvp/{token}', [RsvpController::class, 'respond'])->where('token', '[A-Za-z0-9]{40}')->middleware('throttle:20,1')->name('rsvp.respond');
 Route::get('invite/{token}', [FamilyInviteController::class, 'show'])
     ->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:30,1')->name('invite.show');
 Route::post('invite/{token}/accept', [FamilyInviteController::class, 'accept'])
@@ -316,6 +321,20 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('vehicles/{vehicle}', [VehicleController::class, 'destroy'])->middleware('permission:vehicles.delete')->name('vehicles.destroy');
     Route::post('vehicles/{vehicle}/records', [VehicleController::class, 'storeRecord'])->middleware(['permission:vehicles.create', 'throttle:60,1'])->name('vehicles.records.store');
     Route::delete('vehicle-records/{record}', [VehicleController::class, 'destroyRecord'])->middleware('permission:vehicles.delete')->name('vehicles.records.destroy');
+    // Gatherings: guest list, RSVPs, potluck (reuses events.*)
+    Route::get('gatherings', [GatheringController::class, 'index'])->middleware('permission:events.view')->name('gatherings.index');
+    Route::post('gatherings', [GatheringController::class, 'store'])->middleware(['permission:events.create', 'throttle:60,1'])->name('gatherings.store');
+    Route::get('gatherings/{gathering}', [GatheringController::class, 'show'])->middleware('permission:events.view')->name('gatherings.show');
+    Route::put('gatherings/{gathering}', [GatheringController::class, 'update'])->middleware('permission:events.edit')->name('gatherings.update');
+    Route::delete('gatherings/{gathering}', [GatheringController::class, 'destroy'])->middleware('permission:events.delete')->name('gatherings.destroy');
+    Route::post('gatherings/{gathering}/link', [GatheringController::class, 'newLink'])->middleware('permission:events.edit')->name('gatherings.link');
+    Route::post('gatherings/{gathering}/calendar', [GatheringController::class, 'toCalendar'])->middleware('permission:events.create')->name('gatherings.calendar');
+    Route::post('gatherings/{gathering}/guests', [GatheringController::class, 'storeGuest'])->middleware(['permission:events.create', 'throttle:60,1'])->name('gatherings.guests.store');
+    Route::put('gatherings/{gathering}/guests/{guest}', [GatheringController::class, 'updateGuest'])->middleware('permission:events.edit')->whereNumber('guest')->name('gatherings.guests.update');
+    Route::delete('gatherings/{gathering}/guests/{guest}', [GatheringController::class, 'destroyGuest'])->middleware('permission:events.delete')->whereNumber('guest')->name('gatherings.guests.destroy');
+    Route::post('gatherings/{gathering}/dishes', [GatheringController::class, 'storeDish'])->middleware(['permission:events.create', 'throttle:60,1'])->name('gatherings.dishes.store');
+    Route::put('gatherings/{gathering}/dishes/{dish}', [GatheringController::class, 'updateDish'])->middleware('permission:events.edit')->whereNumber('dish')->name('gatherings.dishes.update');
+    Route::delete('gatherings/{gathering}/dishes/{dish}', [GatheringController::class, 'destroyDish'])->middleware('permission:events.delete')->whereNumber('dish')->name('gatherings.dishes.destroy');
 
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');
