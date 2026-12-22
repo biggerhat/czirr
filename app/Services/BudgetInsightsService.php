@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Bill;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -21,6 +22,7 @@ class BudgetInsightsService
      *     trend: list<array{month: string, label: string, income: float, spent: float, saved: float}>,
      *     categories: list<array{name: string, color: string|null, total: float, previous: float, share: float, change: float|null}>,
      *     average_spent: float,
+     *     recurring: array{items: list<array{name: string, frequency: string, amount: float, yearly: float}>, yearly: float, monthly: float},
      *     month: string
      * }
      */
@@ -63,8 +65,34 @@ class BudgetInsightsService
             'trend' => $trend,
             'categories' => $categories,
             'average_spent' => $withSpend ? round(array_sum(array_column($withSpend, 'spent')) / count($withSpend), 2) : 0.0,
+            'recurring' => $this->recurring($owner),
             'month' => $month->format('Y-m'),
         ];
+    }
+
+    /**
+     * What the active recurring bills (streaming, insurance, memberships…) add up to over a year. One-off
+     * bills are left out; every other frequency is scaled to a year so "€10 a month" and "€100 a year" compare.
+     *
+     * @return array{items: list<array{name: string, frequency: string, amount: float, yearly: float}>, yearly: float, monthly: float}
+     */
+    private function recurring(User $owner): array
+    {
+        $perYear = ['weekly' => 52, 'biweekly' => 26, 'monthly' => 12, 'quarterly' => 4, 'yearly' => 1];
+
+        $items = Bill::where('user_id', $owner->id)->where('is_active', true)->get()
+            ->filter(fn (Bill $b) => isset($perYear[$b->frequency]))
+            ->map(fn (Bill $b) => [
+                'name' => $b->name,
+                'frequency' => $b->frequency,
+                'amount' => (float) $b->amount,
+                'yearly' => round((float) $b->amount * $perYear[$b->frequency], 2),
+            ])
+            ->sortByDesc('yearly')->values();
+
+        $yearly = round((float) $items->sum('yearly'), 2);
+
+        return ['items' => $items->all(), 'yearly' => $yearly, 'monthly' => round($yearly / 12, 2)];
     }
 
     /** @param  Collection<int, mixed>  $items */

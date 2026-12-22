@@ -61,3 +61,21 @@ test('the budget page defers insights and still renders', function () {
     $this->actingAs($owner)->get('/budgeting')->assertOk()
         ->assertInertia(fn ($p) => $p->component('budgeting/Index')->missing('insights'));
 });
+
+test('recurring costs add active bills up to a yearly total, skipping one-offs and paused bills', function () {
+    $owner = createAdminUser();
+    $cat = $owner->budgetCategories()->create(['name' => 'Fun', 'color' => 'blue']);
+    $mk = fn (array $a) => $owner->bills()->create(['budget_category_id' => $cat->id, 'start_date' => '2026-01-05', 'is_active' => true, ...$a]);
+    $mk(['name' => 'Streaming', 'amount' => 15.99, 'frequency' => 'monthly']);
+    $mk(['name' => 'Insurance', 'amount' => 600, 'frequency' => 'quarterly']);
+    $mk(['name' => 'Prime', 'amount' => 139, 'frequency' => 'yearly']);
+    $mk(['name' => 'One-off', 'amount' => 50, 'frequency' => 'once']);
+    $mk(['name' => 'Paused', 'amount' => 99, 'frequency' => 'monthly', 'is_active' => false]);
+
+    $r = app(BudgetInsightsService::class)->build($owner, Carbon::parse('2026-06-10'))['recurring'];
+
+    expect(collect($r['items'])->pluck('name')->all())->toBe(['Insurance', 'Streaming', 'Prime'])
+        ->and($r['items'][0]['yearly'])->toBe(2400.0)
+        ->and($r['yearly'])->toBe(round(2400 + 15.99 * 12 + 139, 2))
+        ->and($r['monthly'])->toBe(round($r['yearly'] / 12, 2));
+});

@@ -20,6 +20,16 @@ export interface Insights {
         change: number | null;
     }[];
     average_spent: number;
+    recurring: {
+        items: {
+            name: string;
+            frequency: string;
+            amount: number;
+            yearly: number;
+        }[];
+        yearly: number;
+        monthly: number;
+    };
     month: string;
 }
 
@@ -50,8 +60,11 @@ const hasData = computed(() =>
 </script>
 
 <template>
-    <div v-if="hasData" class="grid gap-4 lg:grid-cols-2">
-        <Card>
+    <div
+        v-if="hasData || insights.recurring.items.length"
+        class="grid gap-4 lg:grid-cols-2"
+    >
+        <Card v-if="hasData">
             <CardHeader class="pb-2">
                 <CardTitle class="text-base">Last 6 months</CardTitle>
                 <p class="text-xs text-muted-foreground">
@@ -131,7 +144,7 @@ const hasData = computed(() =>
             </CardContent>
         </Card>
 
-        <Card>
+        <Card v-if="hasData">
             <CardHeader class="pb-2">
                 <CardTitle class="text-base"
                     >Where it went this month</CardTitle
@@ -193,6 +206,48 @@ const hasData = computed(() =>
                         </div>
                     </li>
                 </ul>
+            </CardContent>
+        </Card>
+
+        <Card v-if="insights.recurring.items.length" class="lg:col-span-2">
+            <CardHeader>
+                <CardTitle class="text-base">Recurring costs</CardTitle>
+                <p class="text-sm text-muted-foreground">
+                    Your active bills add up to
+                    <strong class="text-foreground">{{
+                        money(insights.recurring.yearly)
+                    }}</strong>
+                    a year ({{ money(insights.recurring.monthly) }} a month).
+                </p>
+            </CardHeader>
+            <CardContent>
+                <ul class="divide-y text-sm">
+                    <li
+                        v-for="r in insights.recurring.items.slice(0, 8)"
+                        :key="r.name + r.frequency"
+                        class="flex items-baseline justify-between gap-2 py-1.5"
+                    >
+                        <span class="min-w-0 truncate">
+                            {{ r.name }}
+                            <span
+                                class="text-xs text-muted-foreground capitalize"
+                                >· {{ r.frequency }}</span
+                            >
+                        </span>
+                        <span class="shrink-0 tabular-nums">
+                            {{ money(r.yearly) }}
+                            <span class="text-xs text-muted-foreground"
+                                >/yr</span
+                            >
+                        </span>
+                    </li>
+                </ul>
+                <p
+                    v-if="insights.recurring.items.length > 8"
+                    class="mt-2 text-xs text-muted-foreground"
+                >
+                    +{{ insights.recurring.items.length - 8 }} more
+                </p>
             </CardContent>
         </Card>
     </div>

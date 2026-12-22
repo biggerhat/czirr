@@ -17,6 +17,17 @@
 
 return [
     [
+        'id' => '2027-01-05-recurring-costs',
+        'date' => '2027-01-05',
+        'title' => 'What your subscriptions really cost',
+        'summary' => 'Your recurring bills, added up for a year.',
+        'items' => [
+            ['new', 'On the Budget page, a new Recurring costs card adds up your active bills (streaming, insurance, memberships…) into a yearly and monthly total, biggest first, so a yearly \"$139\" and a monthly \"$15.99\" can be compared.'],
+        ],
+        'behind' => [
+            'BudgetInsightsService::recurring() scales weekly/biweekly/monthly/quarterly/yearly bills to a year; one-off and paused bills are skipped.',
+        ],
+        'prs' => [96],
         'id' => '2027-01-04-family-meeting',
         'date' => '2027-01-04',
         'title' => 'Family meeting',
