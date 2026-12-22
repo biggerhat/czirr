@@ -117,6 +117,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Events
     Route::get('events', [EventController::class, 'index'])->name('events.index');
+    Route::get('events/conflicts', [\App\Http\Controllers\AvailabilityController::class, 'conflicts'])->middleware('throttle:120,1')->name('events.conflicts');
+    Route::get('events/free-times', [\App\Http\Controllers\AvailabilityController::class, 'freeTimes'])->middleware('throttle:30,1')->name('events.free-times');
     Route::post('events', [EventController::class, 'store'])->middleware('permission:events.create')->name('events.store');
     Route::patch('events/{event}/move', [EventController::class, 'move'])->middleware('permission:events.edit')->name('events.move');
     Route::put('events/{event}', [EventController::class, 'update'])->middleware('permission:events.edit')->name('events.update');

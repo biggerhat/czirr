@@ -155,6 +155,10 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 
 `family_info_entries` (the cheat sheet) can point at a `Contact` (`contact_id`, `nullOnDelete`). A linked line shows the contact's **live** phone/email/address (tap-to-call) to people with `contacts.view`; `value` keeps a text snapshot taken when it was linked (what everyone else sees, and what survives deleting the contact). `POST /info/{entry}/contact` turns a typed line into a new contact (pre-filled by the page, checked by the person) and links it; it needs `family.edit` + `contacts.create`. Family members are a separate list and aren't contacts.
 
+### Availability (conflicts & find a time)
+
+`Availability` says who is busy when: a person is busy during every **timed** event that tags them (or that their linked login attends); all-day items never block and an event tagging nobody says nothing about anybody. Repeating events are expanded through `RecurringEventService` starting a day early (an occurrence that began before the window can still overlap it). `GET /events/conflicts` feeds the warning in the event form (warn, never block; `exclude` = the event being edited) and `GET /events/free-times` the calendar's "Find a time" dialog (8am–9pm local, one suggestion per gap). Member ids are validated against the viewer's family.
+
 ### What's new (changelog)
 
 `config/changelog.php` is the single source for the in-app **What's new** page (`ChangelogController` → `WhatsNew.vue`, in the sidebar's Family group with a per-device "new" dot via the shared `latestRelease` prop + `useWhatsNew`) **and** `CHANGELOG.md` for GitHub (`php artisan changelog:export`). When you ship something, add (or extend the newest) release there: write for the family — what a person can now do — as `['new'|'better'|'fixed', text]` items, put developer-only work (refactors, tests, CI, dependency bumps) under `behind`, list the PR numbers in `prs`, then re-run `changelog:export`. `ChangelogTest` fails if the file drifts from the config, ids repeat, dates aren't newest-first, or a PR is listed twice.

@@ -9,6 +9,7 @@ import type { EntryType } from '@/components/calendar/CalendarEventModal.vue';
 import CalendarMonthView from '@/components/calendar/CalendarMonthView.vue';
 import CalendarToolbar from '@/components/calendar/CalendarToolbar.vue';
 import CalendarWeekView from '@/components/calendar/CalendarWeekView.vue';
+import FindTimeDialog from '@/components/calendar/FindTimeDialog.vue';
 import FlyerScanDialog from '@/components/calendar/FlyerScanDialog.vue';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCalendar } from '@/composables/useCalendar';
@@ -75,6 +76,29 @@ const { onTouchStart: swipeStart, onTouchEnd: swipeEnd } = useSwipe(
 );
 
 const defaultEntryType = ref<EntryType>('event');
+const showFindTime = ref(false);
+const prefill = ref<{
+    start: string;
+    end: string;
+    memberIds: number[];
+} | null>(null);
+
+function handlePickTime(slot: {
+    date: string;
+    start: string;
+    end: string;
+    memberIds: number[];
+}) {
+    prefill.value = {
+        start: slot.start,
+        end: slot.end,
+        memberIds: slot.memberIds,
+    };
+    defaultEntryType.value = 'event';
+    defaultDate.value = slot.date;
+    editingEvent.value = null;
+    setTimeout(() => (showEventModal.value = true), 250);
+}
 
 function handleSelectDate(date: string) {
     defaultEntryType.value = 'event';
@@ -149,6 +173,7 @@ function handleBudgetSaved() {
                 @update:view="view = $event"
                 @new-event="handleNewEvent"
                 @scan-flyer="showFlyerScan = true"
+                @find-time="showFindTime = true"
                 @toggle-source="toggleSource"
                 @toggle-event-type="toggleEventType"
             />
@@ -220,9 +245,21 @@ function handleBudgetSaved() {
                 :default-entry-type="defaultEntryType"
                 :edit-mode="editMode"
                 :occurrence-start="occurrenceStart"
-                @update:open="showEventModal = $event"
+                :prefill="prefill"
+                @update:open="
+                    showEventModal = $event;
+                    if (!$event) prefill = null;
+                "
                 @saved="onEventSaved"
                 @budget-saved="handleBudgetSaved"
+            />
+
+            <FindTimeDialog
+                :open="showFindTime"
+                :timezone="timezone"
+                :family-members="familyMembers"
+                @update:open="showFindTime = $event"
+                @pick="handlePickTime"
             />
 
             <FlyerScanDialog
