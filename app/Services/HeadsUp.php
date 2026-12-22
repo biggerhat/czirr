@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\GiftIdea;
+use App\Models\HealthRecord;
 use App\Models\MaintenanceTask;
 use App\Models\Medication;
 use App\Models\Pet;
@@ -125,6 +126,23 @@ class HeadsUp
             $soonRows = $due->where('late', false);
             if ($soonRows->isNotEmpty()) {
                 $items[] = ['key' => 'vehicle-soon', 'text' => $soonRows->count() === 1 ? "{$soonRows->first()['title']} is due soon on {$soonRows->first()['vehicle']}" : "{$soonRows->count()} vehicle jobs are due in the next two weeks", 'href' => '/vehicles', 'tone' => 'warn'];
+            }
+        }
+
+        if ($user->can('growth.edit')) {
+            $date = $today->toDateString();
+            $soonDate = $today->copy()->addDays(14)->toDateString();
+            $due = HealthRecord::openDue(HealthRecord::with('member:id,name,nickname')->where('user_id', $ownerId)->whereNotNull('next_due_on')->get())
+                ->filter(fn (HealthRecord $r) => $r->next_due_on !== null && $r->next_due_on->toDateString() <= $soonDate);
+            $late = $due->filter(fn (HealthRecord $r) => $r->next_due_on !== null && $r->next_due_on->toDateString() < $date);
+            $soon = $due->diff($late);
+            if ($late->isNotEmpty()) {
+                $f = $late->first();
+                $items[] = ['key' => 'health-late', 'text' => $late->count() === 1 ? "{$f->title} is overdue for {$f->member->display_name}" : "{$late->count()} check-ups or vaccines are overdue", 'href' => '/health-records', 'tone' => 'danger'];
+            }
+            if ($soon->isNotEmpty()) {
+                $f = $soon->first();
+                $items[] = ['key' => 'health-soon', 'text' => $soon->count() === 1 ? "{$f->title} for {$f->member->display_name} is due soon" : "{$soon->count()} check-ups or vaccines are due in the next two weeks", 'href' => '/health-records', 'tone' => 'warn'];
             }
         }
 

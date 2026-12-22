@@ -37,6 +37,7 @@ use App\Http\Controllers\GalleryToolsController;
 use App\Http\Controllers\GiftController;
 use App\Http\Controllers\GridGameController;
 use App\Http\Controllers\GrowthController;
+use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\MealPlanController;
@@ -206,6 +207,9 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('pantry/{pantryItem}', [PantryController::class, 'destroy'])->middleware('permission:meal-plans.edit')->name('pantry.destroy');
 
     // Medications + dose log (growth.* permissions: parents manage, kids view)
+    Route::get('health-records', [HealthRecordController::class, 'index'])->middleware('permission:growth.view')->name('health-records.index');
+    Route::post('health-records', [HealthRecordController::class, 'store'])->middleware(['permission:growth.create', 'throttle:60,1'])->name('health-records.store');
+    Route::delete('health-records/{record}', [HealthRecordController::class, 'destroy'])->middleware('permission:growth.delete')->name('health-records.destroy');
     Route::get('health', [MedicationController::class, 'index'])->middleware('permission:growth.view')->name('health.index');
     Route::post('health/medications', [MedicationController::class, 'store'])->middleware('permission:growth.create')->name('health.store');
     Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');

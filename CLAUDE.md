@@ -175,6 +175,9 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 ### Vehicles (parents only)
 
 `vehicles` (owner `user_id`, name/make/model/year/plate/vin, latest `odometer`, `is_active`) + `vehicle_records` (`title`, `occurred_on`, `odometer`, `cost_cents`, `next_due_on`, `next_due_odometer`) behind `VehicleController` → `vehicles/Index` (sidebar, Home & money; no hub tab). `vehicles.*` is in `Permission` but the child role holds none. Like pet records, **a due date is retired once a newer record with the same title exists** on that vehicle (the page's `due` list, Heads up `vehicle-late`/`vehicle-soon`, and `vehicles:remind` all apply it). `vehicles:remind` (hourly, 9 am local) warns at 14/7/0 days, deduped by due date so logging the job again re-arms it. Saving a record with a higher odometer bumps the vehicle's. No budget/expense link yet. Existing installs need `php artisan migrate` and `php artisan db:seed --class=RoleAndPermissionSeeder`.
+### Health records
+
+`health_records` (owner `user_id`, `family_member_id`, `kind` vaccine|checkup|dental|vision|specialist|illness|other, `title`, `occurred_on`, `provider`, `next_due_on`, notes) behind `HealthRecordController` → `health-records/Index` (Family hub tab "Records"; per-person tabs, print view for school forms). Permissions **reuse `growth.*`** (kids view; parents add/delete — same model as Medications and Growth), so no new seeder step. `HealthRecord::openDue()` is the one rule for "which due dates still matter": a newer record with the same title **for the same person** retires the old one (page, Heads up `health-late`/`health-soon` and `health:remind` all use it). `health:remind` (hourly, 9 am local, parents = `growth.edit`) warns at 30/7/0 days, deduped by due date. Existing installs need `php artisan migrate`.
 
 ### What's new (changelog)
 

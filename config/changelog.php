@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-12-health-records',
+        'date' => '2027-01-12',
+        'title' => 'Health records for everyone',
+        'summary' => 'Vaccines and visits, kept per person.',
+        'items' => [
+            ['new', 'Family → Records keeps each person\'s vaccines, check-ups, dental and eye visits, with the doctor and notes, and a "next due" date.'],
+            ['new', 'Overdue and upcoming ones show in Heads up, and parents get a reminder 30 days, 7 days and the day before. Doing it again (a new flu shot) clears the old due date.'],
+            ['new', 'Print one person\'s page when a school or camp asks for a vaccine record.'],
+        ],
+        'behind' => [
+            'health_records table, reuses growth.* permissions (kids view; parents record); health:remind hourly (fires at local 9, parents only, deduped by due date).',
+        ],
+        'prs' => [103],
+    ],
+    [
         'id' => '2027-01-11-vehicles',
         'date' => '2027-01-11',
         'title' => 'Vehicles',

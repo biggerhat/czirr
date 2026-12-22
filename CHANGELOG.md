@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Health records for everyone — January 12, 2027
+
+*Vaccines and visits, kept per person.*
+
+### New
+
+- Family → Records keeps each person's vaccines, check-ups, dental and eye visits, with the doctor and notes, and a "next due" date.
+- Overdue and upcoming ones show in Heads up, and parents get a reminder 30 days, 7 days and the day before. Doing it again (a new flu shot) clears the old due date.
+- Print one person's page when a school or camp asks for a vaccine record.
+
+### Behind the scenes
+
+- health_records table, reuses growth.* permissions (kids view; parents record); health:remind hourly (fires at local 9, parents only, deduped by due date).
+
+<sub>Pull requests: #103</sub>
+
 ## Vehicles — January 11, 2027
 
 *Service history and what is due next, for every car.*
