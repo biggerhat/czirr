@@ -134,6 +134,7 @@ class GatheringController extends Controller
     {
         $this->owned($request, $gathering);
         if ($gathering->event_id === null) {
+            /** @var \App\Models\Event $event */
             $event = $request->user()->familyOwner()->events()->create([
                 'title' => $gathering->title,
                 'description' => $gathering->description,
