@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-01-13-gatherings',
+        'date' => '2027-01-13',
+        'title' => 'Plan a party',
+        'summary' => 'A guest list, a link for RSVPs, and a potluck sign-up.',
+        'items' => [
+            ['new', 'Gatherings (Plan): set up a birthday or barbecue, keep a guest list, and see who is coming, who might and who has not answered.'],
+            ['new', 'Share one link. Guests answer yes, maybe or no, say how many are coming and leave a note, without needing an account. They only see the party details, never your guest list or anything else about the family.'],
+            ['new', 'Potluck: list the dishes you need, and guests pick one or add their own. Each dish can be claimed once, and if someone backs out their dish frees up.'],
+            ['new', 'Add the party to the family calendar with one tap.'],
+        ],
+        'behind' => [
+            'gatherings, gathering_guests and gathering_dishes; reuses events.* permissions. The public link is a 40-character token stored hashed (and encrypted so the host can copy it again); RSVP posts are throttled to 20/min.',
+        ],
+        'prs' => [104],
+    ],
+    [
         'id' => '2027-01-12-health-records',
         'date' => '2027-01-12',
         'title' => 'Health records for everyone',

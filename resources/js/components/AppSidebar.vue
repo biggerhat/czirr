@@ -13,6 +13,7 @@ import {
     LayoutGrid,
     ListChecks,
     MessagesSquare,
+    PartyPopper,
     PawPrint,
     Refrigerator,
     Sparkles,
@@ -68,6 +69,13 @@ const hubMatch = (key: keyof typeof SECTIONS) => (path: string) =>
 const allNavItems: NavItemWithPermission[] = [
     { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid, group: 'Plan' },
     { title: 'Calendar', href: '/calendar', icon: CalendarDays, group: 'Plan' },
+    {
+        title: 'Gatherings',
+        href: '/gatherings',
+        icon: PartyPopper,
+        permission: 'events.view',
+        group: 'Plan',
+    },
     {
         title: 'My Day',
         href: '/my-day',

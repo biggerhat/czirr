@@ -23,6 +23,9 @@ use App\Models\GalleryAlbum;
 use App\Models\GalleryPerson;
 use App\Models\GalleryShare;
 use App\Models\GalleryTag;
+use App\Models\Gathering;
+use App\Models\GatheringDish;
+use App\Models\GatheringGuest;
 use App\Models\GiftIdea;
 use App\Models\GridGame;
 use App\Models\GrowthMeasurement;
@@ -71,7 +74,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', Memory::class => 'memories', Place::class => 'places', FamilyDocument::class => 'documents', PlaceVisit::class => 'places', PlaceLink::class => 'places', PlacePhoto::class => 'places', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', FamilyMeeting::class => 'meeting', HealthRecord::class => 'health-records', Vehicle::class => 'vehicles', VehicleRecord::class => 'vehicles', GiftIdea::class => 'gifts', SchoolItem::class => 'school', ReadingLog::class => 'school', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', Memory::class => 'memories', Place::class => 'places', FamilyDocument::class => 'documents', PlaceVisit::class => 'places', PlaceLink::class => 'places', PlacePhoto::class => 'places', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', FamilyMeeting::class => 'meeting', Gathering::class => 'gatherings', GatheringGuest::class => 'gatherings', GatheringDish::class => 'gatherings', HealthRecord::class => 'health-records', Vehicle::class => 'vehicles', VehicleRecord::class => 'vehicles', GiftIdea::class => 'gifts', SchoolItem::class => 'school', ReadingLog::class => 'school', SavingsEntry::class => 'savings',
         Pet::class => 'pets', PetRecord::class => 'pets', PetMedication::class => 'pets', PetMedicationDose::class => 'pets', PetLog::class => 'pets', PetWeight::class => 'pets',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',
@@ -115,6 +118,7 @@ class FamilyRealtime
             $model instanceof RideOverride => Ride::whereKey($model->getAttribute('ride_id'))->value('user_id'),
             $model instanceof ChoreAssignment => Chore::whereKey($model->getAttribute('chore_id'))->value('user_id'),
             $model instanceof ChoreCompletion => FamilyMember::whereKey($model->getAttribute('family_member_id'))->value('user_id'),
+            $model instanceof GatheringGuest, $model instanceof GatheringDish => Gathering::whereKey($model->getAttribute('gathering_id'))->value('user_id'),
             default => $model->getAttribute('user_id'),
         };
 

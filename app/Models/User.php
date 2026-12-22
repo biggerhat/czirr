@@ -283,6 +283,12 @@ class User extends Authenticatable
         return $this->hasMany(HealthRecord::class);
     }
 
+    /** @return HasMany<Gathering, $this> */
+    public function gatherings(): HasMany
+    {
+        return $this->hasMany(Gathering::class);
+    }
+
     public function memories(): HasMany
     {
         return $this->hasMany(Memory::class);
