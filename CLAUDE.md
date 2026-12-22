@@ -192,7 +192,7 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 
 ### Budget insights & CSV import
 
-`BudgetInsightsService` builds the six-month trend and category breakdown from `BudgetService::getMonthlyOverview` (so numbers match the page) and is sent as a **deferred** Inertia prop (`<Deferred data="insights">`). `ExpenseCsvImporter` detects delimiter/headers; if the file has any negative amounts, negatives are spending and positives are skipped. Expenses must be created via `$owner->expenses()->create()` — `user_id` isn't fillable.
+`BudgetInsightsService` builds the six-month trend and category breakdown from `BudgetService::getMonthlyOverview` (so numbers match the page) and is sent as a **deferred** Inertia prop (`<Deferred data="insights">`). The insights also carry a `recurring` block (active bills scaled to a year; bills *are* the subscription tracker, there is no separate model). `ExpenseCsvImporter` detects delimiter/headers; if the file has any negative amounts, negatives are spending and positives are skipped. Expenses must be created via `$owner->expenses()->create()` — `user_id` isn't fillable.
 
 ### Pantry
 
