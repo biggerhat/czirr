@@ -29,6 +29,8 @@ class BulkMediaRequest extends FormRequest
             'tags.*' => ['string', 'max:40'],
             'member_ids' => ['nullable', 'array'],
             'member_ids.*' => ['integer', Rule::exists('family_members', 'id')->where('user_id', $ownerId)],
+            'pet_ids' => ['nullable', 'array'],
+            'pet_ids.*' => ['integer', Rule::exists('pets', 'id')->where('user_id', $ownerId)],
             'person_ids' => ['nullable', 'array'],
             'person_ids.*' => ['integer', Rule::exists('gallery_people', 'id')->where('user_id', $ownerId)],
         ];

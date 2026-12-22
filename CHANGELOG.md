@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Pets in your photos — January 7, 2027
+
+*Tag the dog and the cat, too.*
+
+### New
+
+- Pets now appear under \"Who's in it\" on every photo, next to family and friends. Tag one photo or select many and tag them together.
+- Filter the gallery by pet, and open \"Photos of Biscuit\" straight from a pet's page.
+
+### Behind the scenes
+
+- media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.
+
+<sub>Pull requests: #98</sub>
+
 ## No more double-booking — January 3, 2027
 
 *The calendar now tells you who is busy, and finds a time that works.*

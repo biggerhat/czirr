@@ -28,6 +28,7 @@ import type {
     Comment,
     GalleryMember,
     GalleryPerson,
+    GalleryPet,
     Linkables,
     MediaItem,
     Reaction,
@@ -39,6 +40,7 @@ const props = defineProps<{
     albums: Album[];
     members: GalleryMember[];
     people: GalleryPerson[];
+    pets?: GalleryPet[];
     canEdit: boolean;
     canDelete: boolean;
     /** Public share view: no editing, comments or locations. */
@@ -265,6 +267,13 @@ function togglePerson(id: number) {
         ? item.value.person_ids.filter((p) => p !== id)
         : [...item.value.person_ids, id];
     emit('patch', item.value.id, { person_ids: ids });
+}
+function togglePet(id: number) {
+    const have = item.value.pet_ids ?? [];
+    const ids = have.includes(id)
+        ? have.filter((p) => p !== id)
+        : [...have, id];
+    emit('patch', item.value.id, { pet_ids: ids });
 }
 const personDraft = ref('');
 const personError = ref<string | null>(null);
@@ -671,6 +680,23 @@ const dateLabel = computed(() =>
                                 @click="toggleMember(m.id)"
                             >
                                 {{ m.name }}
+                            </button>
+                            <button
+                                v-for="pt in pets ?? []"
+                                :key="`pet${pt.id}`"
+                                type="button"
+                                class="rounded-full border px-2.5 py-0.5 text-xs"
+                                :class="
+                                    (item.pet_ids ?? []).includes(pt.id)
+                                        ? 'border-white bg-white text-black'
+                                        : 'border-white/30 text-white/90'
+                                "
+                                :aria-pressed="
+                                    (item.pet_ids ?? []).includes(pt.id)
+                                "
+                                @click="togglePet(pt.id)"
+                            >
+                                🐾 {{ pt.name }}
                             </button>
                             <button
                                 v-for="p in people"

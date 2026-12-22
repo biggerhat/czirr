@@ -12,6 +12,7 @@ use App\Models\GalleryPerson;
 use App\Models\GalleryShare;
 use App\Models\GalleryTag;
 use App\Models\MediaItem;
+use App\Models\Pet;
 use App\Services\GalleryStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,10 @@ class GalleryController extends Controller
                 ->orderBy('name')->get()->map(fn ($t) => ['id' => $t->id, 'name' => $t->name, 'count' => $t->items_count]),
             'members' => FamilyMember::where('user_id', $owner->id)->orderBy('name')->get(['id', 'name', 'nickname', 'color'])
                 ->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color]),
+            'pets' => $request->user()->can('pets.view')
+                ? Pet::where('user_id', $owner->id)->where('is_active', true)->orderBy('name')->get(['id', 'name'])
+                    ->map(fn (Pet $p) => ['id' => $p->id, 'name' => $p->name])
+                : [],
             'people' => GalleryPerson::where('user_id', $owner->id)
                 ->withCount(['items' => fn ($q) => $q->where('status', 'ready')])
                 ->orderBy('name')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'count' => $p->items_count]),
@@ -228,6 +233,10 @@ class GalleryController extends Controller
         if (array_key_exists('person_ids', $data)) {
             $mediaItem->people()->sync($data['person_ids'] ?? []);
         }
+        // Pets are only touched by people who may see pets, so a gallery-only editor can't wipe the tags.
+        if (array_key_exists('pet_ids', $data) && $request->user()->can('pets.view')) {
+            $mediaItem->pets()->sync($data['pet_ids'] ?? []);
+        }
 
         return response()->json(null, 204);
     }
@@ -239,6 +248,7 @@ class GalleryController extends Controller
         $owner = $user->familyOwner();
 
         $data = $request->validated();
+        $canPets = $user->can('pets.view');
 
         if ($data['action'] === 'delete') {
             abort_unless($user->can('gallery.delete'), 403);
@@ -246,7 +256,7 @@ class GalleryController extends Controller
 
         $items = MediaItem::where('user_id', $owner->id)->whereIn('id', $data['ids'])->get();
 
-        DB::transaction(function () use ($data, $items, $owner) {
+        DB::transaction(function () use ($data, $items, $owner, $canPets) {
             switch ($data['action']) {
                 case 'move':
                     $albumId = $data['album_id'] ?? null;
@@ -268,15 +278,21 @@ class GalleryController extends Controller
                     $items->each(fn (MediaItem $i) => $i->tags()->detach($ids));
                     break;
                 case 'people_add':
-                    $items->each(function (MediaItem $i) use ($data) {
+                    $items->each(function (MediaItem $i) use ($data, $canPets) {
                         $i->members()->syncWithoutDetaching($data['member_ids'] ?? []);
                         $i->people()->syncWithoutDetaching($data['person_ids'] ?? []);
+                        if ($canPets) {
+                            $i->pets()->syncWithoutDetaching($data['pet_ids'] ?? []);
+                        }
                     });
                     break;
                 case 'people_remove':
-                    $items->each(function (MediaItem $i) use ($data) {
+                    $items->each(function (MediaItem $i) use ($data, $canPets) {
                         $i->members()->detach($data['member_ids'] ?? []);
                         $i->people()->detach($data['person_ids'] ?? []);
+                        if ($canPets) {
+                            $i->pets()->detach($data['pet_ids'] ?? []);
+                        }
                     });
                     break;
                 case 'delete':
@@ -342,6 +358,7 @@ class GalleryController extends Controller
             'located' => ['nullable', 'boolean'],
             'person' => ['nullable', 'integer'],
             'guest' => ['nullable', 'integer'],
+            'pet' => ['nullable', 'integer'],
             'favorites' => ['nullable', 'boolean'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
@@ -360,6 +377,7 @@ class GalleryController extends Controller
             'located' => (bool) ($v['located'] ?? false),
             'person' => $v['person'] ?? null,
             'guest' => $v['guest'] ?? null,
+            'pet' => $v['pet'] ?? null,
             'favorites' => (bool) ($v['favorites'] ?? false),
             'from' => $v['from'] ?? null,
             'to' => $v['to'] ?? null,
@@ -375,7 +393,7 @@ class GalleryController extends Controller
     private function query(int $ownerId, array $f): Builder
     {
         $q = MediaItem::where('user_id', $ownerId)->ready()
-            ->with(['tags:id,name', 'members:id', 'people:id', 'uploader:id,name'])->withCount(['comments', 'reactions'])
+            ->with(['tags:id,name', 'members:id', 'people:id', 'pets:id', 'uploader:id,name'])->withCount(['comments', 'reactions'])
             ->when($f['album'] === 'none', fn ($q) => $q->whereNull('album_id'))
             ->when(ctype_digit((string) $f['album']), fn ($q) => $q->where('album_id', (int) $f['album']))
             ->when($f['type'], fn ($q, $t) => $q->where('type', $t))
@@ -393,6 +411,7 @@ class GalleryController extends Controller
             ->when($f['recipe'], fn ($q, $r) => $q->where('recipe_id', $r))
             ->when($f['located'], fn ($q) => $q->whereNotNull('latitude'))
             ->when($f['person'], fn ($q, $p) => $q->whereHas('members', fn ($w) => $w->where('family_members.id', $p)))
+            ->when($f['pet'], fn ($q, $p) => $q->whereHas('pets', fn ($w) => $w->where('pets.id', $p)))
             ->when($f['guest'], fn ($q, $g) => $q->whereHas('people', fn ($w) => $w->where('gallery_people.id', $g)))
             ->when($f['from'], fn ($q, $d) => $q->where('taken_at', '>=', $d.' 00:00:00'))
             ->when($f['to'], fn ($q, $d) => $q->where('taken_at', '<=', $d.' 23:59:59'))
@@ -421,6 +440,7 @@ class GalleryController extends Controller
      */
     private function serialize(iterable $items): array
     {
+        $canPets = (bool) request()->user()?->can('pets.view');
         $out = [];
         foreach ($items as $i) {
             $out[] = [
@@ -442,6 +462,7 @@ class GalleryController extends Controller
                 'tags' => $i->tags->pluck('name')->values(),
                 'member_ids' => $i->members->pluck('id')->values(),
                 'person_ids' => $i->people->pluck('id')->values(),
+                'pet_ids' => $canPets ? $i->pets->pluck('id')->values() : [],
                 'uploader' => $i->uploader?->name,
                 'sort_order' => $i->sort_order,
                 'latitude' => $i->latitude !== null ? (float) $i->latitude : null,
