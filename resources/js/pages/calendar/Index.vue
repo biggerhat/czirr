@@ -181,11 +181,8 @@ function handleBudgetSaved() {
                 @update:view="view = $event"
                 @new-event="handleNewEvent"
                 @scan-flyer="showFlyerScan = true"
-<<<<<<< HEAD
                 @find-time="showFindTime = true"
-=======
                 @edit-holidays="showHolidays = true"
->>>>>>> 2d9e0d5 (feat: public holidays on the calendar, automatically)
                 @toggle-source="toggleSource"
                 @toggle-event-type="toggleEventType"
             />
@@ -266,7 +263,6 @@ function handleBudgetSaved() {
                 @budget-saved="handleBudgetSaved"
             />
 
-<<<<<<< HEAD
             <FindTimeDialog
                 :open="showFindTime"
                 :timezone="timezone"
@@ -275,7 +271,6 @@ function handleBudgetSaved() {
                 @pick="handlePickTime"
             />
 
-=======
             <HolidaysDialog
                 :open="showHolidays"
                 :country="holidays.country"
@@ -283,7 +278,6 @@ function handleBudgetSaved() {
                 @update:open="showHolidays = $event"
                 @saved="onHolidaysSaved"
             />
->>>>>>> 2d9e0d5 (feat: public holidays on the calendar, automatically)
             <FlyerScanDialog
                 :open="showFlyerScan"
                 :timezone="timezone"

@@ -26,11 +26,8 @@ const page = usePage<{ scanEnabled?: boolean }>();
 
 const emit = defineEmits<{
     'scan-flyer': [];
-<<<<<<< HEAD
     'find-time': [];
-=======
     'edit-holidays': [];
->>>>>>> 2d9e0d5 (feat: public holidays on the calendar, automatically)
     prev: [];
     next: [];
     today: [];
@@ -167,13 +164,11 @@ const views: { label: string; value: CalendarView }[] = [
                         >
                             Subscribe to a calendar…
                         </Link>
-<<<<<<< HEAD
                         <DropdownMenuItem @select="emit('find-time')">
                             Find a time…
-=======
+                        </DropdownMenuItem>
                         <DropdownMenuItem @select="emit('edit-holidays')">
                             Holidays…
->>>>>>> 2d9e0d5 (feat: public holidays on the calendar, automatically)
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             v-if="page.props.scanEnabled"
