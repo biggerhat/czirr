@@ -63,10 +63,7 @@ class DailyDigestService
 
         return $people
             ->map(function (array $p) use ($today) {
-                $next = $p['dob']->copy()->year($today->year)->startOfDay();
-                if ($next->lt($today)) {
-                    $next = $next->addYear();
-                }
+                $next = \App\Support\CalendarDate::nextAnnual($p['dob'], $today);
 
                 return [
                     'days' => \App\Support\CalendarDate::daysBetween($today, $next),

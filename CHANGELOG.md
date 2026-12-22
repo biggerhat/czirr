@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Birthday countdown fix — January 14, 2027
+
+*Birthday countdowns always point at the next birthday.*
+
+### Fixed
+
+- The "birthday is in N days" hint on Gifts could show a wrong or negative number, counting from the last birthday. It now always counts to the next one, in your own timezone.
+
+### Behind the scenes
+
+- CalendarDate::nextAnnual compares plain calendar dates (Feb 29 falls back to Feb 28); used by gifts and the daily digest.
+
+<sub>Pull requests: #105</sub>
+
 ## Plan a party — January 13, 2027
 
 *A guest list, a link for RSVPs, and a potluck sign-up.*
