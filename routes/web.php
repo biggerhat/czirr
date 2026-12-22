@@ -126,6 +126,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('event-types', [EventTypeController::class, 'store'])->middleware('permission:events.create');
 
     // Lists
+    Route::get('quick-add/options', [\App\Http\Controllers\QuickAddController::class, 'options'])->middleware('throttle:60,1')->name('quick-add.options');
     Route::get('lists', [FamilyListController::class, 'index'])->name('lists.index');
     Route::get('lists/{familyList}', [FamilyListController::class, 'show'])->name('lists.show');
     Route::post('lists', [FamilyListController::class, 'store'])->middleware('permission:lists.create');

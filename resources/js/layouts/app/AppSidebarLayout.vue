@@ -10,6 +10,7 @@ import MobileTabBar from '@/components/MobileTabBar.vue';
 import OfflineBanner from '@/components/OfflineBanner.vue';
 import OfflineQueueBanner from '@/components/OfflineQueueBanner.vue';
 import PullIndicator from '@/components/PullIndicator.vue';
+import QuickAdd from '@/components/QuickAdd.vue';
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
 import { useOfflineSync } from '@/composables/useOfflineSync';
@@ -70,14 +71,15 @@ onMounted(async () => {
             Skip to content
         </a>
         <AppSidebar />
-        <!-- pb-16 on phones keeps the last row clear of the bottom tab bar -->
-        <AppContent variant="sidebar" class="overflow-x-hidden pb-16 md:pb-0">
+        <!-- pb-28 on phones keeps the last row clear of the tab bar and the + button -->
+        <AppContent variant="sidebar" class="overflow-x-hidden pb-28 md:pb-0">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <OfflineQueueBanner @sync="sync()" />
             <slot />
         </AppContent>
         <OfflineBanner />
         <MobileTabBar />
+        <QuickAdd />
         <PullIndicator />
         <ConfirmHost />
         <ShortcutsDialog />

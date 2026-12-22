@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## One + to add anything — December 28, 2026
+
+*Jot it down without hunting for the right page.*
+
+### New
+
+- A + button on every screen. Tap it to add an event, put something on a list, or save a memory in a few seconds, or jump straight to adding a chore, expense or photo.
+
+### Behind the scenes
+
+- QuickAdd.vue (bottom sheet) posts to the existing /events, /lists/{id}/items and /memories endpoints; GET /quick-add/options returns the lists the person may add to. Page bottom padding grew so the button never covers content.
+
+<sub>Pull requests: #88</sub>
+
 ## A warmer, friendlier look — December 27, 2026
 
 *Same app, but it now feels like home.*
