@@ -17,6 +17,17 @@
 
 return [
     [
+        'id' => '2027-01-06-holidays',
+        'date' => '2027-01-06',
+        'title' => 'Holidays on the calendar',
+        'summary' => 'Public holidays now show up by themselves.',
+        'items' => [
+            ['new', 'Pick your country once (calendar filter menu → Holidays…) and public holidays appear on the calendar for the whole family, every year, with nothing to type in. Hide them any time from the same menu.'],
+        ],
+        'behind' => [
+            'HolidayService reads Nager.Date (free, no key; only a country code and year leave the server; cached 30 days, failures 10 minutes). Holidays are read-only pseudo events (source holiday) added to the /events feed, never stored; users.holiday_country is set by family.edit.',
+        ],
+        'prs' => [97],
         'id' => '2027-01-05-recurring-costs',
         'date' => '2027-01-05',
         'title' => 'What your subscriptions really cost',

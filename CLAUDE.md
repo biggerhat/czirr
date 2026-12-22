@@ -161,6 +161,9 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 ### Family meeting
 
 `family_meetings` (owner `user_id`, `week_of` = the Monday, free-text `notes` ≤10000, unique per family+week) behind `/meeting` (`family.view`; notes need `family.edit`). `FamilyMeetingService::week()` just assembles the week from existing data (`DailyDigestService::events/birthdays`, meal plan entries, `Bill::nextDueDate`), each part gated by the viewer's permissions. The page opens on the coming week from Friday; `?week=` overrides. Look the week up with `whereCalendarDay`, never `=`.
+### Public holidays
+
+`users.holiday_country` (owner, two letters from `HolidayService::COUNTRIES`, `family.edit` sets it via `PUT /holidays`, which also bumps `calendar:v:`) → `GET /events` appends the country's nationwide public holidays as **read-only, all-day pseudo events** (`source = 'holiday'`, string id, midday UTC like every all-day event; never stored, so they're not in the ICS feed, reminders or the Availability checks). `HolidayService` calls Nager.Date (free, no key, fixed host; only country + year are sent), caches a year for 30 days and a failure for 10 minutes — an outage just means no holidays. The calendar filter menu has a "Holidays" toggle (hide) and "Holidays…" (choose country; preselected from the browser locale).
 
 ### What's new (changelog)
 

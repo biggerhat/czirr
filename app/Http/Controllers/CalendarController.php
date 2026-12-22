@@ -50,6 +50,11 @@ class CalendarController extends Controller
             'familyMembers' => $familyMembers,
             'budgetCategories' => $budgetCategories,
             'eventTypes' => Inertia::once(fn () => $eventTypes),
+            'holidays' => [
+                'country' => $request->user()->familyOwner()->holiday_country,
+                'countries' => \App\Services\HolidayService::COUNTRIES,
+                'canEdit' => $request->user()->can('family.edit'),
+            ],
         ]);
     }
 }

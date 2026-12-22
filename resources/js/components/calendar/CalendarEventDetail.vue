@@ -287,7 +287,10 @@ async function handleDelete(deleteMode: string) {
                 </div>
             </div>
 
-            <div v-if="canSeePhotos && event" class="px-4 pb-2">
+            <div
+                v-if="canSeePhotos && event && event.source !== 'holiday'"
+                class="px-4 pb-2"
+            >
                 <Link
                     :href="`/gallery?event=${event.id}`"
                     class="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
@@ -296,7 +299,13 @@ async function handleDelete(deleteMode: string) {
                 </Link>
             </div>
 
-            <SheetFooter v-if="isOwner && event?.source !== 'subscription'">
+            <SheetFooter
+                v-if="
+                    isOwner &&
+                    event?.source !== 'subscription' &&
+                    event?.source !== 'holiday'
+                "
+            >
                 <div class="w-full space-y-2">
                     <div class="flex gap-2">
                         <Button
