@@ -11,6 +11,8 @@ import {
     X,
 } from 'lucide-vue-next';
 import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
+import type { Product } from '@/components/BarcodeScanButton.vue';
+import BarcodeScanButton from '@/components/BarcodeScanButton.vue';
 import ListModal from '@/components/lists/ListModal.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
@@ -174,6 +176,13 @@ function xsrfHeaders(): HeadersInit {
             document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
         ),
     };
+}
+
+function onProductPicked(p: Product) {
+    newItemName.value = p.brand
+        ? `${p.generic ?? p.name} (${p.brand})`
+        : (p.generic ?? p.name);
+    newItemQty.value = p.quantity ?? '';
 }
 
 async function addItem(quickName?: string) {
@@ -630,6 +639,7 @@ function onListSaved() {
                 <!-- Inline add row -->
                 <div class="flex items-center gap-3 border-t px-4 py-3">
                     <Plus class="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <BarcodeScanButton @picked="onProductPicked" />
                     <Input
                         v-model="newItemName"
                         placeholder="Add item..."

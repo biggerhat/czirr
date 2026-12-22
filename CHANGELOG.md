@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Scan a barcode — December 26, 2026
+
+*Fill in groceries from the package.*
+
+### New
+
+- Barcode button on lists and the pantry: point the camera at a package (or type the digits under the barcode) and the item name and size are filled in for you. The camera scan works in Chrome on Android; elsewhere type the number.
+
+### Behind the scenes
+
+- Product names come from Open Food Facts (free, no account); only the barcode number is sent and answers are cached for a week.
+- The Permissions-Policy header now allows the camera for this site only.
+
+<sub>Pull requests: #86</sub>
+
 ## Fair share of the driving — December 25, 2026
 
 *See at a glance who has been driving.*

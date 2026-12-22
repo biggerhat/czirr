@@ -2,6 +2,8 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ChefHat, Plus, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import type { Product } from '@/components/BarcodeScanButton.vue';
+import BarcodeScanButton from '@/components/BarcodeScanButton.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -78,6 +80,11 @@ async function findRecipes() {
     searching.value = false;
 }
 
+// Staples are matched by name, so prefer the generic name ("Peanut butter") over the brand-specific one.
+function onProductPicked(p: Product) {
+    name.value = p.generic ?? p.name;
+}
+
 async function add(names: string[]) {
     if (busy.value || names.length === 0) return;
     busy.value = true;
@@ -119,6 +126,7 @@ async function remove(item: Item) {
                 class="flex gap-2"
                 @submit.prevent="add([name])"
             >
+                <BarcodeScanButton @picked="onProductPicked" />
                 <Input
                     v-model="name"
                     maxlength="100"

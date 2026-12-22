@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2026-12-26-barcodes',
+        'date' => '2026-12-26',
+        'title' => 'Scan a barcode',
+        'summary' => 'Fill in groceries from the package.',
+        'items' => [
+            ['new', 'Barcode button on lists and the pantry: point the camera at a package (or type the digits under the barcode) and the item name and size are filled in for you. The camera scan works in Chrome on Android; elsewhere type the number.'],
+        ],
+        'behind' => [
+            'Product names come from Open Food Facts (free, no account); only the barcode number is sent and answers are cached for a week.',
+            'The Permissions-Policy header now allows the camera for this site only.',
+        ],
+        'prs' => [86],
+    ],
+    [
         'id' => '2026-12-25-driving-tally',
         'date' => '2026-12-25',
         'title' => 'Fair share of the driving',
