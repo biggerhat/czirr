@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { api } from '@/lib/api';
 
 export const ACCENTS = [
+    { key: 'clay', label: 'Clay', swatch: 'hsl(14 72% 40%)' },
     { key: 'blue', label: 'Blue', swatch: 'hsl(221 83% 49%)' },
     { key: 'indigo', label: 'Indigo', swatch: 'hsl(243 75% 60%)' },
     { key: 'violet', label: 'Violet', swatch: 'hsl(262 83% 57%)' },
@@ -14,7 +15,7 @@ export const ACCENTS = [
 
 export type AccentKey = (typeof ACCENTS)[number]['key'];
 
-const DEFAULT: AccentKey = 'blue';
+const DEFAULT: AccentKey = 'clay';
 const valid = (v: string | null): v is AccentKey =>
     ACCENTS.some((a) => a.key === v);
 

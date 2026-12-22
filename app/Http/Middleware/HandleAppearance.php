@@ -9,9 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class HandleAppearance
 {
-    public const ACCENTS = ['blue', 'indigo', 'violet', 'rose', 'orange', 'green', 'teal', 'graphite'];
+    public const ACCENTS = ['clay', 'blue', 'indigo', 'violet', 'rose', 'orange', 'green', 'teal', 'graphite'];
 
-    public const DEFAULT_ACCENT = 'blue';
+    public const DEFAULT_ACCENT = 'clay';
 
     public const TEXT_SIZES = ['default', 'large', 'xlarge'];
 
