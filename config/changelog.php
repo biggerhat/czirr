@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-07-pets-in-photos',
+        'date' => '2027-01-07',
+        'title' => 'Pets in your photos',
+        'summary' => 'Tag the dog and the cat, too.',
+        'items' => [
+            ['new', 'Pets now appear under \"Who\'s in it\" on every photo, next to family and friends. Tag one photo or select many and tag them together.'],
+            ['new', 'Filter the gallery by pet, and open \"Photos of Biscuit\" straight from a pet\'s page.'],
+        ],
+        'behind' => [
+            'media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.',
+        ],
+        'prs' => [98],
+    ],
+    [
         'id' => '2027-01-06-holidays',
         'date' => '2027-01-06',
         'title' => 'Holidays on the calendar',
@@ -76,18 +90,6 @@ return [
             'GetStarted steps gain an `optional` flag: listed and ticked off, excluded from total/done/completion.',
         ],
         'prs' => [93],
-        'id' => '2027-01-07-pets-in-photos',
-        'date' => '2027-01-07',
-        'title' => 'Pets in your photos',
-        'summary' => 'Tag the dog and the cat, too.',
-        'items' => [
-            ['new', 'Pets now appear under \"Who\'s in it\" on every photo, next to family and friends. Tag one photo or select many and tag them together.'],
-            ['new', 'Filter the gallery by pet, and open \"Photos of Biscuit\" straight from a pet\'s page.'],
-        ],
-        'behind' => [
-            'media_item_pet pivot (deleting a pet just detaches); pet_ids are scoped to the family and only read or written by people with pets.view.',
-        ],
-        'prs' => [98],
     ],
     [
         'id' => '2027-01-01-info-contacts',
