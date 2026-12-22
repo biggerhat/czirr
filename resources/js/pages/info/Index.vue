@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import {
+    BookUser,
     Copy,
     Eye,
     EyeOff,
     Pencil,
+    Phone,
     Plus,
     Printer,
     Trash2,
+    UserPlus,
 } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
@@ -38,12 +41,29 @@ type Entry = {
     label: string;
     value: string;
     is_secret: boolean;
+    contact_id: number | null;
+    contact: ContactCard | null;
+};
+
+type ContactCard = {
+    id: number;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
 };
 
 const props = defineProps<{
     sections: Record<string, string>;
     entries: Entry[];
-    can: { create: boolean; edit: boolean; delete: boolean };
+    contacts: ContactCard[];
+    can: {
+        create: boolean;
+        edit: boolean;
+        delete: boolean;
+        contacts: boolean;
+        saveContact: boolean;
+    };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -131,13 +151,27 @@ const printedOn = new Date().toLocaleDateString(undefined, {
 
 const open = ref(false);
 const editingId = ref<number | null>(null);
-const form = ref({ section: 'home', label: '', value: '', is_secret: false });
+const form = ref({
+    section: 'home',
+    label: '',
+    value: '',
+    is_secret: false,
+    contact_id: null as number | null,
+});
+const fromContact = ref(false);
 const error = ref('');
 const saving = ref(false);
 
 function openNew(section = 'home', label = '', secret = false) {
     editingId.value = null;
-    form.value = { section, label, value: '', is_secret: secret };
+    form.value = {
+        section,
+        label,
+        value: '',
+        is_secret: secret,
+        contact_id: null,
+    };
+    fromContact.value = false;
     error.value = '';
     open.value = true;
 }
@@ -148,7 +182,9 @@ function openEdit(e: Entry) {
         label: e.label,
         value: e.value,
         is_secret: e.is_secret,
+        contact_id: e.contact_id,
     };
+    fromContact.value = e.contact_id !== null && props.can.contacts;
     error.value = '';
     open.value = true;
 }
@@ -156,9 +192,17 @@ function openEdit(e: Entry) {
 async function save() {
     saving.value = true;
     error.value = '';
+    const body = fromContact.value
+        ? {
+              section: form.value.section,
+              label: form.value.label,
+              is_secret: form.value.is_secret,
+              contact_id: form.value.contact_id,
+          }
+        : { ...form.value, contact_id: null };
     const res = editingId.value
-        ? await api('PUT', `/info/${editingId.value}`, form.value)
-        : await api('POST', '/info', form.value);
+        ? await api('PUT', `/info/${editingId.value}`, body)
+        : await api('POST', '/info', body);
     saving.value = false;
     if (res.ok) {
         toast.success('Saved');
@@ -166,6 +210,52 @@ async function save() {
         router.reload({ only: ['entries'] });
     } else {
         error.value = res.message ?? 'Could not save.';
+    }
+}
+
+function pickContact(id: number | null) {
+    form.value.contact_id = id;
+    const c = props.contacts.find((x) => x.id === id);
+    if (c && !form.value.label.trim()) form.value.label = c.name;
+}
+
+// "Add to Contacts": the person checks the name/phone we guessed from the typed line.
+const cOpen = ref(false);
+const cEntry = ref<Entry | null>(null);
+const cForm = ref({ first_name: '', last_name: '', phone: '', email: '' });
+const cError = ref('');
+const cSaving = ref(false);
+
+function openSaveContact(e: Entry) {
+    cEntry.value = e;
+    const name = e.label.split(/\s+[—–-]\s+/)[0].trim();
+    const [first, ...rest] = name.split(/\s+/);
+    const digits = e.value.replace(/\D/g, '');
+    cForm.value = {
+        first_name: first ?? '',
+        last_name: rest.join(' '),
+        phone: digits.length >= 7 && e.value.length <= 40 ? e.value : '',
+        email: /^\S+@\S+\.\S+$/.test(e.value.trim()) ? e.value.trim() : '',
+    };
+    cError.value = '';
+    cOpen.value = true;
+}
+
+async function saveContact() {
+    if (!cEntry.value) return;
+    cSaving.value = true;
+    cError.value = '';
+    const res = await api('POST', `/info/${cEntry.value.id}/contact`, {
+        ...cForm.value,
+        notes: cForm.value.phone ? null : cEntry.value.value,
+    });
+    cSaving.value = false;
+    if (res.ok) {
+        toast.success('Added to Contacts');
+        cOpen.value = false;
+        router.reload({ only: ['entries', 'contacts'] });
+    } else {
+        cError.value = res.message ?? 'Could not save.';
     }
 }
 
@@ -241,7 +331,39 @@ const missing = (section: string) =>
                             <div class="text-sm text-muted-foreground">
                                 {{ e.label }}
                             </div>
-                            <div class="break-words whitespace-pre-line">
+                            <div
+                                v-if="e.contact"
+                                class="space-y-0.5 break-words"
+                            >
+                                <div class="font-medium">
+                                    {{ e.contact.name }}
+                                    <a
+                                        href="/contacts"
+                                        class="ml-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground print:hidden"
+                                        ><BookUser class="size-3" /> In
+                                        Contacts</a
+                                    >
+                                </div>
+                                <a
+                                    v-if="e.contact.phone"
+                                    :href="`tel:${e.contact.phone}`"
+                                    class="block text-primary underline-offset-2 hover:underline print:text-foreground print:no-underline"
+                                    >{{ e.contact.phone }}</a
+                                >
+                                <a
+                                    v-if="e.contact.email"
+                                    :href="`mailto:${e.contact.email}`"
+                                    class="block text-sm text-primary underline-offset-2 hover:underline print:text-foreground print:no-underline"
+                                    >{{ e.contact.email }}</a
+                                >
+                                <div
+                                    v-if="e.contact.address"
+                                    class="text-sm text-muted-foreground"
+                                >
+                                    {{ e.contact.address }}
+                                </div>
+                            </div>
+                            <div v-else class="break-words whitespace-pre-line">
                                 <template
                                     v-if="e.is_secret && !revealed.has(e.id)"
                                     >••••••••</template
@@ -277,6 +399,26 @@ const missing = (section: string) =>
                                     >Copied</span
                                 >
                                 <Copy v-else class="size-4" />
+                            </Button>
+                            <Button
+                                v-if="e.contact?.phone"
+                                as="a"
+                                :href="`tel:${e.contact.phone}`"
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`Call ${e.contact.name}`"
+                            >
+                                <Phone class="size-4" />
+                            </Button>
+                            <Button
+                                v-if="can.saveContact && !e.contact_id"
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`Add ${e.label} to Contacts`"
+                                title="Add to Contacts"
+                                @click="openSaveContact(e)"
+                            >
+                                <UserPlus class="size-4" />
                             </Button>
                             <Button
                                 v-if="can.edit"
@@ -361,7 +503,72 @@ const missing = (section: string) =>
                             placeholder="e.g. Pediatrician"
                         />
                     </div>
-                    <div class="space-y-1">
+                    <div
+                        v-if="can.contacts"
+                        class="flex gap-1 rounded-lg bg-muted p-1"
+                        role="tablist"
+                        aria-label="Where do the details come from?"
+                    >
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="!fromContact"
+                            class="flex-1 rounded-md px-3 py-1.5 text-sm"
+                            :class="
+                                !fromContact
+                                    ? 'bg-background shadow-sm'
+                                    : 'text-muted-foreground'
+                            "
+                            @click="fromContact = false"
+                        >
+                            Type it in
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            :aria-selected="fromContact"
+                            class="flex-1 rounded-md px-3 py-1.5 text-sm"
+                            :class="
+                                fromContact
+                                    ? 'bg-background shadow-sm'
+                                    : 'text-muted-foreground'
+                            "
+                            @click="fromContact = true"
+                        >
+                            From Contacts
+                        </button>
+                    </div>
+                    <div v-if="fromContact" class="space-y-1">
+                        <Label for="fi-contact">Contact</Label>
+                        <select
+                            id="fi-contact"
+                            :value="form.contact_id ?? ''"
+                            required
+                            class="h-10 w-full rounded-lg border bg-card/60 px-2 text-base md:h-9 md:text-sm"
+                            @change="
+                                pickContact(
+                                    Number(
+                                        ($event.target as HTMLSelectElement)
+                                            .value,
+                                    ) || null,
+                                )
+                            "
+                        >
+                            <option value="" disabled>Choose someone…</option>
+                            <option
+                                v-for="c in contacts"
+                                :key="c.id"
+                                :value="c.id"
+                            >
+                                {{ c.name }}{{ c.phone ? ` — ${c.phone}` : '' }}
+                            </option>
+                        </select>
+                        <p class="text-xs text-muted-foreground">
+                            Their phone, email and address stay in sync with the
+                            Contacts book.
+                        </p>
+                    </div>
+                    <div v-else class="space-y-1">
                         <Label for="fi-value">Details</Label>
                         <Textarea
                             id="fi-value"
@@ -371,7 +578,7 @@ const missing = (section: string) =>
                             maxlength="2000"
                         />
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div v-if="!fromContact" class="flex items-center gap-2">
                         <Checkbox
                             id="fi-secret"
                             :model-value="form.is_secret"
@@ -393,6 +600,70 @@ const missing = (section: string) =>
                         >
                         <Button type="submit" :disabled="saving">{{
                             saving ? 'Saving…' : 'Save'
+                        }}</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+        <Dialog v-model:open="cOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Add to Contacts</DialogTitle>
+                    <DialogDescription
+                        >Saves a new contact and links this line to it. Check
+                        the details first.</DialogDescription
+                    >
+                </DialogHeader>
+                <form class="space-y-3" @submit.prevent="saveContact">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <Label for="ci-first">First name</Label>
+                            <Input
+                                id="ci-first"
+                                v-model="cForm.first_name"
+                                required
+                                maxlength="255"
+                            />
+                        </div>
+                        <div class="space-y-1">
+                            <Label for="ci-last">Last name</Label>
+                            <Input
+                                id="ci-last"
+                                v-model="cForm.last_name"
+                                maxlength="255"
+                            />
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="ci-phone">Phone</Label>
+                        <Input
+                            id="ci-phone"
+                            v-model="cForm.phone"
+                            type="tel"
+                            maxlength="255"
+                        />
+                    </div>
+                    <div class="space-y-1">
+                        <Label for="ci-email">Email</Label>
+                        <Input
+                            id="ci-email"
+                            v-model="cForm.email"
+                            type="email"
+                            maxlength="255"
+                        />
+                    </div>
+                    <p v-if="cError" class="text-sm text-destructive">
+                        {{ cError }}
+                    </p>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            @click="cOpen = false"
+                            >Cancel</Button
+                        >
+                        <Button type="submit" :disabled="cSaving">{{
+                            cSaving ? 'Saving…' : 'Add to Contacts'
                         }}</Button>
                     </DialogFooter>
                 </form>

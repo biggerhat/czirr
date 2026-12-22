@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Family info and Contacts, together — January 1, 2027
+
+*One place for each person's number.*
+
+### New
+
+- On Family info you can now pick someone from your Contacts for a line (the pediatrician, Grandma, the neighbour). Their phone, email and address stay up to date, and the phone number is tap-to-call.
+- Already typed a number into Family info? Tap the new person icon to add it to Contacts, and the two stay linked.
+
+### Behind the scenes
+
+- family_info_entries.contact_id (nullOnDelete; value keeps a text snapshot), POST /info/{entry}/contact reusing ContactRequest. Linking needs contacts.view, saving as a contact needs family.edit and contacts.create.
+
+<sub>Pull requests: #92</sub>
+
 ## Forms within thumb reach — December 31, 2026
 
 *On a phone, forms now rise from the bottom of the screen.*
