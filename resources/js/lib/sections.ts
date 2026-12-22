@@ -91,6 +91,12 @@ export const SECTIONS: Record<
                 permission: 'places.view',
             },
             {
+                title: 'Documents',
+                href: '/documents',
+                match: /^\/documents(\/|$)/,
+                permission: 'documents.view',
+            },
+            {
                 title: 'Growth',
                 href: '/growth',
                 match: /^\/growth(\/|$)/,

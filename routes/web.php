@@ -270,6 +270,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('places/{place}/links', [PlaceExtrasController::class, 'storeLink'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.links.store');
     Route::post('places/{place}/visits', [PlaceExtrasController::class, 'storeVisit'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.visits.store');
 
+    // Family documents (parents only: the child role has no documents.* permission)
+    Route::get('documents', [\App\Http\Controllers\DocumentController::class, 'index'])->middleware('permission:documents.view')->name('documents.index');
+    Route::post('documents', [\App\Http\Controllers\DocumentController::class, 'store'])->middleware(['permission:documents.create', 'throttle:30,1'])->name('documents.store');
+    Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware('permission:documents.view')->name('documents.file');
+    Route::post('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:30,1'])->name('documents.update');
+    Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
+
     // Memories & things the kids said (kids: view + add; parents edit/delete)
     Route::get('memories', [MemoryController::class, 'index'])->middleware('permission:memories.view')->name('memories.index');
     Route::post('memories', [MemoryController::class, 'store'])->middleware(['permission:memories.create', 'throttle:60,1'])->name('memories.store');

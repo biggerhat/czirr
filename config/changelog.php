@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2026-12-24-documents',
+        'date' => '2026-12-24',
+        'title' => 'Documents',
+        'summary' => 'Passports, insurance cards and records, all in one private place.',
+        'items' => [
+            ['new', 'Documents: keep passports, insurance cards, vaccination records and school forms (a photo or PDF, plus notes like a policy number) under Family → Documents, filed by person and type. Only parents can see them.'],
+            ['new', 'Renewal reminders: give a document an expiry date and you get a nudge 60 days, 30 days and 7 days before, and on the day.'],
+        ],
+        'behind' => [
+            'New documents.* permissions (parents only); reseed with RoleAndPermissionSeeder on existing installs.',
+            'The test suite now runs with a 512 MB memory limit.',
+        ],
+        'prs' => [84],
+    ],
+    [
         'id' => '2026-12-23-scanning',
         'date' => '2026-12-23',
         'title' => 'Scan it instead of typing it',
