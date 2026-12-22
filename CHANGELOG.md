@@ -32,6 +32,20 @@ What's changed for the family, newest first. This file is generated from `config
 
 <sub>Pull requests: #94</sub>
 
+## Get set up, with the new stuff — January 2, 2027
+
+*The setup checklist now points at the newer features.*
+
+### Improved
+
+- The "Get set up" card now suggests (as optional extras) adding your town for the weather, filling in the family cheat sheet and storing important documents. They never bring the checklist back if you had already finished it.
+
+### Behind the scenes
+
+- GetStarted steps gain an `optional` flag: listed and ticked off, excluded from total/done/completion.
+
+<sub>Pull requests: #93</sub>
+
 ## Family info and Contacts, together — January 1, 2027
 
 *One place for each person's number.*
