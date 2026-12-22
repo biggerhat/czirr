@@ -96,7 +96,7 @@ async function deleteGame() {
                 </h1>
             </div>
 
-            <div class="rounded-lg border p-4">
+            <div class="rounded-2xl border bg-card p-4 shadow-card">
                 <h2 class="mb-3 text-sm font-medium">Start a new game</h2>
                 <div
                     v-if="opponents.length === 0"

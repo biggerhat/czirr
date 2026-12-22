@@ -717,7 +717,7 @@ async function removePhoto() {
 
                 <div
                     v-if="pet.feeding_times?.length || pet.food"
-                    class="rounded-lg border p-3 text-sm"
+                    class="rounded-xl border bg-card p-3 text-sm"
                 >
                     <div v-if="pet.food">
                         <span class="font-medium">Food:</span> {{ pet.food }}
@@ -735,7 +735,10 @@ async function removePhoto() {
                     </div>
                 </div>
 
-                <details v-if="can.chore" class="rounded-lg border p-3 text-sm">
+                <details
+                    v-if="can.chore"
+                    class="rounded-xl border bg-card p-3 text-sm"
+                >
                     <summary class="cursor-pointer font-medium">
                         Make it a chore
                     </summary>
@@ -833,7 +836,7 @@ async function removePhoto() {
                         <li
                             v-for="r in upcoming"
                             :key="r.id"
-                            class="flex items-center gap-3 rounded-lg border p-3"
+                            class="flex items-center gap-3 rounded-xl border bg-card p-3"
                             :class="
                                 dueIn(r.next_due_on!) < 0
                                     ? 'border-destructive/50'
@@ -986,7 +989,7 @@ async function removePhoto() {
                     <li
                         v-for="m in medications"
                         :key="m.id"
-                        class="rounded-lg border p-3"
+                        class="rounded-xl border bg-card p-3"
                     >
                         <div class="flex items-start gap-2">
                             <Pill
@@ -1137,7 +1140,7 @@ async function removePhoto() {
                     <Button type="submit">Add</Button>
                 </form>
 
-                <div v-if="chart" class="rounded-lg border p-3">
+                <div v-if="chart" class="rounded-xl border bg-card p-3">
                     <svg
                         viewBox="0 0 300 100"
                         class="h-32 w-full"
@@ -1211,7 +1214,7 @@ async function removePhoto() {
                 class="space-y-4"
             >
                 <dl
-                    class="grid gap-x-6 gap-y-3 rounded-lg border p-4 text-sm sm:grid-cols-2"
+                    class="grid gap-x-6 gap-y-3 rounded-2xl border bg-card p-4 text-sm shadow-card sm:grid-cols-2"
                 >
                     <template
                         v-for="[label, val] in [
@@ -1256,7 +1259,7 @@ async function removePhoto() {
                 </dl>
                 <div
                     v-if="pet.sire_name || pet.dam_name || pet.lineage_notes"
-                    class="space-y-3 rounded-lg border p-4 text-sm"
+                    class="space-y-3 rounded-2xl border bg-card p-4 text-sm shadow-card"
                 >
                     <h2
                         class="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
@@ -1293,7 +1296,7 @@ async function removePhoto() {
                         pet.source_address ||
                         pet.source_notes
                     "
-                    class="space-y-3 rounded-lg border p-4 text-sm"
+                    class="space-y-3 rounded-2xl border bg-card p-4 text-sm shadow-card"
                 >
                     <h2
                         class="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
@@ -1353,7 +1356,7 @@ async function removePhoto() {
                 </div>
                 <p
                     v-if="pet.notes"
-                    class="rounded-lg border p-4 text-sm whitespace-pre-line"
+                    class="rounded-2xl border bg-card p-4 text-sm whitespace-pre-line shadow-card"
                 >
                     {{ pet.notes }}
                 </p>

@@ -227,7 +227,7 @@ const memberName = (id: number | null) =>
 
             <section
                 v-if="tally.some((t) => t.drives > 0)"
-                class="rounded-lg border p-4"
+                class="rounded-2xl border bg-card p-4 shadow-card"
                 aria-labelledby="tally-heading"
             >
                 <h2 id="tally-heading" class="text-sm font-semibold">

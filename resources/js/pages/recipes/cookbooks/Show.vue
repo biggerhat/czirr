@@ -159,7 +159,7 @@ async function removeRecipe(recipe: Recipe) {
                     v-for="recipe in recipes"
                     :key="recipe.id"
                     :href="`/recipes/${recipe.id}`"
-                    class="rounded-lg border p-4 transition-colors hover:border-primary/50"
+                    class="rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">

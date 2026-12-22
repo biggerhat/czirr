@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2026-12-29-card-polish',
+        'date' => '2026-12-29',
+        'title' => 'Softer cards everywhere',
+        'summary' => 'The warm look now reaches the dashboard, lists, recipes and more.',
+        'items' => [
+            ['better', 'Panels across the app now share the same soft, rounded, gently raised look, so pages feel like one app.'],
+            ['better', 'List cards are calmer: pin, edit and delete now live in one "⋯" menu instead of three icons on every card.'],
+            ['better', 'The menu groups Budget and Maintenance under "Home & money", and the first group is now called "Plan", so Family is shorter.'],
+        ],
+        'behind' => [
+            'Replaced 40 hand-rolled `rounded-lg border p-3/p-4` boxes with the card tokens (bg-card, shadow-card, larger radius).',
+        ],
+        'prs' => [89],
+    ],
+    [
         'id' => '2026-12-28-quick-add',
         'date' => '2026-12-28',
         'title' => 'One + to add anything',

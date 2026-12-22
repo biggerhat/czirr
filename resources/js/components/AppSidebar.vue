@@ -51,38 +51,45 @@ type NavItemWithPermission = NavItem & {
     group: string;
 };
 
-const groupOrder = ['Home', 'Food', 'Chores & fun', 'Family', 'Admin'];
+const groupOrder = [
+    'Plan',
+    'Food',
+    'Chores & fun',
+    'Family',
+    'Home & money',
+    'Admin',
+];
 
 // Hub entries (Chores, Game night, Family) cover several pages; their tabs live in lib/sections.ts.
 const hubMatch = (key: keyof typeof SECTIONS) => (path: string) =>
     SECTIONS[key].tabs.some((t) => t.match.test(path));
 
 const allNavItems: NavItemWithPermission[] = [
-    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid, group: 'Home' },
-    { title: 'Calendar', href: '/calendar', icon: CalendarDays, group: 'Home' },
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid, group: 'Plan' },
+    { title: 'Calendar', href: '/calendar', icon: CalendarDays, group: 'Plan' },
     {
         title: 'My Day',
         href: '/my-day',
         icon: Sun,
         permission: 'chores.view',
-        group: 'Home',
+        group: 'Plan',
     },
     {
         title: 'Board',
         href: '/board',
         icon: MessagesSquare,
         permission: 'lists.view',
-        group: 'Home',
+        group: 'Plan',
     },
-    { title: 'Lists', href: '/lists', icon: ListChecks, group: 'Home' },
+    { title: 'Lists', href: '/lists', icon: ListChecks, group: 'Plan' },
     {
         title: 'Rides',
         href: '/rides',
         icon: Car,
         permission: 'events.view',
-        group: 'Home',
+        group: 'Plan',
     },
-    { title: 'Wall display', href: '/display', icon: Tv, group: 'Home' },
+    { title: 'Wall display', href: '/display', icon: Tv, group: 'Plan' },
 
     {
         title: 'Meal Plans',
@@ -148,14 +155,14 @@ const allNavItems: NavItemWithPermission[] = [
         href: '/budgeting',
         icon: Wallet,
         permission: 'budgeting.view',
-        group: 'Family',
+        group: 'Home & money',
     },
     {
         title: 'Maintenance',
         href: '/maintenance',
         icon: Wrench,
         permission: 'chores.view',
-        group: 'Family',
+        group: 'Home & money',
     },
     {
         title: 'Year in review',

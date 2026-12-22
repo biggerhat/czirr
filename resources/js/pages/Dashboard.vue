@@ -264,7 +264,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <Link
                     v-if="mySavings !== null"
                     href="/savings"
-                    class="rounded-lg border p-3 text-sm hover:bg-accent"
+                    class="rounded-xl border bg-card p-3 text-sm hover:bg-accent"
                 >
                     <span class="block text-xs text-muted-foreground"
                         >Your savings</span
@@ -291,7 +291,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <Link
                     v-if="latestPost"
                     href="/board"
-                    class="rounded-lg border p-3 text-sm hover:bg-accent"
+                    class="rounded-xl border bg-card p-3 text-sm hover:bg-accent"
                 >
                     <span class="block text-xs text-muted-foreground">
                         {{
@@ -321,7 +321,7 @@ function pinnedListProgress(list: FamilyList): string {
                 />
                 <div
                     v-if="onThisDay?.length"
-                    class="rounded-lg border p-3 md:col-span-2"
+                    class="rounded-xl border bg-card p-3 md:col-span-2"
                     :class="{ hidden: layout.isHidden('photos') }"
                     :style="layout.orderOf('photos')"
                 >
@@ -351,7 +351,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </div>
                 <div
                     v-if="memoryThrowbacks?.length"
-                    class="rounded-lg border p-3 md:col-span-2"
+                    class="rounded-xl border bg-card p-3 md:col-span-2"
                     :class="{ hidden: layout.isHidden('photos') }"
                     :style="layout.orderOf('photos')"
                 >
@@ -392,7 +392,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <!-- Today's Bills -->
                 <div
                     v-if="can.viewBills"
-                    class="space-y-3 rounded-lg border p-4"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('bills') }"
                     :style="layout.orderOf('bills')"
                 >
@@ -439,7 +439,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <!-- Today's Events -->
                 <div
                     v-if="can.viewEvents"
-                    class="space-y-3 rounded-lg border p-4"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('events') }"
                     :style="layout.orderOf('events')"
                 >
@@ -488,7 +488,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <!-- Today's Meals -->
                 <div
                     v-if="can.viewMeals"
-                    class="space-y-3 rounded-lg border p-4"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('meals') }"
                     :style="layout.orderOf('meals')"
                 >
@@ -528,7 +528,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <!-- Today's Chores -->
                 <div
                     v-if="can.viewChores"
-                    class="space-y-3 rounded-lg border p-4"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('chores') }"
                     :style="layout.orderOf('chores')"
                 >
@@ -570,7 +570,7 @@ function pinnedListProgress(list: FamilyList): string {
                 <!-- Scoreboard Summary -->
                 <div
                     v-if="can.viewChores && scoreboardSummary?.length"
-                    class="space-y-3 rounded-lg border p-4"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('scoreboard') }"
                     :style="layout.orderOf('scoreboard')"
                 >
@@ -660,7 +660,7 @@ function pinnedListProgress(list: FamilyList): string {
                     <div
                         v-for="list in pinnedLists"
                         :key="`list-${list.id}`"
-                        class="space-y-3 rounded-lg border p-4"
+                        class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                         :class="{ hidden: layout.isHidden('lists') }"
                         :style="layout.orderOf('lists')"
                     >

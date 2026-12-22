@@ -142,7 +142,7 @@ const when = (iso: string) =>
                     No backups yet.
                 </p>
 
-                <details class="rounded-lg border p-3 text-sm">
+                <details class="rounded-xl border bg-card p-3 text-sm">
                     <summary class="cursor-pointer font-medium">
                         How to restore
                     </summary>

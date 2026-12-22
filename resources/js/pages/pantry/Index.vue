@@ -164,7 +164,7 @@ async function remove(item: Item) {
             </div>
 
             <section
-                class="space-y-3 rounded-lg border p-4"
+                class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                 aria-labelledby="cook-h"
             >
                 <h2 id="cook-h" class="flex items-center gap-2 font-semibold">

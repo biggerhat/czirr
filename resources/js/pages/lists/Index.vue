@@ -12,6 +12,7 @@ import {
     CheckSquare,
     Heart,
     List,
+    MoreHorizontal,
     Trash2,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
@@ -29,6 +30,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
@@ -152,7 +159,7 @@ async function togglePin(list: FamilyList) {
                     v-for="list in lists"
                     :key="list.id"
                     :href="`/lists/${list.id}`"
-                    class="space-y-3 rounded-lg border p-4 transition-colors hover:border-primary/50"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex min-w-0 flex-1 items-center gap-2">
@@ -164,48 +171,42 @@ async function togglePin(list: FamilyList) {
                                 list.name
                             }}</span>
                         </div>
-                        <div class="flex shrink-0 items-center gap-1">
-                            <Button
-                                :aria-label="
-                                    list.is_pinned
-                                        ? 'Unpin from dashboard'
-                                        : 'Pin to dashboard'
-                                "
-                                variant="ghost"
-                                size="icon"
-                                class="h-8 w-8"
-                                :title="
-                                    list.is_pinned
-                                        ? 'Unpin from dashboard'
-                                        : 'Pin to dashboard'
-                                "
-                                @click.prevent="togglePin(list)"
-                            >
-                                <Pin
-                                    v-if="!list.is_pinned"
-                                    class="h-3.5 w-3.5"
-                                />
-                                <PinOff v-else class="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                                aria-label="Edit"
-                                variant="ghost"
-                                size="icon"
-                                class="h-8 w-8"
-                                @click.prevent="openEdit(list)"
-                            >
-                                <Pencil class="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                                aria-label="Delete"
-                                variant="ghost"
-                                size="icon"
-                                class="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                @click.prevent="openDelete(list)"
-                            >
-                                <Trash2 class="h-3.5 w-3.5" />
-                            </Button>
-                        </div>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger as-child>
+                                <Button
+                                    aria-label="List actions"
+                                    variant="ghost"
+                                    size="icon"
+                                    class="h-8 w-8 shrink-0"
+                                    @click.prevent
+                                >
+                                    <MoreHorizontal class="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem @select="togglePin(list)">
+                                    <PinOff
+                                        v-if="list.is_pinned"
+                                        class="h-4 w-4"
+                                    />
+                                    <Pin v-else class="h-4 w-4" />
+                                    {{
+                                        list.is_pinned
+                                            ? 'Unpin from dashboard'
+                                            : 'Pin to dashboard'
+                                    }}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem @select="openEdit(list)">
+                                    <Pencil class="h-4 w-4" /> Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    class="text-destructive focus:text-destructive"
+                                    @select="openDelete(list)"
+                                >
+                                    <Trash2 class="h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
 
                     <div class="flex items-center gap-2">

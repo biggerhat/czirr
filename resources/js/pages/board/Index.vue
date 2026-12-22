@@ -152,7 +152,10 @@ const when = (iso: string) =>
                     @keydown.meta.enter="submit"
                     @keydown.ctrl.enter="submit"
                 />
-                <div v-if="pollOn" class="space-y-2 rounded-lg border p-3">
+                <div
+                    v-if="pollOn"
+                    class="space-y-2 rounded-xl border bg-card p-3"
+                >
                     <p class="text-sm font-medium">Poll options</p>
                     <div
                         v-for="(_, i) in options"

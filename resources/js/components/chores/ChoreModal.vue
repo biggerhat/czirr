@@ -216,7 +216,7 @@ async function save() {
                         </div>
                     </div>
 
-                    <div class="space-y-3 rounded-lg border p-3">
+                    <div class="space-y-3 rounded-xl border bg-card p-3">
                         <div class="flex items-start gap-2">
                             <Checkbox
                                 id="chore-rotate"

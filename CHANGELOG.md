@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Softer cards everywhere — December 29, 2026
+
+*The warm look now reaches the dashboard, lists, recipes and more.*
+
+### Improved
+
+- Panels across the app now share the same soft, rounded, gently raised look, so pages feel like one app.
+- List cards are calmer: pin, edit and delete now live in one "⋯" menu instead of three icons on every card.
+- The menu groups Budget and Maintenance under "Home & money", and the first group is now called "Plan", so Family is shorter.
+
+### Behind the scenes
+
+- Replaced 40 hand-rolled `rounded-lg border p-3/p-4` boxes with the card tokens (bg-card, shadow-card, larger radius).
+
+<sub>Pull requests: #89</sub>
+
 ## One + to add anything — December 28, 2026
 
 *Jot it down without hunting for the right page.*

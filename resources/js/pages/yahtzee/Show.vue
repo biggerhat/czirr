@@ -294,7 +294,7 @@ const upperRemaining = computed(() => {
             </div>
 
             <!-- Dice -->
-            <div class="rounded-lg border p-4 sm:p-6">
+            <div class="rounded-2xl border bg-card p-4 shadow-card sm:p-6">
                 <div class="flex items-center justify-center gap-3 sm:gap-4">
                     <button
                         v-for="(die, idx) in game.dice"
