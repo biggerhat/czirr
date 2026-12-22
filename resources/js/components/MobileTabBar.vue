@@ -14,6 +14,7 @@ import { computed } from 'vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { usePermissions } from '@/composables/usePermissions';
+import { TAB_CHOICES } from '@/lib/navCatalog';
 
 /** Thumb-reach navigation on phones: the four most-used places, and "More" for everything else. */
 const { toggleSidebar } = useSidebar();
@@ -47,20 +48,29 @@ const kidTabs = [
     },
 ];
 
+const picked = computed(
+    () =>
+        (page.props as { navPrefs?: { tabs: string[] } }).navPrefs?.tabs ?? [],
+);
+
 const tabs = computed(() =>
     (kidMode.value
         ? kidTabs
-        : [
-              { title: 'Home', href: '/dashboard', icon: LayoutGrid },
-              { title: 'Calendar', href: '/calendar', icon: CalendarDays },
-              {
-                  title: 'My Day',
-                  href: '/my-day',
-                  icon: Sun,
-                  permission: 'chores.view',
-              },
-              { title: 'Lists', href: '/lists', icon: ListChecks },
-          ]
+        : picked.value.length
+          ? picked.value
+                .map((h) => TAB_CHOICES.find((t) => t.href === h))
+                .filter((t): t is NonNullable<typeof t> => !!t)
+          : [
+                { title: 'Home', href: '/dashboard', icon: LayoutGrid },
+                { title: 'Calendar', href: '/calendar', icon: CalendarDays },
+                {
+                    title: 'My Day',
+                    href: '/my-day',
+                    icon: Sun,
+                    permission: 'chores.view',
+                },
+                { title: 'Lists', href: '/lists', icon: ListChecks },
+            ]
     ).filter((t) => !t.permission || can(t.permission)),
 );
 

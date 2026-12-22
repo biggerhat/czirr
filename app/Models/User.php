@@ -71,6 +71,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'notification_preferences' => 'array',
+            'nav_prefs' => 'array',
         ];
     }
 
