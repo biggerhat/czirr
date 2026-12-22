@@ -38,7 +38,7 @@ class FamilyMeetingController extends Controller
             'prev' => $weekStart->copy()->subWeek()->toDateString(),
             'next' => $weekStart->copy()->addWeek()->toDateString(),
             ...$this->service->week($user, $weekStart),
-            'notes' => $meeting?->notes ?? '',
+            'notes' => $meeting->notes ?? '',
             'can' => [
                 'edit' => $user->can('family.edit'),
                 'events' => $user->can('events.view'),
