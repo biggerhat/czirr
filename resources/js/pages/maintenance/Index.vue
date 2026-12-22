@@ -324,7 +324,7 @@ const starters = computed(() =>
                         <li
                             v-for="t in g.tasks"
                             :key="t.id"
-                            class="rounded-lg border p-3"
+                            class="rounded-xl border bg-card p-3"
                         >
                             <div class="flex flex-wrap items-center gap-3">
                                 <div class="min-w-0 flex-1">

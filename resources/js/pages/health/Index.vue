@@ -209,7 +209,7 @@ async function remove(m: Med) {
                     <li
                         v-for="m in dueToday"
                         :key="m.id"
-                        class="rounded-lg border p-3"
+                        class="rounded-xl border bg-card p-3"
                     >
                         <div class="flex flex-wrap items-center gap-2">
                             <Pill

@@ -491,7 +491,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
                             v-for="s in summaries"
                             :key="s.metric"
                             type="button"
-                            class="rounded-lg border p-3 text-left transition-colors hover:bg-accent"
+                            class="rounded-xl border bg-card p-3 text-left transition-colors hover:bg-accent"
                             :class="
                                 s.metric === metric ? 'ring-2 ring-primary' : ''
                             "
@@ -551,7 +551,7 @@ const tableRows = computed(() => [...props.measurements].reverse());
                     </div>
 
                     <!-- Chart -->
-                    <div class="rounded-lg border p-3 sm:p-4">
+                    <div class="rounded-xl border bg-card p-3 sm:p-4">
                         <div
                             class="mb-2 flex flex-wrap items-center justify-between gap-2"
                         >

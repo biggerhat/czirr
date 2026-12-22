@@ -257,7 +257,7 @@ async function remove(doc: FamilyDocument) {
                     <li
                         v-for="d in shown"
                         :key="d.id"
-                        class="flex items-start gap-3 rounded-lg border p-3"
+                        class="flex items-start gap-3 rounded-xl border bg-card p-3"
                     >
                         <MemberAvatar
                             v-if="

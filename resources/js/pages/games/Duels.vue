@@ -134,7 +134,7 @@ async function start() {
                 v-for="g in games"
                 :key="g.id"
                 :href="`/games/duels/${g.id}`"
-                class="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50"
+                class="flex items-center justify-between rounded-xl border bg-card p-3 hover:bg-muted/50"
             >
                 <span class="font-medium"
                     >{{ label(g.kind) }} vs {{ other(g).name }}</span

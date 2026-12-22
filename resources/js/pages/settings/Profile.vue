@@ -124,7 +124,7 @@ const user = page.props.auth.user;
                 </Form>
             </div>
 
-            <div class="space-y-2 rounded-lg border p-4">
+            <div class="space-y-2 rounded-2xl border bg-card p-4 shadow-card">
                 <Heading
                     variant="small"
                     title="Export your data"

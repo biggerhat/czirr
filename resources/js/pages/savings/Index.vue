@@ -219,7 +219,7 @@ async function remove(entry: Entry) {
             <section
                 v-for="account in accounts"
                 :key="account.id"
-                class="space-y-3 rounded-lg border p-4"
+                class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
             >
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="flex items-center gap-2 font-semibold">

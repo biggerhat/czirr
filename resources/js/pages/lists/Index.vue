@@ -152,7 +152,7 @@ async function togglePin(list: FamilyList) {
                     v-for="list in lists"
                     :key="list.id"
                     :href="`/lists/${list.id}`"
-                    class="space-y-3 rounded-lg border p-4 transition-colors hover:border-primary/50"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex min-w-0 flex-1 items-center gap-2">

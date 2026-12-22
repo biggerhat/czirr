@@ -180,7 +180,7 @@ function formatLocation(contact: Contact): string {
                 <div
                     v-for="contact in contacts"
                     :key="contact.id"
-                    class="space-y-2 rounded-lg border p-4 transition-colors hover:border-primary/50"
+                    class="space-y-2 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="font-medium">{{ formatName(contact) }}</div>

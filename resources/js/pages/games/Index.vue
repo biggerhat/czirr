@@ -218,7 +218,7 @@ const standings = (g: Game) =>
                 v-for="g in games"
                 :key="g.id"
                 :href="`/games/${g.id}`"
-                class="rounded-lg border p-3 transition-colors hover:bg-muted/50"
+                class="rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50"
             >
                 <div class="flex items-center justify-between gap-2">
                     <span class="flex items-center gap-2 font-medium">

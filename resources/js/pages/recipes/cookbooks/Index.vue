@@ -109,7 +109,7 @@ async function confirmDelete() {
                     v-for="cookbook in cookbooks"
                     :key="cookbook.id"
                     :href="`/cookbooks/${cookbook.id}`"
-                    class="space-y-3 rounded-lg border p-4 transition-colors hover:border-primary/50"
+                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <span class="truncate font-medium">{{
