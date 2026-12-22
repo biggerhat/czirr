@@ -9,6 +9,8 @@ What's changed for the family, newest first. This file is generated from `config
 ### Improved
 
 - Panels across the app now share the same soft, rounded, gently raised look, so pages feel like one app.
+- List cards are calmer: pin, edit and delete now live in one "⋯" menu instead of three icons on every card.
+- The menu groups Budget and Maintenance under "Home & money", and the first group is now called "Plan", so Family is shorter.
 
 ### Behind the scenes
 
