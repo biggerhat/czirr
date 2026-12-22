@@ -63,6 +63,7 @@ class HandleInertiaRequests extends Middleware
             // (My Day, Rewards, Games, Gallery, Calendar). Presentation only — permissions are unchanged.
             // A parent switches a teen back to the full app by giving them another role.
             'kidMode' => fn () => $user ? $user->hasRole('child') : false,
+            'navPrefs' => fn () => \App\Support\NavPrefs::for($user),
             'userRole' => fn () => $user
                 ? $user->getRoleNames()->first()
                 : null,

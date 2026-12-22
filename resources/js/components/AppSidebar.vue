@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/sidebar';
 import { usePermissions } from '@/composables/usePermissions';
 import { useWhatsNew } from '@/composables/useWhatsNew';
+import { SIMPLE_TITLES } from '@/lib/navCatalog';
 import { SECTIONS } from '@/lib/sections';
 import { type NavItem } from '@/types';
 import AppLogo from './AppLogo.vue';
@@ -203,6 +204,13 @@ const KID_TITLES = [
     'Pets',
 ];
 
+const simpleMenu = computed(
+    () =>
+        !kidMode.value &&
+        (page.props as { navPrefs?: { simple: boolean } }).navPrefs?.simple ===
+            true,
+);
+
 const navGroups = computed(() =>
     groupOrder
         .map((label) => ({
@@ -211,6 +219,7 @@ const navGroups = computed(() =>
                 (item) =>
                     item.group === label &&
                     (!kidMode.value || KID_TITLES.includes(item.title)) &&
+                    (!simpleMenu.value || SIMPLE_TITLES.includes(item.title)) &&
                     (!item.permission || can(item.permission)) &&
                     (!item.anyPermission || canAny(item.anyPermission)),
             ),

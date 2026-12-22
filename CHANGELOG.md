@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Make the menu yours — December 30, 2026
+
+*Show less, reach the things you use faster.*
+
+### New
+
+- Simple menu: in Settings → Appearance, switch the sidebar down to just Home, Calendar, My Day, Lists, Photos, Recipes and Meals. Everything else is still one search away.
+- Pick your own phone bottom bar: choose up to four places (Chores, Photos, Meals, Budget, Pets…) instead of the default four.
+
+### Behind the scenes
+
+- users.nav_prefs JSON ({simple, tabs}) validated by PUT /settings/navigation, shared as the navPrefs Inertia prop; presentation only.
+
+<sub>Pull requests: #90</sub>
+
 ## Softer cards everywhere — December 29, 2026
 
 *The warm look now reaches the dashboard, lists, recipes and more.*

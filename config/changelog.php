@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2026-12-30-my-menu',
+        'date' => '2026-12-30',
+        'title' => 'Make the menu yours',
+        'summary' => 'Show less, reach the things you use faster.',
+        'items' => [
+            ['new', 'Simple menu: in Settings → Appearance, switch the sidebar down to just Home, Calendar, My Day, Lists, Photos, Recipes and Meals. Everything else is still one search away.'],
+            ['new', 'Pick your own phone bottom bar: choose up to four places (Chores, Photos, Meals, Budget, Pets…) instead of the default four.'],
+        ],
+        'behind' => [
+            'users.nav_prefs JSON ({simple, tabs}) validated by PUT /settings/navigation, shared as the navPrefs Inertia prop; presentation only.',
+        ],
+        'prs' => [90],
+    ],
+    [
         'id' => '2026-12-29-card-polish',
         'date' => '2026-12-29',
         'title' => 'Softer cards everywhere',

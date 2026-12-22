@@ -26,6 +26,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return response()->noContent();
     })->middleware('throttle:30,1')->name('accent.update');
 
+    Route::put('settings/navigation', function (\Illuminate\Http\Request $request) {
+        $data = $request->validate([
+            'simple' => ['required', 'boolean'],
+            'tabs' => ['present', 'array', 'max:'.\App\Support\NavPrefs::MAX_TABS],
+            'tabs.*' => ['string', \Illuminate\Validation\Rule::in(\App\Support\NavPrefs::TABS), 'distinct'],
+        ]);
+        $request->user()->forceFill(['nav_prefs' => ['simple' => $data['simple'], 'tabs' => array_values($data['tabs'])]])->save();
+
+        return response()->noContent();
+    })->middleware('throttle:30,1')->name('navigation.update');
+
     Route::get('settings/export', DataExportController::class)->middleware('throttle:5,1')->name('data.export');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('user-password.edit');

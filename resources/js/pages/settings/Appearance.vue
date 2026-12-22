@@ -4,6 +4,7 @@ import AccentPicker from '@/components/AccentPicker.vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import DisplayPrefs from '@/components/DisplayPrefs.vue';
 import Heading from '@/components/Heading.vue';
+import MenuPrefs from '@/components/MenuPrefs.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';
@@ -32,6 +33,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 />
                 <AppearanceTabs />
                 <AccentPicker />
+                <MenuPrefs />
                 <DisplayPrefs />
             </div>
         </SettingsLayout>
