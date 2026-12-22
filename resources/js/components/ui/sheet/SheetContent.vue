@@ -40,6 +40,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto overscroll-contain shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
         side === 'right'
           && 'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+        // Phones: forms rise from the bottom (thumb reach) instead of covering 3/4 of the screen from the side.
+        side === 'right'
+          && 'max-sm:inset-y-auto max-sm:bottom-0 max-sm:left-0 max-sm:h-auto max-sm:max-h-[90dvh] max-sm:w-full max-sm:rounded-t-3xl max-sm:border-t max-sm:border-l-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom',
         side === 'left'
           && 'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
         side === 'top'

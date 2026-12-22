@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2026-12-31-sheets',
+        'date' => '2026-12-31',
+        'title' => 'Forms within thumb reach',
+        'summary' => 'On a phone, forms now rise from the bottom of the screen.',
+        'items' => [
+            ['better', 'On phones, dialogs and side panels now slide up from the bottom as sheets, so the buttons and fields are where your thumb already is. Desktop is unchanged.'],
+        ],
+        'behind' => [
+            'Dialog and right-side Sheet components use max-sm bottom-sheet classes (rounded top, 90dvh max, safe-area padding).',
+        ],
+        'prs' => [91],
+    ],
+    [
         'id' => '2026-12-30-my-menu',
         'date' => '2026-12-30',
         'title' => 'Make the menu yours',
