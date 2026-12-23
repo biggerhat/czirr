@@ -27,6 +27,7 @@ use App\Http\Controllers\FamilyInviteController;
 use App\Http\Controllers\FamilyListController;
 use App\Http\Controllers\FamilyListItemController;
 use App\Http\Controllers\FamilyMemberController;
+use App\Http\Controllers\FamilyMenuController;
 use App\Http\Controllers\GalleryAlbumController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GalleryEngagementController;
@@ -321,6 +322,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('vehicles/{vehicle}', [VehicleController::class, 'destroy'])->middleware('permission:vehicles.delete')->name('vehicles.destroy');
     Route::post('vehicles/{vehicle}/records', [VehicleController::class, 'storeRecord'])->middleware(['permission:vehicles.create', 'throttle:60,1'])->name('vehicles.records.store');
     Route::delete('vehicle-records/{record}', [VehicleController::class, 'destroyRecord'])->middleware('permission:vehicles.delete')->name('vehicles.records.destroy');
+    Route::put('family-menu', [FamilyMenuController::class, 'update'])->middleware('permission:family.edit')->name('family-menu.update');
+
     // Gatherings: guest list, RSVPs, potluck (reuses events.*)
     Route::get('gatherings', [GatheringController::class, 'index'])->middleware('permission:events.view')->name('gatherings.index');
     Route::post('gatherings', [GatheringController::class, 'store'])->middleware(['permission:events.create', 'throttle:60,1'])->name('gatherings.store');

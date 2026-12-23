@@ -13,6 +13,7 @@ import {
 import { computed } from 'vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useHiddenNav } from '@/composables/useHiddenNav';
 import { usePermissions } from '@/composables/usePermissions';
 import { TAB_CHOICES } from '@/lib/navCatalog';
 
@@ -20,6 +21,7 @@ import { TAB_CHOICES } from '@/lib/navCatalog';
 const { toggleSidebar } = useSidebar();
 const { currentUrl } = useCurrentUrl();
 const { can } = usePermissions();
+const { isHidden } = useHiddenNav();
 
 const page = usePage();
 const kidMode = computed(
@@ -71,7 +73,7 @@ const tabs = computed(() =>
                 },
                 { title: 'Lists', href: '/lists', icon: ListChecks },
             ]
-    ).filter((t) => !t.permission || can(t.permission)),
+    ).filter((t) => (!t.permission || can(t.permission)) && !isHidden(t.href)),
 );
 
 const isActive = (href: string) =>
