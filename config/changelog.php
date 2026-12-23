@@ -26,7 +26,7 @@ return [
             ['better', 'Settings → Integrations now has four step-by-step Siri Shortcut recipes: add to groceries, log that the dog was fed or walked, hear what is on today, and message the family.'],
         ],
         'behind' => [
-            'EmergencySheetController assembles existing data under each part\\'s own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).',
+            'EmergencySheetController assembles existing data under each part\'s own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).',
         ],
         'prs' => [128],
     ],

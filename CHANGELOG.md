@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## An emergency sheet for sitters and grandparents — February 5, 2027
+
+*One page with everything someone needs when you are not there.*
+
+### New
+
+- Family → Info has an Emergency sheet button: one printable page with emergency contacts, medical notes, each person's medicines, the pets and their vet, and a list of which important papers you keep (titles only, never the files). Door codes and Wi-Fi are left out unless you choose to include them.
+
+### Improved
+
+- Settings → Integrations now has four step-by-step Siri Shortcut recipes: add to groceries, log that the dog was fed or walked, hear what is on today, and message the family.
+
+### Behind the scenes
+
+- EmergencySheetController assembles existing data under each part's own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).
+
+<sub>Pull requests: #128</sub>
+
 ## Heads up now watches more — February 4, 2027
 
 *The dashboard tells you about a few more things before they bite.*
