@@ -96,7 +96,7 @@ class SearchController extends Controller
         }
 
         if ($user->can('documents.view')) {
-            $rows = FamilyDocument::where('user_id', $owner)->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('notes', 'like', $like))
+            $rows = FamilyDocument::where('user_id', $owner)->where('title', 'like', $like) // notes are encrypted, so only titles are searchable
                 ->orderBy('title')->limit(self::LIMIT)->get(['id', 'title', 'category']);
             $sections[] = ['key' => 'documents', 'label' => 'Documents', 'items' => $rows->map(fn ($d) => [
                 'title' => $d->title, 'hint' => ucfirst($d->category), 'href' => '/documents',

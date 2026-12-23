@@ -22,6 +22,7 @@ class DocumentRequest extends FormRequest
             'title' => ['required', 'string', 'max:160'],
             'category' => ['required', Rule::in(FamilyDocument::CATEGORIES)],
             'family_member_id' => ['nullable', 'integer', Rule::exists('family_members', 'id')->where('user_id', $ownerId)],
+            'vehicle_id' => ['nullable', 'integer', Rule::exists('vehicles', 'id')->where('user_id', $ownerId)],
             'expires_on' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
