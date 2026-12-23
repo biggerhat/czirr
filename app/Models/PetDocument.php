@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $pet_id
  * @property string $title
  * @property string $path
+ * @property bool $encrypted
  */
 class PetDocument extends Model
 {
@@ -20,6 +21,17 @@ class PetDocument extends Model
 
     /** The storage path never leaves the server. */
     protected $hidden = ['path'];
+
+    protected function casts(): array
+    {
+        return ['encrypted' => 'boolean'];
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Pet, $this> */
+    public function pet(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Pet::class);
+    }
 
     protected static function booted(): void
     {

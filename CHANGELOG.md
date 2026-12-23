@@ -2,6 +2,29 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Vault activity, and encrypted pet files — January 26, 2027
+
+*See who has been in the password vault; pet papers get the same protection as documents.*
+
+### New
+
+- The Passwords page has an Activity button: who unlocked the vault, entered a wrong PIN, added, edited or deleted a login, or changed someone's access. It never records a password or PIN.
+- Opening, adding or deleting a pet file shows up in the Documents activity.
+
+### Improved
+
+- Vet papers, vaccine certificates and insurance cards attached to pets are now encrypted before they are stored; older ones are converted overnight.
+
+### Fixed
+
+- The Passwords buttons no longer run off the edge of a phone screen.
+
+### Behind the scenes
+
+- DocumentAccessLog::note (vault_* and pet_* actions), shared ActivityTrail component, pet_documents.encrypted, DocumentVault now handles PetDocument, documents:secure converts pet files. Pet files are not behind the vault PIN on purpose: kids use them.
+
+<sub>Pull requests: #119</sub>
+
 ## Password vault, and a PIN for your documents — January 25, 2027
 
 *Keep shared logins safely, behind your own PIN.*

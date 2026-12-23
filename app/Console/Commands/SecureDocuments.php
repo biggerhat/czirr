@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Casts\SealedText;
 use App\Models\DocumentAccessLog;
 use App\Models\FamilyDocument;
+use App\Models\PetDocument;
 use App\Support\DocumentVault;
 use Illuminate\Console\Command;
 
@@ -33,6 +34,13 @@ class SecureDocuments extends Command
                     $notes++;
                 }
             });
+
+        // Vet papers and insurance cards attached to pets get the same treatment.
+        PetDocument::where('encrypted', false)->each(function (PetDocument $doc) use (&$files) {
+            if (DocumentVault::seal($doc)) {
+                $files++;
+            }
+        });
 
         $pruned = DocumentAccessLog::where('created_at', '<', now()->subYear())->delete();
 

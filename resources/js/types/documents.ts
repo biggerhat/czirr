@@ -30,7 +30,7 @@ export interface DocumentVehicle {
 export interface DocumentActivity {
     id: number;
     who: string;
-    action: 'opened' | 'added' | 'replaced' | 'edited' | 'deleted';
+    action: string;
     title: string;
     at: string;
 }

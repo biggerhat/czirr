@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import {
     Copy,
+    History,
     Eye,
     EyeOff,
     ExternalLink,
@@ -15,6 +16,7 @@ import {
     Wand2,
 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import ActivityTrail from '@/components/ActivityTrail.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
@@ -237,6 +239,7 @@ async function remove(item: Item) {
 }
 
 // ── people & PIN ──
+const trailOpen = ref(false);
 const peopleOpen = ref(false);
 const target = ref<Person | null>(null);
 const newPin = ref('');
@@ -295,7 +298,7 @@ async function revoke(p: Person) {
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="lg" section="family">
             <div class="space-y-4">
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <h1 class="text-2xl font-semibold tracking-tight">
                         Passwords
                     </h1>
@@ -307,6 +310,14 @@ async function revoke(p: Person) {
                             @click="openPeople"
                         >
                             <Users class="h-4 w-4" />
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label="Activity"
+                            @click="trailOpen = true"
+                        >
+                            <History class="h-4 w-4" />
                         </Button>
                         <Button variant="outline" @click="lockNow">
                             <Lock class="mr-1 h-4 w-4" /> Lock
@@ -625,6 +636,8 @@ async function revoke(p: Person) {
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <ActivityTrail v-model:open="trailOpen" scope="vault" />
 
             <Dialog v-model:open="peopleOpen">
                 <DialogContent class="sm:max-w-md">
