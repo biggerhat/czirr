@@ -19,6 +19,7 @@ Schedule::command('lists:remind')->hourly()->withoutOverlapping();
 Schedule::command('documents:remind')->hourly()->withoutOverlapping();
 Schedule::command('school:remind')->hourly()->withoutOverlapping();
 Schedule::command('vehicles:remind')->hourly()->withoutOverlapping();
+Schedule::command('vehicles:recalls')->hourly()->withoutOverlapping();
 Schedule::command('health:remind')->hourly()->withoutOverlapping();
 Schedule::command('medications:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('pets:remind')->everyFiveMinutes()->withoutOverlapping();
