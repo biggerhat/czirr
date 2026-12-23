@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-29-section-navigation',
+        'date' => '2027-01-29',
+        'title' => 'Easier to get around the Family pages',
+        'summary' => 'No more scrolling a long row of tabs.',
+        'items' => [
+            ['better', 'On a phone, the Family page shows a card with where you are; tap it and every page opens as a picture grid, sorted into Family life, Health & school, and Plans & paperwork, each with a one-line description.'],
+            ['better', 'On a computer, all Family pages are visible at once in three labelled rows with icons, so nothing is hidden off the side.'],
+            ['better', 'Chores and Game night use warmer rounded buttons that wrap instead of scrolling, with the current page filled in.'],
+        ],
+        'behind' => [
+            'SectionTabs rewritten (pill row for small hubs; grouped rows on md+ and a Sheet switcher on phones for hubs whose tabs have `group`); SectionTab gained icon, blurb and group in lib/sections.ts. Hidden pages (Family menu) and permissions still filter every entry.',
+        ],
+        'prs' => [122],
+    ],
+    [
         'id' => '2027-01-28-vault-no-autofill',
         'date' => '2027-01-28',
         'title' => 'No autofill in the password vault',

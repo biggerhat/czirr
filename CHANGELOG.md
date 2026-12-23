@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Easier to get around the Family pages — January 29, 2027
+
+*No more scrolling a long row of tabs.*
+
+### Improved
+
+- On a phone, the Family page shows a card with where you are; tap it and every page opens as a picture grid, sorted into Family life, Health & school, and Plans & paperwork, each with a one-line description.
+- On a computer, all Family pages are visible at once in three labelled rows with icons, so nothing is hidden off the side.
+- Chores and Game night use warmer rounded buttons that wrap instead of scrolling, with the current page filled in.
+
+### Behind the scenes
+
+- SectionTabs rewritten (pill row for small hubs; grouped rows on md+ and a Sheet switcher on phones for hubs whose tabs have `group`); SectionTab gained icon, blurb and group in lib/sections.ts. Hidden pages (Family menu) and permissions still filter every entry.
+
+<sub>Pull requests: #122</sub>
+
 ## No autofill in the password vault — January 28, 2027
 
 *Browsers and password managers are asked to keep out of the vault screens.*
