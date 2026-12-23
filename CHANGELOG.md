@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Choose what shows in the menu — January 21, 2027
+
+*Hide the features your family doesn't use.*
+
+### New
+
+- Settings → Appearance → Family menu: untick any page you don't use (Gatherings, Vehicles, School, Gifts and more) and it disappears from the menu for everyone in the family. Tick it again any time to bring it back.
+- It works for the sidebar, the phone bottom bar and the tabs inside Family, Chores and Game night. Nothing is deleted, and hidden pages still open from a link or search.
+
+### Behind the scenes
+
+- users.hidden_nav (on the family owner), App\Support\FamilyMenu::HIDEABLE, PUT /family-menu (family.edit), shared Inertia prop hiddenNav; the menu list moved to lib/navItems.ts so the sidebar and the settings screen share one source. FamilyMenuTest fails if the PHP list drifts from the JS catalogue.
+
+<sub>Pull requests: #112</sub>
+
 ## Front-end tooling update — January 20, 2027
 
 *Developer-only.*

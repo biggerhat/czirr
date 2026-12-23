@@ -64,6 +64,8 @@ class HandleInertiaRequests extends Middleware
             // A parent switches a teen back to the full app by giving them another role.
             'kidMode' => fn () => $user ? $user->hasRole('child') : false,
             'navPrefs' => fn () => \App\Support\NavPrefs::for($user),
+            // Pages the whole family chose to hide from the menus (presentation only).
+            'hiddenNav' => fn () => \App\Support\FamilyMenu::hidden($user),
             'userRole' => fn () => $user
                 ? $user->getRoleNames()->first()
                 : null,

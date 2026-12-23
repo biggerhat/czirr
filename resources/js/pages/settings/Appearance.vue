@@ -3,12 +3,16 @@ import { Head } from '@inertiajs/vue3';
 import AccentPicker from '@/components/AccentPicker.vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import DisplayPrefs from '@/components/DisplayPrefs.vue';
+import FamilyMenuPrefs from '@/components/FamilyMenuPrefs.vue';
 import Heading from '@/components/Heading.vue';
 import MenuPrefs from '@/components/MenuPrefs.vue';
+import { usePermissions } from '@/composables/usePermissions';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { edit } from '@/routes/appearance';
 import { type BreadcrumbItem } from '@/types';
+
+const { can } = usePermissions();
 
 const breadcrumbItems: BreadcrumbItem[] = [
     {
@@ -34,6 +38,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 <AppearanceTabs />
                 <AccentPicker />
                 <MenuPrefs />
+                <FamilyMenuPrefs v-if="can('family.edit')" />
                 <DisplayPrefs />
             </div>
         </SettingsLayout>

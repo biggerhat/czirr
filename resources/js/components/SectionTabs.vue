@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useHiddenNav } from '@/composables/useHiddenNav';
 import { usePermissions } from '@/composables/usePermissions';
 import { SECTIONS, type SectionKey } from '@/lib/sections';
 
@@ -9,10 +10,11 @@ const props = defineProps<{ section: SectionKey }>();
 
 const { currentUrl } = useCurrentUrl();
 const { can } = usePermissions();
+const { isHidden } = useHiddenNav();
 
 const tabs = computed(() =>
     SECTIONS[props.section].tabs.filter(
-        (t) => !t.permission || can(t.permission),
+        (t) => (!t.permission || can(t.permission)) && !isHidden(t.href),
     ),
 );
 </script>

@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-21-family-menu',
+        'date' => '2027-01-21',
+        'title' => 'Choose what shows in the menu',
+        'summary' => 'Hide the features your family doesn\'t use.',
+        'items' => [
+            ['new', 'Settings → Appearance → Family menu: untick any page you don\'t use (Gatherings, Vehicles, School, Gifts and more) and it disappears from the menu for everyone in the family. Tick it again any time to bring it back.'],
+            ['new', 'It works for the sidebar, the phone bottom bar and the tabs inside Family, Chores and Game night. Nothing is deleted, and hidden pages still open from a link or search.'],
+        ],
+        'behind' => [
+            'users.hidden_nav (on the family owner), App\\Support\\FamilyMenu::HIDEABLE, PUT /family-menu (family.edit), shared Inertia prop hiddenNav; the menu list moved to lib/navItems.ts so the sidebar and the settings screen share one source. FamilyMenuTest fails if the PHP list drifts from the JS catalogue.',
+        ],
+        'prs' => [112],
+    ],
+    [
         'id' => '2027-01-20-js-tooling',
         'date' => '2027-01-20',
         'title' => 'Front-end tooling update',
