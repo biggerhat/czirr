@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Password vault tweaks — January 27, 2027
+
+*See what you type, and new logins appear straight away.*
+
+### New
+
+- A Show / Hide eye next to the password field when you add or edit a login, and Show PIN when you set or enter a PIN.
+
+### Fixed
+
+- A login you add, edit or delete now appears in (or leaves) the list immediately.
+
+### Behind the scenes
+
+- The vault list is a local copy that re-syncs from page data; store/update return the saved item.
+
+<sub>Pull requests: #120</sub>
+
 ## Vault activity, and encrypted pet files — January 26, 2027
 
 *See who has been in the password vault; pet papers get the same protection as documents.*
