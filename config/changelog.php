@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-19-pest-5',
+        'date' => '2027-01-19',
+        'title' => 'Test tooling update',
+        'summary' => 'Developer-only.',
+        'items' => [
+            ['better', 'Updated the automated test tooling (no change to how the app looks or works).'],
+        ],
+        'behind' => [
+            'pestphp/pest ^5 and pest-plugin-laravel ^5; all 761 tests unchanged and passing. Stacked on the Laravel 13 PR.',
+        ],
+        'prs' => [109],
+    ],
+    [
         'id' => '2027-01-18-laravel-13',
         'date' => '2027-01-18',
         'title' => 'Laravel 13',
