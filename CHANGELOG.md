@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Easier to find — January 23, 2027
+
+*Holidays are on the checklist, and new keyboard shortcuts.*
+
+### New
+
+- Keyboard shortcuts: g e opens Gatherings, g v opens Vehicles.
+
+### Improved
+
+- The Get set up checklist now suggests turning on public holidays (Calendar → filter menu → Holidays…).
+
+### Behind the scenes
+
+- Browser smoke tests for Vehicles, Health records, Gatherings and the logged-out RSVP link.
+
+<sub>Pull requests: #115</sub>
+
 ## VIN lookup and safety recalls — January 22, 2027
 
 *Vehicle details and recalls from the free US NHTSA database.*

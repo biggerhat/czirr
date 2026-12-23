@@ -44,7 +44,7 @@ test('kids never see the checklist, and it disappears when everything is done', 
 test('suggestions for newer features are listed but never bring the checklist back', function () {
     $owner = createAdminUser();
     $steps = collect(app(GetStarted::class)->steps($owner));
-    expect($steps->where('optional', true)->pluck('key')->all())->toBe(['weather', 'info', 'documents']);
+    expect($steps->where('optional', true)->pluck('key')->all())->toBe(['weather', 'holidays', 'info', 'documents']);
 
     $owner->familyInfoEntries()->create(['section' => 'home', 'label' => 'Wi-Fi', 'value' => 'x']);
     expect(collect(app(GetStarted::class)->steps($owner))->firstWhere('key', 'info')['done'])->toBeTrue();

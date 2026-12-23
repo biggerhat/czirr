@@ -40,6 +40,7 @@ class GetStarted
 
         $owner = $user->familyOwner();
         $steps[] = ['key' => 'weather', 'label' => 'Add your town for the weather', 'hint' => 'The forecast on your dashboard, in the daily email and when planning a visit.', 'href' => '/dashboard', 'optional' => true, 'done' => filled($owner->weather_location)];
+        $steps[] = ['key' => 'holidays', 'label' => 'Show public holidays on the calendar', 'hint' => 'Open the calendar, tap the filter icon, then "Holidays…" and pick your country.', 'href' => '/calendar', 'optional' => true, 'done' => filled($owner->holiday_country)];
         $steps[] = ['key' => 'info', 'label' => 'Fill in the family cheat sheet', 'hint' => 'Wi-Fi, doctors, allergies and emergency contacts for babysitters and grandparents.', 'href' => '/info', 'optional' => true, 'done' => FamilyInfoEntry::where('user_id', $ownerId)->exists()];
         if ($user->can('documents.view')) {
             $steps[] = ['key' => 'documents', 'label' => 'Keep important documents safe', 'hint' => 'Passports, insurance cards and more, with reminders before they expire.', 'href' => '/documents', 'optional' => true, 'done' => FamilyDocument::where('user_id', $ownerId)->exists()];
