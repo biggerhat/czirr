@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Vehicles\VehicleRecordRequest;
 use App\Http\Requests\Vehicles\VehicleRequest;
+use App\Models\FamilyDocument;
 use App\Models\Vehicle;
 use App\Models\VehicleRecord;
 use Illuminate\Http\JsonResponse;
@@ -23,9 +24,16 @@ class VehicleController extends Controller
         $vehicles = Vehicle::where('user_id', $ownerId)->with(['records' => fn ($q) => $q->orderByDesc('occurred_on')->orderByDesc('id')])
             ->orderByDesc('is_active')->orderBy('name')->get();
 
+        // Insurance cards, registration… filed under Documents and linked to a vehicle (parents with documents.view only).
+        $docs = $user->can('documents.view')
+            ? FamilyDocument::where('user_id', $ownerId)->whereNotNull('vehicle_id')->orderBy('title')
+                ->get(['id', 'vehicle_id', 'title', 'category', 'expires_on', 'path'])->groupBy('vehicle_id')
+            : collect();
+
         return Inertia::render('vehicles/Index', [
+            'canDocuments' => ['view' => $user->can('documents.view'), 'create' => $user->can('documents.create')],
             'today' => $today,
-            'vehicles' => $vehicles->map(function (Vehicle $v) use ($today) {
+            'vehicles' => $vehicles->map(function (Vehicle $v) use ($today, $docs) {
                 // A due date is retired once a newer record with the same title exists (you did the job).
                 $due = $v->records->filter(fn (VehicleRecord $r) => $r->next_due_on !== null
                     && ! $v->records->contains(fn (VehicleRecord $n) => $n->title === $r->title && $n->occurred_on->gt($r->occurred_on)))
@@ -42,6 +50,12 @@ class VehicleController extends Controller
                     'odometer' => $v->odometer,
                     'notes' => $v->notes,
                     'is_active' => $v->is_active,
+                    'documents' => ($docs[$v->id] ?? collect())->map(fn (FamilyDocument $d) => [
+                        'id' => $d->id,
+                        'title' => $d->title,
+                        'expires_on' => $d->expires_on?->toDateString(),
+                        'has_file' => $d->path !== null,
+                    ])->values()->all(),
                     'due' => $due->map(fn (VehicleRecord $r) => [
                         'id' => $r->id,
                         'title' => $r->title,

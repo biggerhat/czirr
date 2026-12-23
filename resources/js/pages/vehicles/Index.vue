@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { Car, Plus, ShieldAlert, Trash2, Wrench } from '@lucide/vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Car, FileText, Plus, ShieldAlert, Trash2, Wrench } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -47,6 +47,12 @@ type Vehicle = {
     odometer: number | null;
     notes: string | null;
     is_active: boolean;
+    documents: {
+        id: number;
+        title: string;
+        expires_on: string | null;
+        has_file: boolean;
+    }[];
     due: Due[];
     records: Rec[];
     spent_year: number;
@@ -56,6 +62,7 @@ const props = defineProps<{
     today: string;
     vehicles: Vehicle[];
     can: { create: boolean; edit: boolean; delete: boolean };
+    canDocuments: { view: boolean; create: boolean };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Vehicles' }];
@@ -520,6 +527,50 @@ async function removeRecord(r: Rec) {
                         Recalls apply to the model, not your exact car. Confirm
                         with the VIN at nhtsa.gov/recalls or a dealer.
                     </p>
+                </div>
+
+                <div v-if="canDocuments.view" class="text-sm">
+                    <p class="mb-1 flex items-center gap-1 font-medium">
+                        <FileText class="size-4" /> Documents
+                    </p>
+                    <ul v-if="v.documents.length" class="space-y-1">
+                        <li
+                            v-for="d in v.documents"
+                            :key="d.id"
+                            class="flex items-center justify-between gap-2"
+                        >
+                            <a
+                                v-if="d.has_file"
+                                :href="`/documents/${d.id}/file`"
+                                target="_blank"
+                                rel="noopener"
+                                class="truncate text-primary underline-offset-2 hover:underline"
+                                >{{ d.title }}</a
+                            >
+                            <span v-else class="truncate">{{ d.title }}</span>
+                            <span
+                                v-if="d.expires_on"
+                                class="shrink-0 text-xs text-muted-foreground"
+                                :class="{
+                                    'text-destructive': d.expires_on < today,
+                                }"
+                                >{{
+                                    d.expires_on < today
+                                        ? 'Expired'
+                                        : `Expires ${d.expires_on}`
+                                }}</span
+                            >
+                        </li>
+                    </ul>
+                    <p v-else class="text-muted-foreground">
+                        Insurance, registration… none filed yet.
+                    </p>
+                    <Link
+                        v-if="canDocuments.create"
+                        :href="`/documents?vehicle=${v.id}`"
+                        class="mt-1 inline-block text-primary underline-offset-2 hover:underline"
+                        >Add a document</Link
+                    >
                 </div>
 
                 <details v-if="v.records.length" class="text-sm">

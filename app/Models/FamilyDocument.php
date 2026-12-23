@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SealedText;
 use App\Support\PrivatePhoto;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,14 +17,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $title
  * @property string $category
  * @property \Illuminate\Support\Carbon|null $expires_on
+ * @property int|null $vehicle_id
  * @property string|null $notes
+ * @property bool $encrypted
  * @property string|null $path
  */
 class FamilyDocument extends Model
 {
     public const CATEGORIES = ['identity', 'insurance', 'medical', 'school', 'travel', 'vehicle', 'home', 'other'];
 
-    protected $fillable = ['title', 'category', 'family_member_id', 'expires_on', 'notes'];
+    protected $fillable = ['title', 'category', 'family_member_id', 'vehicle_id', 'expires_on', 'notes'];
 
     /** The storage path never leaves the server. */
     protected $hidden = ['path'];
@@ -32,7 +35,8 @@ class FamilyDocument extends Model
 
     protected function casts(): array
     {
-        return ['expires_on' => 'date:Y-m-d'];
+        // Notes are sealed with the app key; the file is encrypted separately (see DocumentVault).
+        return ['expires_on' => 'date:Y-m-d', 'notes' => SealedText::class, 'encrypted' => 'boolean'];
     }
 
     protected static function booted(): void
@@ -44,6 +48,12 @@ class FamilyDocument extends Model
     public function getHasFileAttribute(): bool
     {
         return $this->path !== null;
+    }
+
+    /** @return BelongsTo<Vehicle, $this> */
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
     }
 
     /** @return BelongsTo<FamilyMember, $this> */
