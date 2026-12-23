@@ -16,6 +16,8 @@ export const NAV_SHORTCUTS: { keys: string; label: string; href: string }[] = [
     { keys: 'g p', label: 'Photos (gallery)', href: '/gallery' },
     { keys: 'g b', label: 'Board', href: '/board' },
     { keys: 'g t', label: 'Pets', href: '/pets' },
+    { keys: 'g e', label: 'Gatherings', href: '/gatherings' },
+    { keys: 'g v', label: 'Vehicles', href: '/vehicles' },
 ];
 
 const isTyping = (t: EventTarget | null) => {

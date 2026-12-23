@@ -189,4 +189,47 @@ describe('smoke', () => {
             .catch(() => {});
         assert.deepEqual(errors, []);
     });
+
+    test('add a vehicle, then delete it', async () => {
+        const name = `Smoke van ${Date.now()}`;
+        await page.goto(`${BASE}/vehicles`, { waitUntil: 'networkidle' });
+        assert.equal(await page.locator('h1').count(), 1);
+        await page
+            .getByRole('button', { name: /Add a vehicle/ })
+            .first()
+            .click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByPlaceholder("Mom's van").fill(name);
+        await dialog.getByRole('button', { name: 'Save' }).click();
+        await page.getByText(name).first().waitFor();
+        await page.getByRole('button', { name: `Delete ${name}` }).click();
+        await page
+            .getByRole('button', { name: /delete/i })
+            .last()
+            .click();
+        await page.getByText(name).first().waitFor({ state: 'detached' });
+    });
+
+    test('health records and gatherings pages load without errors', async () => {
+        const errors = [];
+        const onError = (e) => errors.push(e.message);
+        page.on('pageerror', onError);
+        for (const path of ['/health-records', '/gatherings']) {
+            await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+            assert.equal(await page.locator('h1').count(), 1, path);
+        }
+        page.off('pageerror', onError);
+        assert.deepEqual(errors, []);
+    });
+
+    test('an unknown RSVP link shows a friendly page to a logged-out guest', async () => {
+        const guest = await browser.newContext({
+            viewport: { width: 390, height: 844 },
+        });
+        const gp = await guest.newPage();
+        const res = await gp.goto(`${BASE}/rsvp/${'x'.repeat(40)}`);
+        assert.equal(res.status(), 404);
+        assert.ok(!gp.url().includes('login'));
+        await guest.close();
+    });
 });

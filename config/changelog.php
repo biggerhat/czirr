@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-23-discoverability',
+        'date' => '2027-01-23',
+        'title' => 'Easier to find',
+        'summary' => 'Holidays are on the checklist, and new keyboard shortcuts.',
+        'items' => [
+            ['better', 'The Get set up checklist now suggests turning on public holidays (Calendar → filter menu → Holidays…).'],
+            ['new', 'Keyboard shortcuts: g e opens Gatherings, g v opens Vehicles.'],
+        ],
+        'behind' => [
+            'Browser smoke tests for Vehicles, Health records, Gatherings and the logged-out RSVP link.',
+        ],
+        'prs' => [115],
+    ],
+    [
         'id' => '2027-01-22-vehicle-lookup',
         'date' => '2027-01-22',
         'title' => 'VIN lookup and safety recalls',
