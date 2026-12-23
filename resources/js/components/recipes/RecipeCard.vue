@@ -12,7 +12,9 @@ defineProps<{
 <template>
     <div class="space-y-3">
         <div class="flex items-start justify-between gap-2">
-            <span class="truncate font-medium">{{ recipe.name }}</span>
+            <span class="truncate font-display text-base font-semibold">{{
+                recipe.name
+            }}</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">

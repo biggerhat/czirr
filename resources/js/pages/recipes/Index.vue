@@ -427,7 +427,7 @@ async function confirmDelete() {
                             v-for="recipe in group.recipes"
                             :key="recipe.id"
                             :href="`/recipes/${recipe.id}`"
-                            class="group relative overflow-hidden rounded-lg border transition-colors hover:border-primary/50"
+                            class="card-hover group relative overflow-hidden rounded-xl border bg-card shadow-card hover:border-primary/50"
                         >
                             <img
                                 v-if="
@@ -450,7 +450,12 @@ async function confirmDelete() {
                                     ).style.display = 'none'
                                 "
                             />
-                            <div class="p-4">
+                            <div
+                                class="p-4"
+                                :class="
+                                    (can.edit || can.delete) && 'pr-24 sm:pr-4'
+                                "
+                            >
                                 <RecipeCard :recipe="recipe" />
                             </div>
                             <!-- Actions float over the corner: hover/focus on desktop, always shown on touch -->

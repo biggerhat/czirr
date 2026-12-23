@@ -143,7 +143,7 @@ const due = (p: PetCard) =>
                         </span>
                         <span class="min-w-0">
                             <span
-                                class="block truncate text-lg font-semibold"
+                                class="block truncate font-display text-xl font-semibold"
                                 >{{ p.name }}</span
                             >
                             <span class="block text-sm text-muted-foreground">
