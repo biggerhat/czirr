@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Bank imports learn your merchants — February 10, 2027
+
+*Categorise once, never again.*
+
+### New
+
+- After a bank CSV import you review the merchants that were not filed automatically, pick a category for each, and the app remembers: next time Kroger goes to Groceries by itself.
+- Optionally let Claude suggest categories for unfamiliar merchants. Only the merchant names are sent, and you approve the answers before they are remembered.
+
+### Behind the scenes
+
+- merchant_rules table; importer returns a review list; POST expenses/import/review. Needs php artisan migrate.
+
+<sub>Pull requests: #133</sub>
+
 ## Paste a message, get calendar events — February 7, 2027
 
 *Turn a school email into calendar entries.*
