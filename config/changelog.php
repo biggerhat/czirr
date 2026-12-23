@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-11-photo-frame',
+        'date' => '2027-02-11',
+        'title' => 'Photo frame for the wall display',
+        'summary' => 'Turn the tablet into a family photo frame.',
+        'items' => [
+            ['new', 'On the wall display, tap the photo button for a full-brightness slideshow of your family photos with a small clock, captions and "years ago today" notes.'],
+        ],
+        'behind' => [
+            'Presentation-only mode in display/Index.vue; adds the missing sr-only h1.',
+        ],
+        'prs' => [134],
+    ],
+    [
         'id' => '2027-02-10-csv-merchants',
         'date' => '2027-02-10',
         'title' => 'Bank imports learn your merchants',

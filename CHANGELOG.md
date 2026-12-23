@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Photo frame for the wall display — February 11, 2027
+
+*Turn the tablet into a family photo frame.*
+
+### New
+
+- On the wall display, tap the photo button for a full-brightness slideshow of your family photos with a small clock, captions and "years ago today" notes.
+
+### Behind the scenes
+
+- Presentation-only mode in display/Index.vue; adds the missing sr-only h1.
+
+<sub>Pull requests: #134</sub>
+
 ## Bank imports learn your merchants — February 10, 2027
 
 *Categorise once, never again.*
