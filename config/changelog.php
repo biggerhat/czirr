@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-16-updates',
+        'date' => '2027-01-16',
+        'title' => 'Updates and security',
+        'summary' => 'Behind-the-scenes updates.',
+        'items' => [
+            ['fixed', 'Updated the libraries the app is built on, including a fix for a security advisory in push-notification signing.'],
+        ],
+        'behind' => [
+            'composer update (within constraints; clears the web-token/jwt-library advisory) and npm update (Inertia 3.12, TipTap 3.35.3, Prettier, Playwright, laravel-echo and others). Majors (Laravel 13, Pest 5, ESLint 10, TypeScript 7, lucide 1) deliberately left.',
+        ],
+        'prs' => [106],
+    ],
+    [
         'id' => '2027-01-15-rich-text-more',
         'date' => '2027-01-15',
         'title' => 'Formatting in more places',
