@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-05-emergency-sheet',
+        'date' => '2027-02-05',
+        'title' => 'An emergency sheet for sitters and grandparents',
+        'summary' => 'One page with everything someone needs when you are not there.',
+        'items' => [
+            ['new', 'Family → Info has an Emergency sheet button: one printable page with emergency contacts, medical notes, each person\'s medicines, the pets and their vet, and a list of which important papers you keep (titles only, never the files). Door codes and Wi-Fi are left out unless you choose to include them.'],
+            ['better', 'Settings → Integrations now has four step-by-step Siri Shortcut recipes: add to groceries, log that the dog was fed or walked, hear what is on today, and message the family.'],
+        ],
+        'behind' => [
+            'EmergencySheetController assembles existing data under each part\\'s own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).',
+        ],
+        'prs' => [128],
+    ],
+    [
         'id' => '2027-02-04-heads-up-more',
         'date' => '2027-02-04',
         'title' => 'Heads up now watches more',
