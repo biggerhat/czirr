@@ -8,7 +8,7 @@ import {
     Printer,
     Receipt,
     UtensilsCrossed,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, watch } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';

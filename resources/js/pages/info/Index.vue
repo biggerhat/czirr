@@ -11,7 +11,7 @@ import {
     Printer,
     Trash2,
     UserPlus,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import RichText from '@/components/RichText.vue';

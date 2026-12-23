@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock, Users } from 'lucide-vue-next';
+import { Clock, Users } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import type { Recipe } from '@/types/recipes';
 import { DIFFICULTY_LABELS, DIFFICULTY_COLORS } from '@/types/recipes';

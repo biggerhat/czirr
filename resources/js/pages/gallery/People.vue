@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { Images, User } from 'lucide-vue-next';
+import { Images, User } from '@lucide/vue';
 import PageShell from '@/components/PageShell.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';

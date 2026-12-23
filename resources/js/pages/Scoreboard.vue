@@ -10,7 +10,7 @@ import {
     Plus,
     Star,
     Trophy,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';

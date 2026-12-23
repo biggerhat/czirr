@@ -11,7 +11,7 @@ import {
     Search,
     Sparkles,
     Trash2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';

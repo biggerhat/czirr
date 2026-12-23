@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-20-js-tooling',
+        'date' => '2027-01-20',
+        'title' => 'Front-end tooling update',
+        'summary' => 'Developer-only.',
+        'items' => [
+            ['better', 'Updated the tools used to build and check the app\'s screens (no visible change).'],
+        ],
+        'behind' => [
+            'eslint-plugin-vue 10, concurrently 10, icons moved from the deprecated lucide-vue-next to @lucide/vue. Not taken: TypeScript 7 (typescript-eslint supports only < 6.1), ESLint 10 (eslint-plugin-import only supports up to 9) and laravel-vite-plugin 3 (needs Vite 8).',
+        ],
+        'prs' => [110],
+    ],
+    [
         'id' => '2027-01-19-pest-5',
         'date' => '2027-01-19',
         'title' => 'Test tooling update',

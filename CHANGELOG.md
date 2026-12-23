@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Front-end tooling update — January 20, 2027
+
+*Developer-only.*
+
+### Improved
+
+- Updated the tools used to build and check the app's screens (no visible change).
+
+### Behind the scenes
+
+- eslint-plugin-vue 10, concurrently 10, icons moved from the deprecated lucide-vue-next to @lucide/vue. Not taken: TypeScript 7 (typescript-eslint supports only < 6.1), ESLint 10 (eslint-plugin-import only supports up to 9) and laravel-vite-plugin 3 (needs Vite 8).
+
+<sub>Pull requests: #110</sub>
+
 ## Test tooling update — January 19, 2027
 
 *Developer-only.*

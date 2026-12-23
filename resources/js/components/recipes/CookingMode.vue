@@ -9,7 +9,7 @@ import {
     Plus,
     Timer as TimerIcon,
     X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import {

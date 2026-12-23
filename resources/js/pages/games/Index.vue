@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Gamepad2, Plus, Trophy } from 'lucide-vue-next';
+import { Gamepad2, Plus, Trophy } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';

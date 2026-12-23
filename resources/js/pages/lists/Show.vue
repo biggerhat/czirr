@@ -9,7 +9,7 @@ import {
     Smartphone,
     Trash2,
     X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import type { Product } from '@/components/BarcodeScanButton.vue';
 import BarcodeScanButton from '@/components/BarcodeScanButton.vue';

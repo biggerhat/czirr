@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudOff } from 'lucide-vue-next';
+import { CloudOff } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { queue } from '@/lib/offlineQueue';
 

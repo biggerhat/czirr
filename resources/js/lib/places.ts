@@ -6,7 +6,7 @@ import {
     Trees,
     Utensils,
     Waves,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import type { Component } from 'vue';
 import type { PlaceCategory } from '@/types/places';
 

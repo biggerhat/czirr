@@ -7,7 +7,7 @@ import {
     CloudSun,
     Snowflake,
     Sun,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import type { Component } from 'vue';
 
 export type WeatherDay = {

@@ -13,7 +13,7 @@ import {
     Shield,
     Users,
     UserPlus,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed } from 'vue';
 import InviteDialog from '@/components/family/InviteDialog.vue';
 import Heading from '@/components/Heading.vue';

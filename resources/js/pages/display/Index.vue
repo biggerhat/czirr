@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
-import { Check, Cake, Maximize2, X } from 'lucide-vue-next';
+import { Check, Cake, Maximize2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 

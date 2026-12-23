@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Camera, Check, Coins, Flame, Gift, Star } from 'lucide-vue-next';
+import { Camera, Check, Coins, Flame, Gift, Star } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';

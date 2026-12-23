@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Plus, Trash2, X } from 'lucide-vue-next';
+import { Plus, Trash2, X } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Badge } from '@/components/ui/badge';

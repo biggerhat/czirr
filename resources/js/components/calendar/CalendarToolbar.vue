@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Filter, Plus } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, Filter, Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import {

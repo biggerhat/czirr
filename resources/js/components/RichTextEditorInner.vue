@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import Placeholder from '@tiptap/extension-placeholder';
-import StarterKit from '@tiptap/starter-kit';
-import { EditorContent, useEditor } from '@tiptap/vue-3';
 import {
     Bold,
     Heading2,
@@ -13,7 +10,10 @@ import {
     Redo2,
     Underline as UnderlineIcon,
     Undo2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
+import Placeholder from '@tiptap/extension-placeholder';
+import StarterKit from '@tiptap/starter-kit';
+import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { asHtml, isEmptyHtml } from '@/lib/richtext';
 

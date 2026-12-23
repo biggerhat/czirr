@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-vue-next';
+import { ArrowDown, ArrowUp, SlidersHorizontal } from '@lucide/vue';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

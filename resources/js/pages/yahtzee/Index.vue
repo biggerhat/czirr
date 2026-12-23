@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Dices, Trash2 } from 'lucide-vue-next';
+import { Dices, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Star } from 'lucide-vue-next';
+import { Star } from '@lucide/vue';
 
 /** 1–5 stars. Read-only unless `editable`; clicking the current value clears it. */
 const props = defineProps<{ modelValue: number | null; editable?: boolean }>();

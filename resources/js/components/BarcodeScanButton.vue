@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ScanBarcode } from 'lucide-vue-next';
+import { ScanBarcode } from '@lucide/vue';
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import {

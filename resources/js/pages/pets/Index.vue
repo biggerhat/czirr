@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Footprints, PawPrint, Pill, Plus, Utensils } from 'lucide-vue-next';
+import { Footprints, PawPrint, Pill, Plus, Utensils } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';

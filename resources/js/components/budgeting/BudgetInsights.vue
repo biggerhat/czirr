@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownRight, ArrowUpRight } from 'lucide-vue-next';
+import { ArrowDownRight, ArrowUpRight } from '@lucide/vue';
 import { computed } from 'vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 

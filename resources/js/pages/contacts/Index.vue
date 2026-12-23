@@ -9,7 +9,7 @@ import {
     Search,
     Trash2,
     Users,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref } from 'vue';
 import ContactModal from '@/components/contacts/ContactModal.vue';
 import PageShell from '@/components/PageShell.vue';

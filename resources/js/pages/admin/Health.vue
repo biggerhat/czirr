@@ -5,7 +5,7 @@ import {
     CheckCircle2,
     DatabaseBackup,
     XCircle,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';

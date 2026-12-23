@@ -7,7 +7,7 @@ import {
     Receipt,
     Check,
     Plus,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed, watch, nextTick } from 'vue';
 import RecurrenceEditor from '@/components/calendar/RecurrenceEditor.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';

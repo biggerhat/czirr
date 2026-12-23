@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import CookbookModal from '@/components/recipes/CookbookModal.vue';

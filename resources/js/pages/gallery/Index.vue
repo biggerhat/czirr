@@ -15,7 +15,7 @@ import {
     Upload,
     X,
     SlidersHorizontal,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AlbumPrivacyDialog from '@/components/gallery/AlbumPrivacyDialog.vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy, Share2 } from 'lucide-vue-next';
+import { Check, Copy, Share2 } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
