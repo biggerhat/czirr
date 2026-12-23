@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Smarter dinner ideas — February 8, 2027
+
+*Dinner ideas now look at your evening and your pantry.*
+
+### New
+
+- Each idea shows how many ingredients you still need, with a Shop button that adds just those to your grocery list.
+
+### Improved
+
+- Dinner ideas notice a busy evening on the calendar and put quick recipes first.
+
+### Behind the scenes
+
+- Suggestions endpoint now takes a date and returns busy plus missing ingredients; reuses DailyDigestService::events and the add-to-list endpoint.
+
+<sub>Pull requests: #131</sub>
+
 ## Heads up now watches more — February 4, 2027
 
 *The dashboard tells you about a few more things before they bite.*
