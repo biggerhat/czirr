@@ -104,6 +104,7 @@ export const buildNavItems = (
         icon: ClipboardList,
         group: 'Chores & fun',
         active: hubMatch('chores'),
+        hub: 'chores',
     },
     {
         title: 'Game night',
@@ -112,6 +113,7 @@ export const buildNavItems = (
         anyPermission: ['lists.view'],
         group: 'Chores & fun',
         active: hubMatch('games'),
+        hub: 'games',
     },
 
     {
@@ -128,6 +130,7 @@ export const buildNavItems = (
         ],
         group: 'Family',
         active: hubMatch('family'),
+        hub: 'family',
     },
     {
         title: 'Pets',

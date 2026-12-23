@@ -2,14 +2,19 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
-## Easier to get around the Family pages — January 29, 2027
+## Easier to get around: sidebar sections and a Family page switcher — January 29, 2027
 
 *No more scrolling a long row of tabs.*
+
+### New
+
+- In the sidebar, Chores, Game night and Family now fold open to show their pages (Family grouped as Family life, Health & school, Plans & paperwork). It opens by itself when you are inside that section, and the arrow folds it any time.
 
 ### Improved
 
 - On a phone, the Family page shows a card with where you are; tap it and every page opens as a picture grid, sorted into Family life, Health & school, and Plans & paperwork, each with a one-line description.
 - On a computer, all Family pages are visible at once in three labelled rows with icons, so nothing is hidden off the side.
+- Because the sidebar shows those pages, the page-switcher rows at the top of each page are hidden on a computer. They come back if you collapse the sidebar.
 - Chores and Game night use warmer rounded buttons that wrap instead of scrolling, with the current page filled in.
 
 ### Behind the scenes

@@ -15,4 +15,6 @@ export type NavItem = {
     active?: (path: string) => boolean;
     /** Show a small "new" dot next to the title while this returns true. */
     dot?: () => boolean;
+    /** A hub entry (Chores, Game night, Family): its pages fold out beneath it in the sidebar. */
+    hub?: 'chores' | 'games' | 'family';
 };

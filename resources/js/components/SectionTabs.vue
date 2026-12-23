@@ -9,8 +9,10 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useHiddenNav } from '@/composables/useHiddenNav';
+import { useHubsInSidebar } from '@/composables/useHubsInSidebar';
 import { usePermissions } from '@/composables/usePermissions';
 import { SECTIONS, type SectionKey, type SectionTab } from '@/lib/sections';
 
@@ -24,6 +26,17 @@ const tabs = computed(() =>
     SECTIONS[props.section].tabs.filter(
         (t) => (!t.permission || can(t.permission)) && !isHidden(t.href),
     ),
+);
+
+// On a computer with the sidebar open, the sidebar already folds this hub's pages out, so the in-page switcher is redundant.
+const sidebar = useSidebar(null);
+const { hubs } = useHubsInSidebar();
+const inSidebar = computed(
+    () =>
+        !!sidebar &&
+        !sidebar.isMobile.value &&
+        sidebar.state.value === 'expanded' &&
+        hubs.value.includes(props.section),
 );
 
 const isActive = (t: SectionTab) => t.match.test(currentUrl.value);
@@ -47,7 +60,11 @@ watch(currentUrl, () => (open.value = false));
 
 <template>
     <!-- Only worth showing when there is somewhere else to go. -->
-    <div v-if="tabs.length > 1" data-print-hide>
+    <div
+        v-if="tabs.length > 1"
+        data-print-hide
+        :class="inSidebar && 'md:hidden'"
+    >
         <!-- Small hubs: one row of pills. -->
         <nav
             v-if="!grouped"
