@@ -21,7 +21,9 @@ return [
         'date' => '2027-01-30',
         'title' => 'Behind the scenes: faster builds',
         'summary' => 'Nothing changes on screen; the app is built with newer tools.',
-        'items' => [],
+        'items' => [
+            ['better', 'The app is built with newer tools, so updates reach you a little sooner. Nothing looks different.'],
+        ],
         'behind' => [
             'Vite 7 → 8 with laravel-vite-plugin 3, vite-plugin-pwa 2 and @vite-pwa/assets-generator 2 (service worker still controls scope /, precache 13 entries), @lucide/vue 1.96, spatie/laravel-permission 8.6.6. ESLint 10 (eslint-plugin-import has no ESLint 10 peer yet) and TypeScript 7 (typescript-eslint caps at <6.1) stay on hold.',
         ],
