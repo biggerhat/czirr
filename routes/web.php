@@ -296,7 +296,9 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Family documents (parents only: the child role has no documents.* permission)
     Route::get('documents', [\App\Http\Controllers\DocumentController::class, 'index'])->middleware('permission:documents.view')->name('documents.index');
     Route::post('documents', [\App\Http\Controllers\DocumentController::class, 'store'])->middleware(['permission:documents.create', 'throttle:30,1'])->name('documents.store');
-    Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware('permission:documents.view')->name('documents.file');
+    Route::get('documents/activity', [\App\Http\Controllers\DocumentController::class, 'activity'])->middleware('permission:documents.view')->name('documents.activity');
+    // Opening a file asks for the password again (valid for a few hours), so a borrowed phone or an open laptop isn't enough.
+    Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware(['permission:documents.view', 'password.confirm', 'throttle:60,1'])->name('documents.file');
     Route::post('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:30,1'])->name('documents.update');
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
 

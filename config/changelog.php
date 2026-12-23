@@ -17,6 +17,24 @@
 
 return [
     [
+        'id' => '2027-01-24-documents-security',
+        'date' => '2027-01-24',
+        'title' => 'Safer family documents, and documents on vehicles',
+        'summary' => 'Encrypted files, a password check before opening, and an activity trail.',
+        'items' => [
+            ['new', 'File a document under a vehicle: insurance and registration now show on the vehicle\'s card, with an expiry warning, and "Add a document" there opens the form already set up.'],
+            ['better', 'Document files are now encrypted before they are stored, and notes are encrypted in the database. Older uploads are converted automatically overnight.'],
+            ['better', 'Opening a document file asks for your password again (then remembers for a few hours), so an unlocked phone or laptop isn\'t enough.'],
+            ['new', 'Activity on the Documents page shows who opened, added, replaced, edited or deleted a document, and when (kept for a year).'],
+            ['new', 'Parents without two-factor sign-in see a reminder on the Documents page to turn it on.'],
+            ['better', 'Search finds documents by title only now, because notes are encrypted.'],
+        ],
+        'behind' => [
+            'DocumentVault (app-key encryption of files, `family_documents.encrypted`), SealedText cast (tolerates legacy plain notes), DocumentAccessLog, `password.confirm` on the file route, documents:secure (daily 03:40, idempotent), family_documents.vehicle_id (nullOnDelete). Keep APP_KEY backed up: without it encrypted files and notes cannot be read.',
+        ],
+        'prs' => [116],
+    ],
+    [
         'id' => '2027-01-23-discoverability',
         'date' => '2027-01-23',
         'title' => 'Easier to find',

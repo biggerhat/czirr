@@ -22,8 +22,8 @@ test('parents add a document with a private file, and only the family sees it', 
     expect($doc->user_id)->toBe($user->id);
     Storage::disk(config('gallery.disk'))->assertExists($doc->path);
 
-    $this->get("/documents/{$doc->id}/file")->assertOk();
-    $this->actingAs($other)->get("/documents/{$doc->id}/file")->assertForbidden();
+    $this->withSession(['auth.password_confirmed_at' => time()])->get("/documents/{$doc->id}/file")->assertOk();
+    $this->actingAs($other)->withSession(['auth.password_confirmed_at' => time()])->get("/documents/{$doc->id}/file")->assertForbidden();
     $this->actingAs($other)->postJson("/documents/{$doc->id}", passport())->assertForbidden();
     $this->actingAs($other)->deleteJson("/documents/{$doc->id}")->assertForbidden();
     $this->actingAs($other)->get('/documents')->assertInertia(fn ($p) => $p->has('documents', 0));

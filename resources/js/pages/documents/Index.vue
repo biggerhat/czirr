@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { FileText, Paperclip, Pencil, Plus, Search, Trash2 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import {
+    FileText,
+    History,
+    Lock,
+    Paperclip,
+    Pencil,
+    Plus,
+    Search,
+    ShieldAlert,
+    Trash2,
+} from '@lucide/vue';
+import { computed, onMounted, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -24,15 +34,19 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 import type {
+    DocumentActivity,
     DocumentCategory,
     DocumentMember,
+    DocumentVehicle,
     FamilyDocument,
 } from '@/types/documents';
 
 const props = defineProps<{
     documents: FamilyDocument[];
     members: DocumentMember[];
+    vehicles: DocumentVehicle[];
     categories: DocumentCategory[];
+    twoFactorEnabled: boolean;
 }>();
 
 const { can } = usePermissions();
@@ -63,6 +77,7 @@ const form = ref({
     title: '',
     category: 'identity' as DocumentCategory,
     family_member_id: '' as number | '',
+    vehicle_id: '' as number | '',
     expires_on: '',
     notes: '',
 });
@@ -94,6 +109,9 @@ function status(d: FamilyDocument): { text: string; tone: string } | null {
     };
 }
 
+const vehicleById = computed(
+    () => new Map(props.vehicles.map((v) => [v.id, v])),
+);
 const memberById = computed(() => new Map(props.members.map((m) => [m.id, m])));
 
 const shown = computed(() => {
@@ -116,6 +134,7 @@ function openForm(doc: FamilyDocument | null) {
         title: doc?.title ?? '',
         category: doc?.category ?? 'identity',
         family_member_id: doc?.family_member_id ?? '',
+        vehicle_id: doc?.vehicle_id ?? '',
         expires_on: doc?.expires_on ?? '',
         notes: doc?.notes ?? '',
     };
@@ -129,6 +148,7 @@ async function save() {
     body.append('title', form.value.title);
     body.append('category', form.value.category);
     body.append('family_member_id', String(form.value.family_member_id));
+    body.append('vehicle_id', String(form.value.vehicle_id));
     body.append('expires_on', form.value.expires_on);
     body.append('notes', form.value.notes);
     if (file.value) body.append('file', file.value);
@@ -169,6 +189,35 @@ async function save() {
     router.reload({ only: ['documents'] });
 }
 
+// "Add document" on a vehicle sends you here with ?vehicle=ID: open the form already filed under it.
+onMounted(() => {
+    const id = Number(new URLSearchParams(location.search).get('vehicle'));
+    if (id && vehicleById.value.has(id) && can('documents.create')) {
+        openForm(null);
+        form.value.category = 'vehicle';
+        form.value.vehicle_id = id;
+    }
+});
+
+// ── access trail ──
+const trailOpen = ref(false);
+const trail = ref<DocumentActivity[] | null>(null);
+const ACTIONS: Record<DocumentActivity['action'], string> = {
+    opened: 'opened',
+    added: 'added',
+    replaced: 'replaced the file of',
+    edited: 'edited',
+    deleted: 'deleted',
+};
+async function openTrail() {
+    trailOpen.value = true;
+    trail.value = null;
+    const res = await fetch('/documents/activity', {
+        headers: { Accept: 'application/json' },
+    });
+    trail.value = res.ok ? await res.json() : [];
+}
+
 async function remove(doc: FamilyDocument) {
     if (!(await ask(`Delete "${doc.title}"? The file is removed too.`))) return;
     const res = await api('DELETE', `/documents/${doc.id}`, undefined, {
@@ -188,17 +237,42 @@ async function remove(doc: FamilyDocument) {
                     <h1 class="text-2xl font-semibold tracking-tight">
                         Documents
                     </h1>
-                    <Button
-                        v-if="can('documents.create')"
-                        @click="openForm(null)"
-                    >
-                        <Plus class="mr-1 h-4 w-4" /> Add
-                    </Button>
+                    <div class="flex gap-2">
+                        <Button variant="outline" @click="openTrail">
+                            <History class="mr-1 h-4 w-4" /> Activity
+                        </Button>
+                        <Button
+                            v-if="can('documents.create')"
+                            @click="openForm(null)"
+                        >
+                            <Plus class="mr-1 h-4 w-4" /> Add
+                        </Button>
+                    </div>
                 </div>
-                <p class="text-sm text-muted-foreground">
-                    Passports, insurance cards, records — kept private to
-                    parents, with a reminder before anything expires.
+                <p
+                    class="flex items-start gap-1.5 text-sm text-muted-foreground"
+                >
+                    <Lock class="mt-0.5 h-4 w-4 shrink-0" />
+                    Passports, insurance cards, records — private to parents,
+                    encrypted, and you're asked for your password before a file
+                    opens. Every open is logged under Activity.
                 </p>
+                <div
+                    v-if="!twoFactorEnabled"
+                    class="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm"
+                    role="note"
+                >
+                    <ShieldAlert class="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                    <p>
+                        Your account has no two-factor sign-in yet. For papers
+                        like these it's worth turning on.
+                        <Link
+                            href="/settings/two-factor"
+                            class="font-medium text-primary underline-offset-2 hover:underline"
+                            >Set it up</Link
+                        >
+                    </p>
+                </div>
 
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="relative min-w-40 flex-1">
@@ -284,6 +358,14 @@ async function remove(doc: FamilyDocument) {
                                         memberById.get(d.family_member_id)!.name
                                     }}
                                 </template>
+                                <template
+                                    v-if="
+                                        d.vehicle_id &&
+                                        vehicleById.get(d.vehicle_id)
+                                    "
+                                >
+                                    · {{ vehicleById.get(d.vehicle_id)!.name }}
+                                </template>
                             </p>
                             <p
                                 v-if="status(d)"
@@ -334,6 +416,45 @@ async function remove(doc: FamilyDocument) {
                     </li>
                 </ul>
             </div>
+
+            <Dialog v-model:open="trailOpen">
+                <DialogContent class="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Activity</DialogTitle>
+                        <DialogDescription>
+                            Who opened or changed a document, newest first. Kept
+                            for a year.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <p
+                        v-if="trail === null"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Loading…
+                    </p>
+                    <p
+                        v-else-if="trail.length === 0"
+                        class="text-sm text-muted-foreground"
+                    >
+                        Nothing yet.
+                    </p>
+                    <ul v-else class="max-h-96 space-y-2 overflow-y-auto">
+                        <li v-for="a in trail" :key="a.id" class="text-sm">
+                            <span class="font-medium">{{ a.who }}</span>
+                            {{ ACTIONS[a.action] }}
+                            <span class="font-medium">{{ a.title }}</span>
+                            <span class="block text-xs text-muted-foreground">{{
+                                new Date(a.at).toLocaleString(undefined, {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: 'numeric',
+                                    minute: '2-digit',
+                                })
+                            }}</span>
+                        </li>
+                    </ul>
+                </DialogContent>
+            </Dialog>
 
             <Dialog v-model:open="open">
                 <DialogContent class="sm:max-w-md">
@@ -395,6 +516,23 @@ async function remove(doc: FamilyDocument) {
                                     </option>
                                 </select>
                             </div>
+                        </div>
+                        <div v-if="vehicles.length" class="space-y-1">
+                            <Label for="doc-veh">Vehicle (optional)</Label>
+                            <select
+                                id="doc-veh"
+                                v-model="form.vehicle_id"
+                                class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                            >
+                                <option value="">None</option>
+                                <option
+                                    v-for="v in vehicles"
+                                    :key="v.id"
+                                    :value="v.id"
+                                >
+                                    {{ v.name }}
+                                </option>
+                            </select>
                         </div>
                         <div class="space-y-1">
                             <Label for="doc-exp">Expires (optional)</Label>

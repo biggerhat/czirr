@@ -2,6 +2,28 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Safer family documents, and documents on vehicles — January 24, 2027
+
+*Encrypted files, a password check before opening, and an activity trail.*
+
+### New
+
+- File a document under a vehicle: insurance and registration now show on the vehicle's card, with an expiry warning, and "Add a document" there opens the form already set up.
+- Activity on the Documents page shows who opened, added, replaced, edited or deleted a document, and when (kept for a year).
+- Parents without two-factor sign-in see a reminder on the Documents page to turn it on.
+
+### Improved
+
+- Document files are now encrypted before they are stored, and notes are encrypted in the database. Older uploads are converted automatically overnight.
+- Opening a document file asks for your password again (then remembers for a few hours), so an unlocked phone or laptop isn't enough.
+- Search finds documents by title only now, because notes are encrypted.
+
+### Behind the scenes
+
+- DocumentVault (app-key encryption of files, `family_documents.encrypted`), SealedText cast (tolerates legacy plain notes), DocumentAccessLog, `password.confirm` on the file route, documents:secure (daily 03:40, idempotent), family_documents.vehicle_id (nullOnDelete). Keep APP_KEY backed up: without it encrypted files and notes cannot be read.
+
+<sub>Pull requests: #116</sub>
+
 ## Easier to find — January 23, 2027
 
 *Holidays are on the checklist, and new keyboard shortcuts.*
