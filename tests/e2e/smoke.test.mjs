@@ -232,4 +232,45 @@ describe('smoke', () => {
         assert.ok(!gp.url().includes('login'));
         await guest.close();
     });
+
+    test('the phone launcher finds a page by name', async () => {
+        await page.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'More' }).click();
+        await page.getByLabel('Find a page').fill('recipes');
+        await page
+            .locator('[role=dialog] a', { hasText: 'Recipes' })
+            .first()
+            .click();
+        await page.waitForURL(/\/recipes/);
+    });
+
+    test('the command menu jumps to a page and a setting without a data match', async () => {
+        await page.goto(`${BASE}/dashboard`, { waitUntil: 'networkidle' });
+        await page
+            .getByRole('button', { name: /search/i })
+            .first()
+            .click();
+        const box = page.getByLabel('Search the whole app');
+        await box.fill('passwords');
+        await page
+            .locator('#search-results button', { hasText: 'Passwords' })
+            .first()
+            .click();
+        await page.waitForURL(/\/vault/);
+
+        await page
+            .getByRole('button', { name: /search/i })
+            .first()
+            .click();
+        await page.getByLabel('Search the whole app').fill('household');
+        await page.keyboard.press('Enter');
+        await page.waitForURL(/\/settings\/household/);
+        assert.equal(
+            (await page
+                .locator('h1, h2')
+                .filter({ hasText: 'Household' })
+                .count()) > 0,
+            true,
+        );
+    });
 });

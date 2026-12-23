@@ -235,7 +235,7 @@ function pinnedListProgress(list: FamilyList): string {
                 aria-labelledby="heads-up"
                 class="rounded-lg border bg-card"
             >
-                <h2 id="heads-up" class="px-4 pt-3 text-sm font-semibold">
+                <h2 id="heads-up" class="px-4 pt-3 text-base font-semibold">
                     Heads up
                 </h2>
                 <ul class="divide-y">
@@ -408,7 +408,7 @@ function pinnedListProgress(list: FamilyList): string {
                     class="rounded-2xl border bg-card p-4 shadow-card md:col-span-2"
                     :style="layout.orderOf('events')"
                 >
-                    <h2 class="text-sm font-semibold">Today</h2>
+                    <h2 class="text-base font-semibold">Today</h2>
                     <p class="mt-1 text-sm text-muted-foreground">
                         Nothing scheduled today: no events, bills, meals or
                         chores.
@@ -421,7 +421,7 @@ function pinnedListProgress(list: FamilyList): string {
                     :class="{ hidden: layout.isHidden('bills') }"
                     :style="layout.orderOf('bills')"
                 >
-                    <h2 class="text-sm font-semibold">Today's Bills</h2>
+                    <h2 class="text-base font-semibold">Today's Bills</h2>
                     <p
                         v-if="todaysBills.length === 0"
                         class="text-sm text-muted-foreground"
@@ -468,7 +468,7 @@ function pinnedListProgress(list: FamilyList): string {
                     :class="{ hidden: layout.isHidden('events') }"
                     :style="layout.orderOf('events')"
                 >
-                    <h2 class="text-sm font-semibold">Today's Events</h2>
+                    <h2 class="text-base font-semibold">Today's Events</h2>
                     <div
                         v-if="eventsLoading"
                         class="flex items-center justify-center py-6"
@@ -517,7 +517,7 @@ function pinnedListProgress(list: FamilyList): string {
                     :class="{ hidden: layout.isHidden('meals') }"
                     :style="layout.orderOf('meals')"
                 >
-                    <h2 class="text-sm font-semibold">Today's Meals</h2>
+                    <h2 class="text-base font-semibold">Today's Meals</h2>
                     <p
                         v-if="todaysMeals.length === 0"
                         class="text-sm text-muted-foreground"
@@ -557,7 +557,7 @@ function pinnedListProgress(list: FamilyList): string {
                     :class="{ hidden: layout.isHidden('chores') }"
                     :style="layout.orderOf('chores')"
                 >
-                    <h2 class="text-sm font-semibold">Today's Chores</h2>
+                    <h2 class="text-base font-semibold">Today's Chores</h2>
                     <p
                         v-if="todaysChores.length === 0"
                         class="text-sm text-muted-foreground"
@@ -601,7 +601,7 @@ function pinnedListProgress(list: FamilyList): string {
                 >
                     <div class="flex items-center justify-between">
                         <h3
-                            class="flex items-center gap-2 text-sm font-semibold"
+                            class="flex items-center gap-2 font-display text-base font-semibold"
                         >
                             <Trophy class="h-4 w-4" />
                             This Week's Top

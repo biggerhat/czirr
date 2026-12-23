@@ -198,6 +198,12 @@
         font-weight: 600;
         letter-spacing: -0.015em;
     }
+    /* Section and card headings share the serif, so a page reads as one voice. */
+    main h2,
+    [data-slot='card-title'] {
+        font-family: var(--font-display);
+        letter-spacing: -0.01em;
+    }
     .font-display {
         font-family: var(--font-display);
         letter-spacing: -0.015em;

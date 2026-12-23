@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
+import { SlidersHorizontal } from '@lucide/vue';
 
 import { computed, watchEffect } from 'vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -77,18 +78,18 @@ watchEffect(() =>
     ),
 );
 
-const footerNavItems: NavItem[] = [
-    // {
-    //     title: 'Github Repo',
-    //     href: 'https://github.com/laravel/vue-starter-kit',
-    //     icon: Folder,
-    // },
-    // {
-    //     title: 'Documentation',
-    //     href: 'https://laravel.com/docs/starter-kits#vue',
-    //     icon: BookOpen,
-    // },
-];
+// Whoever can edit the family finds the menu checkboxes from the menu itself.
+const footerNavItems = computed<NavItem[]>(() =>
+    can('family.edit') && !kidMode.value
+        ? [
+              {
+                  title: 'Customize menu',
+                  href: '/settings/appearance',
+                  icon: SlidersHorizontal,
+              },
+          ]
+        : [],
+);
 </script>
 
 <template>

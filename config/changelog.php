@@ -17,6 +17,18 @@
 
 return [
     [
+        'id' => '2027-01-31-warmer-headings',
+        'date' => '2027-01-31',
+        'title' => 'Warmer headings and an easier way to the menu settings',
+        'summary' => 'Small touches that make the app feel more like home.',
+        'items' => [
+            ['better', 'Card and section headings (Today, Weather, This Week\'s Top, Get set up and more) use the same soft serif as page titles, and are a touch larger.'],
+            ['new', 'People who can edit the family see "Customize menu" at the bottom of the sidebar, which opens the checkboxes that hide pages your family does not use.'],
+        ],
+        'behind' => [
+            'Two new browser smoke tests: the phone "More" launcher finds Recipes by name, and Ctrl+K jumps to Passwords and Household settings (13 e2e tests). Base-layer CSS gives `main h2` and card titles the display font.',
+        ],
+        'prs' => [__PR__],
         'id' => '2027-01-30-tooling-vite-8',
         'date' => '2027-01-30',
         'title' => 'Behind the scenes: faster builds',
