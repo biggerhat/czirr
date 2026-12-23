@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-08-dinner-ideas',
+        'date' => '2027-02-08',
+        'title' => 'Smarter dinner ideas',
+        'summary' => 'Dinner ideas now look at your evening and your pantry.',
+        'items' => [
+            ['better', 'Dinner ideas notice a busy evening on the calendar and put quick recipes first.'],
+            ['new', 'Each idea shows how many ingredients you still need, with a Shop button that adds just those to your grocery list.'],
+        ],
+        'behind' => [
+            'Suggestions endpoint now takes a date and returns busy plus missing ingredients; reuses DailyDigestService::events and the add-to-list endpoint.',
+        ],
+        'prs' => [131],
+    ],
+    [
         'id' => '2027-02-07-paste-events',
         'date' => '2027-02-07',
         'title' => 'Paste a message, get calendar events',

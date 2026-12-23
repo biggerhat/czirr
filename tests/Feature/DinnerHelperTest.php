@@ -39,7 +39,8 @@ test('suggestions skip recently planned recipes and prefer higher rated ones', f
     $this->actingAs($user)->putJson(route('recipes.rating.update', $good), ['rating' => 5])->assertOk();
     $this->actingAs($user)->putJson(route('recipes.rating.update', $meh), ['rating' => 2])->assertOk();
 
-    $names = $this->actingAs($user)->getJson(route('meal-plans.suggestions'))->assertOk()->collect()->pluck('name')->all();
+    $names = $this->actingAs($user)->getJson(route('meal-plans.suggestions'))->assertOk()->json('ideas');
+    $names = collect($names)->pluck('name')->all();
 
     expect($names)->toBe(['Good', 'Meh']);
 });
@@ -135,4 +136,26 @@ test('rich text from the editor is sanitised when saved on recipes', function ()
         'name' => 'Empty', 'ingredients' => [['name' => 'Water']], 'prep_time' => 1, 'cook_time' => 1,
         'servings' => 1, 'difficulty' => 'easy', 'instructions' => '<p></p>',
     ])->assertJsonValidationErrors('instructions');
+});
+
+test('suggestions say what is missing (staples excluded) and favour quick recipes on a busy evening', function () {
+    $user = createAdminUser();
+    $user->update(['timezone' => 'UTC']);
+    $user->pantryItems()->create(['name' => 'Salt']);
+    $quick = Recipe::factory()->create(['user_id' => $user->id, 'name' => 'Quick', 'prep_time' => 5, 'cook_time' => 10,
+        'ingredients' => [['name' => 'Salt', 'quantity' => '1 tsp'], ['name' => 'Eggs', 'quantity' => '4']]]);
+    $slow = Recipe::factory()->create(['user_id' => $user->id, 'name' => 'Slow', 'prep_time' => 30, 'cook_time' => 120, 'ingredients' => []]);
+    $this->actingAs($user)->putJson(route('recipes.rating.update', $slow), ['rating' => 5])->assertOk();
+
+    $day = now()->addDay()->toDateString();
+    $calm = $this->actingAs($user)->getJson(route('meal-plans.suggestions', ['date' => $day]))->assertOk();
+    expect($calm->json('busy'))->toBeFalse()->and($calm->json('ideas.0.name'))->toBe('Slow');
+
+    $event = new \App\Models\Event(['title' => 'Soccer', 'starts_at' => $day.' 17:00:00', 'ends_at' => $day.' 18:00:00', 'is_all_day' => false, 'timezone' => 'UTC']);
+    $event->user_id = $user->id;
+    $event->save();
+
+    $busy = $this->actingAs($user)->getJson(route('meal-plans.suggestions', ['date' => $day]))->assertOk();
+    expect($busy->json('busy'))->toBeTrue()->and($busy->json('ideas.0.name'))->toBe('Quick');
+    expect($busy->json('ideas.0.missing'))->toBe([['name' => 'Eggs', 'quantity' => '4']]);
 });
