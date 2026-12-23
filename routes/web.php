@@ -499,6 +499,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('scan/text', [\App\Http\Controllers\ScanController::class, 'text'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.text');
     Route::post('scan/flyer', [\App\Http\Controllers\ScanController::class, 'flyer'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.flyer');
 
+    Route::post('expenses/import/review', [ExpenseImportController::class, 'review'])->middleware(['permission:budgeting.create', 'throttle:20,1'])->name('expenses.import.review');
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
     Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:budgeting.create');
     Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:budgeting.delete');

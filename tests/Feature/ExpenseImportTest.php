@@ -84,3 +84,77 @@ test('importing is limited to people who can add budget entries and lands in the
     importCsv($csv, $stranger)->assertOk();
     expect(Expense::where('user_id', $owner->id)->count())->toBe(0);
 });
+
+class FakeMerchantScanner extends \App\Services\DocumentScanner
+{
+    public static array $seen = [];
+
+    public function isConfigured(): bool
+    {
+        return true;
+    }
+
+    protected function completeText(string $text, string $prompt, array $schema): array
+    {
+        self::$seen[] = $text;
+
+        return ['items' => [
+            ['merchant' => 'KROGER #12', 'category' => 'Food'],
+            ['merchant' => 'MYSTERY LLC', 'category' => 'Not a category'],
+        ]];
+    }
+}
+
+test('merchant keys ignore store numbers, punctuation and bank noise', function () {
+    expect(\App\Models\MerchantRule::keyFor('KROGER #12 SPRINGFIELD OH'))->toBe('kroger springfield')
+        ->and(\App\Models\MerchantRule::keyFor('POS DEBIT Kroger 0042'))->toBe('kroger')
+        ->and(\App\Models\MerchantRule::keyFor('1234'))->toBe('');
+});
+
+test('claude suggests categories, the person confirms once, and the next import files it by itself', function () {
+    app()->bind(\App\Services\DocumentScanner::class, FakeMerchantScanner::class);
+    [$owner, $other, $food] = importSetup();
+    $csv = "Date,Description,Amount\n03/01/2026,KROGER #12,-54.20\n03/02/2026,MYSTERY LLC,-9.00\n";
+
+    $res = importCsv($csv, $owner)->assertOk();
+    // Without asking for suggestions nothing is sent anywhere.
+    expect(FakeMerchantScanner::$seen)->toBe([]);
+
+    Expense::query()->delete();
+    $file = UploadedFile::fake()->createWithContent('bank.csv', $csv);
+    $res = $this->actingAs($owner)->post('/expenses/import', ['file' => $file, 'suggest' => '1'], ['Accept' => 'application/json'])->assertOk();
+
+    // Only merchant names were sent — no amounts or dates.
+    expect(FakeMerchantScanner::$seen[0])->toBe("KROGER #12\nMYSTERY LLC");
+    expect(Expense::where('name', 'KROGER #12')->first()->budget_category_id)->toBe($food->id)
+        ->and(Expense::where('name', 'MYSTERY LLC')->first()->budget_category_id)->toBe($other->id);
+
+    $review = collect($res->json('review'));
+    expect($review->pluck('source')->sort()->values()->all())->toBe(['ai', 'default']);
+
+    // The person approves (and corrects the mystery one to Food).
+    $items = $review->map(fn ($r) => ['key' => $r['key'], 'expense_ids' => $r['expense_ids'], 'category_id' => $food->id])->all();
+    $this->actingAs($owner)->postJson('/expenses/import/review', ['items' => $items])->assertOk()->assertJson(['remembered' => 2]);
+    expect(Expense::where('budget_category_id', $food->id)->count())->toBe(2);
+
+    // Next import: both are known, nothing is asked of Claude or the person.
+    Expense::query()->delete();
+    FakeMerchantScanner::$seen = [];
+    $res = $this->actingAs($owner)->post('/expenses/import', ['file' => UploadedFile::fake()->createWithContent('bank.csv', $csv), 'suggest' => '1'], ['Accept' => 'application/json'])->assertOk();
+    expect(FakeMerchantScanner::$seen)->toBe([])->and($res->json('review'))->toBe([]);
+    expect(Expense::where('budget_category_id', $food->id)->count())->toBe(2);
+});
+
+test('reviewing cannot touch another family\'s expenses or categories', function () {
+    [$owner] = importSetup();
+    [$stranger, $theirOther] = importSetup();
+    $theirs = Expense::factory()->create(['user_id' => $stranger->id, 'budget_category_id' => $theirOther->id]);
+    $mine = BudgetCategory::where('user_id', $owner->id)->first();
+
+    $this->actingAs($owner)->postJson('/expenses/import/review', ['items' => [['key' => 'x', 'expense_ids' => [$theirs->id], 'category_id' => $mine->id]]])
+        ->assertOk()->assertJson(['moved' => 0]);
+    expect($theirs->fresh()->budget_category_id)->toBe($theirOther->id);
+
+    $this->actingAs($owner)->postJson('/expenses/import/review', ['items' => [['key' => 'x', 'expense_ids' => [1], 'category_id' => $theirOther->id]]])
+        ->assertStatus(422);
+});
