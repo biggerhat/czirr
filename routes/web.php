@@ -67,6 +67,7 @@ use App\Http\Controllers\ScoreboardController;
 use App\Http\Controllers\ScoreGameController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VehicleLookupController;
 use App\Http\Controllers\YahtzeeGameController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -318,6 +319,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Vehicles (parents only)
     Route::get('vehicles', [VehicleController::class, 'index'])->middleware('permission:vehicles.view')->name('vehicles.index');
     Route::post('vehicles', [VehicleController::class, 'store'])->middleware(['permission:vehicles.create', 'throttle:60,1'])->name('vehicles.store');
+    Route::get('vehicles/vin/{vin}', [VehicleLookupController::class, 'vin'])->middleware(['permission:vehicles.create', 'throttle:20,1'])->name('vehicles.vin');
+    Route::get('vehicles/{vehicle}/recalls', [VehicleLookupController::class, 'recalls'])->middleware(['permission:vehicles.view', 'throttle:20,1'])->name('vehicles.recalls');
     Route::put('vehicles/{vehicle}', [VehicleController::class, 'update'])->middleware('permission:vehicles.edit')->name('vehicles.update');
     Route::delete('vehicles/{vehicle}', [VehicleController::class, 'destroy'])->middleware('permission:vehicles.delete')->name('vehicles.destroy');
     Route::post('vehicles/{vehicle}/records', [VehicleController::class, 'storeRecord'])->middleware(['permission:vehicles.create', 'throttle:60,1'])->name('vehicles.records.store');
