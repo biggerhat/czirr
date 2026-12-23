@@ -109,6 +109,10 @@ class ChoreCompletionController extends Controller
             ));
         }
 
+        if (! $needsApproval) {
+            app(\App\Services\FamilyGoalService::class)->check($ownerId);
+        }
+
         return response()->json([
             'completed' => true,
             'status' => $completion->status,
@@ -191,6 +195,10 @@ class ChoreCompletionController extends Controller
                 '/my-day',
                 'chore-result',
             ));
+        }
+
+        if ($approved) {
+            app(\App\Services\FamilyGoalService::class)->check($request->user()->familyOwnerId());
         }
 
         return response()->json(['status' => $data['status']]);

@@ -3,6 +3,8 @@ import { Head, router } from '@inertiajs/vue3';
 import { Coins, Gift, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
+import FamilyGoalCard from '@/components/FamilyGoalCard.vue';
+import type { FamilyGoal } from '@/components/FamilyGoalCard.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,6 +53,7 @@ const props = defineProps<{
     myMemberId: number | null;
     pending: Redemption[];
     history: Redemption[];
+    goal: FamilyGoal | null;
     can: { manage: boolean };
 }>();
 
@@ -137,6 +140,8 @@ async function remove(reward: Reward) {
                     <Plus class="mr-1 h-4 w-4" /> New reward
                 </Button>
             </div>
+
+            <FamilyGoalCard :goal="goal" :can-manage="can.manage" />
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <button

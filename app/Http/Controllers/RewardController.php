@@ -49,6 +49,7 @@ class RewardController extends Controller
             'myMemberId' => $this->ownMemberId($user, $ownerId),
             'pending' => $redemptions->where('status', 'pending')->values(),
             'history' => $redemptions->where('status', '!=', 'pending')->values(),
+            'goal' => app(\App\Services\FamilyGoalService::class)->current($ownerId),
             'can' => ['manage' => $canManage],
         ]);
     }

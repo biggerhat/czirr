@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Family goals — February 9, 2027
+
+*Work towards something together.*
+
+### New
+
+- Set a family goal on the Rewards page, like 500 chore points for pizza night. Everyone sees a shared progress bar, also on the wall display, and the whole family gets a notification when you reach it.
+
+### Behind the scenes
+
+- family_goals table, FamilyGoalService, goals:check every ten minutes. Needs php artisan migrate.
+
+<sub>Pull requests: #132</sub>
+
 ## Smarter dinner ideas — February 8, 2027
 
 *Dinner ideas now look at your evening and your pantry.*

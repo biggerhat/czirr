@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-09-family-goals',
+        'date' => '2027-02-09',
+        'title' => 'Family goals',
+        'summary' => 'Work towards something together.',
+        'items' => [
+            ['new', 'Set a family goal on the Rewards page, like 500 chore points for pizza night. Everyone sees a shared progress bar, also on the wall display, and the whole family gets a notification when you reach it.'],
+        ],
+        'behind' => [
+            'family_goals table, FamilyGoalService, goals:check every ten minutes. Needs php artisan migrate.',
+        ],
+        'prs' => [132],
+    ],
+    [
         'id' => '2027-02-08-dinner-ideas',
         'date' => '2027-02-08',
         'title' => 'Smarter dinner ideas',
