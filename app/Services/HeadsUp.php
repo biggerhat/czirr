@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\CalendarSubscription;
+use App\Models\FamilyDocument;
 use App\Models\FamilyList;
 use App\Models\FamilyListItem;
 use App\Models\GiftIdea;
+use App\Models\GoogleCalendarConnection;
 use App\Models\HealthRecord;
 use App\Models\MaintenanceTask;
 use App\Models\Medication;
@@ -16,6 +19,7 @@ use App\Models\SchoolItem;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleRecord;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * "Things that need a person" for the dashboard: only what's actionable right now, each
@@ -193,6 +197,36 @@ class HeadsUp
             if ($due->isNotEmpty()) {
                 $items[] = ['key' => 'tasks', 'text' => $due->count() === 1 ? "Your task is due: {$due->first()->name}" : "{$due->count()} of your tasks are due", 'href' => '/lists/'.$due->first()->family_list_id, 'tone' => 'warn'];
             }
+        }
+
+        // Family papers: expired is urgent, expiring within a month is a nudge (documents:remind also warns).
+        if ($user->can('documents.view')) {
+            $date = $today->toDateString();
+            $expired = FamilyDocument::where('user_id', $ownerId)->whereNotNull('expires_on')->whereCalendarDay('expires_on', '<', $date)->count();
+            $soon = FamilyDocument::where('user_id', $ownerId)->whereCalendarDay('expires_on', '>=', $date)
+                ->whereCalendarDay('expires_on', '<=', $today->copy()->addDays(30)->toDateString())->count();
+            if ($expired > 0) {
+                $items[] = ['key' => 'docs-expired', 'text' => $expired === 1 ? '1 family document has expired' : "{$expired} family documents have expired", 'href' => '/documents', 'tone' => 'danger'];
+            }
+            if ($soon > 0) {
+                $items[] = ['key' => 'docs-soon', 'text' => $soon === 1 ? '1 family document expires within a month' : "{$soon} family documents expire within a month", 'href' => '/documents', 'tone' => 'warn'];
+            }
+        }
+
+        // Outside calendars that quietly stopped working.
+        if ($user->can('events.edit')) {
+            $broken = CalendarSubscription::where('user_id', $ownerId)->whereNotNull('last_error')->count();
+            if ($broken > 0) {
+                $items[] = ['key' => 'subs-error', 'text' => $broken === 1 ? 'A subscribed calendar could not be read' : "{$broken} subscribed calendars could not be read", 'href' => '/calendar/subscriptions', 'tone' => 'warn'];
+            }
+        }
+        if ($user->can('family.edit') && GoogleCalendarConnection::where('user_id', $ownerId)->whereNotNull('last_error')->exists()) {
+            $items[] = ['key' => 'google-error', 'text' => 'Google Calendar sync needs attention', 'href' => '/calendar/google', 'tone' => 'warn'];
+        }
+
+        // Admins: the scheduler sends every reminder, so a stopped one is worth shouting about. (No heartbeat at all is left to System health.)
+        if ($user->can('roles.manage') && ($beat = Cache::get('scheduler:heartbeat')) && now()->timestamp - (int) $beat > 15 * 60) {
+            $items[] = ['key' => 'scheduler', 'text' => 'Reminders may not be sending: the scheduler has not checked in for a while', 'href' => '/admin/health', 'tone' => 'danger'];
         }
 
         return $items;

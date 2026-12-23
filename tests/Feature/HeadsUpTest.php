@@ -57,3 +57,42 @@ test('the dashboard ships headsUp', function () {
 
     $this->actingAs($owner)->get('/dashboard')->assertInertia(fn ($p) => $p->where('headsUp.0.text', 'Gutters is overdue'));
 });
+
+test('expired and soon-to-expire family papers surface for people who can see documents', function () {
+    $owner = createAdminUser();
+    $owner->forceFill(['timezone' => 'America/Chicago'])->save();
+    $owner->familyDocuments()->create(['title' => 'Passport', 'category' => 'identity', 'expires_on' => '2026-06-01']);
+    $owner->familyDocuments()->create(['title' => 'Car insurance', 'category' => 'insurance', 'expires_on' => '2026-06-25']);
+    $owner->familyDocuments()->create(['title' => 'Birth certificate', 'category' => 'identity']);
+
+    $items = headsUpFor($owner);
+
+    expect($items['docs-expired']['text'])->toBe('1 family document has expired')->and($items['docs-expired']['tone'])->toBe('danger');
+    expect($items['docs-soon']['text'])->toBe('1 family document expires within a month');
+
+    // A kid holds no documents permission, so sees none of it.
+    $kid = \App\Models\User::factory()->create();
+    $kid->assignRole('child');
+    FamilyMember::factory()->create(['user_id' => $owner->id, 'linked_user_id' => $kid->id]);
+    expect(headsUpFor($kid))->not->toHaveKeys(['docs-expired', 'docs-soon']);
+});
+
+test('a broken outside calendar, a failing Google sync and a stalled scheduler are flagged to the people who can fix them', function () {
+    $owner = createAdminUser();
+    $owner->calendarSubscriptions()->create(['name' => 'School', 'url' => 'https://example.com/a.ics', 'color' => 'blue', 'last_error' => 'Could not read the feed.']);
+    $c = new \App\Models\GoogleCalendarConnection;
+    $c->user_id = $owner->id;
+    $c->refresh_token = 'rt';
+    $c->last_error = 'Google access was removed. Connect again.';
+    $c->save();
+    Illuminate\Support\Facades\Cache::put('scheduler:heartbeat', now()->subHour()->timestamp);
+
+    $items = headsUpFor($owner);
+    expect($items)->toHaveKeys(['subs-error', 'google-error', 'scheduler']);
+
+    // A fresh heartbeat and no errors: calm again.
+    Illuminate\Support\Facades\Cache::put('scheduler:heartbeat', now()->timestamp);
+    $owner->calendarSubscriptions()->update(['last_error' => null]);
+    $c->forceFill(['last_error' => null])->save();
+    expect(headsUpFor($owner))->not->toHaveKeys(['subs-error', 'google-error', 'scheduler']);
+});
