@@ -227,7 +227,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                             class="flex w-full items-center gap-4 rounded-xl border-2 p-5 text-left transition active:scale-[0.98]"
                             :class="
                                 chore.completed
-                                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30'
+                                    ? 'border-success bg-success/10'
                                     : 'border-border bg-card hover:border-primary'
                             "
                             :aria-pressed="chore.completed"
@@ -237,7 +237,7 @@ const waiting = () => chores.value.filter((c) => c.pending).length;
                                 class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2"
                                 :class="
                                     chore.completed
-                                        ? 'border-emerald-500 bg-emerald-500 text-white'
+                                        ? 'border-success bg-success text-background'
                                         : 'border-muted-foreground/40'
                                 "
                             >

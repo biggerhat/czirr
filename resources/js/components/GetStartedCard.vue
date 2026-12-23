@@ -132,7 +132,11 @@ function dismiss() {
             :aria-expanded="expanded"
             @click="expanded = !expanded"
         >
-            {{ expanded ? 'Show less' : `Show all ${data.steps.length} steps` }}
+            {{
+                expanded
+                    ? 'Show less'
+                    : `Show all ${data.steps.length} steps (${data.steps.filter((s) => s.optional).length} optional)`
+            }}
         </button>
     </section>
 </template>

@@ -1077,7 +1077,7 @@ async function removePhoto() {
                                 >
                                     <Check
                                         v-if="s.given"
-                                        class="size-4 text-emerald-600"
+                                        class="size-4 text-success"
                                     />
                                     <span
                                         v-else

@@ -167,7 +167,10 @@ const submit = () => form.patch(update().url, { preserveScroll: true });
                         >
                             Disable on this device
                         </Button>
-                        <p v-if="push.error.value" class="text-sm text-red-600">
+                        <p
+                            v-if="push.error.value"
+                            class="text-sm text-destructive"
+                        >
                             {{ push.error.value }}
                         </p>
                     </div>
@@ -177,7 +180,7 @@ const submit = () => form.patch(update().url, { preserveScroll: true });
                         <Input id="timezone" v-model="form.timezone" />
                         <p
                             v-if="form.errors.timezone"
-                            class="text-sm text-red-600"
+                            class="text-sm text-destructive"
                         >
                             {{ form.errors.timezone }}
                         </p>
