@@ -22,7 +22,7 @@ export type TabChoice = {
 
 /** Pages a person may pin as a phone bottom tab (must match App\Support\NavPrefs::TABS). */
 export const TAB_CHOICES: TabChoice[] = [
-    { title: 'Home', href: '/dashboard', icon: LayoutGrid },
+    { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
     { title: 'Calendar', href: '/calendar', icon: CalendarDays },
     { title: 'My Day', href: '/my-day', icon: Sun, permission: 'chores.view' },
     { title: 'Lists', href: '/lists', icon: ListChecks },
@@ -33,13 +33,13 @@ export const TAB_CHOICES: TabChoice[] = [
         permission: 'chores.view',
     },
     {
-        title: 'Photos',
+        title: 'Gallery',
         href: '/gallery',
         icon: Images,
         permission: 'gallery.view',
     },
     { title: 'Recipes', href: '/recipes', icon: CookingPot },
-    { title: 'Meals', href: '/meal-plans', icon: UtensilsCrossed },
+    { title: 'Meal Plans', href: '/meal-plans', icon: UtensilsCrossed },
     {
         title: 'Budget',
         href: '/budgeting',

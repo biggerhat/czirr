@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 
-import { computed } from 'vue';
+import { computed, watchEffect } from 'vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -15,6 +15,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useHiddenNav } from '@/composables/useHiddenNav';
+import { useHubsInSidebar } from '@/composables/useHubsInSidebar';
 import { usePermissions } from '@/composables/usePermissions';
 import { useWhatsNew } from '@/composables/useWhatsNew';
 import { SIMPLE_TITLES } from '@/lib/navCatalog';
@@ -64,6 +65,16 @@ const navGroups = computed(() =>
             ),
         }))
         .filter((g) => g.items.length > 0),
+);
+
+const sidebarHubs = useHubsInSidebar();
+watchEffect(() =>
+    sidebarHubs.set(
+        navGroups.value
+            .flatMap((g) => g.items)
+            .map((i) => i.hub)
+            .filter((h): h is NonNullable<typeof h> => !!h),
+    ),
 );
 
 const footerNavItems: NavItem[] = [

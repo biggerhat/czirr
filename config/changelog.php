@@ -17,6 +17,28 @@
 
 return [
     [
+        'id' => '2027-01-29-section-navigation',
+        'date' => '2027-01-29',
+        'title' => 'Easier to get around: command menu, sidebar sections and a page launcher',
+        'summary' => 'Find any page in seconds, from the keyboard or your thumb.',
+        'items' => [
+            ['better', 'On a phone, the Family page shows a card with where you are; tap it and every page opens as a picture grid, sorted into Family life, Health & school, and Plans & paperwork, each with a one-line description.'],
+            ['better', 'On a computer, all Family pages are visible at once in three labelled rows with icons, so nothing is hidden off the side.'],
+            ['new', 'In the sidebar, Chores, Game night and Family now fold open to show their pages (Family grouped as Family life, Health & school, Plans & paperwork). It opens by itself when you are inside that section, and the arrow folds it any time.'],
+            ['better', 'Because the sidebar shows those pages, the page-switcher rows at the top of each page are hidden on a computer. They come back if you collapse the sidebar.'],
+            ['better', 'Chores and Game night use warmer rounded buttons that wrap instead of scrolling, with the current page filled in.'],
+            ['new', 'Ctrl+K is now a command menu: open it and every page and setting you can use is listed. Type "budget", "passwords", "holidays" or "hide" and it jumps straight there, then also searches your recipes, events and photos. It remembers the last pages you opened.'],
+            ['new', 'On a phone, "More" now opens a grid of every page with a box to find one, instead of a long scrolling list.'],
+            ['new', 'Settings has a new Household tab (for people who can edit the family) that gathers the settings everyone shares: the family menu, weather, holidays, calendar subscriptions, invites, roles, your data download and integrations.'],
+            ['better', 'The phone tab bar uses the same names as the sidebar (Dashboard, Meal Plans, Gallery, Game night), and the sidebar groups are tidier: People, Extras (Year in review, What\'s new).'],
+        ],
+        'behind' => [
+            'lib/pageCatalog.ts is the single list of every page/setting (sidebar entries + hub tabs + extras with synonyms); usePageSearch filters it by permission and powers the Ctrl+K "Go to" results and the phone MoreLauncher sheet (kid mode and the simple menu keep the drawer). settings/household is a plain link hub behind family.edit.',
+            'SectionTabs rewritten (pill row for small hubs; grouped rows on md+ and a Sheet switcher on phones for hubs whose tabs have `group`); SectionTab gained icon, blurb and group in lib/sections.ts. Hidden pages (Family menu) and permissions still filter every entry.',
+        ],
+        'prs' => [122],
+    ],
+    [
         'id' => '2027-01-28-vault-no-autofill',
         'date' => '2027-01-28',
         'title' => 'No autofill in the password vault',

@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Bell, Lock, Palette, Plug, ShieldCheck, User } from '@lucide/vue';
+import {
+    Bell,
+    Home,
+    Lock,
+    Palette,
+    Plug,
+    ShieldCheck,
+    User,
+} from '@lucide/vue';
+import { computed } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { usePermissions } from '@/composables/usePermissions';
 import { toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editNotifications } from '@/routes/notifications';
@@ -10,7 +20,9 @@ import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
 import { type NavItem } from '@/types';
 
-const sidebarNavItems: NavItem[] = [
+const { can } = usePermissions();
+
+const allNavItems: (NavItem & { show?: boolean })[] = [
     {
         title: 'Profile',
         icon: User,
@@ -41,7 +53,16 @@ const sidebarNavItems: NavItem[] = [
         icon: Palette,
         href: editAppearance(),
     },
+    {
+        title: 'Household',
+        icon: Home,
+        href: '/settings/household',
+        show: can('family.edit'),
+    },
 ];
+const sidebarNavItems = computed(() =>
+    allNavItems.filter((i) => i.show !== false),
+);
 
 const { isCurrentUrl } = useCurrentUrl();
 </script>

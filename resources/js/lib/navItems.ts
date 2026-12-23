@@ -37,8 +37,9 @@ export const groupOrder = [
     'Plan',
     'Food',
     'Chores & fun',
-    'Family',
+    'People',
     'Home & money',
+    'Extras',
     'Admin',
 ];
 
@@ -104,6 +105,7 @@ export const buildNavItems = (
         icon: ClipboardList,
         group: 'Chores & fun',
         active: hubMatch('chores'),
+        hub: 'chores',
     },
     {
         title: 'Game night',
@@ -112,6 +114,7 @@ export const buildNavItems = (
         anyPermission: ['lists.view'],
         group: 'Chores & fun',
         active: hubMatch('games'),
+        hub: 'games',
     },
 
     {
@@ -126,23 +129,24 @@ export const buildNavItems = (
             'school.view',
             'places.view',
         ],
-        group: 'Family',
+        group: 'People',
         active: hubMatch('family'),
+        hub: 'family',
     },
     {
         title: 'Pets',
         href: '/pets',
         icon: PawPrint,
         permission: 'pets.view',
-        group: 'Family',
+        group: 'People',
     },
-    { title: 'Contacts', href: '/contacts', icon: BookUser, group: 'Family' },
+    { title: 'Contacts', href: '/contacts', icon: BookUser, group: 'People' },
     {
         title: 'Gallery',
         href: '/gallery',
         icon: Images,
         permission: 'gallery.view',
-        group: 'Family',
+        group: 'People',
     },
     {
         title: 'Budget',
@@ -169,13 +173,13 @@ export const buildNavItems = (
         title: 'Year in review',
         href: '/year-in-review',
         icon: Sparkles,
-        group: 'Family',
+        group: 'Extras',
     },
     {
         title: "What's new",
         href: '/whats-new',
         icon: Gift,
-        group: 'Family',
+        group: 'Extras',
         dot: () => hasNew.value,
     },
 
