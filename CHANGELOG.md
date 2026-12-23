@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Laravel 13 — January 18, 2027
+
+*The framework underneath moved up a major version.*
+
+### Improved
+
+- Upgraded to the newest major version of Laravel, the framework the app runs on, for continued security fixes and speed.
+
+### Behind the scenes
+
+- laravel/framework ^13.0 (all 761 tests and PHPStan pass unchanged; no app code changes were needed). Builds on the dependency-update PR.
+
+<sub>Pull requests: #108</sub>
+
 ## Visual polish — January 17, 2027
 
 *Calmer dashboard, one set of colours.*

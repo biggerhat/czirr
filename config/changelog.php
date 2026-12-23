@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-18-laravel-13',
+        'date' => '2027-01-18',
+        'title' => 'Laravel 13',
+        'summary' => 'The framework underneath moved up a major version.',
+        'items' => [
+            ['better', 'Upgraded to the newest major version of Laravel, the framework the app runs on, for continued security fixes and speed.'],
+        ],
+        'behind' => [
+            'laravel/framework ^13.0 (all 761 tests and PHPStan pass unchanged; no app code changes were needed). Builds on the dependency-update PR.',
+        ],
+        'prs' => [108],
+    ],
+    [
         'id' => '2027-01-17-visual-polish',
         'date' => '2027-01-17',
         'title' => 'Visual polish',
