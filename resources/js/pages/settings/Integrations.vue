@@ -243,17 +243,44 @@ const homeAssistant = computed(
                             tabindex="0"
                             class="overflow-x-auto rounded-md bg-muted p-3"
                         ><code>{{ homeAssistant }}</code></pre>
-                        <p class="font-medium">Siri Shortcuts</p>
+                        <p class="font-medium">Siri Shortcuts (4 recipes)</p>
                         <p class="text-muted-foreground">
-                            New shortcut → add "Ask for Input" (text) → add "Get
-                            contents of URL": URL
-                            <code>{{ baseUrl }}/lists/items</code>, method POST,
-                            header <code>Authorization</code> =
+                            In every one: add a "Get contents of URL" action,
+                            set the header <code>Authorization</code> =
                             <code>Bearer {{ exampleToken }}</code
-                            >, request body Form with <code>list</code> =
-                            Groceries and <code>item</code> = Provided Input.
-                            Say "Hey Siri, add to groceries".
+                            >, and choose Request Body → Form.
                         </p>
+                        <ol
+                            class="list-decimal space-y-2 pl-5 text-muted-foreground"
+                        >
+                            <li>
+                                <strong>"Hey Siri, add to groceries"</strong>:
+                                "Ask for Input" (text) first, then URL
+                                <code>{{ baseUrl }}/lists/items</code>, POST,
+                                fields <code>list</code> = Groceries and
+                                <code>item</code> = Provided Input.
+                            </li>
+                            <li>
+                                <strong>"Hey Siri, Biscuit was fed"</strong>:
+                                URL <code>{{ baseUrl }}/pets/logs</code>, POST,
+                                fields <code>pet</code> = Biscuit and
+                                <code>kind</code> = fed. Make a second copy with
+                                <code>kind</code> = walked.
+                            </li>
+                            <li>
+                                <strong>"Hey Siri, what's on today"</strong>:
+                                URL <code>{{ baseUrl }}/today</code>, GET, then
+                                "Get Dictionary Value" for <code>events</code> →
+                                "Speak Text".
+                            </li>
+                            <li>
+                                <strong>"Hey Siri, tell the family"</strong>
+                                (parent tokens only): "Ask for Input" first,
+                                then URL <code>{{ baseUrl }}/notify</code>,
+                                POST, fields <code>title</code> = Provided
+                                Input.
+                            </li>
+                        </ol>
                     </div>
                 </div>
             </div>

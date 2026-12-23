@@ -11,6 +11,7 @@ import {
     Lock,
     Palette,
     Plug,
+    Siren,
     ShieldCheck,
     SlidersHorizontal,
     User,
@@ -87,6 +88,16 @@ const extras: PageEntry[] = [
         area: 'Food',
         blurb: 'Recipe collections',
         keywords: 'recipes collections',
+    },
+    {
+        title: 'Emergency sheet',
+        href: '/emergency',
+        icon: Siren,
+        area: 'Family',
+        blurb: 'One printable page for sitters and grandparents',
+        keywords:
+            'babysitter sitter print allergies medicine contacts paramedic',
+        permission: 'family.view',
     },
     {
         title: 'Calendar subscriptions',
