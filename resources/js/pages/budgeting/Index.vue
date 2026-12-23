@@ -1148,6 +1148,8 @@ function getCategoryDotClass(category: BudgetCategory): string {
 
             <ImportExpensesModal
                 :open="showImportModal"
+                :categories="categories"
+                :can-suggest="!!page.props.scanEnabled"
                 @update:open="showImportModal = $event"
                 @imported="onSaved"
             />

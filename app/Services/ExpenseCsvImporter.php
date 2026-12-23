@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\BudgetCategory;
 use App\Models\Expense;
+use App\Models\MerchantRule;
 use App\Models\User;
 use Carbon\Carbon;
 use InvalidArgumentException;
@@ -29,9 +30,9 @@ class ExpenseCsvImporter
     ];
 
     /**
-     * @return array{imported: int, duplicates: int, skipped: int, errors: list<string>}
+     * @return array{imported: int, duplicates: int, skipped: int, errors: list<string>, review: list<array{key: string, name: string, count: int, expense_ids: list<int>, category_id: int, source: string}>}
      */
-    public function import(User $owner, string $csv): array
+    public function import(User $owner, string $csv, bool $suggest = false): array
     {
         $rows = $this->parse($csv);
         $categories = BudgetCategory::where('user_id', $owner->id)->get();
@@ -44,7 +45,26 @@ class ExpenseCsvImporter
         $byName = $categories->keyBy(fn ($c) => mb_strtolower($c->name));
         $hasNegatives = collect($rows)->contains(fn ($r) => $r['amount'] < 0);
 
-        $result = ['imported' => 0, 'duplicates' => 0, 'skipped' => 0, 'errors' => []];
+        $result = ['imported' => 0, 'duplicates' => 0, 'skipped' => 0, 'errors' => [], 'review' => []];
+
+        // Remembered choices first, then (if asked) Claude for merchants nobody has categorised yet.
+        $rules = MerchantRule::where('user_id', $owner->id)->pluck('budget_category_id', 'merchant_key');
+        $ai = [];
+        if ($suggest) {
+            $unknown = collect($rows)
+                ->filter(fn ($r) => ! isset($byName[mb_strtolower($r['category'] ?? '')]) && ! $rules->has(MerchantRule::keyFor($r['name'])))
+                ->pluck('name')->unique()->values()->all();
+            $scanner = app(DocumentScanner::class);
+            if ($unknown && $scanner->isConfigured()) {
+                try {
+                    $ai = $scanner->categorizeMerchants($unknown, $categories->pluck('name')->all());
+                } catch (\Throwable $e) {
+                    report($e);
+                    $result['errors'][] = 'Claude could not suggest categories this time; uncategorised rows went to the default.';
+                }
+            }
+        }
+        $review = [];
 
         foreach ($rows as $row) {
             $amount = $hasNegatives ? ($row['amount'] < 0 ? abs($row['amount']) : 0.0) : abs($row['amount']);
@@ -67,18 +87,38 @@ class ExpenseCsvImporter
                 continue;
             }
 
-            $category = $byName[mb_strtolower($row['category'] ?? '')] ?? $fallback;
+            $key = MerchantRule::keyFor($row['name']);
+            $source = 'default';
+            $category = $byName[mb_strtolower($row['category'] ?? '')] ?? null;
+            if ($category) {
+                $source = 'file';
+            } elseif ($key !== '' && $rules->has($key) && ($ruled = $categories->firstWhere('id', $rules[$key]))) {
+                $category = $ruled;
+                $source = 'rule';
+            } elseif (isset($ai[$row['name']]) && ($suggested = $byName[mb_strtolower($ai[$row['name']])] ?? null)) {
+                $category = $suggested;
+                $source = 'ai';
+            }
+            $category ??= $fallback;
 
-            $owner->expenses()->create([
+            $expense = $owner->expenses()->create([
                 'name' => mb_substr($row['name'], 0, 255),
                 'amount' => $amount,
                 'date' => $row['date'],
                 'budget_category_id' => $category->id,
             ]);
             $result['imported']++;
+
+            // Anything not decided by the file or a saved rule is put in front of the person once.
+            if ($key !== '' && in_array($source, ['ai', 'default'], true)) {
+                $review[$key] ??= ['key' => $key, 'name' => $row['name'], 'count' => 0, 'expense_ids' => [], 'category_id' => $category->id, 'source' => $source];
+                $review[$key]['count']++;
+                $review[$key]['expense_ids'][] = (int) $expense->getKey();
+            }
         }
 
-        $result['errors'] = $this->errors;
+        $result['review'] = array_slice(array_values($review), 0, 60);
+        $result['errors'] = array_merge($result['errors'], $this->errors);
 
         return $result;
     }

@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-10-csv-merchants',
+        'date' => '2027-02-10',
+        'title' => 'Bank imports learn your merchants',
+        'summary' => 'Categorise once, never again.',
+        'items' => [
+            ['new', 'After a bank CSV import you review the merchants that were not filed automatically, pick a category for each, and the app remembers: next time Kroger goes to Groceries by itself.'],
+            ['new', 'Optionally let Claude suggest categories for unfamiliar merchants. Only the merchant names are sent, and you approve the answers before they are remembered.'],
+        ],
+        'behind' => [
+            'merchant_rules table; importer returns a review list; POST expenses/import/review. Needs php artisan migrate.',
+        ],
+        'prs' => [133],
+    ],
+    [
         'id' => '2027-02-09-family-goals',
         'date' => '2027-02-09',
         'title' => 'Family goals',
