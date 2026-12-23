@@ -40,6 +40,14 @@ const props = defineProps<{
         total: number;
     } | null;
     photos: Photo[];
+    goal?: {
+        title: string;
+        reward: string | null;
+        target: number;
+        points: number;
+        percent: number;
+        done: boolean;
+    } | null;
 }>();
 
 // Refresh the data every minute (the realtime ping handles instant updates when enabled).
@@ -230,6 +238,31 @@ async function fullscreen() {
                     >
                         Chores
                     </h2>
+                    <div v-if="goal" class="rounded-2xl bg-white/10 p-4">
+                        <div class="text-xl font-semibold">
+                            🎯 {{ goal.title }}
+                        </div>
+                        <div
+                            class="mt-2 h-4 overflow-hidden rounded-full bg-white/20"
+                            role="progressbar"
+                            :aria-valuenow="goal.percent"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :aria-label="`${goal.title} progress`"
+                        >
+                            <div
+                                class="h-full rounded-full bg-white transition-all duration-500"
+                                :style="{ width: `${goal.percent}%` }"
+                            />
+                        </div>
+                        <div class="mt-1 text-lg text-white/70">
+                            {{
+                                goal.done
+                                    ? `Done! ${goal.reward ?? ''}`
+                                    : `${goal.points} / ${goal.target} points`
+                            }}
+                        </div>
+                    </div>
                     <p v-if="chores.length === 0" class="text-xl text-white/60">
                         No chores today.
                     </p>

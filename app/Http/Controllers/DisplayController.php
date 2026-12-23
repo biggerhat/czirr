@@ -39,6 +39,7 @@ class DisplayController extends Controller
             'chores' => $user->can('chores.view') ? $this->chores($ownerId, $today) : [],
             'post' => $user->can('lists.view') ? $this->pinnedPost($ownerId) : null,
             'poll' => $user->can('lists.view') ? $this->latestPoll($ownerId) : null,
+            'goal' => $user->can('chores.view') ? app(\App\Services\FamilyGoalService::class)->current($ownerId) : null,
             'photos' => $user->can('gallery.view') ? $this->photos($ownerId, $today) : [],
         ]);
     }

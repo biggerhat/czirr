@@ -201,6 +201,10 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 
 `config/changelog.php` is the single source for the in-app **What's new** page (`ChangelogController` → `WhatsNew.vue`, in the sidebar's Family group with a per-device "new" dot via the shared `latestRelease` prop + `useWhatsNew`) **and** `CHANGELOG.md` for GitHub (`php artisan changelog:export`). When you ship something, add (or extend the newest) release there: write for the family — what a person can now do — as `['new'|'better'|'fixed', text]` items, put developer-only work (refactors, tests, CI, dependency bumps) under `behind`, list the PR numbers in `prs`, then re-run `changelog:export`. `ChangelogTest` fails if the file drifts from the config, ids repeat, dates aren't newest-first, or a PR is listed twice.
 
+### Family goals (shared chore-point target)
+
+`family_goals` (owner `user_id`, `title`, `target_points`, optional `reward`, `starts_on` = the owner's local day it was set, `completed_at`). `FamilyGoalService`: progress = **approved** chore points (the `approved` global scope hides pending) by every family member on/after `starts_on` — nothing is spent, unlike rewards. `check()` marks a goal met with a conditional update (so it announces once) and sends a `PushAlert` to the whole family; it runs after an approved tick (`ChoreCompletionController::toggle`/`resolve`) and from `goals:check` (every 10 min). The oldest unfinished goal is the current one; a met one stays visible for a week. Parents (`chores.edit`) create/remove (`POST family-goals`, `DELETE family-goals/{id}`); everyone with `chores.view` sees the bar on Rewards (`FamilyGoalCard`) and the wall display. Existing installs need `php artisan migrate`.
+
 ### Money: allowance & goals
 
 `allowances` (weekly amount + per-chore-point rate, pay day, `last_paid_on`) → `allowance:pay` writes a `SavingsEntry`; a new allowance is never retroactive. `savings_goals` are measured against the savings balance; `SavingsService::checkGoals` celebrates once and re-arms after a payout (call it after any savings write).

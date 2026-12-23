@@ -406,6 +406,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('rewards', [RewardController::class, 'store'])->middleware('permission:chores.edit')->name('rewards.store');
     Route::put('rewards/{reward}', [RewardController::class, 'update'])->middleware('permission:chores.edit')->name('rewards.update');
     Route::delete('rewards/{reward}', [RewardController::class, 'destroy'])->middleware('permission:chores.edit')->name('rewards.destroy');
+    Route::post('family-goals', [\App\Http\Controllers\FamilyGoalController::class, 'store'])->middleware('permission:chores.edit')->name('family-goals.store');
+    Route::delete('family-goals/{familyGoal}', [\App\Http\Controllers\FamilyGoalController::class, 'destroy'])->middleware('permission:chores.edit')->name('family-goals.destroy');
     Route::post('rewards/{reward}/redeem', [RewardController::class, 'redeem'])->middleware('permission:chores.view')->name('rewards.redeem');
     Route::patch('reward-redemptions/{redemption}', [RewardController::class, 'resolve'])->middleware('permission:chores.edit')->name('rewards.resolve');
 
