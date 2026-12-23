@@ -20,7 +20,7 @@ class FamilyMenu
         '/pets', '/contacts', '/gallery', '/budgeting', '/maintenance', '/vehicles', '/year-in-review', '/whats-new',
         // hub tabs
         '/scoreboard', '/rewards', '/savings', '/yahtzee', '/games/duels', '/games/memory',
-        '/meeting', '/info', '/memories', '/school', '/gifts', '/places', '/documents', '/growth', '/health-records', '/health',
+        '/meeting', '/info', '/memories', '/school', '/gifts', '/places', '/documents', '/vault', '/growth', '/health-records', '/health',
     ];
 
     /** @return list<string> */

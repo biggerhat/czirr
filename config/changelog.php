@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-01-25-password-vault',
+        'date' => '2027-01-25',
+        'title' => 'Password vault, and a PIN for your documents',
+        'summary' => 'Keep shared logins safely, behind your own PIN.',
+        'items' => [
+            ['new', 'Passwords (Family): save logins for subscriptions, school portals and the Wi-Fi router, with copy buttons, a strong-password maker and search.'],
+            ['new', 'Everything in the vault is sealed with a key that only a PIN opens. A copy of the database, a backup or the server\'s files can\'t read it, and it locks itself after 15 minutes.'],
+            ['new', 'Every parent has their own PIN. A parent who is signed in to the vault can give another parent access, reset a forgotten PIN, or remove access.'],
+            ['better', 'Once you have a PIN, opening a document file asks for the PIN instead of your account password.'],
+        ],
+        'behind' => [
+            'VaultService (libsodium: random 32-byte vault key sealed per person under an Argon2id key from their PIN; items are secretbox-sealed JSON; the key lives in the session encrypted with the app key until idle), vault_keys / vault_items, RequireVaultPin (`vault.gate`) on documents/{id}/file, 5 wrong PINs → 15 minute lockout. Reuses documents.* permissions (parents only), so no seeder step. Needs php artisan migrate.',
+        ],
+        'prs' => [118],
+    ],
+    [
         'id' => '2027-01-24-documents-security',
         'date' => '2027-01-24',
         'title' => 'Safer family documents, and documents on vehicles',
