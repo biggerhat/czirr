@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     CalendarDays,
     CalendarPlus,
+    CalendarSync,
     ChevronRight,
     CloudSun,
     Download,
@@ -60,6 +61,13 @@ const groups: { label: string; rows: Row[] }[] = [
                 blurb: 'Open the calendar’s filter menu and choose “Holidays…”',
                 href: '/calendar',
                 icon: CalendarDays,
+            },
+            {
+                title: 'Google Calendar sync',
+                blurb: 'Keep the family calendar and a Google calendar in step, both ways',
+                href: '/calendar/google',
+                icon: CalendarSync,
+                show: can('events.view'),
             },
             {
                 title: 'Calendar subscriptions',

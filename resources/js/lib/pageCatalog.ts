@@ -3,6 +3,7 @@ import {
     BookOpen,
     CalendarDays,
     CalendarPlus,
+    CalendarSync,
     CloudSun,
     Download,
     Home,
@@ -42,6 +43,11 @@ const AREA_LABEL: Record<string, string> = {
     chores: 'Chores',
     games: 'Game night',
     family: 'Family',
+};
+
+// A page can live in a hub (Savings is a Chores tab) yet belong with the money pages in the launcher.
+const AREA_OVERRIDE: Record<string, string> = {
+    '/savings': 'Home & money',
 };
 
 const KEYWORDS: Record<string, string> = {
@@ -89,6 +95,15 @@ const extras: PageEntry[] = [
         area: 'Calendar',
         blurb: 'Show outside calendars (school, sports) in ours',
         keywords: 'ics feed google outlook import school sports',
+        permission: 'events.view',
+    },
+    {
+        title: 'Google Calendar sync',
+        href: '/calendar/google',
+        icon: CalendarSync,
+        area: 'Calendar',
+        blurb: 'Two-way sync with a Google calendar',
+        keywords: 'google gmail sync connect import export',
         permission: 'events.view',
     },
     {
@@ -241,7 +256,7 @@ export function allPages(): PageEntry[] {
                 title: t.title,
                 href: t.href,
                 icon: t.icon,
-                area: AREA_LABEL[key] ?? section.label,
+                area: AREA_OVERRIDE[t.href] ?? AREA_LABEL[key] ?? section.label,
                 blurb: t.blurb,
                 permission: t.permission,
             });

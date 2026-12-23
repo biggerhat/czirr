@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Carbon\Carbon $ends_at
  * @property \Carbon\Carbon|null $original_start
  * @property int|null $reminder_minutes
+ * @property list<string>|null $recurrence_exceptions
+ * @property \Carbon\CarbonInterface|null $google_synced_at
  */
 class Event extends Model
 {
@@ -45,9 +47,24 @@ class Event extends Model
             'ends_at' => 'datetime',
             'is_all_day' => 'boolean',
             'original_start' => 'datetime',
+            'google_synced_at' => 'datetime',
             'recurrence_exceptions' => 'array',
             'description' => RichTextCast::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Deleting here must also delete on Google (a query-builder delete skips this, as with the calendar cache).
+        static::deleted(function (Event $event) {
+            if ($event->google_event_id) {
+                \Illuminate\Support\Facades\DB::table('google_calendar_deletions')->insert([
+                    'user_id' => $event->user_id,
+                    'google_event_id' => $event->google_event_id,
+                    'created_at' => now(),
+                ]);
+            }
+        });
     }
 
     /** @return BelongsTo<User, $this> */
