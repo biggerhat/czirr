@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-01-28-vault-no-autofill',
+        'date' => '2027-01-28',
+        'title' => 'No autofill in the password vault',
+        'summary' => 'Browsers and password managers are asked to keep out of the vault screens.',
+        'items' => [
+            ['better', 'The vault\'s fields (name, username, password, website, notes, search and PINs) ask browsers and password managers (Chrome, 1Password, LastPass, Bitwarden) not to autofill, suggest or offer to save.'],
+        ],
+        'behind' => [
+            'noFill / noFillSecret attribute bundles on vault/Index.vue (autocomplete, data-lpignore, data-1p-ignore, data-bwignore, data-form-type; secrets use new-password). Browsers treat these as requests, not guarantees.',
+        ],
+        'prs' => [121],
+    ],
+    [
         'id' => '2027-01-27-vault-polish',
         'date' => '2027-01-27',
         'title' => 'Password vault tweaks',

@@ -56,6 +56,20 @@ const props = defineProps<{
 }>();
 
 const { confirm: ask } = useConfirm();
+
+// Keep browsers and password managers (Chrome, 1Password, LastPass, Bitwarden) from filling or suggesting here.
+const noFill = {
+    autocomplete: 'off',
+    autocorrect: 'off',
+    autocapitalize: 'off',
+    spellcheck: false,
+    'data-lpignore': 'true',
+    'data-1p-ignore': 'true',
+    'data-bwignore': 'true',
+    'data-form-type': 'other',
+} as const;
+// Secret fields: "new-password" is what stops browsers filling a saved login into them.
+const noFillSecret = { ...noFill, autocomplete: 'new-password' } as const;
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Family', href: '/family' },
     { title: 'Passwords' },
@@ -356,9 +370,9 @@ async function revoke(p: Person) {
                             <Label for="v-pin">Choose a PIN</Label>
                             <Input
                                 id="v-pin"
+                                v-bind="noFillSecret"
                                 v-model="pin"
                                 :type="showPin ? 'text' : 'password'"
-                                autocomplete="off"
                                 required
                             />
                             <p class="text-xs text-muted-foreground">
@@ -370,9 +384,9 @@ async function revoke(p: Person) {
                             <Label for="v-pin2">Type it again</Label>
                             <Input
                                 id="v-pin2"
+                                v-bind="noFillSecret"
                                 v-model="pin2"
                                 :type="showPin ? 'text' : 'password'"
-                                autocomplete="off"
                                 required
                             />
                         </div>
@@ -418,9 +432,9 @@ async function revoke(p: Person) {
                             <Label for="v-unlock">PIN</Label>
                             <Input
                                 id="v-unlock"
+                                v-bind="noFillSecret"
                                 v-model="pin"
                                 :type="showPin ? 'text' : 'password'"
-                                autocomplete="off"
                                 autofocus
                                 required
                             />
@@ -454,6 +468,7 @@ async function revoke(p: Person) {
                         <Input
                             v-model="search"
                             class="pl-8"
+                            v-bind="noFill"
                             placeholder="Search logins"
                             aria-label="Search logins"
                         />
@@ -587,11 +602,16 @@ async function revoke(p: Person) {
                             Sealed with the vault key before it is saved.
                         </DialogDescription>
                     </DialogHeader>
-                    <form class="space-y-3" @submit.prevent="save">
+                    <form
+                        class="space-y-3"
+                        autocomplete="off"
+                        @submit.prevent="save"
+                    >
                         <div class="space-y-1">
                             <Label for="vi-title">Name</Label>
                             <Input
                                 id="vi-title"
+                                v-bind="noFill"
                                 v-model="form.title"
                                 placeholder="Netflix"
                                 required
@@ -607,8 +627,8 @@ async function revoke(p: Person) {
                             <Label for="vi-user">Username or email</Label>
                             <Input
                                 id="vi-user"
+                                v-bind="noFill"
                                 v-model="form.username"
-                                autocomplete="off"
                             />
                         </div>
                         <div class="space-y-1">
@@ -616,9 +636,9 @@ async function revoke(p: Person) {
                             <div class="flex gap-2">
                                 <Input
                                     id="vi-pw"
+                                    v-bind="noFillSecret"
                                     v-model="form.password"
                                     :type="showPw ? 'text' : 'password'"
-                                    autocomplete="new-password"
                                 />
                                 <Button
                                     type="button"
@@ -649,6 +669,7 @@ async function revoke(p: Person) {
                             <Label for="vi-url">Website (optional)</Label>
                             <Input
                                 id="vi-url"
+                                v-bind="noFill"
                                 v-model="form.url"
                                 type="url"
                                 placeholder="https://"
@@ -658,6 +679,7 @@ async function revoke(p: Person) {
                             <Label for="vi-notes">Notes (optional)</Label>
                             <Textarea
                                 id="vi-notes"
+                                v-bind="noFill"
                                 v-model="form.notes"
                                 rows="3"
                             />
@@ -727,21 +749,26 @@ async function revoke(p: Person) {
                             </span>
                         </li>
                     </ul>
-                    <form v-else class="space-y-3" @submit.prevent="savePin">
+                    <form
+                        v-else
+                        autocomplete="off"
+                        class="space-y-3"
+                        @submit.prevent="savePin"
+                    >
                         <p class="text-sm">
                             New PIN for <strong>{{ target.name }}</strong>
                         </p>
                         <Input
                             v-model="newPin"
                             :type="showPin ? 'text' : 'password'"
-                            autocomplete="off"
+                            v-bind="noFillSecret"
                             aria-label="New PIN"
                             required
                         />
                         <Input
                             v-model="newPin2"
                             :type="showPin ? 'text' : 'password'"
-                            autocomplete="off"
+                            v-bind="noFillSecret"
                             aria-label="New PIN again"
                             required
                         />
