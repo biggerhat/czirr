@@ -29,7 +29,8 @@ return [
             'Two new browser smoke tests: the phone "More" launcher finds Recipes by name, and Ctrl+K jumps to Passwords and Household settings (13 e2e tests). Base-layer CSS gives `main h2` and card titles the display font.',
         ],
         'prs' => [124],
-        'prs' => [124],
+    ],
+    [
         'id' => '2027-01-30-tooling-vite-8',
         'date' => '2027-01-30',
         'title' => 'Behind the scenes: faster builds',
