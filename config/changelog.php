@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-01-17-visual-polish',
+        'date' => '2027-01-17',
+        'title' => 'Visual polish',
+        'summary' => 'Calmer dashboard, one set of colours.',
+        'items' => [
+            ['better', 'The dashboard shows a single "Nothing scheduled today" line instead of four empty boxes when there is nothing on.'],
+            ['better', 'Budget buttons, done checkmarks, warnings and error messages now use the app\'s own colours, so they follow your accent colour and look right in dark mode.'],
+            ['better', 'The set-up checklist says how many steps are optional, and the "This week\'s top" card shows placeholders while it loads.'],
+            ['better', 'Dashboard cards no longer stretch to match their neighbour\'s height.'],
+        ],
+        'behind' => [
+            'Hard-coded Tailwind palette classes replaced with success/warning/destructive/primary tokens in budgeting, my-day, dashboard banners, InputError, DeleteUser, notification settings and health/pet icons. Categorical colours (member avatars, meal-type dots, podium medals) are intentionally unchanged.',
+        ],
+        'prs' => [107],
+    ],
+    [
         'id' => '2027-01-16-updates',
         'date' => '2027-01-16',
         'title' => 'Updates and security',

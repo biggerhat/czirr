@@ -16,6 +16,7 @@ import InstallPrompt from '@/components/InstallPrompt.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import WeatherCard from '@/components/weather/WeatherCard.vue';
 import { useDashboardLayout } from '@/composables/useDashboardLayout';
@@ -130,6 +131,18 @@ const breadcrumbs: BreadcrumbItem[] = [
 // Events state
 const events = ref<CalendarEvent[]>([]);
 const eventsLoading = ref(false);
+// Every "today" card is empty: show one calm line instead of four empty boxes.
+const todayQuiet = computed(
+    () =>
+        !eventsLoading.value &&
+        events.value.length === 0 &&
+        props.todaysBills.length === 0 &&
+        props.todaysMeals.length === 0 &&
+        props.todaysChores.length === 0 &&
+        (['bills', 'events', 'meals', 'chores'] as const).some(
+            (k) => !layout.isHidden(k),
+        ),
+);
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function formatAmount(amount: number): string {
@@ -306,7 +319,7 @@ function pinnedListProgress(list: FamilyList): string {
                 </Link>
             </div>
 
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid items-start gap-4 md:grid-cols-2">
                 <WeatherCard
                     :forecast="weather"
                     :configured="weatherConfigured"
@@ -389,9 +402,21 @@ function pinnedListProgress(list: FamilyList): string {
                         </li>
                     </ul>
                 </div>
+                <!-- When all four "today" cards would be empty, say so once. -->
+                <div
+                    v-if="todayQuiet"
+                    class="rounded-2xl border bg-card p-4 shadow-card md:col-span-2"
+                    :style="layout.orderOf('events')"
+                >
+                    <h2 class="text-sm font-semibold">Today</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        Nothing scheduled today: no events, bills, meals or
+                        chores.
+                    </p>
+                </div>
                 <!-- Today's Bills -->
                 <div
-                    v-if="can.viewBills"
+                    v-if="can.viewBills && !todayQuiet"
                     class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('bills') }"
                     :style="layout.orderOf('bills')"
@@ -438,7 +463,7 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Events -->
                 <div
-                    v-if="can.viewEvents"
+                    v-if="can.viewEvents && !todayQuiet"
                     class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('events') }"
                     :style="layout.orderOf('events')"
@@ -487,7 +512,7 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Meals -->
                 <div
-                    v-if="can.viewMeals"
+                    v-if="can.viewMeals && !todayQuiet"
                     class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('meals') }"
                     :style="layout.orderOf('meals')"
@@ -527,7 +552,7 @@ function pinnedListProgress(list: FamilyList): string {
 
                 <!-- Today's Chores -->
                 <div
-                    v-if="can.viewChores"
+                    v-if="can.viewChores && !todayQuiet"
                     class="space-y-3 rounded-2xl border bg-card p-4 shadow-card"
                     :class="{ hidden: layout.isHidden('chores') }"
                     :style="layout.orderOf('chores')"
@@ -589,6 +614,14 @@ function pinnedListProgress(list: FamilyList): string {
                         </Link>
                     </div>
                     <div class="space-y-2">
+                        <!-- Deferred prop still loading: placeholder rows instead of an empty box -->
+                        <template v-if="!scoreboardSummary">
+                            <Skeleton
+                                v-for="n in 3"
+                                :key="n"
+                                class="h-9 w-full"
+                            />
+                        </template>
                         <div
                             v-for="(score, i) in scoreboardSummary"
                             :key="score.family_member_id"
@@ -597,11 +630,11 @@ function pinnedListProgress(list: FamilyList): string {
                                 score.weekly_total <= 0
                                     ? 'border-transparent'
                                     : i === 0
-                                      ? 'border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20'
+                                      ? 'border-warning/30 bg-warning/10'
                                       : i === 1
                                         ? 'border-border bg-muted'
                                         : i === 2
-                                          ? 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20'
+                                          ? 'border-warning/20 bg-warning/5'
                                           : 'border-transparent',
                             ]"
                         >
@@ -644,8 +677,8 @@ function pinnedListProgress(list: FamilyList): string {
                                 class="flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium"
                                 :class="
                                     score.streak >= 7
-                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
-                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                                        ? 'bg-warning/20 text-warning'
+                                        : 'bg-warning/10 text-warning'
                                 "
                             >
                                 <Flame class="h-3 w-3" />

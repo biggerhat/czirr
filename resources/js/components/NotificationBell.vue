@@ -123,7 +123,9 @@ onBeforeUnmount(() =>
                     >
                         <span
                             class="mt-1.5 size-2 shrink-0 rounded-full"
-                            :class="n.read ? 'bg-transparent' : 'bg-red-700'"
+                            :class="
+                                n.read ? 'bg-transparent' : 'bg-destructive'
+                            "
                             aria-hidden="true"
                         />
                         <span class="min-w-0 flex-1">

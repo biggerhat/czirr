@@ -2,6 +2,23 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Visual polish — January 17, 2027
+
+*Calmer dashboard, one set of colours.*
+
+### Improved
+
+- The dashboard shows a single "Nothing scheduled today" line instead of four empty boxes when there is nothing on.
+- Budget buttons, done checkmarks, warnings and error messages now use the app's own colours, so they follow your accent colour and look right in dark mode.
+- The set-up checklist says how many steps are optional, and the "This week's top" card shows placeholders while it loads.
+- Dashboard cards no longer stretch to match their neighbour's height.
+
+### Behind the scenes
+
+- Hard-coded Tailwind palette classes replaced with success/warning/destructive/primary tokens in budgeting, my-day, dashboard banners, InputError, DeleteUser, notification settings and health/pet icons. Categorical colours (member avatars, meal-type dots, podium medals) are intentionally unchanged.
+
+<sub>Pull requests: #107</sub>
+
 ## Updates and security — January 16, 2027
 
 *Behind-the-scenes updates.*

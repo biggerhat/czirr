@@ -559,7 +559,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                     <h3 class="text-lg font-semibold">Income</h3>
                     <Button
                         size="sm"
-                        class="border border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                        class="border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
                         @click="openCreateIncome"
                     >
                         <DollarSign class="mr-1 h-4 w-4" />
@@ -694,7 +694,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                         </Select>
                         <Button
                             size="sm"
-                            class="border border-rose-300 bg-rose-100 text-rose-700 hover:bg-rose-200 dark:border-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:hover:bg-rose-900/50"
+                            class="border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
                             @click="openCreateBill"
                         >
                             <Plus class="mr-1 h-4 w-4" />
@@ -774,7 +774,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                                     class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                                     :class="
                                         bill.is_paid_this_month
-                                            ? 'border-emerald-500 bg-emerald-500 text-white'
+                                            ? 'border-success bg-success text-background'
                                             : 'border-muted-foreground/30'
                                     "
                                 >
@@ -868,7 +868,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                             class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                             :class="
                                 bill.is_paid_this_month
-                                    ? 'border-emerald-500 bg-emerald-500 text-white'
+                                    ? 'border-success bg-success text-background'
                                     : 'border-muted-foreground/30'
                             "
                         >
@@ -985,7 +985,7 @@ function getCategoryDotClass(category: BudgetCategory): string {
                         </Button>
                         <Button
                             size="sm"
-                            class="border border-blue-300 bg-blue-100 text-blue-700 hover:bg-blue-200 dark:border-blue-700 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50"
+                            class="border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
                             @click="openCreateExpense"
                         >
                             <Receipt class="mr-1 h-4 w-4" />
