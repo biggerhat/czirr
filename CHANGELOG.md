@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Test tooling update — January 19, 2027
+
+*Developer-only.*
+
+### Improved
+
+- Updated the automated test tooling (no change to how the app looks or works).
+
+### Behind the scenes
+
+- pestphp/pest ^5 and pest-plugin-laravel ^5; all 761 tests unchanged and passing. Stacked on the Laravel 13 PR.
+
+<sub>Pull requests: #109</sub>
+
 ## Laravel 13 — January 18, 2027
 
 *The framework underneath moved up a major version.*
