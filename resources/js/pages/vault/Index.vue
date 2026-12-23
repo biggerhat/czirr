@@ -31,6 +31,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import VaultEmergency from '@/components/vault/VaultEmergency.vue';
+import type { Emergency } from '@/components/vault/VaultEmergency.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -53,6 +55,7 @@ const props = defineProps<{
     items: Item[];
     people: Person[];
     me: number;
+    emergency: Emergency;
 }>();
 
 const { confirm: ask } = useConfirm();
@@ -794,6 +797,14 @@ async function revoke(p: Person) {
                     </form>
                 </DialogContent>
             </Dialog>
+
+            <VaultEmergency
+                class="mt-4"
+                :emergency="emergency"
+                :unlocked="state === 'unlocked'"
+                :people="people"
+                :me="me"
+            />
         </PageShell>
     </AppLayout>
 </template>

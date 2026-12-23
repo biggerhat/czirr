@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Models\VaultEmergency;
 use App\Models\VaultItem;
 use App\Models\VaultKey;
 use Illuminate\Http\Request;
@@ -61,6 +62,59 @@ class VaultService
     public static function open(VaultKey $row, string $pin): ?string
     {
         $key = self::derive($pin, (string) base64_decode($row->salt), $row->ops, $row->mem);
+
+        return self::unseal($row->wrapped, $key);
+    }
+
+    // ── emergency access ──
+
+    private const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+    /** A random 24-character code in groups of four (≈118 bits). Shown once; only a wrapped copy of the key is kept. */
+    public static function newEmergencyCode(): string
+    {
+        $chars = '';
+        for ($i = 0; $i < 24; $i++) {
+            $chars .= self::CODE_ALPHABET[random_int(0, strlen(self::CODE_ALPHABET) - 1)];
+        }
+
+        return implode('-', str_split($chars, 4));
+    }
+
+    /** Case, dashes and spaces don't matter when typing the code. */
+    public static function normalizeCode(string $code): string
+    {
+        return (string) preg_replace('/[^A-Z0-9]/', '', strtoupper($code));
+    }
+
+    /** Sets (or replaces) the family's emergency slot and returns the code to hand to the trusted parent. */
+    public static function setEmergency(int $ownerId, int $granteeId, int $waitDays, string $vaultKey): string
+    {
+        $code = self::newEmergencyCode();
+        $salt = random_bytes(SODIUM_CRYPTO_PWHASH_SALTBYTES);
+        $ops = (int) config('vault.ops');
+        $mem = (int) config('vault.mem');
+
+        $row = VaultEmergency::where('user_id', $ownerId)->first() ?? new VaultEmergency;
+        $row->forceFill([
+            'user_id' => $ownerId,
+            'grantee_user_id' => $granteeId,
+            'wait_days' => $waitDays,
+            'salt' => base64_encode($salt),
+            'ops' => $ops,
+            'mem' => $mem,
+            'wrapped' => self::seal($vaultKey, self::derive(self::normalizeCode($code), $salt, $ops, $mem)),
+            'requested_at' => null,
+            'available_at' => null,
+        ])->save();
+
+        return $code;
+    }
+
+    /** The vault key if the emergency code is right, else null. */
+    public static function openEmergency(VaultEmergency $row, string $code): ?string
+    {
+        $key = self::derive(self::normalizeCode($code), (string) base64_decode($row->salt), $row->ops, $row->mem);
 
         return self::unseal($row->wrapped, $key);
     }

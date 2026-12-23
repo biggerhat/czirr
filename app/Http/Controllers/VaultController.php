@@ -6,6 +6,7 @@ use App\Http\Requests\Vault\VaultItemRequest;
 use App\Models\DocumentAccessLog;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Models\VaultEmergency;
 use App\Models\VaultItem;
 use App\Models\VaultKey;
 use App\Services\VaultService;
@@ -32,6 +33,7 @@ class VaultController extends Controller
             'items' => [],
             'people' => [],
             'me' => $user->id,
+            'emergency' => $this->emergency($user, $ownerId, $exists),
         ];
 
         if ($key !== null) {
@@ -56,6 +58,25 @@ class VaultController extends Controller
         }
 
         return Inertia::render('vault/Index', $props);
+    }
+
+    /**
+     * What the page needs to know about emergency access, for this viewer.
+     *
+     * @return array{configured: bool, grantee_name: string|null, wait_days: int|null, is_grantee: bool, has_key: bool, request: array{available_at: string, ready: bool}|null}
+     */
+    private function emergency(User $user, int $ownerId, bool $exists): array
+    {
+        $row = $exists ? VaultEmergency::where('user_id', $ownerId)->first() : null;
+
+        return [
+            'configured' => $row !== null,
+            'grantee_name' => $row ? User::find($row->grantee_user_id)?->name : null,
+            'wait_days' => $row?->wait_days,
+            'is_grantee' => $row !== null && $row->grantee_user_id === $user->id,
+            'has_key' => $exists && VaultService::hasKey($user),
+            'request' => $row?->available_at ? ['available_at' => $row->available_at->toIso8601String(), 'ready' => $row->available_at->lte(now())] : null,
+        ];
     }
 
     public function setup(Request $request): JsonResponse

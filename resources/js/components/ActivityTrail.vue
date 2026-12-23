@@ -29,9 +29,22 @@ const ACTIONS: Record<string, string> = {
     vault_deleted: 'deleted the login',
     vault_access: 'set a vault PIN for',
     vault_removed: 'removed vault access for',
+    vault_emergency_set: 'set up emergency vault access for',
+    vault_emergency_off: 'turned off emergency vault access',
+    vault_emergency_requested: 'asked for emergency vault access',
+    vault_emergency_cancelled: 'cancelled an emergency vault request',
+    vault_emergency_opened: 'opened the vault with the emergency code',
 };
 // Entries that already say everything: no title after them.
-const NO_TITLE = new Set(['vault_created', 'vault_unlocked', 'vault_failed']);
+const NO_TITLE = new Set([
+    'vault_created',
+    'vault_unlocked',
+    'vault_failed',
+    'vault_emergency_off',
+    'vault_emergency_requested',
+    'vault_emergency_cancelled',
+    'vault_emergency_opened',
+]);
 
 const rows = ref<DocumentActivity[] | null>(null);
 
