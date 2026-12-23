@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Scan\ScanPhotoRequest;
 use App\Services\DocumentScanner;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Throwable;
 
 /** Photo → proposal. Nothing is stored; the browser saves what the person confirms through the normal endpoints. */
@@ -26,6 +27,24 @@ class ScanController extends Controller
             report($e);
 
             return response()->json(['message' => 'Could not read that photo. Try a clearer, well-lit shot.'], 502);
+        }
+    }
+
+    /** Pasted email / message text → proposed events. Nothing is stored. */
+    public function text(Request $request, DocumentScanner $scanner): JsonResponse
+    {
+        $validated = $request->validate(['text' => ['required', 'string', 'min:10', 'max:12000']]);
+
+        if (! $scanner->isConfigured()) {
+            return response()->json(['message' => 'Scanning is not set up yet.'], 503);
+        }
+
+        try {
+            return response()->json(['events' => $scanner->eventsFromText($validated['text'], $request->user()->localNow()->toDateString())]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'Could not read that text. Try again in a moment.'], 502);
         }
     }
 

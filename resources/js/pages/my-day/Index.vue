@@ -77,6 +77,7 @@ async function toggle(chore: DayChore, e?: Event) {
     const res = await api('POST', '/chore-completions/toggle', {
         chore_assignment_id: chore.assignment_id,
         date: props.date,
+        completed: chore.completed, // the state we just showed, so an offline replay can't flip it back
     });
     if (!res.ok) {
         chore.completed = before.completed;

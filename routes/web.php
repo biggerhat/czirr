@@ -245,6 +245,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Family cheat sheet (Wi-Fi, doctors, allergies, codes)
     Route::get('meeting', [\App\Http\Controllers\FamilyMeetingController::class, 'index'])->middleware('permission:family.view')->name('meeting.index');
     Route::put('meeting', [\App\Http\Controllers\FamilyMeetingController::class, 'update'])->middleware(['permission:family.edit', 'throttle:60,1'])->name('meeting.update');
+    Route::get('emergency', \App\Http\Controllers\EmergencySheetController::class.'@show')->middleware('permission:family.view')->name('emergency.show');
     Route::get('info', [FamilyInfoController::class, 'index'])->middleware('permission:family.view')->name('info.index');
     Route::post('info', [FamilyInfoController::class, 'store'])->middleware('permission:family.create')->name('info.store');
     Route::post('info/{entry}/contact', [FamilyInfoController::class, 'saveAsContact'])->middleware(['permission:family.edit', 'permission:contacts.create', 'throttle:30,1'])->name('info.contact');
@@ -312,6 +313,11 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::put('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:60,1'])->name('vault.items.update');
     Route::delete('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'destroy'])->middleware('permission:documents.delete')->name('vault.items.destroy');
     Route::post('vault/access', [\App\Http\Controllers\VaultController::class, 'grant'])->middleware(['permission:documents.edit', 'throttle:10,1'])->name('vault.access.grant');
+    Route::post('vault/emergency', [\App\Http\Controllers\VaultEmergencyController::class, 'store'])->middleware(['permission:documents.edit', 'throttle:15,1'])->name('vault.emergency.store');
+    Route::delete('vault/emergency', [\App\Http\Controllers\VaultEmergencyController::class, 'destroy'])->middleware('permission:documents.edit')->name('vault.emergency.destroy');
+    Route::post('vault/emergency/request', [\App\Http\Controllers\VaultEmergencyController::class, 'request'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.request');
+    Route::post('vault/emergency/cancel', [\App\Http\Controllers\VaultEmergencyController::class, 'cancel'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.cancel');
+    Route::post('vault/emergency/open', [\App\Http\Controllers\VaultEmergencyController::class, 'open'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.open');
     Route::delete('vault/access/{userId}', [\App\Http\Controllers\VaultController::class, 'revoke'])->whereNumber('userId')->middleware('permission:documents.edit')->name('vault.access.revoke');
     Route::get('documents/activity', [\App\Http\Controllers\DocumentController::class, 'activity'])->middleware('permission:documents.view')->name('documents.activity');
     // Opening a file asks for the vault PIN (or, without one, the account password again), so a borrowed phone or an open laptop isn't enough.
@@ -406,6 +412,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('rewards', [RewardController::class, 'store'])->middleware('permission:chores.edit')->name('rewards.store');
     Route::put('rewards/{reward}', [RewardController::class, 'update'])->middleware('permission:chores.edit')->name('rewards.update');
     Route::delete('rewards/{reward}', [RewardController::class, 'destroy'])->middleware('permission:chores.edit')->name('rewards.destroy');
+    Route::post('family-goals', [\App\Http\Controllers\FamilyGoalController::class, 'store'])->middleware('permission:chores.edit')->name('family-goals.store');
+    Route::delete('family-goals/{familyGoal}', [\App\Http\Controllers\FamilyGoalController::class, 'destroy'])->middleware('permission:chores.edit')->name('family-goals.destroy');
     Route::post('rewards/{reward}/redeem', [RewardController::class, 'redeem'])->middleware('permission:chores.view')->name('rewards.redeem');
     Route::patch('reward-redemptions/{redemption}', [RewardController::class, 'resolve'])->middleware('permission:chores.edit')->name('rewards.resolve');
 
@@ -496,8 +504,10 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Photo → proposal (Claude API); nothing is saved until the person confirms
     Route::post('scan/receipt', [\App\Http\Controllers\ScanController::class, 'receipt'])->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('scan.receipt');
+    Route::post('scan/text', [\App\Http\Controllers\ScanController::class, 'text'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.text');
     Route::post('scan/flyer', [\App\Http\Controllers\ScanController::class, 'flyer'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.flyer');
 
+    Route::post('expenses/import/review', [ExpenseImportController::class, 'review'])->middleware(['permission:budgeting.create', 'throttle:20,1'])->name('expenses.import.review');
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
     Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:budgeting.create');
     Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->middleware('permission:budgeting.delete');

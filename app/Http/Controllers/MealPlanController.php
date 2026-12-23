@@ -155,10 +155,19 @@ class MealPlanController extends Controller
      * Dinner ideas: recipes not planned in the last 14 days, best-rated first,
      * then whichever the family hasn't made for longest.
      */
-    public function suggestions(Request $request): JsonResponse
+    public function suggestions(Request $request, \App\Services\DailyDigestService $digest): JsonResponse
     {
-        $ownerId = $request->user()->familyOwnerId();
+        $user = $request->user();
+        $ownerId = $user->familyOwnerId();
         $cutoff = now()->subDays(14)->toDateString();
+        $data = $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
+
+        // Is that evening busy? Any timed event from 3 pm on (the family calendar, repeating ones included).
+        $tz = $user->timezone ?: 'UTC';
+        $day = \Illuminate\Support\Carbon::parse($data['date'] ?? $user->localNow()->toDateString(), $tz)->startOfDay();
+        $busy = collect($digest->events($ownerId, $day, $tz))
+            ->contains(fn ($e) => $e['time'] !== 'All day' && \Illuminate\Support\Carbon::parse($e['time'], $tz)->hour >= 15);
+        $staples = \App\Models\PantryItem::where('user_id', $ownerId)->pluck('name_key')->flip();
 
         $lastPlanned = MealPlanEntry::where('user_id', $ownerId)
             ->whereNotNull('recipe_id')
@@ -171,23 +180,37 @@ class MealPlanController extends Controller
             ->pluck('avg', 'recipe_id');
 
         $ideas = $this->getVisibleRecipes($request)
-            ->get(['id', 'name', 'prep_time', 'cook_time'])
+            ->get(['id', 'name', 'prep_time', 'cook_time', 'ingredients'])
             ->reject(fn ($r) => ($lastPlanned[$r->id] ?? '0000') >= $cutoff)
+            ->map(function ($r) use ($staples, $ratings, $lastPlanned) {
+                // What the pantry doesn't cover (staples are skipped, exact match like the grocery list).
+                $missing = collect((array) $r->ingredients)
+                    ->filter(fn ($i) => is_array($i) && filled($i['name'] ?? null))
+                    ->reject(fn ($i) => $staples->has(\App\Models\PantryItem::normalize((string) $i['name'])))
+                    ->map(fn ($i) => ['name' => (string) $i['name'], 'quantity' => filled($i['quantity'] ?? null) ? (string) $i['quantity'] : null])
+                    ->values();
+
+                return [
+                    'id' => $r->id,
+                    'name' => $r->name,
+                    'total_time' => ($r->prep_time ?? 0) + ($r->cook_time ?? 0),
+                    'rating' => isset($ratings[$r->id]) ? round($ratings[$r->id], 1) : null,
+                    'last_planned' => $lastPlanned[$r->id] ?? null,
+                    'missing' => $missing->take(30)->all(),
+                    'missing_count' => $missing->count(),
+                ];
+            })
+            // A busy evening wants something quick (and recipes with no known time go last); otherwise best rated first.
             ->sortBy([
-                fn ($a, $b) => ($ratings[$b->id] ?? 0) <=> ($ratings[$a->id] ?? 0),
-                fn ($a, $b) => ($lastPlanned[$a->id] ?? '0000') <=> ($lastPlanned[$b->id] ?? '0000'),
+                fn ($a, $b) => $busy ? (($a['total_time'] ?: 999) <=> ($b['total_time'] ?: 999)) : 0,
+                fn ($a, $b) => ($b['rating'] ?? 0) <=> ($a['rating'] ?? 0),
+                fn ($a, $b) => $a['missing_count'] <=> $b['missing_count'],
+                fn ($a, $b) => ($a['last_planned'] ?? '0000') <=> ($b['last_planned'] ?? '0000'),
             ])
             ->take(8)
-            ->map(fn ($r) => [
-                'id' => $r->id,
-                'name' => $r->name,
-                'total_time' => ($r->prep_time ?? 0) + ($r->cook_time ?? 0),
-                'rating' => isset($ratings[$r->id]) ? round($ratings[$r->id], 1) : null,
-                'last_planned' => $lastPlanned[$r->id] ?? null,
-            ])
             ->values();
 
-        return response()->json($ideas);
+        return response()->json(['busy' => $busy, 'ideas' => $ideas]);
     }
 
     public function generateGroceryList(Request $request, GroceryListGenerator $generator): JsonResponse

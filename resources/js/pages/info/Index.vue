@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import {
     BookUser,
     Copy,
@@ -306,6 +306,9 @@ const missing = (section: string) =>
                     </p>
                 </div>
                 <div class="flex gap-2 print:hidden">
+                    <Button as-child variant="outline">
+                        <Link href="/emergency">Emergency sheet</Link>
+                    </Button>
                     <Button variant="outline" @click="print">
                         <Printer class="mr-1 size-4" /> Print
                     </Button>

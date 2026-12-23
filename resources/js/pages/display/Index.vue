@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
-import { Check, Cake, Maximize2, X } from '@lucide/vue';
+import { Check, Cake, Image, Maximize2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 
@@ -40,6 +40,14 @@ const props = defineProps<{
         total: number;
     } | null;
     photos: Photo[];
+    goal?: {
+        title: string;
+        reward: string | null;
+        target: number;
+        points: number;
+        percent: number;
+        done: boolean;
+    } | null;
 }>();
 
 // Refresh the data every minute (the realtime ping handles instant updates when enabled).
@@ -50,6 +58,19 @@ const now = ref(new Date());
 let clock: ReturnType<typeof setInterval>;
 let slides: ReturnType<typeof setInterval>;
 const photoIndex = ref(0);
+
+// Photo frame: just the pictures, a small clock and the "years ago" note (also at /display?frame=1).
+const frame = ref(
+    typeof location !== 'undefined' &&
+        new URLSearchParams(location.search).has('frame'),
+);
+function toggleFrame() {
+    frame.value = !frame.value;
+    const url = new URL(location.href);
+    if (frame.value) url.searchParams.set('frame', '1');
+    else url.searchParams.delete('frame');
+    history.replaceState(history.state, '', url);
+}
 
 onMounted(() => {
     clock = setInterval(() => (now.value = new Date()), 15_000);
@@ -109,29 +130,56 @@ async function fullscreen() {
                 :key="photo.id"
                 :src="photo.url"
                 alt=""
-                class="absolute inset-0 h-full w-full object-cover opacity-30"
+                class="absolute inset-0 h-full w-full object-cover"
+                :class="frame ? 'opacity-100' : 'opacity-30'"
             />
         </transition-group>
         <div
-            class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"
+            class="absolute inset-0"
+            :class="
+                frame
+                    ? 'bg-gradient-to-t from-black/60 via-transparent to-transparent'
+                    : 'bg-gradient-to-b from-black/40 to-black/70'
+            "
         />
 
         <main
             class="relative z-10 flex min-h-screen flex-col gap-6 p-6 lg:p-10"
             aria-label="Today"
         >
+            <h1 class="sr-only">Today</h1>
             <header class="flex items-start justify-between gap-4">
                 <div>
                     <div
-                        class="text-6xl font-semibold tabular-nums lg:text-8xl"
+                        class="font-semibold tabular-nums"
+                        :class="
+                            frame
+                                ? 'text-4xl drop-shadow lg:text-5xl'
+                                : 'text-6xl lg:text-8xl'
+                        "
                     >
                         {{ time }}
                     </div>
-                    <div class="text-2xl text-white/80 lg:text-3xl">
+                    <div
+                        class="text-2xl text-white/80 lg:text-3xl"
+                        :class="frame ? 'drop-shadow' : ''"
+                    >
                         {{ dateLabel }}
                     </div>
                 </div>
                 <div class="flex gap-2">
+                    <button
+                        v-if="photos.length"
+                        type="button"
+                        class="rounded-full bg-white/10 p-3 hover:bg-white/20"
+                        :aria-pressed="frame"
+                        :aria-label="
+                            frame ? 'Show the day again' : 'Photo frame'
+                        "
+                        @click="toggleFrame"
+                    >
+                        <Image class="size-5" />
+                    </button>
                     <button
                         type="button"
                         class="rounded-full bg-white/10 p-3 hover:bg-white/20"
@@ -151,7 +199,7 @@ async function fullscreen() {
             </header>
 
             <p
-                v-if="post"
+                v-if="post && !frame"
                 class="max-w-3xl rounded-2xl bg-white/10 px-5 py-3 text-xl lg:text-2xl"
             >
                 {{ post.body }}
@@ -160,7 +208,10 @@ async function fullscreen() {
                 </span>
             </p>
 
-            <div class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
+            <div
+                v-show="!frame"
+                class="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3"
+            >
                 <section class="space-y-3">
                     <h2
                         class="text-sm font-semibold tracking-widest text-white/60 uppercase"
@@ -230,6 +281,31 @@ async function fullscreen() {
                     >
                         Chores
                     </h2>
+                    <div v-if="goal" class="rounded-2xl bg-white/10 p-4">
+                        <div class="text-xl font-semibold">
+                            🎯 {{ goal.title }}
+                        </div>
+                        <div
+                            class="mt-2 h-4 overflow-hidden rounded-full bg-white/20"
+                            role="progressbar"
+                            :aria-valuenow="goal.percent"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :aria-label="`${goal.title} progress`"
+                        >
+                            <div
+                                class="h-full rounded-full bg-white transition-all duration-500"
+                                :style="{ width: `${goal.percent}%` }"
+                            />
+                        </div>
+                        <div class="mt-1 text-lg text-white/70">
+                            {{
+                                goal.done
+                                    ? `Done! ${goal.reward ?? ''}`
+                                    : `${goal.points} / ${goal.target} points`
+                            }}
+                        </div>
+                    </div>
                     <p v-if="chores.length === 0" class="text-xl text-white/60">
                         No chores today.
                     </p>
@@ -342,7 +418,18 @@ async function fullscreen() {
                 </section>
             </div>
 
-            <p v-if="photo?.years_ago" class="text-right text-sm text-white/60">
+            <div v-if="frame" class="flex-1" />
+            <p
+                v-if="photo?.caption && frame"
+                class="text-2xl text-white drop-shadow"
+            >
+                {{ photo.caption }}
+            </p>
+            <p
+                v-if="photo?.years_ago"
+                class="text-right text-white/60"
+                :class="frame ? 'text-lg text-white drop-shadow' : 'text-sm'"
+            >
                 {{ photo.years_ago }}
                 {{ photo.years_ago === 1 ? 'year' : 'years' }} ago today
             </p>

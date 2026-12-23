@@ -2,6 +2,146 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Google Calendar: single changed days — February 13, 2027
+
+*Moved or cancelled days of a repeating event now sync.*
+
+### Improved
+
+- With Google Calendar connected, a single moved or cancelled day of a repeating event now shows up here, and a day you change here reaches Google too.
+
+### Behind the scenes
+
+- Instances applied after their series; exception days kept on series updates; local exception events pushed as standalone events.
+
+<sub>Pull requests: #136</sub>
+
+## Emergency access for the password vault — February 12, 2027
+
+*A safety net if every PIN is forgotten.*
+
+### New
+
+- In Passwords, a parent can name a trusted parent as emergency contact and get a one-time emergency code to keep offline. If it is ever needed, the contact asks, every parent is told, and after the waiting period they get their own PIN, unless a parent cancels.
+
+### Behind the scenes
+
+- vault_emergency table; code wraps the vault key with Argon2id; no server-side timed key release. Needs php artisan migrate.
+
+<sub>Pull requests: #135</sub>
+
+## Photo frame for the wall display — February 11, 2027
+
+*Turn the tablet into a family photo frame.*
+
+### New
+
+- On the wall display, tap the photo button for a full-brightness slideshow of your family photos with a small clock, captions and "years ago today" notes.
+
+### Behind the scenes
+
+- Presentation-only mode in display/Index.vue; adds the missing sr-only h1.
+
+<sub>Pull requests: #134</sub>
+
+## Bank imports learn your merchants — February 10, 2027
+
+*Categorise once, never again.*
+
+### New
+
+- After a bank CSV import you review the merchants that were not filed automatically, pick a category for each, and the app remembers: next time Kroger goes to Groceries by itself.
+- Optionally let Claude suggest categories for unfamiliar merchants. Only the merchant names are sent, and you approve the answers before they are remembered.
+
+### Behind the scenes
+
+- merchant_rules table; importer returns a review list; POST expenses/import/review. Needs php artisan migrate.
+
+<sub>Pull requests: #133</sub>
+
+## Family goals — February 9, 2027
+
+*Work towards something together.*
+
+### New
+
+- Set a family goal on the Rewards page, like 500 chore points for pizza night. Everyone sees a shared progress bar, also on the wall display, and the whole family gets a notification when you reach it.
+
+### Behind the scenes
+
+- family_goals table, FamilyGoalService, goals:check every ten minutes. Needs php artisan migrate.
+
+<sub>Pull requests: #132</sub>
+
+## Smarter dinner ideas — February 8, 2027
+
+*Dinner ideas now look at your evening and your pantry.*
+
+### New
+
+- Each idea shows how many ingredients you still need, with a Shop button that adds just those to your grocery list.
+
+### Improved
+
+- Dinner ideas notice a busy evening on the calendar and put quick recipes first.
+
+### Behind the scenes
+
+- Suggestions endpoint now takes a date and returns busy plus missing ingredients; reuses DailyDigestService::events and the add-to-list endpoint.
+
+<sub>Pull requests: #131</sub>
+
+## Paste a message, get calendar events — February 7, 2027
+
+*Turn a school email into calendar entries.*
+
+### New
+
+- In the calendar, Scan a flyer now also takes pasted text: paste an email, newsletter or text message, tick the dates you want, and they go on the calendar.
+
+### Behind the scenes
+
+- POST scan/text reuses the flyer schema and validation; the pasted text is treated as material only and never stored.
+
+<sub>Pull requests: #130</sub>
+
+## Lists and chores keep working without signal — February 6, 2027
+
+*Tick things off in the store even when the wifi drops.*
+
+### New
+
+- Add items to a list and tick them off with no signal; they are kept on your phone and sent when you are back online. Ticking a chore on My Day works the same way.
+- Store mode on grocery and shopping lists: bigger rows, the screen stays on, and the extra buttons get out of the way.
+
+### Improved
+
+- Pet notes (fed, walked) are also saved offline and sent later.
+
+### Behind the scenes
+
+- Offline queue learns PATCH and four more URLs; ticks are queued only with an explicit end state and both toggle endpoints accept it (set instead of flip). New e2e covers add and tick offline, then reconnect.
+
+<sub>Pull requests: #129</sub>
+
+## An emergency sheet for sitters and grandparents — February 5, 2027
+
+*One page with everything someone needs when you are not there.*
+
+### New
+
+- Family → Info has an Emergency sheet button: one printable page with emergency contacts, medical notes, each person's medicines, the pets and their vet, and a list of which important papers you keep (titles only, never the files). Door codes and Wi-Fi are left out unless you choose to include them.
+
+### Improved
+
+- Settings → Integrations now has four step-by-step Siri Shortcut recipes: add to groceries, log that the dog was fed or walked, hear what is on today, and message the family.
+
+### Behind the scenes
+
+- EmergencySheetController assembles existing data under each part's own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).
+
+<sub>Pull requests: #128</sub>
+
 ## Heads up now watches more — February 4, 2027
 
 *The dashboard tells you about a few more things before they bite.*

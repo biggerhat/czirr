@@ -7,6 +7,8 @@ import { reactive } from 'vue';
  */
 export type QueuedRequest = {
     id: string;
+    /** Old entries (before this field existed) were all POSTs. */
+    method?: 'POST' | 'PATCH';
     url: string;
     body: unknown;
     label: string;
@@ -16,11 +18,24 @@ export type QueuedRequest = {
 const KEY = 'offline-queue-v1';
 const MAX = 50;
 
-/** URL → what the user would call it. Add a pattern here to make another create queueable. */
-const QUEUEABLE: [RegExp, string][] = [
-    [/^\/memories$/, 'memory'],
-    [/^\/places\/\d+\/visits$/, 'visit'],
+/**
+ * Method + URL → what the user would call it. Creations are always safe to replay. The two "tick" entries are
+ * only queued with an explicit end state in the body (`is_completed` / `completed`), so sending one twice
+ * cannot undo it.
+ */
+const QUEUEABLE: [string, RegExp, string][] = [
+    ['POST', /^\/memories$/, 'memory'],
+    ['POST', /^\/places\/\d+\/visits$/, 'visit'],
+    ['POST', /^\/lists\/\d+\/items$/, 'list item'],
+    ['PATCH', /^\/list-items\/\d+\/toggle$/, 'tick'],
+    ['POST', /^\/chore-completions\/toggle$/, 'chore'],
+    ['POST', /^\/pets\/\d+\/logs$/, 'pet note'],
 ];
+
+const STATE_KEYS: Record<string, string> = {
+    tick: 'is_completed',
+    chore: 'completed',
+};
 
 function load(): QueuedRequest[] {
     try {
@@ -45,18 +60,26 @@ function persist() {
     }
 }
 
-export function queueLabel(method: string, url: string): string | null {
-    if (method !== 'POST') return null;
+export function queueLabel(
+    method: string,
+    url: string,
+    body?: unknown,
+): string | null {
+    const label =
+        QUEUEABLE.find(([m, re]) => m === method && re.test(url))?.[2] ?? null;
+    const key = label ? STATE_KEYS[label] : undefined;
+    if (key && !(body && typeof body === 'object' && key in body)) return null;
 
-    return QUEUEABLE.find(([re]) => re.test(url))?.[1] ?? null;
+    return label;
 }
 
 /** Keep a request for later. Returns false when it can't be queued (unsupported URL, queue full). */
 export function enqueue(method: string, url: string, body: unknown): boolean {
-    const label = queueLabel(method, url);
+    const label = queueLabel(method, url, body);
     if (!label || queue.items.length >= MAX) return false;
     queue.items.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        method: method as 'POST' | 'PATCH',
         url,
         body,
         label,
@@ -93,7 +116,7 @@ export async function flush(): Promise<FlushResult> {
             let status = 0;
             try {
                 const res = await fetch(item.url, {
-                    method: 'POST',
+                    method: item.method ?? 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         Accept: 'application/json',

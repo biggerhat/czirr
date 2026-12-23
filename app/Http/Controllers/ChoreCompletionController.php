@@ -21,6 +21,8 @@ class ChoreCompletionController extends Controller
         $validated = $request->validate([
             'chore_assignment_id' => ['required', 'integer', 'exists:chore_assignments,id'],
             'date' => ['required', 'date'],
+            // Optional: say what the end state should be, so a replayed (offline) tap can never flip it back.
+            'completed' => ['sometimes', 'boolean'],
         ]);
 
         $assignment = ChoreAssignment::findOrFail($validated['chore_assignment_id']);
@@ -61,6 +63,15 @@ class ChoreCompletionController extends Controller
             ->whereCalendarDay('completed_date', $validated['date'])
             ->first();
 
+        $want = array_key_exists('completed', $validated) ? (bool) $validated['completed'] : null;
+
+        if ($existing && $want === true) {
+            return response()->json(['completed' => true, 'status' => $existing->status, 'points_earned' => 0]);
+        }
+        if (! $existing && $want === false) {
+            return response()->json(['completed' => false, 'status' => null, 'points_earned' => 0]);
+        }
+
         if ($existing) {
             // Once a parent has approved a chore that needs approval, a kid can't quietly
             // un-do it (that would just be a way to re-submit it).
@@ -96,6 +107,10 @@ class ChoreCompletionController extends Controller
                 '/chores',
                 'chore-approval',
             ));
+        }
+
+        if (! $needsApproval) {
+            app(\App\Services\FamilyGoalService::class)->check($ownerId);
         }
 
         return response()->json([
@@ -180,6 +195,10 @@ class ChoreCompletionController extends Controller
                 '/my-day',
                 'chore-result',
             ));
+        }
+
+        if ($approved) {
+            app(\App\Services\FamilyGoalService::class)->check($request->user()->familyOwnerId());
         }
 
         return response()->json(['status' => $data['status']]);

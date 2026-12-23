@@ -254,3 +254,20 @@ test('the approval queue is only shown to parents and is scoped to the family', 
     $id = ChoreCompletion::withoutGlobalScope('approved')->first()->id;
     $this->actingAs($stranger)->patchJson("/chore-completions/{$id}", ['status' => 'approved'])->assertForbidden();
 });
+
+test('a completion that states its end result is safe to replay (offline queue)', function () {
+    $user = createAdminUser();
+    $member = FamilyMember::where('user_id', $user->id)->first();
+    $chore = Chore::factory()->create(['user_id' => $user->id, 'points' => 10]);
+    $assignment = ChoreAssignment::factory()->create(['chore_id' => $chore->id, 'family_member_id' => $member->id, 'day_of_week' => 1]);
+    $body = ['chore_assignment_id' => $assignment->id, 'date' => now()->toDateString(), 'completed' => true];
+
+    $this->actingAs($user)->postJson('/chore-completions/toggle', $body)->assertOk()->assertJson(['completed' => true, 'points_earned' => 10]);
+    // Sent again: still done, no second record, no extra points.
+    $this->actingAs($user)->postJson('/chore-completions/toggle', $body)->assertOk()->assertJson(['completed' => true, 'points_earned' => 0]);
+    expect(ChoreCompletion::where('chore_assignment_id', $assignment->id)->count())->toBe(1);
+
+    $this->actingAs($user)->postJson('/chore-completions/toggle', ['completed' => false] + $body)->assertOk()->assertJson(['completed' => false]);
+    $this->actingAs($user)->postJson('/chore-completions/toggle', ['completed' => false] + $body)->assertOk()->assertJson(['completed' => false]);
+    expect(ChoreCompletion::where('chore_assignment_id', $assignment->id)->count())->toBe(0);
+});

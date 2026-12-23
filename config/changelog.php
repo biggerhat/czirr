@@ -17,6 +17,128 @@
 
 return [
     [
+        'id' => '2027-02-13-google-occurrences',
+        'date' => '2027-02-13',
+        'title' => 'Google Calendar: single changed days',
+        'summary' => 'Moved or cancelled days of a repeating event now sync.',
+        'items' => [
+            ['better', 'With Google Calendar connected, a single moved or cancelled day of a repeating event now shows up here, and a day you change here reaches Google too.'],
+        ],
+        'behind' => [
+            'Instances applied after their series; exception days kept on series updates; local exception events pushed as standalone events.',
+        ],
+        'prs' => [136],
+    ],
+    [
+        'id' => '2027-02-12-vault-emergency',
+        'date' => '2027-02-12',
+        'title' => 'Emergency access for the password vault',
+        'summary' => 'A safety net if every PIN is forgotten.',
+        'items' => [
+            ['new', 'In Passwords, a parent can name a trusted parent as emergency contact and get a one-time emergency code to keep offline. If it is ever needed, the contact asks, every parent is told, and after the waiting period they get their own PIN, unless a parent cancels.'],
+        ],
+        'behind' => [
+            'vault_emergency table; code wraps the vault key with Argon2id; no server-side timed key release. Needs php artisan migrate.',
+        ],
+        'prs' => [135],
+    ],
+    [
+        'id' => '2027-02-11-photo-frame',
+        'date' => '2027-02-11',
+        'title' => 'Photo frame for the wall display',
+        'summary' => 'Turn the tablet into a family photo frame.',
+        'items' => [
+            ['new', 'On the wall display, tap the photo button for a full-brightness slideshow of your family photos with a small clock, captions and "years ago today" notes.'],
+        ],
+        'behind' => [
+            'Presentation-only mode in display/Index.vue; adds the missing sr-only h1.',
+        ],
+        'prs' => [134],
+    ],
+    [
+        'id' => '2027-02-10-csv-merchants',
+        'date' => '2027-02-10',
+        'title' => 'Bank imports learn your merchants',
+        'summary' => 'Categorise once, never again.',
+        'items' => [
+            ['new', 'After a bank CSV import you review the merchants that were not filed automatically, pick a category for each, and the app remembers: next time Kroger goes to Groceries by itself.'],
+            ['new', 'Optionally let Claude suggest categories for unfamiliar merchants. Only the merchant names are sent, and you approve the answers before they are remembered.'],
+        ],
+        'behind' => [
+            'merchant_rules table; importer returns a review list; POST expenses/import/review. Needs php artisan migrate.',
+        ],
+        'prs' => [133],
+    ],
+    [
+        'id' => '2027-02-09-family-goals',
+        'date' => '2027-02-09',
+        'title' => 'Family goals',
+        'summary' => 'Work towards something together.',
+        'items' => [
+            ['new', 'Set a family goal on the Rewards page, like 500 chore points for pizza night. Everyone sees a shared progress bar, also on the wall display, and the whole family gets a notification when you reach it.'],
+        ],
+        'behind' => [
+            'family_goals table, FamilyGoalService, goals:check every ten minutes. Needs php artisan migrate.',
+        ],
+        'prs' => [132],
+    ],
+    [
+        'id' => '2027-02-08-dinner-ideas',
+        'date' => '2027-02-08',
+        'title' => 'Smarter dinner ideas',
+        'summary' => 'Dinner ideas now look at your evening and your pantry.',
+        'items' => [
+            ['better', 'Dinner ideas notice a busy evening on the calendar and put quick recipes first.'],
+            ['new', 'Each idea shows how many ingredients you still need, with a Shop button that adds just those to your grocery list.'],
+        ],
+        'behind' => [
+            'Suggestions endpoint now takes a date and returns busy plus missing ingredients; reuses DailyDigestService::events and the add-to-list endpoint.',
+        ],
+        'prs' => [131],
+    ],
+    [
+        'id' => '2027-02-07-paste-events',
+        'date' => '2027-02-07',
+        'title' => 'Paste a message, get calendar events',
+        'summary' => 'Turn a school email into calendar entries.',
+        'items' => [
+            ['new', 'In the calendar, Scan a flyer now also takes pasted text: paste an email, newsletter or text message, tick the dates you want, and they go on the calendar.'],
+        ],
+        'behind' => [
+            'POST scan/text reuses the flyer schema and validation; the pasted text is treated as material only and never stored.',
+        ],
+        'prs' => [130],
+    ],
+    [
+        'id' => '2027-02-06-works-offline',
+        'date' => '2027-02-06',
+        'title' => 'Lists and chores keep working without signal',
+        'summary' => 'Tick things off in the store even when the wifi drops.',
+        'items' => [
+            ['new', 'Add items to a list and tick them off with no signal; they are kept on your phone and sent when you are back online. Ticking a chore on My Day works the same way.'],
+            ['new', 'Store mode on grocery and shopping lists: bigger rows, the screen stays on, and the extra buttons get out of the way.'],
+            ['better', 'Pet notes (fed, walked) are also saved offline and sent later.'],
+        ],
+        'behind' => [
+            'Offline queue learns PATCH and four more URLs; ticks are queued only with an explicit end state and both toggle endpoints accept it (set instead of flip). New e2e covers add and tick offline, then reconnect.',
+        ],
+        'prs' => [129],
+    ],
+    [
+        'id' => '2027-02-05-emergency-sheet',
+        'date' => '2027-02-05',
+        'title' => 'An emergency sheet for sitters and grandparents',
+        'summary' => 'One page with everything someone needs when you are not there.',
+        'items' => [
+            ['new', 'Family → Info has an Emergency sheet button: one printable page with emergency contacts, medical notes, each person\'s medicines, the pets and their vet, and a list of which important papers you keep (titles only, never the files). Door codes and Wi-Fi are left out unless you choose to include them.'],
+            ['better', 'Settings → Integrations now has four step-by-step Siri Shortcut recipes: add to groceries, log that the dog was fed or walked, hear what is on today, and message the family.'],
+        ],
+        'behind' => [
+            'EmergencySheetController assembles existing data under each part\'s own permission (family.view required; private lines need family.edit and ?secrets=1). EmergencySheetTest (3).',
+        ],
+        'prs' => [128],
+    ],
+    [
         'id' => '2027-02-04-heads-up-more',
         'date' => '2027-02-04',
         'title' => 'Heads up now watches more',
