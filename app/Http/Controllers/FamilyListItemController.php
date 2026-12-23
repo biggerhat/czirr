@@ -59,8 +59,9 @@ class FamilyListItemController extends Controller
     {
         $this->authorizeListAccess($request, $familyListItem->familyList);
 
+        // `is_completed` (optional) states the end result, so a replayed offline tap is harmless; without it, flip.
         $familyListItem->update([
-            'is_completed' => ! $familyListItem->is_completed,
+            'is_completed' => $request->has('is_completed') ? $request->boolean('is_completed') : ! $familyListItem->is_completed,
         ]);
 
         return response()->json($familyListItem);
