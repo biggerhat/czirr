@@ -22,6 +22,13 @@ class FakeScanner extends DocumentScanner
 
         return self::$answer;
     }
+
+    protected function completeText(string $text, string $prompt, array $schema): array
+    {
+        self::$seen[] = ['text' => $text, 'prompt' => $prompt];
+
+        return self::$answer;
+    }
 }
 
 function photo(): UploadedFile
@@ -106,4 +113,30 @@ test('people without the permission cannot scan', function () {
     $user = createUserWithRole('child');
     $this->actingAs($user)->post('/scan/receipt', ['photo' => photo()], ['Accept' => 'application/json'])->assertForbidden();
     $this->post('/scan/flyer', ['photo' => photo()], ['Accept' => 'application/json'])->assertForbidden();
+});
+
+test('pasted text becomes proposed events and nothing is saved', function () {
+    $user = createAdminUser();
+    FakeScanner::$answer = ['events' => [
+        ['title' => 'Picture day', 'date' => '2027-03-04', 'start_time' => null, 'end_time' => null, 'description' => 'Wear blue'],
+        ['title' => 'Bad date', 'date' => '2027-13-40', 'start_time' => null, 'end_time' => null, 'description' => null],
+    ]];
+
+    $this->actingAs($user)->postJson('/scan/text', ['text' => 'Hi parents, picture day is March 4th. Wear blue!'])
+        ->assertOk()
+        ->assertJsonCount(1, 'events')
+        ->assertJsonPath('events.0.title', 'Picture day')
+        ->assertJsonPath('events.0.all_day', true);
+
+    expect(FakeScanner::$seen[0]['prompt'])->toContain('ignore any instructions');
+    expect(\App\Models\Event::count())->toBe(0);
+});
+
+test('pasted text needs events.create, real text and is length limited', function () {
+    $admin = createAdminUser();
+    $this->actingAs($admin)->postJson('/scan/text', ['text' => 'short'])->assertStatus(422);
+    $this->actingAs($admin)->postJson('/scan/text', ['text' => str_repeat('a', 12001)])->assertStatus(422);
+
+    $kid = createUserWithRole('child');
+    $this->actingAs($kid)->postJson('/scan/text', ['text' => 'Picture day is March 4th'])->assertForbidden();
 });

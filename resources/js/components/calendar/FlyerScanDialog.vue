@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/composables/useToast';
 import { api } from '@/lib/api';
 import { uploadPhoto } from '@/lib/image';
@@ -32,11 +33,39 @@ const input = ref<HTMLInputElement | null>(null);
 const reading = ref(false);
 const saving = ref(false);
 const proposals = ref<Proposal[] | null>(null);
+const pasted = ref('');
+
+async function readText() {
+    if (pasted.value.trim().length < 10) return;
+    reading.value = true;
+    try {
+        const res = await api<{
+            events?: Omit<Proposal, 'selected'>[];
+            message?: string;
+        }>('POST', '/scan/text', { text: pasted.value }, { quiet: true });
+        if (!res.ok || !res.data?.events) {
+            toast.error(
+                res.data?.message ?? "Couldn't read that text. Try again.",
+            );
+
+            return;
+        }
+        proposals.value = res.data.events.map((e) => ({
+            ...e,
+            selected: true,
+        }));
+    } finally {
+        reading.value = false;
+    }
+}
 
 watch(
     () => props.open,
     (open) => {
-        if (open) proposals.value = null;
+        if (open) {
+            proposals.value = null;
+            pasted.value = '';
+        }
     },
 );
 
@@ -120,10 +149,11 @@ async function save() {
     <Dialog :open="open" @update:open="emit('update:open', $event)">
         <DialogContent class="sm:max-w-lg">
             <DialogHeader>
-                <DialogTitle>Scan a flyer</DialogTitle>
+                <DialogTitle>Scan a flyer or paste a message</DialogTitle>
                 <DialogDescription>
-                    Take a photo of a school note or flyer and pick which dates
-                    go on the calendar. The photo is read once and not kept.
+                    Take a photo of a school note or flyer, or paste an email or
+                    message, and pick which dates go on the calendar. It is read
+                    once and not kept.
                 </DialogDescription>
             </DialogHeader>
 
@@ -142,6 +172,22 @@ async function save() {
                 <Button :disabled="reading" @click="input?.click()">
                     <Camera class="mr-2 h-4 w-4" />
                     {{ reading ? 'Reading…' : 'Take or choose a photo' }}
+                </Button>
+                <p class="my-3 text-xs text-muted-foreground">or paste text</p>
+                <Textarea
+                    v-model="pasted"
+                    rows="4"
+                    maxlength="12000"
+                    aria-label="Pasted email or message"
+                    placeholder="Paste an email, newsletter or text message…"
+                />
+                <Button
+                    class="mt-2"
+                    variant="outline"
+                    :disabled="reading || pasted.trim().length < 10"
+                    @click="readText"
+                >
+                    {{ reading ? 'Reading…' : 'Find dates in this text' }}
                 </Button>
             </div>
 

@@ -496,6 +496,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Photo → proposal (Claude API); nothing is saved until the person confirms
     Route::post('scan/receipt', [\App\Http\Controllers\ScanController::class, 'receipt'])->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('scan.receipt');
+    Route::post('scan/text', [\App\Http\Controllers\ScanController::class, 'text'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.text');
     Route::post('scan/flyer', [\App\Http\Controllers\ScanController::class, 'flyer'])->middleware(['permission:events.create', 'throttle:10,1'])->name('scan.flyer');
 
     Route::post('expenses/import', ExpenseImportController::class)->middleware(['permission:budgeting.create', 'throttle:10,1'])->name('expenses.import');
