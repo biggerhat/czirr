@@ -9,7 +9,7 @@ import {
     Trash2,
     X,
     MessageSquare,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';

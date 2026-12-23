@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { RotateCcw } from 'lucide-vue-next';
+import { RotateCcw } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';

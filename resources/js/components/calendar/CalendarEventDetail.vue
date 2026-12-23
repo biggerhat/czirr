@@ -8,7 +8,7 @@ import {
     Users,
     Repeat,
     Tag,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed } from 'vue';
 import RecurrenceEditModeDialog from '@/components/calendar/RecurrenceEditModeDialog.vue';
 import RichText from '@/components/RichText.vue';

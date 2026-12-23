@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Brain, Grid3x3, Swords } from 'lucide-vue-next';
+import { Brain, Grid3x3, Swords } from '@lucide/vue';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';

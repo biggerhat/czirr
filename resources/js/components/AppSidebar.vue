@@ -23,7 +23,7 @@ import {
     UtensilsCrossed,
     Wallet,
     Wrench,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed } from 'vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';

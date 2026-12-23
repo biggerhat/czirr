@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { CalendarPlus, Copy, Link2, Trash2 } from 'lucide-vue-next';
+import { CalendarPlus, Copy, Link2, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Camera } from 'lucide-vue-next';
+import { Camera } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';

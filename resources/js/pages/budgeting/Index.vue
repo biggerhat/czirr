@@ -15,7 +15,7 @@ import {
     ReceiptText,
     Trash2,
     X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed } from 'vue';
 import BillModal from '@/components/budgeting/BillModal.vue';
 import BudgetInsights from '@/components/budgeting/BudgetInsights.vue';

@@ -8,7 +8,7 @@ import {
     ListTodo,
     Plus,
     Receipt,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import {
-    FileText,
-    Paperclip,
-    Pencil,
-    Plus,
-    Search,
-    Trash2,
-} from 'lucide-vue-next';
+import { FileText, Paperclip, Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';

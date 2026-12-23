@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { Download, Play } from 'lucide-vue-next';
+import { Download, Play } from '@lucide/vue';
 import { ref } from 'vue';
 import MediaLightbox from '@/components/gallery/MediaLightbox.vue';
 import { Button } from '@/components/ui/button';

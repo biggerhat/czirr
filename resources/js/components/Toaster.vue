@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Info, X } from '@lucide/vue';
 import { dismissToast, toasts } from '@/composables/useToast';
 
 const icon = { success: CheckCircle2, error: AlertCircle, info: Info };

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChefHat, Plus, X } from 'lucide-vue-next';
+import { ChefHat, Plus, X } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import type { Product } from '@/components/BarcodeScanButton.vue';
 import BarcodeScanButton from '@/components/BarcodeScanButton.vue';

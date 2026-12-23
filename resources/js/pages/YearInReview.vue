@@ -7,7 +7,7 @@ import {
     MapPin,
     MessageCircleHeart,
     UtensilsCrossed,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import PageShell from '@/components/PageShell.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';

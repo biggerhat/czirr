@@ -14,7 +14,7 @@ import {
     List,
     MoreHorizontal,
     Trash2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import ListModal from '@/components/lists/ListModal.vue';

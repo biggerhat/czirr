@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Download, Film, Image as ImageIcon, Trash2 } from 'lucide-vue-next';
+import { Download, Film, Image as ImageIcon, Trash2 } from '@lucide/vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';

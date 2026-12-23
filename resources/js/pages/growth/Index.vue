@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import GrowthChart from '@/components/growth/GrowthChart.vue';
 import type { ChartPoint } from '@/components/growth/GrowthChart.vue';

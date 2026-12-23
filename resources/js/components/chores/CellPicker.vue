@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Plus } from 'lucide-vue-next';
+import { Check, Plus } from '@lucide/vue';
 import { computed } from 'vue';
 import {
     Popover,

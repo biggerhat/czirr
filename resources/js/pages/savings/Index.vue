@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Flag, Settings2, Trash2 } from 'lucide-vue-next';
+import { Flag, Settings2, Trash2 } from '@lucide/vue';
 import { reactive, ref, watch } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';

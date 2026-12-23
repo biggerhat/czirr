@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import {
-    ChevronLeft,
-    Circle,
-    Dices,
-    Pin,
-    Sparkles,
-    Trophy,
-} from 'lucide-vue-next';
+import { ChevronLeft, Circle, Dices, Pin, Sparkles, Trophy } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { Repeat } from 'lucide-vue-next';
+import { Repeat } from '@lucide/vue';
 import { computed } from 'vue';
 import { EVENT_COLORS, getEventColor, formatEventTime } from '@/lib/calendar';
 import type { CalendarEvent } from '@/types/calendar';

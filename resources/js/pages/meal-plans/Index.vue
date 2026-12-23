@@ -15,7 +15,7 @@ import {
     Timer,
     Trash2,
     Users,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed, watch } from 'vue';
 import DinnerIdeasDialog from '@/components/meal-plans/DinnerIdeasDialog.vue';
 import MealPlanEntryModal from '@/components/meal-plans/MealPlanEntryModal.vue';

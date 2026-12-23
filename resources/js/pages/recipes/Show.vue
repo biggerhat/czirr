@@ -16,7 +16,7 @@ import {
     Timer,
     Trash2,
     Users,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import CookingMode from '@/components/recipes/CookingMode.vue';
 import RichText from '@/components/RichText.vue';

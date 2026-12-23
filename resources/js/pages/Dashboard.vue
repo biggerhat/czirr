@@ -8,7 +8,7 @@ import {
     Flame,
     Medal,
     Trophy,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { ref, computed, onMounted } from 'vue';
 import DashboardCustomize from '@/components/DashboardCustomize.vue';
 import GetStartedCard from '@/components/GetStartedCard.vue';

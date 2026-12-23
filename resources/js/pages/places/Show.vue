@@ -10,7 +10,7 @@ import {
     Pencil,
     Plus,
     Trash2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import PlaceFormDialog from '@/components/places/PlaceFormDialog.vue';
