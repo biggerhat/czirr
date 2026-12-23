@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## No autofill in the password vault — January 28, 2027
+
+*Browsers and password managers are asked to keep out of the vault screens.*
+
+### Improved
+
+- The vault's fields (name, username, password, website, notes, search and PINs) ask browsers and password managers (Chrome, 1Password, LastPass, Bitwarden) not to autofill, suggest or offer to save.
+
+### Behind the scenes
+
+- noFill / noFillSecret attribute bundles on vault/Index.vue (autocomplete, data-lpignore, data-1p-ignore, data-bwignore, data-form-type; secrets use new-password). Browsers treat these as requests, not guarantees.
+
+<sub>Pull requests: #121</sub>
+
 ## Password vault tweaks — January 27, 2027
 
 *See what you type, and new logins appear straight away.*
