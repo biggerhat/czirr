@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Behind the scenes: faster builds — January 30, 2027
+
+*Nothing changes on screen; the app is built with newer tools.*
+
+### Improved
+
+- The app is built with newer tools, so updates reach you a little sooner. Nothing looks different.
+
+### Behind the scenes
+
+- Vite 7 → 8 with laravel-vite-plugin 3, vite-plugin-pwa 2 and @vite-pwa/assets-generator 2 (service worker still controls scope /, precache 13 entries), @lucide/vue 1.96, spatie/laravel-permission 8.6.6. ESLint 10 (eslint-plugin-import has no ESLint 10 peer yet) and TypeScript 7 (typescript-eslint caps at <6.1) stay on hold.
+
+<sub>Pull requests: #123</sub>
+
 ## Easier to get around: command menu, sidebar sections and a page launcher — January 29, 2027
 
 *Find any page in seconds, from the keyboard or your thumb.*
