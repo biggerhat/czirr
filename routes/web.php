@@ -296,9 +296,19 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     // Family documents (parents only: the child role has no documents.* permission)
     Route::get('documents', [\App\Http\Controllers\DocumentController::class, 'index'])->middleware('permission:documents.view')->name('documents.index');
     Route::post('documents', [\App\Http\Controllers\DocumentController::class, 'store'])->middleware(['permission:documents.create', 'throttle:30,1'])->name('documents.store');
+    // Password vault (parents only; reuses documents.*). Items are sealed with a key that only a PIN opens.
+    Route::get('vault', [\App\Http\Controllers\VaultController::class, 'index'])->middleware('permission:documents.view')->name('vault.index');
+    Route::post('vault/setup', [\App\Http\Controllers\VaultController::class, 'setup'])->middleware(['permission:documents.create', 'throttle:10,1'])->name('vault.setup');
+    Route::post('vault/unlock', [\App\Http\Controllers\VaultController::class, 'unlock'])->middleware(['permission:documents.view', 'throttle:20,1'])->name('vault.unlock');
+    Route::post('vault/lock', [\App\Http\Controllers\VaultController::class, 'lock'])->middleware('permission:documents.view')->name('vault.lock');
+    Route::post('vault/items', [\App\Http\Controllers\VaultController::class, 'store'])->middleware(['permission:documents.create', 'throttle:60,1'])->name('vault.items.store');
+    Route::put('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:60,1'])->name('vault.items.update');
+    Route::delete('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'destroy'])->middleware('permission:documents.delete')->name('vault.items.destroy');
+    Route::post('vault/access', [\App\Http\Controllers\VaultController::class, 'grant'])->middleware(['permission:documents.edit', 'throttle:10,1'])->name('vault.access.grant');
+    Route::delete('vault/access/{userId}', [\App\Http\Controllers\VaultController::class, 'revoke'])->whereNumber('userId')->middleware('permission:documents.edit')->name('vault.access.revoke');
     Route::get('documents/activity', [\App\Http\Controllers\DocumentController::class, 'activity'])->middleware('permission:documents.view')->name('documents.activity');
-    // Opening a file asks for the password again (valid for a few hours), so a borrowed phone or an open laptop isn't enough.
-    Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware(['permission:documents.view', 'password.confirm', 'throttle:60,1'])->name('documents.file');
+    // Opening a file asks for the vault PIN (or, without one, the account password again), so a borrowed phone or an open laptop isn't enough.
+    Route::get('documents/{document}/file', [\App\Http\Controllers\DocumentController::class, 'file'])->middleware(['permission:documents.view', 'vault.gate', 'throttle:60,1'])->name('documents.file');
     Route::post('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:30,1'])->name('documents.update');
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
 

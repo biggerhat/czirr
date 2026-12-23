@@ -2,6 +2,26 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Password vault, and a PIN for your documents — January 25, 2027
+
+*Keep shared logins safely, behind your own PIN.*
+
+### New
+
+- Passwords (Family): save logins for subscriptions, school portals and the Wi-Fi router, with copy buttons, a strong-password maker and search.
+- Everything in the vault is sealed with a key that only a PIN opens. A copy of the database, a backup or the server's files can't read it, and it locks itself after 15 minutes.
+- Every parent has their own PIN. A parent who is signed in to the vault can give another parent access, reset a forgotten PIN, or remove access.
+
+### Improved
+
+- Once you have a PIN, opening a document file asks for the PIN instead of your account password.
+
+### Behind the scenes
+
+- VaultService (libsodium: random 32-byte vault key sealed per person under an Argon2id key from their PIN; items are secretbox-sealed JSON; the key lives in the session encrypted with the app key until idle), vault_keys / vault_items, RequireVaultPin (`vault.gate`) on documents/{id}/file, 5 wrong PINs → 15 minute lockout. Reuses documents.* permissions (parents only), so no seeder step. Needs php artisan migrate.
+
+<sub>Pull requests: #118</sub>
+
 ## Safer family documents, and documents on vehicles — January 24, 2027
 
 *Encrypted files, a password check before opening, and an activity trail.*

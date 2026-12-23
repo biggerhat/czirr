@@ -115,6 +115,12 @@ export const SECTIONS: Record<
                 permission: 'documents.view',
             },
             {
+                title: 'Passwords',
+                href: '/vault',
+                match: /^\/vault(\/|$)/,
+                permission: 'documents.view',
+            },
+            {
                 title: 'Growth',
                 href: '/growth',
                 match: /^\/growth(\/|$)/,

@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'family' => EnsureFamilyMember::class,
             'api.token' => \App\Http\Middleware\AuthenticateApiToken::class,
             'owns.models' => \App\Http\Middleware\EnsureOwnsRouteModels::class,
+            'vault.gate' => \App\Http\Middleware\RequireVaultPin::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
         ]);
