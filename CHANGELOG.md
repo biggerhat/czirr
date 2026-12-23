@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Heads up now watches more — February 4, 2027
+
+*The dashboard tells you about a few more things before they bite.*
+
+### New
+
+- Family documents that have expired, or expire within a month, appear in Heads up for the people who can see documents.
+- If an outside calendar can no longer be read, or the Google Calendar sync stops working, the people who manage the calendar see it in Heads up.
+- Admins are warned on the dashboard if reminders may have stopped sending (the scheduler has not checked in).
+
+### Behind the scenes
+
+- HeadsUp gained docs-expired/docs-soon, subs-error, google-error and scheduler (stale heartbeat only). ESLint 9 → 10: eslint-plugin-import replaced by eslint-plugin-import-x (same import-x/order rule); TypeScript 7 still blocked by typescript-eslint (<6.1).
+
+<sub>Pull requests: #127</sub>
+
 ## Google Calendar, both ways — February 3, 2027
 
 *Events you add here show up in Google, and events added in Google show up here.*

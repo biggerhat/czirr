@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-02-04-heads-up-more',
+        'date' => '2027-02-04',
+        'title' => 'Heads up now watches more',
+        'summary' => 'The dashboard tells you about a few more things before they bite.',
+        'items' => [
+            ['new', 'Family documents that have expired, or expire within a month, appear in Heads up for the people who can see documents.'],
+            ['new', 'If an outside calendar can no longer be read, or the Google Calendar sync stops working, the people who manage the calendar see it in Heads up.'],
+            ['new', 'Admins are warned on the dashboard if reminders may have stopped sending (the scheduler has not checked in).'],
+        ],
+        'behind' => [
+            'HeadsUp gained docs-expired/docs-soon, subs-error, google-error and scheduler (stale heartbeat only). ESLint 9 → 10: eslint-plugin-import replaced by eslint-plugin-import-x (same import-x/order rule); TypeScript 7 still blocked by typescript-eslint (<6.1).',
+        ],
+        'prs' => [127],
+    ],
+    [
         'id' => '2027-02-03-google-calendar-sync',
         'date' => '2027-02-03',
         'title' => 'Google Calendar, both ways',

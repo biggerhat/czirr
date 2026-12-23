@@ -276,7 +276,7 @@ Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, 
 - **Section switcher**: `SectionTabs` shows small hubs (Chores, Game night) as one row of rounded pills; a hub whose tabs carry a `group` (Family: Family life / Health & school / Plans & paperwork) shows labelled pill rows on `md+` and, on phones, one card (current page) that opens a bottom `Sheet` grid of every page with its icon + `blurb`. A new tab needs `icon`, `blurb` and (in Family) a `group` with ≤4 pages so a row never wraps. The Family menu's hidden pages and permissions filter every entry.
 - **Hub sections** (`resources/js/lib/sections.ts`): Chores (Chores/Scoreboard/Rewards/Savings), Game night (Scorekeeper/Yahtzee/Duels/Memory) and Family (Members/Info/Growth/Medications) each have ONE sidebar entry and a shared tab bar (`SectionTabs`). To add a page to a hub, add a tab there (regex `match` + optional `permission`) and render the page inside `<PageShell section="…">`; the sidebar entry's active state comes from the same regexes. Breadcrumbs for hub pages are `Hub › Page`.
 - **`PageShell`** is the one page container (`p-4 sm:p-6`, width presets `sm|md|lg|xl|2xl|full`); page titles are `text-2xl font-semibold tracking-tight`. Don't hand-roll container classes on new pages.
-- Sidebar items are active on their own path and anything beneath it (`/recipes/12` keeps Recipes lit). On phones `MobileTabBar` gives Home / Calendar / My Day / Lists / More (opens the sidebar drawer); the dashboard's **Heads up** card (`App\Services\HeadsUp`) surfaces overdue maintenance, waiting doses, driverless rides, your due tasks and birthdays — add new "needs a person" signals there.
+- Sidebar items are active on their own path and anything beneath it (`/recipes/12` keeps Recipes lit). On phones `MobileTabBar` gives Home / Calendar / My Day / Lists / More (opens the sidebar drawer); the dashboard's **Heads up** card (`App\Services\HeadsUp`) surfaces overdue maintenance, waiting doses, driverless rides, your due tasks and birthdays — add new "needs a person" signals there. It also covers expired/expiring documents, broken calendar subscriptions, a failing Google sync and a stale scheduler heartbeat.
 
 ### UI conventions (feedback, titles, accessibility)
 
@@ -331,5 +331,5 @@ Business logic for complex features lives in `app/Services/` (e.g., `ChoreScoreS
 
 - PHP: Laravel Pint (laravel preset), enforced in CI
 - JS/TS/Vue: ESLint (Vue 3 essential + TypeScript) + Prettier (single quotes, 4-space indent, 80-char width). CI runs `npm run format:check`, so run `npm run format` before pushing (format only the files you touched while a branch is open, so diffs stay small).
-- Import sorting enforced: builtin → external → internal → parent → sibling → index
+- Import sorting enforced (`eslint-plugin-import-x`, rule `import-x/order`): builtin → external → internal → parent → sibling → index
 - Type-only imports must use `import type` syntax
