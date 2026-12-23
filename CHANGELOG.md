@@ -22,7 +22,7 @@ What's changed for the family, newest first. This file is generated from `config
 
 - DocumentVault (app-key encryption of files, `family_documents.encrypted`), SealedText cast (tolerates legacy plain notes), DocumentAccessLog, `password.confirm` on the file route, documents:secure (daily 03:40, idempotent), family_documents.vehicle_id (nullOnDelete). Keep APP_KEY backed up: without it encrypted files and notes cannot be read.
 
-<sub>Pull requests: #116</sub>
+<sub>Pull requests: #117</sub>
 
 ## Easier to find — January 23, 2027
 

@@ -32,7 +32,7 @@ return [
         'behind' => [
             'DocumentVault (app-key encryption of files, `family_documents.encrypted`), SealedText cast (tolerates legacy plain notes), DocumentAccessLog, `password.confirm` on the file route, documents:secure (daily 03:40, idempotent), family_documents.vehicle_id (nullOnDelete). Keep APP_KEY backed up: without it encrypted files and notes cannot be read.',
         ],
-        'prs' => [116],
+        'prs' => [117],
     ],
     [
         'id' => '2027-01-23-discoverability',
