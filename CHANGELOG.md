@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Friendlier cards — February 1, 2027
+
+*Lists, recipes and pets feel a bit more like a home.*
+
+### Improved
+
+- List and recipe cards lift slightly when you point at them on a computer.
+- List names, recipe titles and pet names use the same soft serif as page titles.
+
+### Fixed
+
+- On a phone, the edit and delete buttons on a recipe card no longer cover the end of a long title.
+
+### Behind the scenes
+
+- New `.card-hover` utility in app.css (hover devices only; disabled by reduced motion and the in-app Animations setting).
+
+<sub>Pull requests: #125</sub>
+
 ## Warmer headings and an easier way to the menu settings — January 31, 2027
 
 *Small touches that make the app feel more like home.*

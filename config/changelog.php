@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-02-01-warmer-cards',
+        'date' => '2027-02-01',
+        'title' => 'Friendlier cards',
+        'summary' => 'Lists, recipes and pets feel a bit more like a home.',
+        'items' => [
+            ['better', 'List and recipe cards lift slightly when you point at them on a computer.'],
+            ['better', 'List names, recipe titles and pet names use the same soft serif as page titles.'],
+            ['fixed', 'On a phone, the edit and delete buttons on a recipe card no longer cover the end of a long title.'],
+        ],
+        'behind' => [
+            'New `.card-hover` utility in app.css (hover devices only; disabled by reduced motion and the in-app Animations setting).',
+        ],
+        'prs' => [125],
+    ],
+    [
         'id' => '2027-01-31-warmer-headings',
         'date' => '2027-01-31',
         'title' => 'Warmer headings and an easier way to the menu settings',
