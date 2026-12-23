@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-02-03-google-calendar-sync',
+        'date' => '2027-02-03',
+        'title' => 'Google Calendar, both ways',
+        'summary' => 'Events you add here show up in Google, and events added in Google show up here.',
+        'items' => [
+            ['new', 'Connect a Google calendar under Calendar → Google Calendar sync (or Settings → Household). New, changed and deleted events are copied in both directions every 15 minutes, or right away with "Sync now".'],
+            ['better', 'If the same event was changed in both places, the family calendar wins.'],
+            ['better', 'Savings now shows up with the money pages in the "More" grid and the command menu, as well as under Chores.'],
+        ],
+        'behind' => [
+            'Needs a Google Cloud OAuth client (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, redirect {APP_URL}/calendar/google/callback) and `php artisan migrate`; off and explained on the page until then. GoogleCalendarClient/GoogleCalendarSync, google:sync every 15 min, GoogleCalendarSyncTest (10 tests, Google faked). Single edited occurrences of repeating events are not synced yet.',
+        ],
+        'prs' => [__PR__],
+    ],
+    [
         'id' => '2027-02-01-warmer-cards',
         'date' => '2027-02-01',
         'title' => 'Friendlier cards',

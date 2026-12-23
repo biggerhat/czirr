@@ -41,4 +41,11 @@ return [
         ],
     ],
 
+    // Two-way Google Calendar sync. Off until a Google Cloud OAuth client (type "Web application") is set;
+    // the authorised redirect URI is {APP_URL}/calendar/google/callback.
+    'google_calendar' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
 ];

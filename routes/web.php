@@ -121,6 +121,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('calendar/subscriptions/{subscription}', [\App\Http\Controllers\CalendarSubscriptionController::class, 'destroy'])->name('calendar.subscriptions.destroy');
 
     // Weather (Open-Meteo); the family chooses a location once
+    Route::get('calendar/google', [\App\Http\Controllers\GoogleCalendarController::class, 'index'])->middleware('permission:events.view')->name('google.index');
+    Route::middleware('permission:family.edit')->group(function () {
+        Route::get('calendar/google/connect', [\App\Http\Controllers\GoogleCalendarController::class, 'connect'])->name('google.connect');
+        Route::get('calendar/google/callback', [\App\Http\Controllers\GoogleCalendarController::class, 'callback'])->name('google.callback');
+        Route::post('calendar/google/sync', [\App\Http\Controllers\GoogleCalendarController::class, 'sync'])->middleware('throttle:6,1')->name('google.sync');
+        Route::delete('calendar/google', [\App\Http\Controllers\GoogleCalendarController::class, 'destroy'])->name('google.destroy');
+    });
     Route::put('holidays', [\App\Http\Controllers\HolidayController::class, 'update'])->middleware('permission:family.edit')->name('holidays.update');
     Route::get('weather', [\App\Http\Controllers\WeatherController::class, 'show'])->name('weather.show');
     Route::get('weather/search', [\App\Http\Controllers\WeatherController::class, 'search'])->middleware('throttle:30,1')->name('weather.search');
