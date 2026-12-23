@@ -6,6 +6,7 @@ use App\Http\Requests\Pets\PetMedicationRequest;
 use App\Http\Requests\Pets\PetRecordRequest;
 use App\Http\Requests\Pets\StorePetLogRequest;
 use App\Http\Requests\Pets\StorePetWeightRequest;
+use App\Models\DocumentAccessLog;
 use App\Models\Expense;
 use App\Models\Pet;
 use App\Models\PetDocument;
@@ -13,12 +14,12 @@ use App\Models\PetLog;
 use App\Models\PetMedication;
 use App\Models\PetRecord;
 use App\Models\PetWeight;
-use App\Support\PrivatePhoto;
+use App\Support\DocumentVault;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Everything that hangs off a pet: file records (vet/vaccines/costs), medications + dose log, quick activity logs,
@@ -225,22 +226,26 @@ class PetCareController extends Controller
             'size' => $file->getSize(),
         ]);
         $doc->user_id = $pet->user_id;
-        $doc->path = PrivatePhoto::store($file, 'pet-documents/'.$pet->user_id);
+        $doc->path = DocumentVault::store($file, 'pet-documents/'.$pet->user_id);
+        $doc->encrypted = true;
         $doc->save();
+        DocumentAccessLog::note($request->user(), "{$pet->name} · {$doc->title}", 'pet_added');
 
         return response()->json(['id' => $doc->id], 201);
     }
 
-    public function showDocument(Request $request, PetDocument $document): StreamedResponse
+    public function showDocument(Request $request, PetDocument $document): HttpResponse
     {
         $this->owns($request, $document);
+        DocumentAccessLog::note($request->user(), ($document->pet->name ?? 'Pet')." · {$document->title}", 'pet_opened');
 
-        return PrivatePhoto::response($document->path);
+        return DocumentVault::response($document);
     }
 
     public function destroyDocument(Request $request, PetDocument $document): JsonResponse
     {
         $this->owns($request, $document);
+        DocumentAccessLog::note($request->user(), ($document->pet->name ?? 'Pet')." · {$document->title}", 'pet_deleted');
         $document->delete();
 
         return response()->json(null, 204);

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\FamilyDocument;
+use App\Models\PetDocument;
 use App\Services\GalleryStorage;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Response;
@@ -36,7 +37,7 @@ class DocumentVault
         return $path;
     }
 
-    public static function response(FamilyDocument $doc): Response|StreamedResponse
+    public static function response(FamilyDocument|PetDocument $doc): Response|StreamedResponse
     {
         if (! $doc->path) {
             abort(404);
@@ -64,7 +65,7 @@ class DocumentVault
     }
 
     /** Converts one legacy (plain) file to an encrypted one in place. Returns false if there was nothing to do. */
-    public static function seal(FamilyDocument $doc): bool
+    public static function seal(FamilyDocument|PetDocument $doc): bool
     {
         if (! $doc->path || $doc->encrypted) {
             return false;
@@ -75,7 +76,7 @@ class DocumentVault
             return false; // the file is already gone; leave the row alone
         }
 
-        $new = 'documents/'.$doc->user_id.'/'.Str::uuid().'.enc';
+        $new = ($doc instanceof PetDocument ? 'pet-documents/' : 'documents/').$doc->user_id.'/'.Str::uuid().'.enc';
         $disk->put($new, Crypt::encryptString($plain));
         $old = $doc->path;
         $doc->forceFill(['path' => $new, 'encrypted' => true])->saveQuietly();

@@ -24,11 +24,17 @@ class DocumentAccessLog extends Model
 
     public static function record(User $actor, FamilyDocument $doc, string $action): void
     {
+        self::note($actor, $doc->title, $action, $doc->id);
+    }
+
+    /** Any entry: documents use their own actions; `vault_*` and `pet_*` cover the password vault and pet files. */
+    public static function note(User $actor, string $title, string $action, ?int $documentId = null): void
+    {
         (new self)->forceFill([
             'user_id' => $actor->familyOwnerId(),
             'actor_id' => $actor->id,
-            'family_document_id' => $doc->id,
-            'title' => mb_substr($doc->title, 0, 160),
+            'family_document_id' => $documentId,
+            'title' => mb_substr($title, 0, 160),
             'action' => $action,
         ])->save();
     }

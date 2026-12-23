@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Vault\VaultItemRequest;
+use App\Models\DocumentAccessLog;
 use App\Models\FamilyMember;
 use App\Models\User;
 use App\Models\VaultItem;
@@ -64,6 +65,7 @@ class VaultController extends Controller
 
         VaultService::create($request->user(), $data['pin']);
         VaultService::unlock($request, $request->user(), $data['pin']);
+        DocumentAccessLog::note($request->user(), 'Password vault created', 'vault_created');
 
         return response()->json(['next' => $request->session()->pull('vault_next')], 201);
     }
@@ -80,8 +82,12 @@ class VaultController extends Controller
             return response()->json(['message' => "Too many wrong PINs. Try again in {$mins} minute".($mins === 1 ? '' : 's').'.'], 429);
         }
         if (! $ok) {
+            DocumentAccessLog::note($request->user(), 'Wrong PIN', 'vault_failed');
+
             return response()->json(['message' => 'That PIN is not right.'], 422);
         }
+
+        DocumentAccessLog::note($request->user(), 'Password vault', 'vault_unlocked');
 
         return response()->json(['next' => $request->session()->pull('vault_next')]);
     }
@@ -98,6 +104,7 @@ class VaultController extends Controller
         $key = $this->unlocked($request);
         $item = new VaultItem;
         $item->forceFill(['user_id' => $request->user()->familyOwnerId(), 'payload' => VaultService::sealItem($key, $request->validated())])->save();
+        DocumentAccessLog::note($request->user(), (string) $request->validated('title'), 'vault_added');
 
         return response()->json(['id' => $item->id], 201);
     }
@@ -107,6 +114,7 @@ class VaultController extends Controller
         $key = $this->unlocked($request);
         $this->owns($request, $item);
         $item->forceFill(['payload' => VaultService::sealItem($key, $request->validated())])->save();
+        DocumentAccessLog::note($request->user(), (string) $request->validated('title'), 'vault_edited');
 
         return response()->json(['id' => $item->id]);
     }
@@ -115,6 +123,9 @@ class VaultController extends Controller
     {
         $this->unlocked($request);
         $this->owns($request, $item);
+        // The title lives inside the sealed payload; open it once so the trail says what was removed.
+        $title = VaultService::openItem($this->unlocked($request), $item)['title'] ?? 'a login';
+        DocumentAccessLog::note($request->user(), (string) $title, 'vault_deleted');
         $item->delete();
 
         return response()->json(null, 204);
@@ -129,6 +140,7 @@ class VaultController extends Controller
         abort_unless($target, 422, 'That person can\'t be given access.');
 
         VaultService::grant($request->user()->familyOwnerId(), $target->id, $key, $data['pin']);
+        DocumentAccessLog::note($request->user(), $target->name, 'vault_access');
 
         return response()->json(['ok' => true]);
     }
@@ -142,6 +154,7 @@ class VaultController extends Controller
         abort_if($userId === $request->user()->id, 422, 'Use another parent to remove your own access.');
 
         (clone $keys)->where('member_user_id', $userId)->delete();
+        DocumentAccessLog::note($request->user(), (string) (User::find($userId)->name ?? 'someone'), 'vault_removed');
 
         return response()->json(null, 204);
     }

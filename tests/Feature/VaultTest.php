@@ -166,3 +166,23 @@ test('without a PIN the document file still asks for the account password', func
     $id = $this->actingAs($owner)->postJson('/documents', ['title' => 'Passport', 'category' => 'identity', 'file' => UploadedFile::fake()->createWithContent('p.pdf', '%PDF x')])->json('id');
     $this->get("/documents/{$id}/file")->assertRedirect(route('password.confirm'));
 });
+
+test('the vault keeps a trail of unlocks, wrong PINs and changes, without ever recording a password', function () {
+    $owner = startedVault();
+    $second = secondParent($owner);
+    $this->postJson('/vault/lock');
+    $this->postJson('/vault/unlock', ['pin' => 'nope-nope'])->assertStatus(422);
+    $this->postJson('/vault/unlock', ['pin' => '482913'])->assertOk();
+    $id = $this->postJson('/vault/items', ['title' => 'Netflix', 'password' => 'hunter2-Zebra'])->json('id');
+    $this->putJson("/vault/items/{$id}", ['title' => 'Netflix 4K', 'password' => 'hunter3-Zebra']);
+    $this->postJson('/vault/access', ['user_id' => $second->id, 'pin' => 'abc12345']);
+    $this->deleteJson("/vault/access/{$second->id}");
+    $this->deleteJson("/vault/items/{$id}")->assertNoContent();
+
+    $log = $this->getJson('/documents/activity')->assertOk()->json();
+    expect(collect($log)->pluck('action')->reverse()->values()->all())->toBe([
+        'vault_created', 'vault_failed', 'vault_unlocked', 'vault_added', 'vault_edited', 'vault_access', 'vault_removed', 'vault_deleted',
+    ]);
+    expect(collect($log)->firstWhere('action', 'vault_deleted')['title'])->toBe('Netflix 4K');
+    expect(json_encode($log))->not->toContain('hunter')->and(json_encode($log))->not->toContain('482913');
+});

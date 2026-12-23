@@ -136,3 +136,30 @@ test('kids reach neither the vehicles page nor the documents', function () {
     $this->get('/documents')->assertForbidden();
     $this->withSession(confirmed())->get("/documents/{$id}/file")->assertForbidden();
 });
+
+test('pet documents are encrypted on disk, served decrypted, logged, and older ones are converted', function () {
+    $owner = createAdminUser();
+    $pet = $owner->familyOwner()->pets()->create(['name' => 'Rex', 'species' => 'dog']);
+    $disk = Storage::disk(config('gallery.disk'));
+
+    $this->actingAs($owner)->post("/pets/{$pet->id}/documents", ['title' => 'Rabies', 'file' => UploadedFile::fake()->createWithContent('r.pdf', '%PDF vet records')])->assertCreated();
+    $doc = App\Models\PetDocument::first();
+    expect($doc->encrypted)->toBeTrue()->and($disk->get($doc->path))->not->toContain('vet records');
+    $res = $this->get("/pet-documents/{$doc->id}")->assertOk();
+    expect($res->getContent())->toBe('%PDF vet records')->and($res->headers->get('Cache-Control'))->toContain('no-store');
+
+    // A file saved before encryption existed is still readable, and documents:secure converts it.
+    $disk->put('pet-documents/'.$owner->id.'/old.pdf', 'LEGACY pet');
+    $old = $pet->documents()->make(['title' => 'Old', 'original_name' => 'old.pdf', 'mime' => 'application/pdf', 'size' => 10]);
+    $old->user_id = $owner->id;
+    $old->path = 'pet-documents/'.$owner->id.'/old.pdf';
+    $old->save();
+    expect($this->get("/pet-documents/{$old->id}")->streamedContent())->toBe('LEGACY pet');
+    $this->artisan('documents:secure')->expectsOutputToContain('Encrypted 1 file(s)')->assertSuccessful();
+    $disk->assertMissing('pet-documents/'.$owner->id.'/old.pdf');
+    expect($old->fresh()->encrypted)->toBeTrue()->and($this->get("/pet-documents/{$old->id}")->getContent())->toBe('LEGACY pet');
+
+    $this->deleteJson("/pet-documents/{$doc->id}")->assertNoContent();
+    $actions = collect($this->getJson('/documents/activity')->json())->pluck('action')->all();
+    expect($actions)->toContain('pet_added', 'pet_opened', 'pet_deleted');
+});

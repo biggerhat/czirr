@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-01-26-vault-trail-pet-files',
+        'date' => '2027-01-26',
+        'title' => 'Vault activity, and encrypted pet files',
+        'summary' => 'See who has been in the password vault; pet papers get the same protection as documents.',
+        'items' => [
+            ['new', 'The Passwords page has an Activity button: who unlocked the vault, entered a wrong PIN, added, edited or deleted a login, or changed someone\'s access. It never records a password or PIN.'],
+            ['better', 'Vet papers, vaccine certificates and insurance cards attached to pets are now encrypted before they are stored; older ones are converted overnight.'],
+            ['new', 'Opening, adding or deleting a pet file shows up in the Documents activity.'],
+            ['fixed', 'The Passwords buttons no longer run off the edge of a phone screen.'],
+        ],
+        'behind' => [
+            'DocumentAccessLog::note (vault_* and pet_* actions), shared ActivityTrail component, pet_documents.encrypted, DocumentVault now handles PetDocument, documents:secure converts pet files. Pet files are not behind the vault PIN on purpose: kids use them.',
+        ],
+        'prs' => [119],
+    ],
+    [
         'id' => '2027-01-25-password-vault',
         'date' => '2027-01-25',
         'title' => 'Password vault, and a PIN for your documents',

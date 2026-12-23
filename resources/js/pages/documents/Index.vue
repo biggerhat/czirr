@@ -12,6 +12,7 @@ import {
     Trash2,
 } from '@lucide/vue';
 import { computed, onMounted, ref } from 'vue';
+import ActivityTrail from '@/components/ActivityTrail.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -34,7 +35,6 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 import type {
-    DocumentActivity,
     DocumentCategory,
     DocumentMember,
     DocumentVehicle,
@@ -199,24 +199,7 @@ onMounted(() => {
     }
 });
 
-// ── access trail ──
 const trailOpen = ref(false);
-const trail = ref<DocumentActivity[] | null>(null);
-const ACTIONS: Record<DocumentActivity['action'], string> = {
-    opened: 'opened',
-    added: 'added',
-    replaced: 'replaced the file of',
-    edited: 'edited',
-    deleted: 'deleted',
-};
-async function openTrail() {
-    trailOpen.value = true;
-    trail.value = null;
-    const res = await fetch('/documents/activity', {
-        headers: { Accept: 'application/json' },
-    });
-    trail.value = res.ok ? await res.json() : [];
-}
 
 async function remove(doc: FamilyDocument) {
     if (!(await ask(`Delete "${doc.title}"? The file is removed too.`))) return;
@@ -238,7 +221,7 @@ async function remove(doc: FamilyDocument) {
                         Documents
                     </h1>
                     <div class="flex gap-2">
-                        <Button variant="outline" @click="openTrail">
+                        <Button variant="outline" @click="trailOpen = true">
                             <History class="mr-1 h-4 w-4" /> Activity
                         </Button>
                         <Button
@@ -417,44 +400,7 @@ async function remove(doc: FamilyDocument) {
                 </ul>
             </div>
 
-            <Dialog v-model:open="trailOpen">
-                <DialogContent class="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Activity</DialogTitle>
-                        <DialogDescription>
-                            Who opened or changed a document, newest first. Kept
-                            for a year.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <p
-                        v-if="trail === null"
-                        class="text-sm text-muted-foreground"
-                    >
-                        Loading…
-                    </p>
-                    <p
-                        v-else-if="trail.length === 0"
-                        class="text-sm text-muted-foreground"
-                    >
-                        Nothing yet.
-                    </p>
-                    <ul v-else class="max-h-96 space-y-2 overflow-y-auto">
-                        <li v-for="a in trail" :key="a.id" class="text-sm">
-                            <span class="font-medium">{{ a.who }}</span>
-                            {{ ACTIONS[a.action] }}
-                            <span class="font-medium">{{ a.title }}</span>
-                            <span class="block text-xs text-muted-foreground">{{
-                                new Date(a.at).toLocaleString(undefined, {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    hour: 'numeric',
-                                    minute: '2-digit',
-                                })
-                            }}</span>
-                        </li>
-                    </ul>
-                </DialogContent>
-            </Dialog>
+            <ActivityTrail v-model:open="trailOpen" scope="documents" />
 
             <Dialog v-model:open="open">
                 <DialogContent class="sm:max-w-md">
