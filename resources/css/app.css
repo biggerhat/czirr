@@ -204,6 +204,19 @@
         font-family: var(--font-display);
         letter-spacing: -0.01em;
     }
+    /* Clickable cards lift a little under the pointer (never on touch, and not with reduced motion). */
+    @media (hover: hover) {
+        .card-hover {
+            transition:
+                box-shadow 0.18s ease,
+                transform 0.18s ease,
+                border-color 0.18s ease;
+        }
+        .card-hover:hover {
+            box-shadow: var(--shadow-lift);
+            transform: translateY(-2px);
+        }
+    }
     .font-display {
         font-family: var(--font-display);
         letter-spacing: -0.015em;
@@ -645,6 +658,14 @@ html[data-text='large'] {
 }
 html[data-text='xlarge'] {
     font-size: 125%;
+}
+html[data-motion='reduced'] .card-hover:hover {
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-hover:hover {
+        transform: none;
+    }
 }
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,

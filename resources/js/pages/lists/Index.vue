@@ -159,7 +159,7 @@ async function togglePin(list: FamilyList) {
                     v-for="list in lists"
                     :key="list.id"
                     :href="`/lists/${list.id}`"
-                    class="space-y-3 rounded-2xl border bg-card p-4 shadow-card transition-colors hover:border-primary/50"
+                    class="card-hover space-y-3 rounded-2xl border bg-card p-4 shadow-card hover:border-primary/50"
                 >
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex min-w-0 flex-1 items-center gap-2">
@@ -167,9 +167,10 @@ async function togglePin(list: FamilyList) {
                                 :is="typeIcons[list.type]"
                                 class="h-4 w-4 shrink-0 text-muted-foreground"
                             />
-                            <span class="truncate font-medium">{{
-                                list.name
-                            }}</span>
+                            <span
+                                class="truncate font-display text-base font-semibold"
+                                >{{ list.name }}</span
+                            >
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger as-child>
