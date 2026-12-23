@@ -25,7 +25,7 @@ return [
         'behind' => [
             'Vite 7 → 8 with laravel-vite-plugin 3, vite-plugin-pwa 2 and @vite-pwa/assets-generator 2 (service worker still controls scope /, precache 13 entries), @lucide/vue 1.96, spatie/laravel-permission 8.6.6. ESLint 10 (eslint-plugin-import has no ESLint 10 peer yet) and TypeScript 7 (typescript-eslint caps at <6.1) stay on hold.',
         ],
-        'prs' => [__PR__],
+        'prs' => [123],
     ],
     [
         'id' => '2027-01-29-section-navigation',
