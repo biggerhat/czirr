@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Google Calendar: single changed days — February 13, 2027
+
+*Moved or cancelled days of a repeating event now sync.*
+
+### Improved
+
+- With Google Calendar connected, a single moved or cancelled day of a repeating event now shows up here, and a day you change here reaches Google too.
+
+### Behind the scenes
+
+- Instances applied after their series; exception days kept on series updates; local exception events pushed as standalone events.
+
+<sub>Pull requests: #136</sub>
+
 ## Emergency access for the password vault — February 12, 2027
 
 *A safety net if every PIN is forgotten.*

@@ -222,3 +222,54 @@ test('a failing Google call is recorded on the connection and the artisan comman
 
     expect($c->fresh()->last_error)->not->toBeNull();
 });
+
+test('an edited occurrence on Google becomes an exception on the series plus its own event, whatever the order', function () {
+    [$owner, $c] = googleOwner();
+    $this->google['items'] = [
+        // The modified instance arrives BEFORE its series in this batch.
+        ['id' => 'c_20270315', 'etag' => '"i1"', 'summary' => 'Piano (moved)', 'recurringEventId' => 'c',
+            'originalStartTime' => ['dateTime' => '2027-03-15T17:00:00-04:00'],
+            'start' => ['dateTime' => '2027-03-15T19:00:00-04:00'], 'end' => ['dateTime' => '2027-03-15T20:00:00-04:00']],
+        ['id' => 'c_20270322', 'etag' => '"i2"', 'status' => 'cancelled', 'recurringEventId' => 'c', 'originalStartTime' => ['dateTime' => '2027-03-22T17:00:00-04:00']],
+        ['id' => 'c', 'etag' => '"1"', 'summary' => 'Piano', 'start' => ['dateTime' => '2027-03-01T17:00:00-05:00'], 'end' => ['dateTime' => '2027-03-01T18:00:00-05:00'],
+            'recurrence' => ['RRULE:FREQ=WEEKLY;BYDAY=MO']],
+    ];
+
+    app(GoogleCalendarSync::class)->sync($c->fresh());
+
+    $series = Event::where('google_event_id', 'c')->first();
+    $moved = Event::where('google_event_id', 'c_20270315')->first();
+    expect($moved->recurring_event_id)->toBe($series->id)
+        ->and($moved->rrule)->toBeNull()
+        ->and($moved->starts_at->setTimezone('America/New_York')->format('H:i'))->toBe('19:00')
+        ->and($series->recurrence_exceptions)->toHaveCount(2);
+    expect(Event::where('google_event_id', 'c_20270322')->exists())->toBeFalse();
+
+    // Nothing is echoed back to Google just for having pulled it.
+    $this->calls = [];
+    app(GoogleCalendarSync::class)->sync($c->fresh());
+    expect(gcalls($this, 'POST'))->toBe([])->and(gcalls($this, 'PATCH'))->toBe([]);
+
+    // A later edit of the series on Google keeps our exception on the moved day.
+    $this->google['items'] = [['id' => 'c', 'etag' => '"2"', 'summary' => 'Piano lessons', 'start' => ['dateTime' => '2027-03-01T17:00:00-05:00'], 'end' => ['dateTime' => '2027-03-01T18:00:00-05:00'], 'recurrence' => ['RRULE:FREQ=WEEKLY;BYDAY=MO']]];
+    app(GoogleCalendarSync::class)->sync($c->fresh());
+    $series->refresh();
+    expect($series->title)->toBe('Piano lessons')->and($series->recurrence_exceptions)->toHaveCount(2);
+});
+
+test('a single occurrence edited here is pushed to Google as its own event, next to the series exception', function () {
+    [$owner, $c] = googleOwner();
+    $series = new Event(['title' => 'Piano', 'starts_at' => '2027-03-01 22:00:00', 'ends_at' => '2027-03-01 23:00:00', 'is_all_day' => false, 'rrule' => 'FREQ=WEEKLY;BYDAY=MO', 'timezone' => 'America/New_York']);
+    $series->user_id = $owner->id;
+    $series->save();
+
+    $exception = app(\App\Services\RecurringEventService::class)->editSingleOccurrence($series, '2027-03-15T22:00:00+00:00', ['title' => 'Piano (moved)', 'starts_at' => '2027-03-15 23:00:00', 'ends_at' => '2027-03-16 00:00:00']);
+
+    app(GoogleCalendarSync::class)->sync($c->fresh());
+
+    $bodies = collect(gcalls($this, 'POST'))->pluck(2);
+    expect($bodies->pluck('summary')->sort()->values()->all())->toBe(['Piano', 'Piano (moved)']);
+    expect($exception->fresh()->google_event_id)->not->toBeNull();
+    $pianoBody = $bodies->firstWhere('summary', 'Piano');
+    expect(collect($pianoBody['recurrence'])->contains(fn ($l) => str_starts_with($l, 'EXDATE')))->toBeTrue();
+});

@@ -18,8 +18,11 @@ use Illuminate\Support\Facades\DB;
  * left alone by the pull and then overwrites Google. Echoes are avoided with the stored etag and by stamping
  * `google_synced_at` without touching `updated_at`.
  *
- * Not synced (on purpose): a single moved/edited occurrence of a repeating event ("this one only") in either
- * direction, birthdays, pet and subscription events, holidays.
+ * A single moved/edited occurrence ("this one only") travels both ways: Google's modified instance becomes a local
+ * one-off exception event (+ an exception date on the series); a local exception event is pushed to Google as its own
+ * event next to the series' EXDATE. Instances are applied after their series, so a batch can arrive in any order.
+ *
+ * Not synced (on purpose): birthdays, pet and subscription events, holidays.
  */
 class GoogleCalendarSync
 {
@@ -84,8 +87,13 @@ class GoogleCalendarSync
         } while ($pageToken);
 
         DB::transaction(function () use ($c, $items, $tz, &$result) {
-            foreach ($items as $item) {
-                $this->applyItem($c, $item, $tz, $result);
+            // Series first, then their modified instances (the series must exist to hang them on).
+            foreach ([false, true] as $instances) {
+                foreach ($items as $item) {
+                    if (isset($item['recurringEventId']) === $instances) {
+                        $this->applyItem($c, $item, $tz, $result);
+                    }
+                }
             }
         });
 
@@ -97,8 +105,12 @@ class GoogleCalendarSync
     private function applyItem(GoogleCalendarConnection $c, array $item, string $tz, array &$result): void
     {
         $id = $item['id'] ?? null;
-        // One edited occurrence of a repeating event: out of scope (see the class note).
-        if (! $id || isset($item['recurringEventId'])) {
+        if (! $id) {
+            return;
+        }
+        if (isset($item['recurringEventId'])) {
+            $this->applyInstance($c, $item, $tz, $result);
+
             return;
         }
 
@@ -125,6 +137,11 @@ class GoogleCalendarSync
         if (! $data) {
             return;
         }
+        // Google doesn't list edited or cancelled single days in the series' EXDATE (they come as instances), so keep
+        // the exception days we already hold for this series; a day only ever gets added to them, never put back.
+        if ($local && $data['rrule']) {
+            $data['recurrence_exceptions'] = array_unique(array_merge($data['recurrence_exceptions'] ?? [], $local->recurrence_exceptions ?? [])) ?: null;
+        }
 
         $now = now();
         if (! $local) {
@@ -138,6 +155,75 @@ class GoogleCalendarSync
         } else {
             $local->fill($data);
         }
+        $local->google_etag = $item['etag'] ?? null;
+        $local->google_synced_at = $now;
+        $local->updated_at = $now;
+        $local->save();
+        $result['pulled']++;
+    }
+
+    /**
+     * One edited (or cancelled) occurrence of a series we already have. Becomes an exception date on the series plus,
+     * unless it was cancelled, a one-off event — the same shape "this one only" produces in the app.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, int>  $result
+     */
+    private function applyInstance(GoogleCalendarConnection $c, array $item, string $tz, array &$result): void
+    {
+        $master = Event::where('user_id', $c->user_id)->where('google_event_id', $item['recurringEventId'])->whereNotNull('rrule')->first();
+        $orig = $item['originalStartTime'] ?? [];
+        try {
+            $originalStart = isset($orig['dateTime'])
+                ? Carbon::parse($orig['dateTime'])->utc()
+                : (isset($orig['date']) ? Carbon::parse($orig['date'], $tz)->startOfDay()->utc() : null);
+        } catch (\Throwable) {
+            $originalStart = null;
+        }
+        if (! $master || ! $originalStart) {
+            return;
+        }
+
+        $local = Event::where('user_id', $c->user_id)->where('google_event_id', $item['id'])->first();
+
+        // The day is off the series either way. A query update, so the series isn't marked "changed here" and pushed back.
+        $exceptions = $master->recurrence_exceptions ?? [];
+        $iso = $originalStart->toIso8601String();
+        if (! in_array($iso, $exceptions, true)) {
+            $exceptions[] = $iso;
+            Event::whereKey($master->id)->update(['recurrence_exceptions' => json_encode($exceptions)]);
+        }
+
+        if (($item['status'] ?? '') === 'cancelled') {
+            if ($local) {
+                Event::whereKey($local->id)->delete();
+                $result['removed']++;
+            }
+
+            return;
+        }
+
+        if ($local && ($local->google_synced_at === null || $local->updated_at->gt($local->google_synced_at) || ($item['etag'] ?? null) === $local->google_etag)) {
+            return; // family copy wins / nothing new
+        }
+
+        $data = $this->fromGoogle($item, $tz);
+        if (! $data) {
+            return;
+        }
+        $now = now();
+        if (! $local) {
+            $local = new Event($data);
+            $local->user_id = $c->user_id;
+            $local->source = 'google';
+            $local->google_event_id = $item['id'];
+        } else {
+            $local->fill($data);
+        }
+        $local->rrule = null;
+        $local->recurrence_exceptions = null;
+        $local->recurring_event_id = $master->id;
+        $local->original_start = $originalStart;
         $local->google_etag = $item['etag'] ?? null;
         $local->google_synced_at = $now;
         $local->updated_at = $now;
@@ -211,7 +297,6 @@ class GoogleCalendarSync
         }
 
         $events = Event::where('user_id', $c->user_id)
-            ->whereNull('recurring_event_id')
             ->whereNull('family_member_id')
             ->where(fn ($q) => $q->whereNull('source')->orWhereNotIn('source', self::NOT_PUSHED_SOURCES))
             ->where(fn ($q) => $q->whereNotNull('rrule')->orWhere('ends_at', '>=', now()->subDays(self::PAST_DAYS)))
@@ -224,7 +309,7 @@ class GoogleCalendarSync
             $body = $this->toGoogle($event, $tz);
             if ($event->google_event_id) {
                 try {
-                    $res = $this->google->patch($c, $event->google_event_id, $body + (isset($body['recurrence']) ? [] : ['recurrence' => null]));
+                    $res = $this->google->patch($c, $event->google_event_id, $body + (isset($body['recurrence']) || $event->recurring_event_id ? [] : ['recurrence' => null]));
                 } catch (RequestException $e) {
                     if ($e->response->status() !== 404) {
                         throw $e;
