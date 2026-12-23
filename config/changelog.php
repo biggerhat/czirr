@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-07-paste-events',
+        'date' => '2027-02-07',
+        'title' => 'Paste a message, get calendar events',
+        'summary' => 'Turn a school email into calendar entries.',
+        'items' => [
+            ['new', 'In the calendar, Scan a flyer now also takes pasted text: paste an email, newsletter or text message, tick the dates you want, and they go on the calendar.'],
+        ],
+        'behind' => [
+            'POST scan/text reuses the flyer schema and validation; the pasted text is treated as material only and never stored.',
+        ],
+        'prs' => [130],
+    ],
+    [
         'id' => '2027-02-04-heads-up-more',
         'date' => '2027-02-04',
         'title' => 'Heads up now watches more',

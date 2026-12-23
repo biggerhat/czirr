@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Paste a message, get calendar events — February 7, 2027
+
+*Turn a school email into calendar entries.*
+
+### New
+
+- In the calendar, Scan a flyer now also takes pasted text: paste an email, newsletter or text message, tick the dates you want, and they go on the calendar.
+
+### Behind the scenes
+
+- POST scan/text reuses the flyer schema and validation; the pasted text is treated as material only and never stored.
+
+<sub>Pull requests: #130</sub>
+
 ## Heads up now watches more — February 4, 2027
 
 *The dashboard tells you about a few more things before they bite.*
