@@ -45,6 +45,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('user-password.update');
 
+    Route::get('settings/household', function () {
+        return Inertia::render('settings/Household');
+    })->middleware('permission:family.edit')->name('household.edit');
+
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');
     })->name('appearance.edit');

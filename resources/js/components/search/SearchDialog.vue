@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { Search } from '@lucide/vue';
+import type { Component } from 'vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import {
     Dialog,
@@ -8,8 +9,18 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    recentHrefs,
+    rememberHref,
+    usePageSearch,
+} from '@/composables/usePageSearch';
 
-type Result = { title: string; hint?: string | null; href: string };
+type Result = {
+    title: string;
+    hint?: string | null;
+    href: string;
+    icon?: Component;
+};
 type Section = { key: string; label: string; items: Result[] };
 
 const open = defineModel<boolean>('open', { default: false });
@@ -20,7 +31,52 @@ const loading = ref(false);
 const active = ref(0);
 const input = ref<HTMLInputElement | null>(null);
 
-const flat = computed(() => sections.value.flatMap((s) => s.items));
+const { pages, grouped, find } = usePageSearch();
+
+const asResult = (
+    p: (typeof pages.value)[number],
+    withArea = true,
+): Result => ({
+    title: p.title,
+    hint: withArea ? p.area : null,
+    href: p.href,
+    icon: p.icon,
+});
+
+// Pages are matched in the browser, so they answer instantly and also work for one letter.
+const shown = computed<Section[]>(() => {
+    const q = query.value.trim();
+    if (!q) {
+        const recent = recentHrefs()
+            .map((h) => pages.value.find((p) => p.href === h))
+            .filter((p): p is NonNullable<typeof p> => !!p);
+
+        return [
+            ...(recent.length
+                ? [
+                      {
+                          key: 'recent',
+                          label: 'Recent',
+                          items: recent.map((p) => asResult(p)),
+                      },
+                  ]
+                : []),
+            ...grouped.value.map((g) => ({
+                key: `area-${g.label}`,
+                label: g.label,
+                items: g.items.map((p) => asResult(p, false)),
+            })),
+        ];
+    }
+    const hits = find(q).map((p) => asResult(p));
+
+    return [
+        ...(hits.length ? [{ key: 'pages', label: 'Go to', items: hits }] : []),
+        ...sections.value,
+    ];
+});
+
+const flat = computed(() => shown.value.flatMap((s) => s.items));
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 let controller: AbortController | undefined;
@@ -70,6 +126,7 @@ watch(
 function go(result: Result | undefined) {
     if (!result) return;
     open.value = false;
+    rememberHref(result.href);
     router.visit(result.href);
 }
 
@@ -94,7 +151,8 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
         <DialogContent class="top-[20%] translate-y-0 gap-0 p-0 sm:max-w-lg">
             <DialogTitle class="sr-only">Search</DialogTitle>
             <DialogDescription class="sr-only">
-                Search recipes, lists, events, chores, contacts and photos.
+                Jump to any page or setting, or search recipes, lists, events,
+                chores, contacts and photos.
             </DialogDescription>
             <div class="flex items-center gap-2 border-b px-3">
                 <Search class="size-4 shrink-0 text-muted-foreground" />
@@ -104,29 +162,23 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
                     type="text"
                     autocomplete="off"
                     aria-label="Search the whole app"
-                    placeholder="Search recipes, lists, events, photos…"
+                    placeholder="Jump to a page, or search recipes, events, photos…"
                     class="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                     @keydown="onKey"
                 />
             </div>
             <div
                 id="search-results"
-                class="max-h-80 overflow-y-auto p-2"
+                class="max-h-[60vh] overflow-y-auto p-2"
                 aria-live="polite"
             >
                 <p
-                    v-if="query.trim().length < 2"
-                    class="px-2 py-6 text-center text-sm text-muted-foreground"
-                >
-                    Type at least two letters.
-                </p>
-                <p
-                    v-else-if="!loading && !flat.length"
+                    v-if="query.trim() && !loading && !flat.length"
                     class="px-2 py-6 text-center text-sm text-muted-foreground"
                 >
                     Nothing found for “{{ query.trim() }}”.
                 </p>
-                <template v-for="s in sections" :key="s.key">
+                <template v-for="s in shown" :key="s.key">
                     <p
                         class="px-2 pt-2 pb-1 text-xs font-medium text-muted-foreground"
                     >
@@ -144,7 +196,15 @@ const indexOf = (result: Result) => flat.value.indexOf(result);
                         @mousemove="active = indexOf(r)"
                         @click="go(r)"
                     >
-                        <span class="truncate">{{ r.title }}</span>
+                        <span class="flex min-w-0 items-center gap-2">
+                            <component
+                                :is="r.icon"
+                                v-if="r.icon"
+                                class="size-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <span class="truncate">{{ r.title }}</span>
+                        </span>
                         <span
                             v-if="r.hint"
                             class="shrink-0 text-xs text-muted-foreground"

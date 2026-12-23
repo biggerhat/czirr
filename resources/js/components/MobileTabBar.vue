@@ -10,7 +10,8 @@ import {
     Menu,
     Sun,
 } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import MoreLauncher from '@/components/MoreLauncher.vue';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { useHiddenNav } from '@/composables/useHiddenNav';
@@ -19,6 +20,7 @@ import { TAB_CHOICES } from '@/lib/navCatalog';
 
 /** Thumb-reach navigation on phones: the four most-used places, and "More" for everything else. */
 const { toggleSidebar } = useSidebar();
+const moreOpen = ref(false);
 const { currentUrl } = useCurrentUrl();
 const { can } = usePermissions();
 const { isHidden } = useHiddenNav();
@@ -37,13 +39,13 @@ const kidTabs = [
         permission: 'chores.view',
     },
     {
-        title: 'Games',
+        title: 'Game night',
         href: '/games',
         icon: Gamepad2,
         permission: 'lists.view',
     },
     {
-        title: 'Photos',
+        title: 'Gallery',
         href: '/gallery',
         icon: Images,
         permission: 'gallery.view',
@@ -63,7 +65,7 @@ const tabs = computed(() =>
                 .map((h) => TAB_CHOICES.find((t) => t.href === h))
                 .filter((t): t is NonNullable<typeof t> => !!t)
           : [
-                { title: 'Home', href: '/dashboard', icon: LayoutGrid },
+                { title: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
                 { title: 'Calendar', href: '/calendar', icon: CalendarDays },
                 {
                     title: 'My Day',
@@ -75,6 +77,17 @@ const tabs = computed(() =>
             ]
     ).filter((t) => (!t.permission || can(t.permission)) && !isHidden(t.href)),
 );
+
+// Kid mode and the simple menu keep the short drawer; everyone else gets the launcher with every page.
+const simpleMenu = computed(
+    () =>
+        (page.props as { navPrefs?: { simple?: boolean } }).navPrefs?.simple ===
+        true,
+);
+function openMore() {
+    if (kidMode.value || simpleMenu.value) toggleSidebar();
+    else moreOpen.value = true;
+}
 
 const isActive = (href: string) =>
     currentUrl.value === href || currentUrl.value.startsWith(`${href}/`);
@@ -107,12 +120,13 @@ const isActive = (href: string) =>
                 <button
                     type="button"
                     class="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-                    @click="toggleSidebar"
+                    @click="openMore"
                 >
                     <Menu class="size-5" aria-hidden="true" />
                     More
                 </button>
             </li>
         </ul>
+        <MoreLauncher v-model:open="moreOpen" />
     </nav>
 </template>
