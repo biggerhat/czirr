@@ -6,6 +6,7 @@ import {
     Pin,
     PinOff,
     Plus,
+    ShoppingCart,
     Smartphone,
     Trash2,
     X,
@@ -28,7 +29,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useConfirm } from '@/composables/useConfirm';
+import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
 import { vSwipeRow as swipeRowDirective } from '@/lib/swipeRow';
 import type { BreadcrumbItem } from '@/types';
 import type { FamilyMember } from '@/types/calendar';
@@ -89,6 +92,15 @@ const sections = computed(() => {
 
     return result;
 });
+// Store mode: big rows, the screen stays on, the clutter goes away.
+const storeMode = ref(false);
+async function toggleStoreMode() {
+    storeMode.value = !storeMode.value;
+    if (storeMode.value && wakeSupported && !keepAwake.value) {
+        keepAwake.value = true;
+        await acquireWake();
+    }
+}
 const completedCount = computed(
     () => items.value.filter((i) => i.is_completed).length,
 );
@@ -192,17 +204,29 @@ async function addItem(quickName?: string) {
     if (!name) return;
     isAdding.value = true;
 
-    await fetch(`/lists/${props.list.id}/items`, {
-        method: 'POST',
-        headers: xsrfHeaders(),
-        body: JSON.stringify({
-            name,
-            quantity:
-                typeof quickName === 'string'
-                    ? null
-                    : newItemQty.value.trim() || null,
-        }),
+    const quantity =
+        typeof quickName === 'string' ? null : newItemQty.value.trim() || null;
+    const res = await api('POST', `/lists/${props.list.id}/items`, {
+        name,
+        quantity,
     });
+    if (res.queued) {
+        // No signal: show it now; it is sent (and the page refreshed) when the connection returns.
+        items.value.push({
+            id: -Date.now(),
+            family_list_id: props.list.id,
+            name,
+            is_completed: false,
+            quantity,
+            notes: null,
+            category: null,
+            position: items.value.length,
+            assigned_member_id: null,
+            due_on: null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+        });
+    }
 
     if (typeof quickName !== 'string') {
         newItemName.value = '';
@@ -213,13 +237,18 @@ async function addItem(quickName?: string) {
 }
 
 async function toggleItem(item: FamilyListItem) {
+    if (item.id < 0) {
+        toast.info('Saved offline — you can tick it once it has been sent.');
+
+        return;
+    }
     item.is_completed = !item.is_completed; // optimistic
-    const res = await fetch(`/list-items/${item.id}/toggle`, {
-        method: 'PATCH',
-        headers: xsrfHeaders(),
+    // The end state is sent along, so a tap that waits offline and is replayed can never flip it back.
+    const res = await api('PATCH', `/list-items/${item.id}/toggle`, {
+        is_completed: item.is_completed,
     });
     if (!res.ok) item.is_completed = !item.is_completed;
-    router.reload({ only: ['list'] });
+    else if (!res.queued) router.reload({ only: ['list'] });
 }
 
 function startEdit(item: FamilyListItem) {
@@ -344,7 +373,17 @@ function onListSaved() {
                         >{{ completedCount }}/{{ totalCount }} done</span
                     >
                     <Button
-                        v-if="completedCount > 0"
+                        v-if="isShopping"
+                        size="sm"
+                        :variant="storeMode ? 'default' : 'outline'"
+                        :aria-pressed="storeMode"
+                        @click="toggleStoreMode"
+                    >
+                        <ShoppingCart class="mr-1 h-3.5 w-3.5" />
+                        {{ storeMode ? 'Leave store mode' : 'Store mode' }}
+                    </Button>
+                    <Button
+                        v-if="completedCount > 0 && !storeMode"
                         size="sm"
                         variant="outline"
                         @click="showClearDialog = true"
@@ -352,7 +391,7 @@ function onListSaved() {
                         Clear Checked
                     </Button>
                     <Button
-                        v-if="isShopping && wakeSupported"
+                        v-if="isShopping && wakeSupported && !storeMode"
                         size="sm"
                         :variant="keepAwake ? 'default' : 'outline'"
                         :aria-pressed="keepAwake"
@@ -361,12 +400,18 @@ function onListSaved() {
                         <Smartphone class="mr-1 h-3.5 w-3.5" />
                         {{ keepAwake ? 'Screen stays on' : 'Keep screen on' }}
                     </Button>
-                    <Button size="sm" variant="outline" @click="togglePin">
+                    <Button
+                        v-if="!storeMode"
+                        size="sm"
+                        variant="outline"
+                        @click="togglePin"
+                    >
                         <Pin v-if="!list.is_pinned" class="mr-1 h-3.5 w-3.5" />
                         <PinOff v-else class="mr-1 h-3.5 w-3.5" />
                         {{ list.is_pinned ? 'Unpin' : 'Pin' }}
                     </Button>
                     <Button
+                        v-if="!storeMode"
                         size="sm"
                         variant="outline"
                         @click="showListModal = true"
@@ -421,7 +466,8 @@ function onListSaved() {
                                     left: () => swipeDelete(item),
                                     disabled: editingItemId === item.id,
                                 }"
-                                class="flex cursor-pointer items-center gap-3 px-4 py-3"
+                                class="flex cursor-pointer items-center gap-3 px-4"
+                                :class="storeMode ? 'py-5' : 'py-3'"
                                 @click="
                                     editingItemId !== item.id &&
                                     toggleItem(item)
@@ -430,7 +476,7 @@ function onListSaved() {
                                 <!-- Normal display mode -->
                                 <template v-if="editingItemId !== item.id">
                                     <Checkbox
-                                        class="size-5"
+                                        :class="storeMode ? 'size-7' : 'size-5'"
                                         :aria-label="`Mark ${item.name} ${item.is_completed ? 'not done' : 'done'}`"
                                         :model-value="item.is_completed"
                                         @click.stop
@@ -438,7 +484,11 @@ function onListSaved() {
                                     />
                                     <div class="min-w-0 flex-1">
                                         <span
-                                            class="text-sm"
+                                            :class="
+                                                storeMode
+                                                    ? 'text-lg'
+                                                    : 'text-sm'
+                                            "
                                             :style="
                                                 item.is_completed
                                                     ? {

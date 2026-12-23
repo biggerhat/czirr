@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-02-06-works-offline',
+        'date' => '2027-02-06',
+        'title' => 'Lists and chores keep working without signal',
+        'summary' => 'Tick things off in the store even when the wifi drops.',
+        'items' => [
+            ['new', 'Add items to a list and tick them off with no signal; they are kept on your phone and sent when you are back online. Ticking a chore on My Day works the same way.'],
+            ['new', 'Store mode on grocery and shopping lists: bigger rows, the screen stays on, and the extra buttons get out of the way.'],
+            ['better', 'Pet notes (fed, walked) are also saved offline and sent later.'],
+        ],
+        'behind' => [
+            'Offline queue learns PATCH and four more URLs; ticks are queued only with an explicit end state and both toggle endpoints accept it (set instead of flip). New e2e covers add and tick offline, then reconnect.',
+        ],
+        'prs' => [129],
+    ],
+    [
         'id' => '2027-02-05-emergency-sheet',
         'date' => '2027-02-05',
         'title' => 'An emergency sheet for sitters and grandparents',

@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Lists and chores keep working without signal — February 6, 2027
+
+*Tick things off in the store even when the wifi drops.*
+
+### New
+
+- Add items to a list and tick them off with no signal; they are kept on your phone and sent when you are back online. Ticking a chore on My Day works the same way.
+- Store mode on grocery and shopping lists: bigger rows, the screen stays on, and the extra buttons get out of the way.
+
+### Improved
+
+- Pet notes (fed, walked) are also saved offline and sent later.
+
+### Behind the scenes
+
+- Offline queue learns PATCH and four more URLs; ticks are queued only with an explicit end state and both toggle endpoints accept it (set instead of flip). New e2e covers add and tick offline, then reconnect.
+
+<sub>Pull requests: #129</sub>
+
 ## An emergency sheet for sitters and grandparents — February 5, 2027
 
 *One page with everything someone needs when you are not there.*

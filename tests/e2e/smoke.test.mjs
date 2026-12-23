@@ -273,4 +273,68 @@ describe('smoke', () => {
             true,
         );
     });
+
+    test('a list can be ticked and added to with no signal, and catches up when it returns', async () => {
+        const name = `Smoke list ${Date.now()}`;
+        await page.goto(`${BASE}/lists`, { waitUntil: 'networkidle' });
+        const id = await page.evaluate(async (n) => {
+            const xsrf = decodeURIComponent(
+                document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+            );
+            const res = await fetch('/lists', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': xsrf,
+                },
+                body: JSON.stringify({
+                    name: n,
+                    type: 'grocery',
+                    visibility: 'everyone',
+                }),
+            });
+            return (await res.json()).id;
+        }, name);
+        await page.goto(`${BASE}/lists/${id}`, { waitUntil: 'networkidle' });
+
+        // An item added while online, ticked in the aisle with no signal, plus a new one typed offline.
+        await page.getByPlaceholder('Add item...').fill('Eggs');
+        await page.keyboard.press('Enter');
+        await page.getByRole('checkbox', { name: 'Mark Eggs done' }).waitFor();
+
+        await page.context().setOffline(true);
+        await page.getByRole('checkbox', { name: 'Mark Eggs done' }).click();
+        await page.getByPlaceholder('Add item...').fill('Offline milk');
+        await page.keyboard.press('Enter');
+        await page
+            .getByRole('checkbox', { name: 'Mark Offline milk done' })
+            .waitFor();
+        await page.waitForTimeout(500);
+
+        await page.context().setOffline(false);
+        await page.evaluate(() => window.dispatchEvent(new Event('online')));
+        await page.waitForFunction(
+            () => (localStorage.getItem('offline-queue-v1') ?? '[]') === '[]',
+            null,
+            { timeout: 15000 },
+        );
+
+        await page.goto(`${BASE}/lists/${id}`, { waitUntil: 'networkidle' });
+        await page.getByText('Offline milk').first().waitFor();
+        assert.ok(
+            (await page.getByText('In cart').count()) > 0,
+            'the offline tick reached the server',
+        );
+
+        await page.evaluate(async (listId) => {
+            const xsrf = decodeURIComponent(
+                document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+            );
+            await fetch(`/lists/${listId}`, {
+                method: 'DELETE',
+                headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf },
+            });
+        }, id);
+    });
 });

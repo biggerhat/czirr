@@ -114,3 +114,16 @@ test('purchase history feeds suggestions even after checked items are cleared', 
     $this->actingAs($user)->get("/lists/{$new->id}")
         ->assertInertia(fn ($p) => $p->where('suggestions', ['Bananas']));
 });
+
+test('a tick that states its end result is safe to replay (offline queue)', function () {
+    $user = createAdminUser();
+    $list = FamilyList::factory()->create(['user_id' => $user->id]);
+    $item = FamilyListItem::factory()->create(['family_list_id' => $list->id, 'is_completed' => false]);
+
+    foreach ([1, 2] as $_) {
+        $this->actingAs($user)->patchJson("/list-items/{$item->id}/toggle", ['is_completed' => true])->assertOk();
+        expect($item->fresh()->is_completed)->toBeTrue();
+    }
+    $this->actingAs($user)->patchJson("/list-items/{$item->id}/toggle", ['is_completed' => false])->assertOk();
+    expect($item->fresh()->is_completed)->toBeFalse();
+});
