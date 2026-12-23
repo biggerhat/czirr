@@ -17,6 +17,21 @@
 
 return [
     [
+        'id' => '2027-01-22-vehicle-lookup',
+        'date' => '2027-01-22',
+        'title' => 'VIN lookup and safety recalls',
+        'summary' => 'Vehicle details and recalls from the free US NHTSA database.',
+        'items' => [
+            ['new', 'Adding a vehicle: type the VIN and tap Look up to fill in the year, make and model (and name it for you).'],
+            ['new', 'Check for safety recalls on any vehicle, with what is affected, what to do about it, and whether to park outside.'],
+            ['new', 'Every Monday morning the app checks your vehicles and alerts the parents when a new recall appears. A vehicle\'s first check only alerts about recalls from the past year, so older ones don\'t flood you.'],
+        ],
+        'behind' => [
+            'VehicleLookup (NHTSA vPIC + recalls API: free, no key, fixed hosts, only the VIN or make/model/year is sent; outages are never cached and never shown as "no recalls"), vehicles:recalls hourly (Monday 9 am local, once per family), vehicles.recalls_seen/recalls_checked_at.',
+        ],
+        'prs' => [113],
+    ],
+    [
         'id' => '2027-01-20-js-tooling',
         'date' => '2027-01-20',
         'title' => 'Front-end tooling update',

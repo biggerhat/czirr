@@ -20,7 +20,7 @@ class Vehicle extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'year' => 'integer', 'odometer' => 'integer'];
+        return ['is_active' => 'boolean', 'year' => 'integer', 'odometer' => 'integer', 'recalls_seen' => 'array', 'recalls_checked_at' => 'datetime'];
     }
 
     /** @return HasMany<VehicleRecord, $this> */

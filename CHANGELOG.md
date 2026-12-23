@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## VIN lookup and safety recalls — January 22, 2027
+
+*Vehicle details and recalls from the free US NHTSA database.*
+
+### New
+
+- Adding a vehicle: type the VIN and tap Look up to fill in the year, make and model (and name it for you).
+- Check for safety recalls on any vehicle, with what is affected, what to do about it, and whether to park outside.
+- Every Monday morning the app checks your vehicles and alerts the parents when a new recall appears. A vehicle's first check only alerts about recalls from the past year, so older ones don't flood you.
+
+### Behind the scenes
+
+- VehicleLookup (NHTSA vPIC + recalls API: free, no key, fixed hosts, only the VIN or make/model/year is sent; outages are never cached and never shown as "no recalls"), vehicles:recalls hourly (Monday 9 am local, once per family), vehicles.recalls_seen/recalls_checked_at.
+
+<sub>Pull requests: #113</sub>
+
 ## Front-end tooling update — January 20, 2027
 
 *Developer-only.*

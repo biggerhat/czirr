@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Car, Plus, Trash2, Wrench } from '@lucide/vue';
+import { Car, Plus, ShieldAlert, Trash2, Wrench } from '@lucide/vue';
 import { ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -104,6 +104,89 @@ function openVehicle(v?: Vehicle) {
     };
     vOpen.value = true;
 }
+// api() is for writes; these two NHTSA look-ups are plain GETs with their own inline messages.
+async function getJson<T>(
+    url: string,
+): Promise<{ ok: boolean; data: T | null; message?: string }> {
+    try {
+        const res = await fetch(url, {
+            headers: { Accept: 'application/json' },
+        });
+        const data = await res.json().catch(() => null);
+
+        return res.ok
+            ? { ok: true, data: data as T }
+            : { ok: false, data: null, message: data?.message };
+    } catch {
+        return {
+            ok: false,
+            data: null,
+            message: "Couldn't reach the server. Check your connection.",
+        };
+    }
+}
+
+// ── VIN lookup (NHTSA, free) ──
+const vinBusy = ref(false);
+const vinNote = ref<string | null>(null);
+async function lookupVin() {
+    const vin = vForm.value.vin.trim().toUpperCase();
+    vinNote.value = null;
+    if (vin.length !== 17) {
+        vinNote.value = 'A VIN is 17 letters and numbers.';
+        return;
+    }
+    vinBusy.value = true;
+    const res = await getJson<{
+        year: number | null;
+        make: string;
+        model: string | null;
+        trim: string | null;
+    }>(`/vehicles/vin/${encodeURIComponent(vin)}`);
+    vinBusy.value = false;
+    if (!res.ok || !res.data) {
+        vinNote.value = res.message ?? 'Could not look that up.';
+        return;
+    }
+    const d = res.data;
+    vForm.value.vin = vin;
+    vForm.value.make = d.make;
+    if (d.model) vForm.value.model = d.model;
+    if (d.year) vForm.value.year = d.year;
+    if (!vForm.value.name.trim())
+        vForm.value.name = [d.year, d.make, d.model].filter(Boolean).join(' ');
+    vinNote.value = `Found: ${[d.year, d.make, d.model, d.trim].filter(Boolean).join(' ')}`;
+}
+
+// ── recalls (NHTSA, free) ──
+type Recall = {
+    id: string;
+    date: string | null;
+    component: string | null;
+    summary: string | null;
+    consequence: string | null;
+    remedy: string | null;
+    park_outside: boolean;
+};
+const recallState = ref<
+    Record<number, { loading: boolean; list: Recall[] | null; error?: string }>
+>({});
+const recallsExpanded = ref<Record<number, boolean>>({});
+const RECALLS_SHOWN = 3;
+async function checkRecalls(v: Vehicle) {
+    recallState.value[v.id] = { loading: true, list: null };
+    const res = await getJson<{ recalls: Recall[] }>(
+        `/vehicles/${v.id}/recalls`,
+    );
+    recallState.value[v.id] = res.ok
+        ? { loading: false, list: res.data?.recalls ?? [] }
+        : {
+              loading: false,
+              list: null,
+              error: res.message ?? 'Could not check right now.',
+          };
+}
+
 async function saveVehicle() {
     saving.value = true;
     error.value = null;
@@ -333,6 +416,112 @@ async function removeRecord(r: Rec) {
                     >
                 </div>
 
+                <div v-if="v.make && v.model && v.year" class="text-sm">
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        :disabled="recallState[v.id]?.loading"
+                        @click="checkRecalls(v)"
+                    >
+                        <ShieldAlert class="mr-1 size-4" />
+                        {{
+                            recallState[v.id]?.loading
+                                ? 'Checking…'
+                                : 'Check for safety recalls'
+                        }}
+                    </Button>
+                    <p
+                        v-if="recallState[v.id]?.error"
+                        class="mt-1 text-destructive"
+                        role="alert"
+                    >
+                        {{ recallState[v.id]?.error }}
+                    </p>
+                    <p
+                        v-else-if="recallState[v.id]?.list?.length === 0"
+                        class="mt-1 text-success"
+                        role="status"
+                    >
+                        No open recalls found for this make, model and year.
+                    </p>
+                    <p
+                        v-if="recallState[v.id]?.list?.length"
+                        class="mt-2 font-medium"
+                    >
+                        {{ recallState[v.id]!.list!.length }}
+                        {{
+                            recallState[v.id]!.list!.length === 1
+                                ? 'recall'
+                                : 'recalls'
+                        }}
+                        on record for this model, newest first
+                    </p>
+                    <ul
+                        v-if="recallState[v.id]?.list?.length"
+                        class="mt-2 space-y-2"
+                    >
+                        <li
+                            v-for="r in recallsExpanded[v.id]
+                                ? recallState[v.id]!.list!
+                                : recallState[v.id]!.list!.slice(
+                                      0,
+                                      RECALLS_SHOWN,
+                                  )"
+                            :key="r.id"
+                            class="rounded-lg border border-destructive/30 bg-destructive/5 p-2"
+                        >
+                            <p class="font-medium">
+                                {{ r.component ?? 'Safety recall' }}
+                                <span
+                                    v-if="r.park_outside"
+                                    class="text-destructive"
+                                >
+                                    · park outside</span
+                                >
+                            </p>
+                            <p
+                                v-if="r.summary"
+                                class="line-clamp-3 text-muted-foreground"
+                            >
+                                {{ r.summary }}
+                            </p>
+                            <p v-if="r.remedy" class="mt-1">
+                                <span class="font-medium">Fix:</span>
+                                {{ r.remedy }}
+                            </p>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                Campaign {{ r.id
+                                }}<template v-if="r.date">
+                                    · {{ day(r.date) }}</template
+                                >
+                            </p>
+                        </li>
+                    </ul>
+                    <Button
+                        v-if="
+                            (recallState[v.id]?.list?.length ?? 0) >
+                            RECALLS_SHOWN
+                        "
+                        size="sm"
+                        variant="ghost"
+                        class="mt-1"
+                        @click="recallsExpanded[v.id] = !recallsExpanded[v.id]"
+                    >
+                        {{
+                            recallsExpanded[v.id]
+                                ? 'Show fewer'
+                                : `Show all ${recallState[v.id]!.list!.length}`
+                        }}
+                    </Button>
+                    <p
+                        v-if="recallState[v.id]?.list"
+                        class="mt-1 text-xs text-muted-foreground"
+                    >
+                        Recalls apply to the model, not your exact car. Confirm
+                        with the VIN at nhtsa.gov/recalls or a dealer.
+                    </p>
+                </div>
+
                 <details v-if="v.records.length" class="text-sm">
                     <summary class="cursor-pointer text-muted-foreground">
                         History ({{ v.records.length }}) · spent this year
@@ -427,10 +616,39 @@ async function removeRecord(r: Rec) {
                             />
                         </label>
                     </div>
-                    <label class="block space-y-1 text-sm font-medium">
-                        VIN (optional)
-                        <Input v-model="vForm.vin" maxlength="17" />
-                    </label>
+                    <div class="space-y-1">
+                        <label class="block space-y-1 text-sm font-medium">
+                            VIN (optional)
+                            <div class="flex gap-2">
+                                <Input
+                                    v-model="vForm.vin"
+                                    maxlength="17"
+                                    class="uppercase"
+                                    autocapitalize="characters"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    :disabled="vinBusy"
+                                    @click="lookupVin"
+                                    >{{
+                                        vinBusy ? 'Looking…' : 'Look up'
+                                    }}</Button
+                                >
+                            </div>
+                        </label>
+                        <p
+                            v-if="vinNote"
+                            class="text-xs text-muted-foreground"
+                            role="status"
+                        >
+                            {{ vinNote }}
+                        </p>
+                        <p v-else class="text-xs text-muted-foreground">
+                            We'll fill in the year, make and model from the free
+                            US NHTSA database. Only the VIN is sent.
+                        </p>
+                    </div>
                     <label class="block space-y-1 text-sm font-medium">
                         Notes
                         <Textarea
