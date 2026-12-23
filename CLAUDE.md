@@ -269,6 +269,10 @@ Gallery extras: multi-tag filters (`tags=1,2&tag_mode=any|all`), tag rename/merg
 
 Optional and off by default (`BROADCAST_CONNECTION=log`). When set to `reverb`, `App\Support\FamilyRealtime` pings `FamilyDataChanged` on the private `family.{ownerId}` channel whenever a family model in `FamilyRealtime::MODELS` is saved/deleted (add new models there). The ping carries **no data**: `useRealtime()` (mounted in `AppSidebarLayout`) answers it with an Inertia `router.reload()` of the current page, mapping resource → page prefixes in `useRealtime.ts`, so permissions/visibility are still enforced by the controllers. Pages that used polling (`lists/Show`, Yahtzee, duels) only poll when `page.props.realtime` is null. Needs `reverb:start`, a queue worker (events are queued) and the `REVERB_*`/`VITE_REVERB_*` env vars (see `.env.example`). Lazy loading is prevented outside production, so use eager loads / direct queries in observers.
 
+### Wall display & photo frame
+
+`/display` (read-only, full screen, polled each minute) shows today; its photo button (or `/display?frame=1`) switches to **photo frame** mode: full-brightness slideshow of the family's gallery photos ("on this day" first), a small clock, the caption and "N years ago today". Pure presentation — same data and permissions as the normal display; the page carries an `sr-only` h1 for the audit.
+
 ### Navigation & page layout
 
 - **Sidebar hubs**: entries with `hub` (Chores, Game night, Family in `lib/navItems.ts`) fold open in `NavMain` to show their `SECTIONS` pages (same permission/hidden filtering, Family clustered by `group`); the hub unfolds itself when active and scrolls into view. `AppSidebar` reports which hubs it is folding out (`useHubsInSidebar`), and `SectionTabs` hides its in-page switcher on `md+` only while the sidebar is expanded and lists that hub, so kid mode / simple menu / a collapsed sidebar still get the in-page one. Keep group labels at `text-sidebar-foreground/80` (the `/60` failed contrast) and plain `<li>` inside the `<ul>` (axe `list` rule).
