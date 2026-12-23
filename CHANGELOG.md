@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Emergency access for the password vault — February 12, 2027
+
+*A safety net if every PIN is forgotten.*
+
+### New
+
+- In Passwords, a parent can name a trusted parent as emergency contact and get a one-time emergency code to keep offline. If it is ever needed, the contact asks, every parent is told, and after the waiting period they get their own PIN, unless a parent cancels.
+
+### Behind the scenes
+
+- vault_emergency table; code wraps the vault key with Argon2id; no server-side timed key release. Needs php artisan migrate.
+
+<sub>Pull requests: #135</sub>
+
 ## Photo frame for the wall display — February 11, 2027
 
 *Turn the tablet into a family photo frame.*

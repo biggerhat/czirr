@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-12-vault-emergency',
+        'date' => '2027-02-12',
+        'title' => 'Emergency access for the password vault',
+        'summary' => 'A safety net if every PIN is forgotten.',
+        'items' => [
+            ['new', 'In Passwords, a parent can name a trusted parent as emergency contact and get a one-time emergency code to keep offline. If it is ever needed, the contact asks, every parent is told, and after the waiting period they get their own PIN, unless a parent cancels.'],
+        ],
+        'behind' => [
+            'vault_emergency table; code wraps the vault key with Argon2id; no server-side timed key release. Needs php artisan migrate.',
+        ],
+        'prs' => [135],
+    ],
+    [
         'id' => '2027-02-11-photo-frame',
         'date' => '2027-02-11',
         'title' => 'Photo frame for the wall display',

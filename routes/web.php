@@ -313,6 +313,11 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::put('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'update'])->middleware(['permission:documents.edit', 'throttle:60,1'])->name('vault.items.update');
     Route::delete('vault/items/{item}', [\App\Http\Controllers\VaultController::class, 'destroy'])->middleware('permission:documents.delete')->name('vault.items.destroy');
     Route::post('vault/access', [\App\Http\Controllers\VaultController::class, 'grant'])->middleware(['permission:documents.edit', 'throttle:10,1'])->name('vault.access.grant');
+    Route::post('vault/emergency', [\App\Http\Controllers\VaultEmergencyController::class, 'store'])->middleware(['permission:documents.edit', 'throttle:15,1'])->name('vault.emergency.store');
+    Route::delete('vault/emergency', [\App\Http\Controllers\VaultEmergencyController::class, 'destroy'])->middleware('permission:documents.edit')->name('vault.emergency.destroy');
+    Route::post('vault/emergency/request', [\App\Http\Controllers\VaultEmergencyController::class, 'request'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.request');
+    Route::post('vault/emergency/cancel', [\App\Http\Controllers\VaultEmergencyController::class, 'cancel'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.cancel');
+    Route::post('vault/emergency/open', [\App\Http\Controllers\VaultEmergencyController::class, 'open'])->middleware(['permission:documents.view', 'throttle:10,1'])->name('vault.emergency.open');
     Route::delete('vault/access/{userId}', [\App\Http\Controllers\VaultController::class, 'revoke'])->whereNumber('userId')->middleware('permission:documents.edit')->name('vault.access.revoke');
     Route::get('documents/activity', [\App\Http\Controllers\DocumentController::class, 'activity'])->middleware('permission:documents.view')->name('documents.activity');
     // Opening a file asks for the vault PIN (or, without one, the account password again), so a borrowed phone or an open laptop isn't enough.
