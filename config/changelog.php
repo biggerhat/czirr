@@ -29,7 +29,7 @@ return [
         'behind' => [
             'Needs a Google Cloud OAuth client (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, redirect {APP_URL}/calendar/google/callback) and `php artisan migrate`; off and explained on the page until then. GoogleCalendarClient/GoogleCalendarSync, google:sync every 15 min, GoogleCalendarSyncTest (10 tests, Google faked). Single edited occurrences of repeating events are not synced yet.',
         ],
-        'prs' => [__PR__],
+        'prs' => [126],
     ],
     [
         'id' => '2027-02-01-warmer-cards',

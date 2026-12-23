@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Google Calendar, both ways — February 3, 2027
+
+*Events you add here show up in Google, and events added in Google show up here.*
+
+### New
+
+- Connect a Google calendar under Calendar → Google Calendar sync (or Settings → Household). New, changed and deleted events are copied in both directions every 15 minutes, or right away with "Sync now".
+
+### Improved
+
+- If the same event was changed in both places, the family calendar wins.
+- Savings now shows up with the money pages in the "More" grid and the command menu, as well as under Chores.
+
+### Behind the scenes
+
+- Needs a Google Cloud OAuth client (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, redirect {APP_URL}/calendar/google/callback) and `php artisan migrate`; off and explained on the page until then. GoogleCalendarClient/GoogleCalendarSync, google:sync every 15 min, GoogleCalendarSyncTest (10 tests, Google faked). Single edited occurrences of repeating events are not synced yet.
+
+<sub>Pull requests: #126</sub>
+
 ## Friendlier cards — February 1, 2027
 
 *Lists, recipes and pets feel a bit more like a home.*
