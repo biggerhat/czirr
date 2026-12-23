@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-13-google-occurrences',
+        'date' => '2027-02-13',
+        'title' => 'Google Calendar: single changed days',
+        'summary' => 'Moved or cancelled days of a repeating event now sync.',
+        'items' => [
+            ['better', 'With Google Calendar connected, a single moved or cancelled day of a repeating event now shows up here, and a day you change here reaches Google too.'],
+        ],
+        'behind' => [
+            'Instances applied after their series; exception days kept on series updates; local exception events pushed as standalone events.',
+        ],
+        'prs' => [136],
+    ],
+    [
         'id' => '2027-02-04-heads-up-more',
         'date' => '2027-02-04',
         'title' => 'Heads up now watches more',
