@@ -45,7 +45,7 @@ test('the first parent starts the vault with a PIN; the page then needs unlockin
 
 test('items are readable only while unlocked, and sealed in the database', function () {
     $owner = startedVault();
-    $this->postJson('/vault/items', ['title' => 'Netflix', 'username' => 'mom@example.com', 'password' => 'hunter2-Zebra', 'url' => 'https://netflix.com', 'notes' => 'Shared profile'])->assertCreated();
+    $this->postJson('/vault/items', ['title' => 'Netflix', 'username' => 'mom@example.com', 'password' => 'hunter2-Zebra', 'url' => 'https://netflix.com', 'notes' => 'Shared profile'])->assertCreated()->assertJson(['title' => 'Netflix', 'password' => 'hunter2-Zebra', 'username' => 'mom@example.com']); // the page adds it to the list straight away
 
     $raw = DB::table('vault_items')->first()->payload;
     foreach (['Netflix', 'mom@example.com', 'hunter2-Zebra', 'netflix.com'] as $needle) {

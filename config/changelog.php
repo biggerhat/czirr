@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-01-27-vault-polish',
+        'date' => '2027-01-27',
+        'title' => 'Password vault tweaks',
+        'summary' => 'See what you type, and new logins appear straight away.',
+        'items' => [
+            ['new', 'A Show / Hide eye next to the password field when you add or edit a login, and Show PIN when you set or enter a PIN.'],
+            ['fixed', 'A login you add, edit or delete now appears in (or leaves) the list immediately.'],
+        ],
+        'behind' => [
+            'The vault list is a local copy that re-syncs from page data; store/update return the saved item.',
+        ],
+        'prs' => [120],
+    ],
+    [
         'id' => '2027-01-26-vault-trail-pet-files',
         'date' => '2027-01-26',
         'title' => 'Vault activity, and encrypted pet files',

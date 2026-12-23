@@ -106,7 +106,7 @@ class VaultController extends Controller
         $item->forceFill(['user_id' => $request->user()->familyOwnerId(), 'payload' => VaultService::sealItem($key, $request->validated())])->save();
         DocumentAccessLog::note($request->user(), (string) $request->validated('title'), 'vault_added');
 
-        return response()->json(['id' => $item->id], 201);
+        return response()->json($this->present($item, $request->validated()), 201);
     }
 
     public function update(VaultItemRequest $request, VaultItem $item): JsonResponse
@@ -116,7 +116,7 @@ class VaultController extends Controller
         $item->forceFill(['payload' => VaultService::sealItem($key, $request->validated())])->save();
         DocumentAccessLog::note($request->user(), (string) $request->validated('title'), 'vault_edited');
 
-        return response()->json(['id' => $item->id]);
+        return response()->json($this->present($item, $request->validated()));
     }
 
     public function destroy(Request $request, VaultItem $item): JsonResponse
@@ -157,6 +157,25 @@ class VaultController extends Controller
         DocumentAccessLog::note($request->user(), (string) (User::find($userId)->name ?? 'someone'), 'vault_removed');
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * The saved item as the page shows it, so the browser can put it straight into the list.
+     *
+     * @param  array<string, mixed>  $d
+     * @return array<string, mixed>
+     */
+    private function present(VaultItem $i, array $d): array
+    {
+        return [
+            'id' => $i->id,
+            'title' => (string) ($d['title'] ?? ''),
+            'username' => $d['username'] ?? null,
+            'password' => $d['password'] ?? null,
+            'url' => $d['url'] ?? null,
+            'notes' => $d['notes'] ?? null,
+            'updated_at' => $i->updated_at?->toIso8601String(),
+        ];
     }
 
     private function unlocked(Request $request): string

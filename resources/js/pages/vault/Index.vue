@@ -15,7 +15,7 @@ import {
     Users,
     Wand2,
 } from '@lucide/vue';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ActivityTrail from '@/components/ActivityTrail.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -141,12 +141,18 @@ onBeforeUnmount(() => {
 });
 
 // ── items ──
+// Shown from a local copy so a save or delete appears at once; it re-syncs whenever the page's data is reloaded.
+const list = ref<Item[]>([...props.items]);
+watch(
+    () => props.items,
+    (v) => (list.value = [...v]),
+);
 const search = ref('');
 const revealed = ref<Record<number, boolean>>({});
 const shown = computed(() => {
     const q = search.value.trim().toLowerCase();
 
-    return [...props.items]
+    return [...list.value]
         .filter(
             (i) =>
                 !q ||
@@ -171,6 +177,7 @@ const editing = ref<Item | null>(null);
 const saving = ref(false);
 const errors = ref<Record<string, string>>({});
 const showPw = ref(false);
+const showPin = ref(false);
 const form = ref({
     title: '',
     username: '',
@@ -207,7 +214,7 @@ function generate() {
 async function save() {
     saving.value = true;
     errors.value = {};
-    const res = await api(
+    const res = await api<Item>(
         editing.value ? 'PUT' : 'POST',
         editing.value ? `/vault/items/${editing.value.id}` : '/vault/items',
         form.value,
@@ -227,7 +234,12 @@ async function save() {
     }
     toast.success('Saved');
     open.value = false;
-    router.reload({ only: ['items'] });
+    const saved = res.data;
+    if (saved) {
+        const at = list.value.findIndex((i) => i.id === saved.id);
+        if (at >= 0) list.value.splice(at, 1, saved);
+        else list.value.push(saved);
+    }
 }
 
 async function remove(item: Item) {
@@ -235,7 +247,7 @@ async function remove(item: Item) {
     const res = await api('DELETE', `/vault/items/${item.id}`, undefined, {
         toast: 'Deleted',
     });
-    if (res.ok) router.reload({ only: ['items'] });
+    if (res.ok) list.value = list.value.filter((i) => i.id !== item.id);
 }
 
 // ── people & PIN ──
@@ -345,7 +357,7 @@ async function revoke(p: Person) {
                             <Input
                                 id="v-pin"
                                 v-model="pin"
-                                type="password"
+                                :type="showPin ? 'text' : 'password'"
                                 autocomplete="off"
                                 required
                             />
@@ -359,11 +371,18 @@ async function revoke(p: Person) {
                             <Input
                                 id="v-pin2"
                                 v-model="pin2"
-                                type="password"
+                                :type="showPin ? 'text' : 'password'"
                                 autocomplete="off"
                                 required
                             />
                         </div>
+                        <button
+                            type="button"
+                            class="text-xs text-primary underline-offset-2 hover:underline"
+                            @click="showPin = !showPin"
+                        >
+                            {{ showPin ? 'Hide PIN' : 'Show PIN' }}
+                        </button>
                         <p v-if="pinError" class="text-sm text-destructive">
                             {{ pinError }}
                         </p>
@@ -400,12 +419,19 @@ async function revoke(p: Person) {
                             <Input
                                 id="v-unlock"
                                 v-model="pin"
-                                type="password"
+                                :type="showPin ? 'text' : 'password'"
                                 autocomplete="off"
                                 autofocus
                                 required
                             />
                         </div>
+                        <button
+                            type="button"
+                            class="text-xs text-primary underline-offset-2 hover:underline"
+                            @click="showPin = !showPin"
+                        >
+                            {{ showPin ? 'Hide PIN' : 'Show PIN' }}
+                        </button>
                         <p
                             v-if="pinError"
                             class="text-sm text-destructive"
@@ -434,7 +460,7 @@ async function revoke(p: Person) {
                     </div>
 
                     <EmptyState
-                        v-if="items.length === 0"
+                        v-if="list.length === 0"
                         :icon="KeyRound"
                         title="Nothing saved yet"
                         description="Add a login for a subscription, the school portal or the Wi-Fi router."
@@ -598,6 +624,20 @@ async function revoke(p: Person) {
                                     type="button"
                                     variant="outline"
                                     size="icon"
+                                    :aria-label="
+                                        showPw
+                                            ? 'Hide password'
+                                            : 'Show password'
+                                    "
+                                    @click="showPw = !showPw"
+                                >
+                                    <EyeOff v-if="showPw" class="h-4 w-4" />
+                                    <Eye v-else class="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
                                     aria-label="Make a strong password"
                                     @click="generate"
                                 >
@@ -693,18 +733,25 @@ async function revoke(p: Person) {
                         </p>
                         <Input
                             v-model="newPin"
-                            type="password"
+                            :type="showPin ? 'text' : 'password'"
                             autocomplete="off"
                             aria-label="New PIN"
                             required
                         />
                         <Input
                             v-model="newPin2"
-                            type="password"
+                            :type="showPin ? 'text' : 'password'"
                             autocomplete="off"
                             aria-label="New PIN again"
                             required
                         />
+                        <button
+                            type="button"
+                            class="text-xs text-primary underline-offset-2 hover:underline"
+                            @click="showPin = !showPin"
+                        >
+                            {{ showPin ? 'Hide PIN' : 'Show PIN' }}
+                        </button>
                         <p v-if="peopleError" class="text-sm text-destructive">
                             {{ peopleError }}
                         </p>
