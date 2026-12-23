@@ -19,12 +19,16 @@ interface Idea {
     total_time: number;
     rating: number | null;
     last_planned: string | null;
+    missing: { name: string; quantity: string | null }[];
+    missing_count: number;
 }
 
 const props = defineProps<{ open: boolean; defaultDate: string }>();
 const emit = defineEmits<{ 'update:open': [boolean] }>();
 
 const ideas = ref<Idea[]>([]);
+const busy = ref(false);
+const listed = ref<number[]>([]);
 const loading = ref(false);
 const date = ref(props.defaultDate);
 const addingId = ref<number | null>(null);
@@ -37,13 +41,37 @@ watch(
         date.value = props.defaultDate;
         added.value = [];
         loading.value = true;
-        const res = await fetch('/meal-plans/suggestions', {
-            headers: { Accept: 'application/json' },
-        });
-        ideas.value = res.ok ? await res.json() : [];
-        loading.value = false;
+        await load();
     },
 );
+
+async function load() {
+    loading.value = true;
+    const res = await fetch(
+        `/meal-plans/suggestions?date=${encodeURIComponent(date.value)}`,
+        { headers: { Accept: 'application/json' } },
+    );
+    const body = res.ok ? await res.json() : { busy: false, ideas: [] };
+    ideas.value = body.ideas;
+    busy.value = body.busy;
+    listed.value = [];
+    loading.value = false;
+}
+
+// Changing the day re-ranks (a busy evening wants something quick).
+watch(date, () => {
+    if (props.open && /^\d{4}-\d{2}-\d{2}$/.test(date.value)) void load();
+});
+
+async function addMissing(idea: Idea) {
+    const res = await api(
+        'POST',
+        `/recipes/${idea.id}/add-to-list`,
+        { items: idea.missing },
+        { toast: `Added ${idea.missing.length} to your grocery list` },
+    );
+    if (res.ok) listed.value.push(idea.id);
+}
 
 async function add(idea: Idea) {
     addingId.value = idea.id;
@@ -91,6 +119,9 @@ function lastPlanned(d: string | null) {
                 />
             </div>
 
+            <p v-if="busy && !loading" class="text-xs text-muted-foreground">
+                That evening looks busy, so quick recipes come first.
+            </p>
             <p
                 v-if="loading"
                 class="py-6 text-center text-sm text-muted-foreground"
@@ -128,8 +159,22 @@ function lastPlanned(d: string | null) {
                                 >{{ idea.total_time }} min</span
                             >
                             <span>{{ lastPlanned(idea.last_planned) }}</span>
+                            <span>{{
+                                idea.missing_count === 0
+                                    ? 'have everything'
+                                    : `need ${idea.missing_count}`
+                            }}</span>
                         </div>
                     </div>
+                    <Button
+                        v-if="idea.missing_count > 0"
+                        size="sm"
+                        variant="ghost"
+                        :disabled="listed.includes(idea.id)"
+                        @click="addMissing(idea)"
+                    >
+                        {{ listed.includes(idea.id) ? 'Listed' : 'Shop' }}
+                    </Button>
                     <Button
                         size="sm"
                         variant="outline"
