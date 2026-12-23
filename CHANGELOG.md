@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Warmer headings and an easier way to the menu settings — January 31, 2027
+
+*Small touches that make the app feel more like home.*
+
+### New
+
+- People who can edit the family see "Customize menu" at the bottom of the sidebar, which opens the checkboxes that hide pages your family does not use.
+
+### Improved
+
+- Card and section headings (Today, Weather, This Week's Top, Get set up and more) use the same soft serif as page titles, and are a touch larger.
+
+### Behind the scenes
+
+- Two new browser smoke tests: the phone "More" launcher finds Recipes by name, and Ctrl+K jumps to Passwords and Household settings (13 e2e tests). Base-layer CSS gives `main h2` and card titles the display font.
+
+<sub>Pull requests: #124</sub>
+
 ## Behind the scenes: faster builds — January 30, 2027
 
 *Nothing changes on screen; the app is built with newer tools.*

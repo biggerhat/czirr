@@ -52,7 +52,7 @@ function dismiss() {
     >
         <div class="flex items-start justify-between gap-3 px-4 pt-3">
             <div>
-                <h2 id="get-started" class="text-sm font-semibold">
+                <h2 id="get-started" class="text-base font-semibold">
                     Get set up
                 </h2>
                 <p class="text-xs text-muted-foreground">

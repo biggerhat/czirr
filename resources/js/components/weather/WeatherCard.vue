@@ -79,7 +79,7 @@ function rainLabel(d: WeatherDay): string {
 <template>
     <div v-if="configured || canSet" class="rounded-xl border bg-card p-3">
         <div class="mb-2 flex items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold">Weather</h3>
+            <h3 class="font-display text-base font-semibold">Weather</h3>
             <button
                 v-if="canSet && configured"
                 type="button"
