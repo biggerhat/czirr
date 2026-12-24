@@ -32,6 +32,19 @@ return [
         'prs' => [153],
     ],
     [
+        'id' => '2027-02-22-school-points',
+        'date' => '2027-02-22',
+        'title' => 'Points for homework and reading',
+        'summary' => 'Finished school work now earns points once a parent approves it.',
+        'items' => [
+            ['new', 'Homework and permission slips earn points (5 for homework, 2 for a form), and reading earns a point for every 10 minutes. A parent approves finished work on the School page, and the points count toward the scoreboard and can be spent on rewards.'],
+            ['new', 'Parents see a note on the dashboard when finished school work is waiting for approval.'],
+            ['better', 'The scoreboard shows school points next to chore and bonus points.'],
+        ],
+        'behind' => [
+            'New school_points ledger table, so this release needs php artisan migrate. Children cannot reopen approved work, and only work from the last two weeks can be approved.',
+        ],
+        'prs' => [152],
         'id' => '2027-02-21-service-checks',
         'date' => '2027-02-21',
         'title' => 'Spelling check catches common misspellings',

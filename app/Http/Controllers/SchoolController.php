@@ -7,6 +7,8 @@ use App\Http\Requests\School\SchoolItemRequest;
 use App\Models\FamilyMember;
 use App\Models\ReadingLog;
 use App\Models\SchoolItem;
+use App\Models\SchoolPoint;
+use App\Services\SchoolPointsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,6 +35,12 @@ class SchoolController extends Controller
         $logs = ReadingLog::where('user_id', $ownerId)->whereCalendarDay('read_on', '>=', $today->copy()->subDays(60)->toDateString())
             ->orderByDesc('read_on')->orderByDesc('id')->limit(300)->get();
 
+        $points = app(SchoolPointsService::class);
+        $itemAwards = SchoolPoint::whereIn('school_item_id', $items->pluck('id'))->pluck('points', 'school_item_id');
+        $logAwards = SchoolPoint::whereIn('reading_log_id', $logs->pluck('id'))->pluck('points', 'reading_log_id');
+        $itemWaiting = fn (SchoolItem $i) => $i->done_at !== null && ! isset($itemAwards[$i->id]) && $points->itemWorth($i) > 0 && $points->recent($i->done_at);
+        $logWaiting = fn (ReadingLog $l) => ! isset($logAwards[$l->id]) && $points->logWorth($l) > 0 && $points->recent($l->read_on);
+
         $weekMinutes = $logs->filter(fn (ReadingLog $l) => $l->read_on->gte($weekStart))
             ->groupBy('family_member_id')->map(fn ($g) => (int) $g->sum('minutes'));
 
@@ -49,6 +57,9 @@ class SchoolController extends Controller
                 'due_on' => $i->due_on?->toDateString(),
                 'notes' => $i->notes,
                 'done' => $i->done_at !== null,
+                'worth' => $points->itemWorth($i),
+                'points' => $itemAwards[$i->id] ?? null,
+                'waiting' => $itemWaiting($i),
             ])->values(),
             'reading' => $logs->map(fn (ReadingLog $l) => [
                 'id' => $l->id,
@@ -57,7 +68,11 @@ class SchoolController extends Controller
                 'read_on' => $l->read_on->toDateString(),
                 'minutes' => $l->minutes,
                 'notes' => $l->notes,
+                'worth' => $points->logWorth($l),
+                'points' => $logAwards[$l->id] ?? null,
+                'waiting' => $logWaiting($l),
             ])->values(),
+            'approvals' => $user->can('school.edit') ? $items->filter($itemWaiting)->count() + $logs->filter($logWaiting)->count() : 0,
             'week_minutes' => $weekMinutes,
             'can' => [
                 'create' => $user->can('school.create'),
@@ -82,13 +97,55 @@ class SchoolController extends Controller
         return response()->json(null, 204);
     }
 
-    /** Tick off (or reopen) homework / a returned form. Kids may do this; it's why it isn't `school.edit`. */
+    /**
+     * Tick off (or reopen) homework / a returned form. Kids may do this; it's why it isn't `school.edit`. A parent's
+     * tick is approved on the spot; a child's waits for approval, and once approved only a parent can reopen it.
+     */
     public function toggle(Request $request, SchoolItem $item): JsonResponse
     {
         $this->owned($request, $item);
-        $item->forceFill(['done_at' => $item->done_at ? null : now()])->save();
+        $parent = $request->user()->can('school.edit');
+        $points = app(SchoolPointsService::class);
+
+        if ($item->done_at) {
+            if (SchoolPoint::where('school_item_id', $item->id)->exists()) {
+                abort_unless($parent, 403, 'A parent has approved this one, so only a parent can reopen it.');
+                $points->revokeItem($item);
+            }
+            $item->forceFill(['done_at' => null])->save();
+        } else {
+            $item->forceFill(['done_at' => now()])->save();
+            if ($parent) {
+                $points->awardItem($item, $request->user()->id);
+            }
+        }
 
         return response()->json(['done' => $item->done_at !== null]);
+    }
+
+    /** A parent approves finished work, which gives the child its points. */
+    public function approveItem(Request $request, SchoolItem $item): JsonResponse
+    {
+        $this->owned($request, $item);
+        $points = app(SchoolPointsService::class);
+        abort_unless($item->done_at !== null && $points->recent($item->done_at), 422, 'Only work finished in the last two weeks can be approved.');
+
+        $award = $points->awardItem($item, $request->user()->id);
+        abort_unless($award !== null, 422, 'There are no points to give for this one.');
+
+        return response()->json(['points' => $award->points]);
+    }
+
+    public function approveReading(Request $request, ReadingLog $reading): JsonResponse
+    {
+        abort_unless($reading->user_id === $request->user()->familyOwnerId(), 403);
+        $points = app(SchoolPointsService::class);
+        abort_unless($points->recent($reading->read_on), 422, 'Only reading from the last two weeks can be approved.');
+
+        $award = $points->awardLog($reading, $request->user()->id);
+        abort_unless($award !== null, 422, 'Log at least 10 minutes of reading to earn a point.');
+
+        return response()->json(['points' => $award->points]);
     }
 
     public function destroyItem(Request $request, SchoolItem $item): JsonResponse
@@ -114,6 +171,9 @@ class SchoolController extends Controller
     public function storeReading(ReadingLogRequest $request): JsonResponse
     {
         $log = $request->user()->familyOwner()->readingLogs()->create($request->validated());
+        if ($request->user()->can('school.edit')) {
+            app(SchoolPointsService::class)->awardLog($log, $request->user()->id);
+        }
 
         return response()->json(['id' => $log->id], 201);
     }
