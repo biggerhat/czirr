@@ -2,6 +2,22 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Move together, and a private weight log — February 23, 2027
+
+*A family movement challenge, and a private place for an adult to log their own weight.*
+
+### New
+
+- Movement in Chores: tap in the minutes you walked, ran, biked or played and watch the family work toward a shared target, like 500 minutes this month. Parents set the challenge and the reward, and everyone gets a notification when you make it.
+- Pet walks and visits to parks, playgrounds, trails and water count toward the challenge by themselves, labelled as estimates.
+- A private weight log for adults, reachable from the Movement page. Only you can see it: it is not shared with the family, the recap or search, the numbers are stored encrypted, and there are no goals or targets.
+
+### Behind the scenes
+
+- New movement_logs, movement_challenges and personal_weights tables, so this release needs php artisan migrate. The challenge earns no points and tracks no weights, because children log their own minutes. Children do not get the private weight log.
+
+<sub>Pull requests: #153</sub>
+
 ## Spelling check catches common misspellings — February 21, 2027
 
 *The spelling practice check now flags the mistakes people actually make.*
