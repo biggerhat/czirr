@@ -2,6 +2,26 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## How far is it, and a monthly report card — February 24, 2027
+
+*See how far each place is from home, and look back over a whole month.*
+
+### New
+
+- Set your home address on the Places page and every place with a checked address shows how far it is and about how long the drive takes. Sort by Nearest first to pick something close.
+- The report card has a Month view next to Week, so you can look back over a whole month.
+- Parents can write a short note on a persons weekly report card. They can read it, and it prints with the card.
+
+### Improved
+
+- The report card shows school points a child has earned.
+
+### Behind the scenes
+
+- Distances are a straight line from home with a rough drive estimate (no routing service), so they are labelled as estimates. New columns on places and users plus a report_card_notes table, so this release needs php artisan migrate.
+
+<sub>Pull requests: #154</sub>
+
 ## Spelling check catches common misspellings — February 21, 2027
 
 *The spelling practice check now flags the mistakes people actually make.*

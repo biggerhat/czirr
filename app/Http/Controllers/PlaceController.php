@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Models\PlaceLink;
 use App\Models\PlacePhoto;
 use App\Models\PlaceVisit;
+use App\Support\Distance;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,6 +19,7 @@ class PlaceController extends Controller
     {
         $user = $request->user();
 
+        $home = $this->home($user);
         $places = Place::where('user_id', $user->familyOwnerId())
             ->withCount(['photos', 'visits'])
             ->withMax('visits', 'visited_on')
@@ -34,6 +36,9 @@ class PlaceController extends Controller
                 'is_favorite' => $p->is_favorite,
                 'rating' => $p->rating,
                 'address' => $p->address,
+                'lat' => $p->lat,
+                'lon' => $p->lon,
+                'distance' => $this->distance($home, $p),
                 'best_for' => $p->best_for,
                 'amenities' => $p->amenities ?? [],
                 'cover_url' => $p->cover_photo_id ? route('places.photos.show', $p->cover_photo_id, false) : null,
@@ -43,7 +48,8 @@ class PlaceController extends Controller
             ])->values(),
             'categories' => Place::CATEGORIES,
             'amenities' => Place::AMENITIES,
-            'can' => $this->can($user),
+            'home' => $home ? ['address' => $home['address']] : ['address' => null],
+            'can' => $this->can($user) + ['home' => $user->can('family.edit')],
         ]);
     }
 
@@ -62,6 +68,9 @@ class PlaceController extends Controller
                 'is_favorite' => $place->is_favorite,
                 'rating' => $place->rating,
                 'address' => $place->address,
+                'lat' => $place->lat,
+                'lon' => $place->lon,
+                'distance' => $this->distance($this->home($user), $place),
                 'best_for' => $place->best_for,
                 'amenities' => $place->amenities ?? [],
                 'notes' => $place->notes,
@@ -118,6 +127,23 @@ class PlaceController extends Controller
         $data['amenities'] = array_values(array_unique($data['amenities'] ?? []));
 
         return $data;
+    }
+
+    /** @return array{address: string|null, lat: float, lon: float}|null the family's home, when it has been set */
+    private function home(\App\Models\User $user): ?array
+    {
+        $owner = $user->familyOwner();
+        if ($owner->home_lat === null || $owner->home_lon === null) {
+            return null;
+        }
+
+        return ['address' => $owner->home_address, 'lat' => (float) $owner->home_lat, 'lon' => (float) $owner->home_lon];
+    }
+
+    /** @param array{address: string|null, lat: float, lon: float}|null $home */
+    private function distance(?array $home, Place $place): ?array
+    {
+        return $home && $place->lat !== null && $place->lon !== null ? Distance::between($home['lat'], $home['lon'], $place->lat, $place->lon) : null;
     }
 
     /** @return array{create: bool, edit: bool, delete: bool} */

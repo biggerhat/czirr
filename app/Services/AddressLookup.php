@@ -17,7 +17,7 @@ class AddressLookup
     private const URL = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
 
     /**
-     * @return list<array{formatted: string, line1: string, city: string, state: string, zip: string}> empty = no match
+     * @return list<array{formatted: string, line1: string, city: string, state: string, zip: string, lat: float|null, lon: float|null}> empty = no match
      *
      * @throws RuntimeException when the Census service could not be reached: not the same as "no match"
      */
@@ -28,7 +28,7 @@ class AddressLookup
             return [];
         }
 
-        $key = 'address:'.sha1(mb_strtolower($address)); // hashed: a typed address is never a cache key
+        $key = 'address2:'.sha1(mb_strtolower($address)); // hashed: a typed address is never a cache key
         $hit = Cache::get($key);
         if ($hit !== null) {
             return $hit;
@@ -57,6 +57,12 @@ class AddressLookup
             if ($line1 === '' || $city === '' || $state === '') {
                 continue;
             }
+            // Census: x = longitude, y = latitude. Only kept when both are real numbers on Earth.
+            $lon = is_numeric($m['coordinates']['x'] ?? null) ? round((float) $m['coordinates']['x'], 6) : null;
+            $lat = is_numeric($m['coordinates']['y'] ?? null) ? round((float) $m['coordinates']['y'], 6) : null;
+            if ($lat === null || $lon === null || abs($lat) > 90 || abs($lon) > 180) {
+                $lat = $lon = null;
+            }
 
             $found[] = [
                 'formatted' => "{$line1}, {$city}, {$state}".($zip !== '' ? " {$zip}" : ''),
@@ -64,6 +70,8 @@ class AddressLookup
                 'city' => mb_substr($city, 0, 255),
                 'state' => $state,
                 'zip' => mb_substr($zip, 0, 20),
+                'lat' => $lat,
+                'lon' => $lon,
             ];
         }
 

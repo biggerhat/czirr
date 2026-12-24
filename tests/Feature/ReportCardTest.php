@@ -97,3 +97,59 @@ test('the Sunday recap carries one line per person', function () {
     $recap = app(WeeklyRecapService::class)->build($owner);
     expect(collect($recap['report'])->first(fn ($l) => str_contains($l, 'Sam')))->toContain('1 chore done');
 });
+
+test('a month adds up the same figures, and leaves out the streak', function () {
+    [$owner, $sam, , $assignment] = cardSetup();
+    $first = Carbon::parse(now()->toDateTimeString())->startOfMonth();
+    foreach ([0, 2, 4] as $d) {
+        ChoreCompletion::create(['chore_assignment_id' => $assignment->id, 'family_member_id' => $sam->id, 'completed_date' => $first->copy()->addDays($d)->toDateString(), 'points_earned' => 5, 'status' => 'approved']);
+    }
+    $log = new ReadingLog(['family_member_id' => $sam->id, 'title' => 'Matilda', 'read_on' => $first->toDateString(), 'minutes' => 45]);
+    $log->user_id = $owner->id;
+    $log->save();
+
+    $r = $this->actingAs($owner)->get('/report-card?month='.$first->format('Y-m'))->assertOk();
+    $card = samCard($r);
+    expect($r->viewData('page')['props']['report']['kind'])->toBe('month')
+        ->and($card['chores']['done'])->toBe(3)->and($card['chores']['points'])->toBe(15)->and($card['chores']['streak'])->toBeNull()
+        ->and($card['school']['reading_minutes'])->toBe(45)
+        ->and($r->viewData('page')['props']['next'])->toBeNull()
+        ->and($r->viewData('page')['props']['canNote'])->toBeFalse();
+
+    // Never the future, never nonsense.
+    $future = $this->actingAs($owner)->get('/report-card?month='.$first->copy()->addMonths(3)->format('Y-m'))->assertOk();
+    expect($future->viewData('page')['props']['current'])->toBeTrue();
+    $this->actingAs($owner)->get('/report-card?month=nope')->assertOk();
+});
+
+test('school points show on the card', function () {
+    [$owner, $sam] = cardSetup();
+    $item = $owner->schoolItems()->create(['family_member_id' => $sam->id, 'kind' => 'assignment', 'title' => 'Maps']);
+    $this->actingAs($owner)->postJson("/school/items/{$item->id}/toggle")->assertOk(); // a parent's tick is approved at once
+
+    $card = samCard($this->actingAs($owner)->get('/report-card')->assertOk());
+    expect($card['school']['points'])->toBe(5)->and($card['highlight'])->toContain('5 school points');
+});
+
+test('a parent writes a note on a week; kids read it, cannot write it, and other families cannot see it', function () {
+    [$owner, $sam] = cardSetup();
+    $kid = User::factory()->create();
+    $kid->assignRole('child');
+    $sam->update(['linked_user_id' => $kid->id]);
+    $monday = cardWeek()->toDateString();
+
+    $this->actingAs($kid)->putJson('/report-card/notes', ['family_member_id' => $sam->id, 'week_of' => $monday, 'body' => 'x'])->assertForbidden();
+    $this->actingAs($owner)->putJson('/report-card/notes', ['family_member_id' => $sam->id, 'week_of' => $monday, 'body' => 'So proud of the reading!'])->assertOk();
+    $this->actingAs($owner)->putJson('/report-card/notes', ['family_member_id' => $sam->id, 'week_of' => $monday, 'body' => 'Edited'])->assertOk(); // replaces
+    expect(DB::table('report_card_notes')->count())->toBe(1);
+
+    expect(samCard($this->actingAs($kid)->get('/report-card'))['note'])->toBe('Edited');
+    expect(samCard($this->actingAs($owner)->get('/report-card?week='.cardWeek()->subWeek()->toDateString()))['note'])->toBeNull();
+
+    // Another family's member is refused, the future is refused, and an empty note removes it.
+    $stranger = FamilyMember::factory()->create();
+    $this->actingAs($owner)->putJson('/report-card/notes', ['family_member_id' => $stranger->id, 'week_of' => $monday, 'body' => 'hi'])->assertUnprocessable();
+    $this->actingAs($owner)->putJson('/report-card/notes', ['family_member_id' => $sam->id, 'week_of' => cardWeek()->addWeeks(2)->toDateString(), 'body' => 'hi'])->assertUnprocessable();
+    $this->actingAs($owner)->putJson('/report-card/notes', ['family_member_id' => $sam->id, 'week_of' => $monday, 'body' => '  '])->assertOk();
+    expect(DB::table('report_card_notes')->count())->toBe(0);
+});

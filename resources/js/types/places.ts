@@ -9,6 +9,12 @@ export type PlaceCategory =
 
 export type PlaceStatus = 'want' | 'been';
 
+export type PlaceDistance = {
+    miles: number;
+    minutes: number;
+    walkable: boolean;
+};
+
 export type PlaceSummary = {
     id: number;
     name: string;
@@ -17,6 +23,9 @@ export type PlaceSummary = {
     is_favorite: boolean;
     rating: number | null;
     address: string | null;
+    lat: number | null;
+    lon: number | null;
+    distance: PlaceDistance | null;
     best_for: string | null;
     amenities: string[];
     cover_url: string | null;
@@ -33,6 +42,9 @@ export type PlaceDetail = {
     is_favorite: boolean;
     rating: number | null;
     address: string | null;
+    lat: number | null;
+    lon: number | null;
+    distance: PlaceDistance | null;
     best_for: string | null;
     amenities: string[];
     notes: string | null;

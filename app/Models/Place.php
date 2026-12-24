@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_favorite
  * @property int|null $rating
  * @property string|null $address
+ * @property float|null $lat
+ * @property float|null $lon
  * @property string|null $best_for
  * @property list<string>|null $amenities
  * @property string|null $notes
@@ -43,7 +45,7 @@ class Place extends Model
 
     public const MAX_PHOTOS = 12;
 
-    protected $fillable = ['name', 'category', 'status', 'is_favorite', 'rating', 'address', 'best_for', 'amenities', 'notes', 'cover_photo_id'];
+    protected $fillable = ['name', 'category', 'status', 'is_favorite', 'rating', 'address', 'lat', 'lon', 'best_for', 'amenities', 'notes', 'cover_photo_id'];
 
     protected static function booted(): void
     {
@@ -53,7 +55,7 @@ class Place extends Model
 
     protected function casts(): array
     {
-        return ['is_favorite' => 'boolean', 'amenities' => 'array', 'rating' => 'integer'];
+        return ['is_favorite' => 'boolean', 'amenities' => 'array', 'rating' => 'integer', 'lat' => 'float', 'lon' => 'float'];
     }
 
     /** @return HasMany<PlacePhoto, $this> */
