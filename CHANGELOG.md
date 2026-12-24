@@ -2,24 +2,19 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
-## Points for homework and reading — February 22, 2027
+## Spelling check catches common misspellings — February 21, 2027
 
-*Finished school work now earns points once a parent approves it.*
+*The spelling practice check now flags the mistakes people actually make.*
 
-### New
+### Fixed
 
-- Homework and permission slips earn points (5 for homework, 2 for a form), and reading earns a point for every 10 minutes. A parent approves finished work on the School page, and the points count toward the scoreboard and can be spent on rewards.
-- Parents see a note on the dashboard when finished school work is waiting for approval.
-
-### Improved
-
-- The scoreboard shows school points next to chore and bonus points.
+- Spelling practice now flags common misspellings such as definately, occured and seperate and suggests the right word. Before, it only caught words the dictionary had never seen.
 
 ### Behind the scenes
 
-- New school_points ledger table, so this release needs php artisan migrate. Children cannot reopen approved work, and only work from the last two weeks can be approved.
+- A new weekly check (services:canary, run by GitHub) asks each outside service a known question and opens an issue if one changes or goes away. No migration is needed.
 
-<sub>Pull requests: #152</sub>
+<sub>Pull requests: #151</sub>
 
 ## Check an address as you add it — February 20, 2027
 
