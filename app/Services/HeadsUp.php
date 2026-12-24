@@ -109,6 +109,21 @@ class HeadsUp
             }
         }
 
+        if ($user->can('school.edit')) {
+            $pts = app(\App\Services\SchoolPointsService::class);
+            $cut = now()->subDays((int) config('school.approve_within_days', 14))->startOfDay(); // same window as SchoolPointsService::recent
+            $doneItems = SchoolItem::where('user_id', $ownerId)->whereNotNull('done_at')->where('done_at', '>=', $cut)
+                ->whereNotIn('id', \App\Models\SchoolPoint::where('user_id', $ownerId)->whereNotNull('school_item_id')->select('school_item_id'))->get()
+                ->filter(fn (SchoolItem $i) => $pts->itemWorth($i) > 0)->count();
+            $logs = \App\Models\ReadingLog::where('user_id', $ownerId)->whereCalendarDay('read_on', '>=', $cut->toDateString())
+                ->whereNotIn('id', \App\Models\SchoolPoint::where('user_id', $ownerId)->whereNotNull('reading_log_id')->select('reading_log_id'))->get()
+                ->filter(fn (\App\Models\ReadingLog $l) => $pts->logWorth($l) > 0)->count();
+            if ($doneItems + $logs > 0) {
+                $n = $doneItems + $logs;
+                $items[] = ['key' => 'school-approve', 'text' => $n === 1 ? '1 finished school item is waiting for your approval' : "{$n} finished school items are waiting for your approval", 'href' => '/school', 'tone' => 'info'];
+            }
+        }
+
         if ($user->can('vehicles.view')) {
             $date = $today->toDateString();
             $soonDate = $today->copy()->addDays(14)->toDateString();

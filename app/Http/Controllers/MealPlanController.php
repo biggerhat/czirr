@@ -234,6 +234,13 @@ class MealPlanController extends Controller
 
         [$status, $payload] = $generator->generate($request->user(), $entries, $startDate, $endDate, $mode);
 
+        // Planned meals with no recipe attached add nothing to the list; say which, so nobody finds out in the aisle.
+        if ($status < 300) {
+            $payload['no_recipe'] = $this->getVisibleEntries($request)
+                ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
+                ->whereNull('recipe_id')->orderBy('date')->limit(8)->pluck('name')->unique()->values()->all();
+        }
+
         return response()->json($payload, $status);
     }
 

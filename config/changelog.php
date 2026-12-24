@@ -17,6 +17,90 @@
 
 return [
     [
+        'id' => '2027-02-24-distances-report-card',
+        'date' => '2027-02-24',
+        'title' => 'How far is it, and a monthly report card',
+        'summary' => 'See how far each place is from home, and look back over a whole month.',
+        'items' => [
+            ['new', 'Set your home address on the Places page and every place with a checked address shows how far it is and about how long the drive takes. Sort by Nearest first to pick something close.'],
+            ['new', 'The report card has a Month view next to Week, so you can look back over a whole month.'],
+            ['new', 'Parents can write a short note on a persons weekly report card. They can read it, and it prints with the card.'],
+            ['better', 'The report card shows school points a child has earned.'],
+        ],
+        'behind' => [
+            'Distances are a straight line from home with a rough drive estimate (no routing service), so they are labelled as estimates. New columns on places and users plus a report_card_notes table, so this release needs php artisan migrate.',
+        ],
+        'prs' => [154],
+        'id' => '2027-02-23-movement',
+        'date' => '2027-02-23',
+        'title' => 'Move together, and a private weight log',
+        'summary' => 'A family movement challenge, and a private place for an adult to log their own weight.',
+        'items' => [
+            ['new', 'Movement in Chores: tap in the minutes you walked, ran, biked or played and watch the family work toward a shared target, like 500 minutes this month. Parents set the challenge and the reward, and everyone gets a notification when you make it.'],
+            ['new', 'Pet walks and visits to parks, playgrounds, trails and water count toward the challenge by themselves, labelled as estimates.'],
+            ['new', 'A private weight log for adults, reachable from the Movement page. Only you can see it: it is not shared with the family, the recap or search, the numbers are stored encrypted, and there are no goals or targets.'],
+        ],
+        'behind' => [
+            'New movement_logs, movement_challenges and personal_weights tables, so this release needs php artisan migrate. The challenge earns no points and tracks no weights, because children log their own minutes. Children do not get the private weight log.',
+        ],
+        'prs' => [153],
+    ],
+    [
+        'id' => '2027-02-22-school-points',
+        'date' => '2027-02-22',
+        'title' => 'Points for homework and reading',
+        'summary' => 'Finished school work now earns points once a parent approves it.',
+        'items' => [
+            ['new', 'Homework and permission slips earn points (5 for homework, 2 for a form), and reading earns a point for every 10 minutes. A parent approves finished work on the School page, and the points count toward the scoreboard and can be spent on rewards.'],
+            ['new', 'Parents see a note on the dashboard when finished school work is waiting for approval.'],
+            ['better', 'The scoreboard shows school points next to chore and bonus points.'],
+        ],
+        'behind' => [
+            'New school_points ledger table, so this release needs php artisan migrate. Children cannot reopen approved work, and only work from the last two weeks can be approved.',
+        ],
+        'prs' => [152],
+        'id' => '2027-02-21-service-checks',
+        'date' => '2027-02-21',
+        'title' => 'Spelling check catches common misspellings',
+        'summary' => 'The spelling practice check now flags the mistakes people actually make.',
+        'items' => [
+            ['fixed', 'Spelling practice now flags common misspellings such as definately, occured and seperate and suggests the right word. Before, it only caught words the dictionary had never seen.'],
+        ],
+        'behind' => [
+            'A new weekly check (services:canary, run by GitHub) asks each outside service a known question and opens an issue if one changes or goes away. No migration is needed.',
+        ],
+        'prs' => [151],
+    ],
+    [
+        'id' => '2027-02-20-address-check',
+        'date' => '2027-02-20',
+        'title' => 'Check an address as you add it',
+        'summary' => 'A Check address button on places and contacts that tidies a typed US address into its proper form.',
+        'items' => [
+            ['new', 'Check address button on places and contacts: it looks up what you typed and offers the properly written address (street, city, state and ZIP) to use, or you can keep it as typed.'],
+        ],
+        'behind' => [
+            'Uses the free US Census Geocoder. Only the typed address is sent, and only when you press the button. No migration is needed.',
+        ],
+        'prs' => [150],
+    ],
+    [
+        'id' => '2027-02-19-report-card-shopping-backups',
+        'date' => '2027-02-19',
+        'title' => 'Report card, shopping from the plan, and checked backups',
+        'summary' => 'A printable week for each person, a clearer path from meal plan to store, and backups that prove they can be read.',
+        'items' => [
+            ['new', 'Report card in Chores: a printable week for each person, with chores done, points, streak, reading minutes and school work finished or still open. Browse earlier weeks, or look at one person at a time.'],
+            ['new', 'The Sunday recap now has one line about each person, and its button opens the report card.'],
+            ['better', 'Making a grocery list from the meal plan now tells you how many things are on it, which pantry staples were left off and which planned meals have no recipe. A Start shopping button opens the list straight in store mode.'],
+            ['better', 'The system health page can read any backup back and compare it with the live data, and each nightly backup is checked automatically. Parents with admin access get an alert if one cannot be read.'],
+        ],
+        'behind' => [
+            'Report card is ReportCardService over existing chore, school and reading data, each section gated by chores.view and school.view. The grocery generator now returns items, meals, skipped and no_recipe. DatabaseBackup::verify reads a backup without touching the database; db:backup stores the result in the cache and alerts roles.manage users on failure. No migration.',
+        ],
+        'prs' => [144],
+    ],
+    [
         'id' => '2027-02-18-nature-spelling-medicine',
         'date' => '2027-02-18',
         'title' => 'Nature bingo, spelling practice and medicine information',

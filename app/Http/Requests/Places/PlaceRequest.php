@@ -24,6 +24,8 @@ class PlaceRequest extends FormRequest
             'is_favorite' => ['sometimes', 'boolean'],
             'rating' => ['nullable', 'integer', 'between:1,5'],
             'address' => ['nullable', 'string', 'max:255'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lon'],
+            'lon' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
             'best_for' => ['nullable', 'string', 'max:200'],
             'amenities' => ['nullable', 'array', 'max:'.count(Place::AMENITIES)],
             'amenities.*' => ['string', Rule::in(array_keys(Place::AMENITIES))],

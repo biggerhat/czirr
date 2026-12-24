@@ -41,6 +41,36 @@ async function backupNow() {
     router.reload();
 }
 
+type Verdict = {
+    ok: boolean;
+    name: string;
+    created_at: string | null;
+    tables: number;
+    rows: number;
+    rows_now: number;
+    problems: string[];
+    notes: string[];
+};
+const checking = ref<string | null>(null);
+const verdict = ref<Verdict | null>(null);
+const verdictError = ref('');
+
+// Reads the file back and compares it with the live data. Nothing is changed.
+async function checkBackup(name: string) {
+    checking.value = name;
+    verdict.value = null;
+    verdictError.value = '';
+    const res = await api<Verdict>(
+        'POST',
+        '/admin/health/backup/verify',
+        { name },
+        { quiet: true },
+    );
+    checking.value = null;
+    if (res.ok && res.data) verdict.value = res.data;
+    else verdictError.value = res.message ?? 'Could not check that backup.';
+}
+
 const icon = { ok: CheckCircle2, warn: AlertTriangle, fail: XCircle };
 const color = {
     ok: 'text-success',
@@ -124,6 +154,9 @@ const when = (iso: string) =>
                             <th scope="col" class="py-1">File</th>
                             <th scope="col" class="py-1">When</th>
                             <th scope="col" class="py-1 text-right">Size</th>
+                            <th scope="col" class="py-1 text-right">
+                                <span class="sr-only">Check</span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -135,12 +168,71 @@ const when = (iso: string) =>
                             <td class="py-1.5 text-right tabular-nums">
                                 {{ b.kb }} KB
                             </td>
+                            <td class="py-1.5 text-right">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="checking !== null"
+                                    :aria-label="`Check ${b.name}`"
+                                    @click="checkBackup(b.name)"
+                                >
+                                    {{
+                                        checking === b.name
+                                            ? 'Checking…'
+                                            : 'Check'
+                                    }}
+                                </Button>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
                 <p v-else class="text-sm text-muted-foreground">
                     No backups yet.
                 </p>
+
+                <div
+                    v-if="verdict || verdictError"
+                    class="rounded-xl border bg-card p-3 text-sm"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <p v-if="verdictError">{{ verdictError }}</p>
+                    <template v-else-if="verdict">
+                        <p
+                            class="font-medium"
+                            :class="
+                                verdict.ok ? 'text-success' : 'text-destructive'
+                            "
+                        >
+                            {{
+                                verdict.ok
+                                    ? 'This backup reads back cleanly.'
+                                    : 'This backup has a problem.'
+                            }}
+                        </p>
+                        <p class="mt-1 text-muted-foreground">
+                            {{ verdict.name }}:
+                            {{ verdict.rows.toLocaleString() }} rows in
+                            {{ verdict.tables }} tables. The database holds
+                            {{ verdict.rows_now.toLocaleString() }} rows now.
+                        </p>
+                        <ul
+                            v-if="
+                                verdict.problems.length || verdict.notes.length
+                            "
+                            class="mt-2 list-disc space-y-1 pl-5"
+                        >
+                            <li v-for="p in verdict.problems" :key="p">
+                                {{ p }}
+                            </li>
+                            <li v-for="n in verdict.notes" :key="n">{{ n }}</li>
+                        </ul>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            Checking only reads the file; nothing is restored or
+                            changed.
+                        </p>
+                    </template>
+                </div>
 
                 <details class="rounded-xl border bg-card p-3 text-sm">
                     <summary class="cursor-pointer font-medium">

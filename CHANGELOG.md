@@ -2,6 +2,70 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Move together, and a private weight log — February 23, 2027
+
+*A family movement challenge, and a private place for an adult to log their own weight.*
+
+### New
+
+- Movement in Chores: tap in the minutes you walked, ran, biked or played and watch the family work toward a shared target, like 500 minutes this month. Parents set the challenge and the reward, and everyone gets a notification when you make it.
+- Pet walks and visits to parks, playgrounds, trails and water count toward the challenge by themselves, labelled as estimates.
+- A private weight log for adults, reachable from the Movement page. Only you can see it: it is not shared with the family, the recap or search, the numbers are stored encrypted, and there are no goals or targets.
+
+### Behind the scenes
+
+- New movement_logs, movement_challenges and personal_weights tables, so this release needs php artisan migrate. The challenge earns no points and tracks no weights, because children log their own minutes. Children do not get the private weight log.
+
+<sub>Pull requests: #153</sub>
+
+## Spelling check catches common misspellings — February 21, 2027
+
+*The spelling practice check now flags the mistakes people actually make.*
+
+### Fixed
+
+- Spelling practice now flags common misspellings such as definately, occured and seperate and suggests the right word. Before, it only caught words the dictionary had never seen.
+
+### Behind the scenes
+
+- A new weekly check (services:canary, run by GitHub) asks each outside service a known question and opens an issue if one changes or goes away. No migration is needed.
+
+<sub>Pull requests: #151</sub>
+
+## Check an address as you add it — February 20, 2027
+
+*A Check address button on places and contacts that tidies a typed US address into its proper form.*
+
+### New
+
+- Check address button on places and contacts: it looks up what you typed and offers the properly written address (street, city, state and ZIP) to use, or you can keep it as typed.
+
+### Behind the scenes
+
+- Uses the free US Census Geocoder. Only the typed address is sent, and only when you press the button. No migration is needed.
+
+<sub>Pull requests: #150</sub>
+
+## Report card, shopping from the plan, and checked backups — February 19, 2027
+
+*A printable week for each person, a clearer path from meal plan to store, and backups that prove they can be read.*
+
+### New
+
+- Report card in Chores: a printable week for each person, with chores done, points, streak, reading minutes and school work finished or still open. Browse earlier weeks, or look at one person at a time.
+- The Sunday recap now has one line about each person, and its button opens the report card.
+
+### Improved
+
+- Making a grocery list from the meal plan now tells you how many things are on it, which pantry staples were left off and which planned meals have no recipe. A Start shopping button opens the list straight in store mode.
+- The system health page can read any backup back and compare it with the live data, and each nightly backup is checked automatically. Parents with admin access get an alert if one cannot be read.
+
+### Behind the scenes
+
+- Report card is ReportCardService over existing chore, school and reading data, each section gated by chores.view and school.view. The grocery generator now returns items, meals, skipped and no_recipe. DatabaseBackup::verify reads a backup without touching the database; db:backup stores the result in the cache and alerts roles.manage users on failure. No migration.
+
+<sub>Pull requests: #144</sub>
+
 ## Nature bingo, spelling practice and medicine information — February 18, 2027
 
 *Two new Game night activities, an About button on each medicine, and a fix for the Medications page.*

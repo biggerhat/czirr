@@ -218,6 +218,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Pantry staples (skipped when generating grocery lists)
     // Barcode → product name (Open Food Facts); used by the list and pantry add rows
+    Route::get('address/check', [\App\Http\Controllers\AddressController::class, 'check'])->middleware(['permission:places.create|places.edit|contacts.create|contacts.edit', 'throttle:20,1'])->name('address.check');
     Route::get('products/barcode/{code}', [\App\Http\Controllers\ProductController::class, 'barcode'])->middleware(['permission:lists.view', 'throttle:30,1'])->name('products.barcode');
     Route::get('pantry', [PantryController::class, 'index'])->middleware('permission:meal-plans.view')->name('pantry.index');
     Route::get('pantry/cook-with', [PantryController::class, 'cookWith'])->middleware('permission:recipes.view')->name('pantry.cook-with');
@@ -297,6 +298,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('places/photos/{photo}', [PlaceExtrasController::class, 'destroyPhoto'])->middleware('permission:places.edit')->name('places.photos.destroy');
     Route::delete('places/links/{link}', [PlaceExtrasController::class, 'destroyLink'])->middleware('permission:places.edit')->name('places.links.destroy');
     Route::delete('places/visits/{visit}', [PlaceExtrasController::class, 'destroyVisit'])->middleware('permission:places.edit')->name('places.visits.destroy');
+    Route::put('places/home', [\App\Http\Controllers\HomeAddressController::class, 'update'])->middleware(['permission:family.edit', 'throttle:20,1'])->name('places.home.update');
+    Route::delete('places/home', [\App\Http\Controllers\HomeAddressController::class, 'destroy'])->middleware('permission:family.edit')->name('places.home.destroy');
     Route::get('places', [PlaceController::class, 'index'])->middleware('permission:places.view')->name('places.index');
     Route::post('places', [PlaceController::class, 'store'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.store');
     Route::get('places/{place}', [PlaceController::class, 'show'])->middleware('permission:places.view')->name('places.show');
@@ -332,10 +335,20 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
 
     // School tracker (kids: view + add + tick off; parents edit/delete)
+    Route::get('movement', [\App\Http\Controllers\MovementController::class, 'index'])->middleware('permission:chores.view')->name('movement.index');
+    Route::post('movement/logs', [\App\Http\Controllers\MovementController::class, 'store'])->middleware(['permission:chores.view', 'throttle:60,1'])->name('movement.logs.store');
+    Route::delete('movement/logs/{log}', [\App\Http\Controllers\MovementController::class, 'destroy'])->middleware('permission:chores.view')->name('movement.logs.destroy');
+    Route::post('movement/challenges', [\App\Http\Controllers\MovementController::class, 'storeChallenge'])->middleware('permission:chores.edit')->name('movement.challenges.store');
+    Route::delete('movement/challenges/{challenge}', [\App\Http\Controllers\MovementController::class, 'destroyChallenge'])->middleware('permission:chores.edit')->name('movement.challenges.destroy');
+    Route::get('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'index'])->name('my-weight.index');
+    Route::post('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'store'])->middleware('throttle:60,1')->name('my-weight.store');
+    Route::delete('my-weight/{id}', [\App\Http\Controllers\PersonalWeightController::class, 'destroy'])->whereNumber('id')->name('my-weight.destroy');
     Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');
     Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
     Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
     Route::post('school/items/{item}/toggle', [SchoolController::class, 'toggle'])->middleware('permission:school.create')->name('school.items.toggle');
+    Route::post('school/items/{item}/approve', [SchoolController::class, 'approveItem'])->middleware(['permission:school.edit', 'throttle:60,1'])->name('school.items.approve');
+    Route::post('school/reading/{reading}/approve', [SchoolController::class, 'approveReading'])->middleware(['permission:school.edit', 'throttle:60,1'])->name('school.reading.approve');
     Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
     Route::get('school/books', [SchoolController::class, 'books'])->middleware(['permission:school.create', 'throttle:30,1'])->name('school.books');
     Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
@@ -428,6 +441,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('rewards/{reward}/redeem', [RewardController::class, 'redeem'])->middleware('permission:chores.view')->name('rewards.redeem');
     Route::patch('reward-redemptions/{redemption}', [RewardController::class, 'resolve'])->middleware('permission:chores.edit')->name('rewards.resolve');
 
+    Route::get('report-card', [\App\Http\Controllers\ReportCardController::class, 'index'])->middleware('permission:chores.view')->name('report-card.index');
+    Route::put('report-card/notes', [\App\Http\Controllers\ReportCardController::class, 'note'])->middleware(['permission:chores.edit', 'throttle:60,1'])->name('report-card.note');
     Route::get('scoreboard', [ScoreboardController::class, 'index'])->middleware('permission:chores.view')->name('scoreboard.index');
 
     // Yahtzee
@@ -553,6 +568,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Role management
     Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('admin/health/backup/verify', [AdminHealthController::class, 'verify'])->middleware(['permission:roles.manage', 'throttle:6,1'])->name('admin.health.verify');
     Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
 
     Route::middleware('permission:roles.manage')->group(function () {

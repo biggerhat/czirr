@@ -43,6 +43,9 @@ type Item = {
     due_on: string | null;
     notes: string | null;
     done: boolean;
+    worth: number;
+    points: number | null;
+    waiting: boolean;
 };
 type Log = {
     id: number;
@@ -51,6 +54,9 @@ type Log = {
     read_on: string;
     minutes: number | null;
     notes: string | null;
+    worth: number;
+    points: number | null;
+    waiting: boolean;
 };
 
 const props = defineProps<{
@@ -58,6 +64,7 @@ const props = defineProps<{
     members: Member[];
     items: Item[];
     reading: Log[];
+    approvals: number;
     week_minutes: Record<string, number>;
     can: { create: boolean; edit: boolean; delete: boolean };
 }>();
@@ -103,7 +110,24 @@ function dueLabel(i: Item): { text: string; late: boolean } | null {
 
 async function toggle(i: Item) {
     const res = await api('POST', `/school/items/${i.id}/toggle`);
-    if (res.ok) router.reload({ only: ['items'] });
+    if (res.ok) router.reload({ only: ['items', 'approvals'] });
+}
+
+async function approve(i: Item) {
+    const res = await api('POST', `/school/items/${i.id}/approve`, undefined, {
+        toast: 'Approved',
+    });
+    if (res.ok) router.reload({ only: ['items', 'approvals'] });
+}
+
+async function approveLog(l: Log) {
+    const res = await api(
+        'POST',
+        `/school/reading/${l.id}/approve`,
+        undefined,
+        { toast: 'Approved' },
+    );
+    if (res.ok) router.reload({ only: ['reading', 'approvals'] });
 }
 
 async function remove(i: Item) {
@@ -119,7 +143,8 @@ async function removeLog(l: Log) {
     const res = await api('DELETE', `/school/reading/${l.id}`, undefined, {
         toast: 'Deleted',
     });
-    if (res.ok) router.reload({ only: ['reading', 'week_minutes'] });
+    if (res.ok)
+        router.reload({ only: ['reading', 'week_minutes', 'approvals'] });
 }
 
 // ── add / edit dialog ──
@@ -229,7 +254,9 @@ async function save() {
         return;
     }
     open.value = false;
-    router.reload({ only: ['items', 'reading', 'week_minutes'] });
+    router.reload({
+        only: ['items', 'reading', 'week_minutes', 'approvals'],
+    });
 }
 
 const tabs = [
@@ -307,6 +334,19 @@ const canEditRow = computed(() => props.can.edit);
                 </select>
             </div>
 
+            <p
+                v-if="approvals"
+                role="status"
+                class="rounded-2xl border border-warning/30 bg-warning/10 px-4 py-2 text-sm"
+            >
+                {{
+                    approvals === 1
+                        ? '1 finished item is'
+                        : `${approvals} finished items are`
+                }}
+                waiting for your approval. Approving gives the points.
+            </p>
+
             <!-- Homework & forms -->
             <template v-if="tab !== 'reading'">
                 <EmptyState
@@ -332,7 +372,6 @@ const canEditRow = computed(() => props.can.edit);
                         v-for="i in shown"
                         :key="i.id"
                         class="flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-card"
-                        :class="i.done ? 'opacity-60' : ''"
                     >
                         <button
                             v-if="can.create"
@@ -343,6 +382,7 @@ const canEditRow = computed(() => props.can.edit);
                                     ? `Mark ${i.title} not done`
                                     : `Mark ${i.title} done`
                             "
+                            :disabled="!!i.points && !can.edit"
                             @click="toggle(i)"
                         >
                             <CheckCircle2 v-if="i.done" class="size-6" />
@@ -351,7 +391,11 @@ const canEditRow = computed(() => props.can.edit);
                         <div class="min-w-0 flex-1">
                             <p
                                 class="font-medium"
-                                :class="i.done ? 'line-through' : ''"
+                                :class="
+                                    i.done
+                                        ? 'text-muted-foreground line-through'
+                                        : ''
+                                "
                             >
                                 {{ i.title }}
                             </p>
@@ -391,6 +435,28 @@ const canEditRow = computed(() => props.can.edit);
                                 >
                             </p>
                             <p
+                                v-if="
+                                    i.points ||
+                                    i.waiting ||
+                                    (!i.done && i.worth)
+                                "
+                                class="mt-1 flex flex-wrap items-center gap-2 text-xs"
+                            >
+                                <span
+                                    v-if="i.points"
+                                    class="rounded-full bg-success/10 px-2 py-0.5 font-medium text-success"
+                                    >+{{ i.points }} points</span
+                                >
+                                <span
+                                    v-else-if="i.waiting"
+                                    class="rounded-full bg-warning/10 px-2 py-0.5 font-medium text-warning"
+                                    >Waiting for a parent</span
+                                >
+                                <span v-else class="text-muted-foreground"
+                                    >Worth {{ i.worth }} points</span
+                                >
+                            </p>
+                            <p
                                 v-if="i.notes"
                                 class="mt-1 text-sm whitespace-pre-line text-muted-foreground"
                             >
@@ -398,6 +464,13 @@ const canEditRow = computed(() => props.can.edit);
                             </p>
                         </div>
                         <div class="flex shrink-0 gap-1">
+                            <Button
+                                v-if="can.edit && i.waiting"
+                                size="sm"
+                                :aria-label="`Approve ${i.title}`"
+                                @click="approve(i)"
+                                >Approve</Button
+                            >
                             <Button
                                 v-if="canEditRow"
                                 variant="ghost"
@@ -472,12 +545,34 @@ const canEditRow = computed(() => props.can.edit);
                                 >
                             </p>
                             <p
+                                v-if="l.points || l.waiting"
+                                class="mt-1 flex flex-wrap items-center gap-2 text-xs"
+                            >
+                                <span
+                                    v-if="l.points"
+                                    class="rounded-full bg-success/10 px-2 py-0.5 font-medium text-success"
+                                    >+{{ l.points }} points</span
+                                >
+                                <span
+                                    v-else
+                                    class="rounded-full bg-warning/10 px-2 py-0.5 font-medium text-warning"
+                                    >Waiting for a parent</span
+                                >
+                            </p>
+                            <p
                                 v-if="l.notes"
                                 class="mt-1 text-sm text-muted-foreground"
                             >
                                 {{ l.notes }}
                             </p>
                         </div>
+                        <Button
+                            v-if="can.edit && l.waiting"
+                            size="sm"
+                            :aria-label="`Approve ${l.title}`"
+                            @click="approveLog(l)"
+                            >Approve</Button
+                        >
                         <Button
                             v-if="can.delete"
                             variant="ghost"

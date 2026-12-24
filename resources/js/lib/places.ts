@@ -8,7 +8,7 @@ import {
     Waves,
 } from '@lucide/vue';
 import type { Component } from 'vue';
-import type { PlaceCategory } from '@/types/places';
+import type { PlaceCategory, PlaceDistance } from '@/types/places';
 
 export const CATEGORY_META: Record<
     PlaceCategory,
@@ -78,4 +78,16 @@ export async function uploadFile(
     } catch {
         return { ok: false, message: 'Network problem — try again.' };
     }
+}
+
+/** "2.4 mi from home · about 8 min drive (rough)". Straight line, so always an estimate. */
+export function formatDistance(d: PlaceDistance): string {
+    if (d.walkable) return 'Less than half a mile from home';
+
+    const time =
+        d.minutes >= 90
+            ? `${Math.round((d.minutes / 60) * 2) / 2} hr`
+            : `${d.minutes} min`;
+
+    return `${d.miles} mi from home · about ${time} drive (rough)`;
 }

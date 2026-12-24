@@ -112,3 +112,12 @@ test('cook-with does not leak other families\' recipes', function () {
 
     expect($this->actingAs($owner)->getJson('/pantry/cook-with?have=rice')->json())->toBe([]);
 });
+
+test('the grocery list answer says how much is on it, what was left off and which meals had no recipe', function () {
+    [$owner, $range] = plannedDinner([['name' => 'Salt'], ['name' => 'Chicken'], ['name' => 'Rice']]);
+    $owner->pantryItems()->create(['name' => 'salt']);
+    $owner->mealPlanEntries()->create(['date' => $range['start'], 'meal_type' => 'lunch', 'name' => 'Leftovers']);
+
+    $this->actingAs($owner)->postJson('/meal-plans/generate-grocery-list', $range)->assertCreated()
+        ->assertJson(['items' => 2, 'meals' => 1, 'skipped' => ['Salt'], 'no_recipe' => ['Leftovers']]);
+});
