@@ -1,4 +1,5 @@
 import {
+    Footprints,
     NotebookPen,
     Award,
     Bird,
@@ -74,6 +75,15 @@ export const SECTIONS: Record<
                 blurb: 'A printable week for each person',
                 group: 'Progress',
                 match: /^\/report-card(\/|$)/,
+                permission: 'chores.view',
+            },
+            {
+                title: 'Movement',
+                href: '/movement',
+                icon: Footprints,
+                blurb: 'Move together toward a family goal',
+                group: 'Progress',
+                match: /^\/movement(\/|$)/,
                 permission: 'chores.view',
             },
             {
