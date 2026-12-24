@@ -118,7 +118,8 @@ test('the private weight log belongs to one login, is encrypted, and is closed t
     $this->actingAs($owner)->postJson('/my-weight', ['weighed_on' => now()->toDateString(), 'weight_kg' => 80.5])->assertCreated();
     $this->actingAs($owner)->postJson('/my-weight', ['weighed_on' => now()->toDateString(), 'weight_kg' => 80.1])->assertCreated(); // same day replaces
     expect(PersonalWeight::count())->toBe(1);
-    expect(DB::table('personal_weights')->value('weight_kg'))->not->toContain('80'); // ciphertext
+    $raw = (string) DB::table('personal_weights')->value('weight_kg');
+    expect($raw)->not->toBe('80.1')->and(is_numeric($raw))->toBeFalse()->and(json_decode((string) base64_decode($raw), true))->toHaveKeys(['iv', 'value', 'mac']); // an encrypted payload, not the number
 
     $this->actingAs($owner)->get('/my-weight')->assertInertia(fn ($p) => $p->component('movement/Weight')->has('entries', 1)->where('entries.0.kg', 80.1));
 
