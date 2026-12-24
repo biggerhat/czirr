@@ -13,9 +13,9 @@ use Carbon\Carbon;
 
 class WeeklyRecapService
 {
-    public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest) {}
+    public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest, private ReportCardService $reportCards) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null, report?: list<string>} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -90,6 +90,7 @@ class WeeklyRecapService
             'birthdays' => $birthdays,
             'idea' => $user->can('places.view') ? $this->placeIdea($ownerId, $nextMonday) : null,
             'quotes' => $user->can('memories.view') ? $this->quotes($ownerId, $weekStart, $weekEnd) : [],
+            'report' => $user->can('chores.view') ? $this->reportLines($user, $weekStart) : [],
             'pets' => $user->can('pets.view') ? $this->pets($ownerId, $weekStart, $weekEnd, $nextMonday) : [],
         ];
     }
@@ -154,6 +155,17 @@ class WeeklyRecapService
                     ->orderBy('next_due_on')->pluck('title')->all(),
             ];
         })->filter(fn (array $p) => $p['walks'] > 0 || $p['due'] !== [])->values()->all();
+    }
+
+    /**
+     * One kind line per person ("Sam: 6 chores done, 90 minutes of reading."), from the report card.
+     *
+     * @return list<string>
+     */
+    private function reportLines(User $user, Carbon $weekStart): array
+    {
+        return collect($this->reportCards->week($user, $weekStart)['members'])
+            ->pluck('highlight')->filter()->values()->all();
     }
 
     public function isEmpty(array $recap): bool
