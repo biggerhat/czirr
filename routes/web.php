@@ -225,6 +225,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('health-records', [HealthRecordController::class, 'store'])->middleware(['permission:growth.create', 'throttle:60,1'])->name('health-records.store');
     Route::delete('health-records/{record}', [HealthRecordController::class, 'destroy'])->middleware('permission:growth.delete')->name('health-records.destroy');
     Route::get('health', [MedicationController::class, 'index'])->middleware('permission:growth.view')->name('health.index');
+    Route::get('health/medications/lookup', [\App\Http\Controllers\DrugLookupController::class, 'suggest'])->middleware(['permission:growth.create', 'throttle:30,1'])->name('health.lookup');
     Route::post('health/medications', [MedicationController::class, 'store'])->middleware('permission:growth.create')->name('health.store');
     Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');
     Route::delete('health/medications/{medication}', [MedicationController::class, 'destroy'])->middleware('permission:growth.delete')->name('health.destroy');

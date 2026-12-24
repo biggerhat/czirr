@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Medicine names and recall alerts — February 14, 2027
+
+*Adding a medication now suggests names and strengths as you type, and the app watches the FDA recall list for the medicines you give.*
+
+### New
+
+- Start typing a medicine and pick it from the list. Common strengths are offered for the dose too.
+- If the FDA reports a recall that mentions one of your medicines, parents get an alert on Monday morning. It says to check the package, because most recalls cover only certain batches.
+
+### Behind the scenes
+
+- Medicine names come from RxNorm and recalls from openFDA (free US government services). Only the medicine name is sent, never who takes it. Checks run weekly with the other recall checks.
+
+<sub>Pull requests: #138</sub>
+
 ## Google Calendar: single changed days — February 13, 2027
 
 *Moved or cancelled days of a repeating event now sync.*

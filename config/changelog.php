@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-14-medicine-lookup',
+        'date' => '2027-02-14',
+        'title' => 'Medicine names and recall alerts',
+        'summary' => 'Adding a medication now suggests names and strengths as you type, and the app watches the FDA recall list for the medicines you give.',
+        'items' => [
+            ['new', 'Start typing a medicine and pick it from the list. Common strengths are offered for the dose too.'],
+            ['new', 'If the FDA reports a recall that mentions one of your medicines, parents get an alert on Monday morning. It says to check the package, because most recalls cover only certain batches.'],
+        ],
+        'behind' => [
+            'Medicine names come from RxNorm and recalls from openFDA (free US government services). Only the medicine name is sent, never who takes it. Checks run weekly with the other recall checks.',
+        ],
+        'prs' => [138],
+    ],
+    [
         'id' => '2027-02-13-google-occurrences',
         'date' => '2027-02-13',
         'title' => 'Google Calendar: single changed days',

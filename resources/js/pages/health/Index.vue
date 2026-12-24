@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Check, Pencil, Pill, Plus, Trash2, X } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Badge } from '@/components/ui/badge';
@@ -87,6 +87,45 @@ async function setGiven(m: Med, s: Slot, given: boolean) {
     reload();
     if (!res.ok) s.given = !given;
 }
+
+// ── name suggestions (RxNorm; only the typed text is sent) ──────────────────
+type Drug = { name: string; strengths: string[] };
+const drugs = ref<Drug[]>([]);
+let drugTimer: ReturnType<typeof setTimeout> | undefined;
+const strengths = computed(
+    () =>
+        drugs.value.find(
+            (d) =>
+                d.name.toLowerCase() === form.value.name.trim().toLowerCase(),
+        )?.strengths ?? [],
+);
+watch(
+    () => form.value.name,
+    (q) => {
+        clearTimeout(drugTimer);
+        const term = q.trim();
+        if (!open.value || term.length < 3) {
+            drugs.value = [];
+
+            return;
+        }
+        drugTimer = setTimeout(async () => {
+            // Suggestions are a nicety: any failure just means no list.
+            const res = await fetch(
+                `/health/medications/lookup?q=${encodeURIComponent(term)}`,
+                { headers: { Accept: 'application/json' } },
+            ).catch(() => null);
+            const data = res?.ok
+                ? ((await res.json().catch(() => null)) as {
+                      drugs: Drug[];
+                  } | null)
+                : null;
+            if (data && form.value.name.trim() === term) {
+                drugs.value = data.drugs ?? [];
+            }
+        }, 300);
+    },
+);
 
 // ── add / edit ──────────────────────────────────────────────────────────────
 const open = ref(false);
@@ -395,7 +434,16 @@ async function remove(m: Med) {
                                 v-model="form.name"
                                 required
                                 maxlength="120"
+                                list="md-names"
+                                autocomplete="off"
                             />
+                            <datalist id="md-names">
+                                <option
+                                    v-for="d in drugs"
+                                    :key="d.name"
+                                    :value="d.name"
+                                />
+                            </datalist>
                         </div>
                         <div class="space-y-1">
                             <Label for="md-dose">Dose</Label>
@@ -404,7 +452,16 @@ async function remove(m: Med) {
                                 v-model="form.dose"
                                 maxlength="120"
                                 placeholder="5 ml"
+                                list="md-doses"
+                                autocomplete="off"
                             />
+                            <datalist id="md-doses">
+                                <option
+                                    v-for="x in strengths"
+                                    :key="x"
+                                    :value="x"
+                                />
+                            </datalist>
                         </div>
                     </div>
                     <fieldset class="space-y-2">
