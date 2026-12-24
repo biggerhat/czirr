@@ -2,6 +2,27 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Checklists, storm alerts and quicker dose taps — February 15, 2027
+
+*A Before we leave checklist for each person, severe-weather warnings, book suggestions for the reading log, school work on the week sheet, and a Mark given button on dose reminders.*
+
+### New
+
+- Before we leave: each person gets a short list for today (lunch box, library book, gym bag) on the days you choose. Homework or forms due today or tomorrow show up on their own.
+- Severe-weather warnings for your area (US) appear in Heads up and arrive as an alert once, to everyone.
+- Medicine reminders have a Mark given button, so a parent can log the dose without opening the app.
+- The reading log suggests book titles as you type, or from an ISBN.
+
+### Improved
+
+- The weekly family meeting page, which prints cleanly for the fridge, now shows homework and forms on the day they are due.
+
+### Behind the scenes
+
+- Weather warnings come from the US National Weather Service and book titles from Open Library (free, no key; only the typed text or rounded coordinates are sent). The notification button uses a signed link that expires after three hours and acts as the person it was made for. Existing installs need php artisan migrate.
+
+<sub>Pull requests: #139</sub>
+
 ## Medicine names and recall alerts — February 14, 2027
 
 *Adding a medication now suggests names and strengths as you type, and the app watches the FDA recall list for the medicines you give.*

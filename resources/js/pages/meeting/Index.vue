@@ -5,6 +5,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Gift,
+    GraduationCap,
     Printer,
     Receipt,
     UtensilsCrossed,
@@ -24,6 +25,7 @@ type Day = {
     is_today: boolean;
     events: { title: string; time: string }[];
     meals: { type: string; name: string }[];
+    school: { title: string; kind: string; who: string | null }[];
 };
 
 const props = defineProps<{
@@ -194,7 +196,11 @@ const money = (v: string | number) =>
                         >
                     </h2>
                     <p
-                        v-if="!d.events.length && !d.meals.length"
+                        v-if="
+                            !d.events.length &&
+                            !d.meals.length &&
+                            !d.school.length
+                        "
                         class="text-sm text-muted-foreground"
                     >
                         Nothing planned.
@@ -212,6 +218,27 @@ const money = (v: string | number) =>
                                 >{{ e.title }}
                                 <span class="text-muted-foreground"
                                     >· {{ e.time }}</span
+                                ></span
+                            >
+                        </li>
+                    </ul>
+                    <ul v-if="d.school.length" class="mt-1 space-y-1 text-sm">
+                        <li
+                            v-for="(x, i) in d.school"
+                            :key="i"
+                            class="flex items-start gap-2"
+                        >
+                            <GraduationCap
+                                class="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                            />
+                            <span
+                                >{{ x.kind === 'form' ? 'Form' : 'Due' }}:
+                                {{ x.title
+                                }}<span
+                                    v-if="x.who"
+                                    class="text-muted-foreground"
+                                >
+                                    · {{ x.who }}</span
                                 ></span
                             >
                         </li>

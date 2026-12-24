@@ -13,7 +13,10 @@ self.addEventListener('push', (event) => {
             icon: data.icon || '/pwa-192x192.png',
             badge: '/pwa-64x64.png',
             tag: data.tag,
-            data: { url: (data.data && data.data.url) || '/dashboard' },
+            data: {
+                url: (data.data && data.data.url) || '/dashboard',
+                actions: (data.data && data.data.actions) || {},
+            },
         }),
     );
 });
@@ -21,6 +24,28 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const url = (event.notification.data && event.notification.data.url) || '/dashboard';
+
+    // A button on the notification ("Mark given"): post its signed URL, then say how it went.
+    const actionUrl =
+        event.action && event.notification.data && event.notification.data.actions
+            ? event.notification.data.actions[event.action]
+            : null;
+    if (actionUrl) {
+        event.waitUntil(
+            fetch(actionUrl, { method: 'POST', headers: { Accept: 'application/json' } })
+                .then((r) => (r.ok ? 'Done' : "Couldn't save that. Open the app to check."))
+                .catch(() => "Couldn't save that. Open the app to check.")
+                .then((body) =>
+                    self.registration.showNotification(event.notification.title, {
+                        body,
+                        icon: '/pwa-192x192.png',
+                        tag: event.notification.tag,
+                    }),
+                ),
+        );
+
+        return;
+    }
 
     event.waitUntil(
         self.clients

@@ -19,7 +19,7 @@ class FamilyMenu
         '/gatherings', '/my-day', '/board', '/lists', '/rides', '/display', '/meal-plans', '/recipes', '/pantry',
         '/pets', '/contacts', '/gallery', '/budgeting', '/maintenance', '/vehicles', '/year-in-review', '/whats-new',
         // hub tabs
-        '/scoreboard', '/rewards', '/savings', '/yahtzee', '/games/duels', '/games/memory',
+        '/scoreboard', '/checklist', '/rewards', '/savings', '/yahtzee', '/games/duels', '/games/memory',
         '/meeting', '/info', '/memories', '/school', '/gifts', '/places', '/documents', '/vault', '/growth', '/health-records', '/health',
     ];
 

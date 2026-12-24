@@ -20,6 +20,7 @@ Schedule::command('documents:remind')->hourly()->withoutOverlapping();
 Schedule::command('school:remind')->hourly()->withoutOverlapping();
 Schedule::command('vehicles:remind')->hourly()->withoutOverlapping();
 Schedule::command('vehicles:recalls')->hourly()->withoutOverlapping();
+Schedule::command('weather:alerts')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('medications:recalls')->hourly()->withoutOverlapping();
 Schedule::command('documents:secure')->dailyAt('03:40')->withoutOverlapping();
 Schedule::command('health:remind')->hourly()->withoutOverlapping();

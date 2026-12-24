@@ -58,6 +58,10 @@ class SendMedicationReminders extends Command
                             body: trim(($med->dose ? "{$med->dose} · " : '')."due {$due->format('g:i A')}"),
                             url: '/health',
                             tag: "med-{$med->id}-{$time}",
+                            actions: $user->can('growth.create') ? ['given' => [
+                                'title' => 'Mark given',
+                                'url' => \Illuminate\Support\Facades\URL::temporarySignedRoute('push-action.dose', now()->addHours(3), ['id' => $med->id, 'user' => $user->id, 'time' => $time]),
+                            ]] : [],
                         ));
                         $sent++;
                     }

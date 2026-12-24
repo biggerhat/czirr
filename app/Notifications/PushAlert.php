@@ -18,6 +18,8 @@ class PushAlert extends Notification implements ShouldQueue
         public string $body,
         public string $url = '/dashboard',
         public string $tag = 'alert',
+        /** @var array<string, array{title: string, url: string}> Buttons on the notification: key => label + signed POST url. */
+        public array $actions = [],
     ) {}
 
     /** @return list<string> */
@@ -37,11 +39,16 @@ class PushAlert extends Notification implements ShouldQueue
 
     public function toWebPush(object $notifiable, mixed $notification = null): WebPushMessage
     {
-        return (new WebPushMessage)
+        $message = (new WebPushMessage)
             ->title($this->title)
             ->icon('/pwa-192x192.png')
             ->body($this->body)
             ->tag($this->tag)
-            ->data(['url' => $this->url]);
+            ->data(['url' => $this->url, 'actions' => array_map(fn ($a) => $a['url'], $this->actions)]);
+        foreach ($this->actions as $key => $a) {
+            $message->action($a['title'], (string) $key);
+        }
+
+        return $message;
     }
 }

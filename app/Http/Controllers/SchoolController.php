@@ -99,6 +99,18 @@ class SchoolController extends Controller
         return response()->json(null, 204);
     }
 
+    /** Suggests book titles while a reading log is typed (Open Library). Only the typed text leaves the server. */
+    public function books(Request $request, \App\Services\BookLookup $lookup): JsonResponse
+    {
+        $q = (string) $request->validate(['q' => ['required', 'string', 'max:80']])['q'];
+
+        try {
+            return response()->json(['books' => $lookup->search($q)]);
+        } catch (\RuntimeException) {
+            return response()->json(['message' => 'Book suggestions are busy right now. You can type the title in.'], 503);
+        }
+    }
+
     public function storeReading(ReadingLogRequest $request): JsonResponse
     {
         $log = $request->user()->familyOwner()->readingLogs()->create($request->validated());
