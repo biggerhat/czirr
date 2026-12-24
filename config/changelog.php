@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-02-19-report-card-shopping-backups',
+        'date' => '2027-02-19',
+        'title' => 'Report card, shopping from the plan, and checked backups',
+        'summary' => 'A printable week for each person, a clearer path from meal plan to store, and backups that prove they can be read.',
+        'items' => [
+            ['new', 'Report card in Chores: a printable week for each person, with chores done, points, streak, reading minutes and school work finished or still open. Browse earlier weeks, or look at one person at a time.'],
+            ['new', 'The Sunday recap now has one line about each person, and its button opens the report card.'],
+            ['better', 'Making a grocery list from the meal plan now tells you how many things are on it, which pantry staples were left off and which planned meals have no recipe. A Start shopping button opens the list straight in store mode.'],
+            ['better', 'The system health page can read any backup back and compare it with the live data, and each nightly backup is checked automatically. Parents with admin access get an alert if one cannot be read.'],
+        ],
+        'behind' => [
+            'Report card is ReportCardService over existing chore, school and reading data, each section gated by chores.view and school.view. The grocery generator now returns items, meals, skipped and no_recipe. DatabaseBackup::verify reads a backup without touching the database; db:backup stores the result in the cache and alerts roles.manage users on failure. No migration.',
+        ],
+        'prs' => [144],
+    ],
+    [
         'id' => '2027-02-18-nature-spelling-medicine',
         'date' => '2027-02-18',
         'title' => 'Nature bingo, spelling practice and medicine information',

@@ -428,6 +428,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('rewards/{reward}/redeem', [RewardController::class, 'redeem'])->middleware('permission:chores.view')->name('rewards.redeem');
     Route::patch('reward-redemptions/{redemption}', [RewardController::class, 'resolve'])->middleware('permission:chores.edit')->name('rewards.resolve');
 
+    Route::get('report-card', [\App\Http\Controllers\ReportCardController::class, 'index'])->middleware('permission:chores.view')->name('report-card.index');
     Route::get('scoreboard', [ScoreboardController::class, 'index'])->middleware('permission:chores.view')->name('scoreboard.index');
 
     // Yahtzee
@@ -553,6 +554,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Role management
     Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('admin/health/backup/verify', [AdminHealthController::class, 'verify'])->middleware(['permission:roles.manage', 'throttle:6,1'])->name('admin.health.verify');
     Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
 
     Route::middleware('permission:roles.manage')->group(function () {

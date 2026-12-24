@@ -269,6 +269,14 @@ const isGeneratingList = ref(false);
 const generateError = ref('');
 const showGroceryConflict = ref(false);
 const conflictExistingId = ref<number | null>(null);
+// What the new grocery list holds, shown before the person leaves the plan.
+const ready = ref<{
+    id: number;
+    items: number;
+    meals: number;
+    skipped: string[];
+    no_recipe: string[];
+} | null>(null);
 
 function groceryHeaders() {
     return {
@@ -312,7 +320,13 @@ async function generateGroceryList(
             return;
         }
 
-        router.visit(`/lists/${data.id}`);
+        ready.value = {
+            id: data.id,
+            items: data.items ?? 0,
+            meals: data.meals ?? 0,
+            skipped: data.skipped ?? [],
+            no_recipe: data.no_recipe ?? [],
+        };
     } catch {
         generateError.value = 'Failed to generate grocery list.';
     } finally {
@@ -1000,6 +1014,51 @@ const { onTouchStart: swipeTouchStart, onTouchEnd: swipeTouchEnd } = useSwipe(
                             @click="confirmDelete"
                         >
                             {{ isDeleting ? 'Removing...' : 'Remove' }}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <!-- The grocery list is ready -->
+            <Dialog
+                :open="ready !== null"
+                @update:open="(o: boolean) => !o && (ready = null)"
+            >
+                <DialogContent v-if="ready" class="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Your grocery list is ready</DialogTitle>
+                        <DialogDescription>
+                            {{ ready.items }}
+                            {{ ready.items === 1 ? 'thing' : 'things' }} to buy
+                            for {{ ready.meals }}
+                            {{
+                                ready.meals === 1
+                                    ? 'planned meal'
+                                    : 'planned meals'
+                            }}.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <ul class="space-y-2 text-sm">
+                        <li v-if="ready.skipped.length">
+                            Left off because you keep them at home:
+                            {{ ready.skipped.join(', ') }}.
+                        </li>
+                        <li v-if="ready.no_recipe.length">
+                            No recipe attached, so nothing was added for:
+                            {{ ready.no_recipe.join(', ') }}.
+                        </li>
+                    </ul>
+                    <DialogFooter class="gap-2">
+                        <Button
+                            variant="outline"
+                            @click="router.visit(`/lists/${ready.id}`)"
+                        >
+                            Open the list
+                        </Button>
+                        <Button
+                            @click="router.visit(`/lists/${ready.id}?store=1`)"
+                        >
+                            Start shopping
                         </Button>
                     </DialogFooter>
                 </DialogContent>
