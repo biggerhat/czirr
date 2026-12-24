@@ -60,7 +60,7 @@ class ReportCardService
                     'days' => $mine->pluck('completed_date')->map(fn ($d) => $d->toDateString())->unique()->count(),
                     'points' => (int) ($score['weekly_total'] ?? 0),
                     'streak' => (int) ($score['streak'] ?? 0),
-                    'top' => $mine->groupBy(fn ($c) => $c->assignment?->chore?->name ?? 'A chore')
+                    'top' => $mine->groupBy(fn ($c) => $c->assignment->chore->name ?? 'A chore')
                         ->map(fn ($g, $name) => ['name' => $name, 'times' => $g->count()])
                         ->sortByDesc('times')->take(4)->values()->all(),
                 ];

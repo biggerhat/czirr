@@ -554,6 +554,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Role management
     Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('admin/health/backup/verify', [AdminHealthController::class, 'verify'])->middleware(['permission:roles.manage', 'throttle:6,1'])->name('admin.health.verify');
     Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
 
     Route::middleware('permission:roles.manage')->group(function () {

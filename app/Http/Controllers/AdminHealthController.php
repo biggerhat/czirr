@@ -52,6 +52,23 @@ class AdminHealthController extends Controller
         return response()->json(['ok' => $code === 0, 'output' => trim(Artisan::output())], $code === 0 ? 200 : 500);
     }
 
+    /** Read a backup back and compare it with the live data; nothing is changed. Defaults to the newest. */
+    public function verify(Request $request): JsonResponse
+    {
+        $name = $request->validate(['name' => ['nullable', 'string', 'max:120', 'regex:/^backup-[0-9-]+\.jsonl\.gz$/']])['name'] ?? null;
+        try {
+            $list = $this->backups->list();
+        } catch (Throwable) {
+            return response()->json(['message' => 'Could not reach the backup storage.'], 503);
+        }
+        $pick = $name ? collect($list)->firstWhere('name', $name) : ($list[0] ?? null);
+        if (! $pick) {
+            return response()->json(['message' => 'No backup to check yet.'], 404);
+        }
+
+        return response()->json($this->backups->verify($pick['path']));
+    }
+
     /** @return array{key: string, label: string, status: string, detail: string} */
     private function scheduler(): array
     {
@@ -104,9 +121,14 @@ class AdminHealthController extends Controller
             return $this->check('backup', 'Backups', 'fail', 'No backup yet. Run one below, and make sure `db:backup` is scheduled (it runs nightly).');
         }
         $hours = (int) floor((now()->timestamp - $backups[0]['at']) / 3600);
+        $verified = Cache::get('backup:verified');
+        if (is_array($verified) && ($verified['name'] ?? null) === $backups[0]['name'] && ! ($verified['ok'] ?? true)) {
+            return $this->check('backup', 'Backups', 'fail', 'The latest backup was written but could not be read back: '.implode(' ', $verified['problems'] ?? []));
+        }
+        $readable = is_array($verified) && ($verified['name'] ?? null) === $backups[0]['name'] && ($verified['ok'] ?? false) ? ' Read back and checked.' : ' Use Check on a backup to prove it can be read.';
 
         return $hours <= 36
-            ? $this->check('backup', 'Backups', 'ok', 'Latest backup '.($hours < 1 ? 'less than an hour' : "{$hours} h").' ago; '.count($backups).' kept.')
+            ? $this->check('backup', 'Backups', 'ok', 'Latest backup '.($hours < 1 ? 'less than an hour' : "{$hours} h").' ago; '.count($backups).' kept.'.$readable)
             : $this->check('backup', 'Backups', 'fail', "Latest backup is {$hours} hours old — the nightly job is not running.");
     }
 
