@@ -174,7 +174,7 @@ class DashboardController extends Controller
             'todaysChores' => $todaysChores,
             'todaysMeals' => $todaysMeals,
             'pinnedLists' => $pinnedLists,
-            'weather' => Inertia::defer(fn () => app(\App\Services\WeatherService::class)->forecast($user), 'secondary'),
+            'weather' => Inertia::defer(fn () => app(\App\Services\WeatherService::class)->forecast($user, withTides: true), 'secondary'),
             'canSetWeather' => $user->can('family.edit'),
             'weatherConfigured' => \App\Services\WeatherService::isConfigured($user->familyOwner()),
             'scoreboardSummary' => Inertia::defer(fn () => $scoreboardSummary(), 'secondary'),

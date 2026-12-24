@@ -18,7 +18,7 @@ class WeatherController extends Controller
             'configured' => WeatherService::isConfigured($owner),
             'location' => $owner->weather_location,
             'unit' => $owner->weather_unit,
-            'forecast' => $weather->forecast($request->user()),
+            'forecast' => $weather->forecast($request->user(), withTides: true),
         ]);
     }
 

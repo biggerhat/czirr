@@ -19,11 +19,32 @@ export type WeatherDay = {
     rain: number;
 };
 
+export type Sky = {
+    sun: {
+        rise: string | null;
+        set: string | null;
+        day: string | null;
+        note: string | null;
+    } | null;
+    moon: {
+        name: string;
+        illumination: number;
+        next_full: string;
+        next_new: string;
+    };
+    tides: {
+        station: string;
+        unit: string;
+        events: { type: 'High' | 'Low'; time: string; height: string }[];
+    } | null;
+};
+
 export type Forecast = {
     location: string;
     unit: 'f' | 'c';
     current: { temp: number; label: string; icon: string };
     days: WeatherDay[];
+    sky?: Sky | null;
 };
 
 const ICONS: Record<string, Component> = {
