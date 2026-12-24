@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-20-address-check',
+        'date' => '2027-02-20',
+        'title' => 'Check an address as you add it',
+        'summary' => 'A Check address button on places and contacts that tidies a typed US address into its proper form.',
+        'items' => [
+            ['new', 'Check address button on places and contacts: it looks up what you typed and offers the properly written address (street, city, state and ZIP) to use, or you can keep it as typed.'],
+        ],
+        'behind' => [
+            'Uses the free US Census Geocoder. Only the typed address is sent, and only when you press the button. No migration is needed.',
+        ],
+        'prs' => [150],
+    ],
+    [
         'id' => '2027-02-19-report-card-shopping-backups',
         'date' => '2027-02-19',
         'title' => 'Report card, shopping from the plan, and checked backups',

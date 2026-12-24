@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Heart } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import AddressCheckButton from '@/components/AddressCheckButton.vue';
 import StarRating from '@/components/places/StarRating.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -222,6 +223,10 @@ async function save() {
                         v-model="form.address"
                         maxlength="255"
                         placeholder="12 Maple St, or “north side of the lake”"
+                    />
+                    <AddressCheckButton
+                        :query="form.address"
+                        @picked="(m) => (form.address = m.formatted)"
                     />
                 </div>
 
