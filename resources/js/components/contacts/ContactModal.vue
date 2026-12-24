@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import AddressCheckButton from '@/components/AddressCheckButton.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -213,6 +214,22 @@ async function save() {
                         <Label for="contact-address2">Address Line 2</Label>
                         <Input id="contact-address2" v-model="addressLine2" />
                     </div>
+
+                    <AddressCheckButton
+                        :query="
+                            [addressLine1, city, state, zip]
+                                .filter(Boolean)
+                                .join(', ')
+                        "
+                        @picked="
+                            (m) => {
+                                addressLine1 = m.line1;
+                                city = m.city;
+                                state = m.state;
+                                zip = m.zip;
+                            }
+                        "
+                    />
 
                     <div class="grid grid-cols-3 gap-4">
                         <div class="space-y-2">

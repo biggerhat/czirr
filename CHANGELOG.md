@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Check an address as you add it — February 20, 2027
+
+*A Check address button on places and contacts that tidies a typed US address into its proper form.*
+
+### New
+
+- Check address button on places and contacts: it looks up what you typed and offers the properly written address (street, city, state and ZIP) to use, or you can keep it as typed.
+
+### Behind the scenes
+
+- Uses the free US Census Geocoder. Only the typed address is sent, and only when you press the button. No migration is needed.
+
+<sub>Pull requests: #150</sub>
+
 ## Report card, shopping from the plan, and checked backups — February 19, 2027
 
 *A printable week for each person, a clearer path from meal plan to store, and backups that prove they can be read.*
