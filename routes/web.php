@@ -230,6 +230,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('health-records/{record}', [HealthRecordController::class, 'destroy'])->middleware('permission:growth.delete')->name('health-records.destroy');
     Route::get('health', [MedicationController::class, 'index'])->middleware('permission:growth.view')->name('health.index');
     Route::get('health/medications/lookup', [\App\Http\Controllers\DrugLookupController::class, 'suggest'])->middleware(['permission:growth.create', 'throttle:30,1'])->name('health.lookup');
+    Route::get('health/medications/{medication}/about', [\App\Http\Controllers\DrugLookupController::class, 'about'])->middleware(['permission:growth.view', 'throttle:20,1'])->name('health.about');
     Route::post('health/medications', [MedicationController::class, 'store'])->middleware('permission:growth.create')->name('health.store');
     Route::put('health/medications/{medication}', [MedicationController::class, 'update'])->middleware('permission:growth.edit')->name('health.update');
     Route::delete('health/medications/{medication}', [MedicationController::class, 'destroy'])->middleware('permission:growth.delete')->name('health.destroy');
@@ -446,6 +447,14 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('games/duels/{gridGame}', [GridGameController::class, 'destroy'])->middleware('permission:lists.delete')->name('duels.destroy');
     Route::get('games/trivia', [\App\Http\Controllers\TriviaController::class, 'index'])->middleware('permission:lists.view')->name('games.trivia');
     Route::get('games/trivia/questions', [\App\Http\Controllers\TriviaController::class, 'questions'])->middleware(['permission:lists.view', 'throttle:12,1'])->name('games.trivia.questions');
+    Route::get('games/nature', [\App\Http\Controllers\NatureController::class, 'index'])->middleware('permission:lists.view')->name('games.nature');
+    Route::get('games/nature/species', [\App\Http\Controllers\NatureController::class, 'species'])->middleware(['permission:lists.view', 'throttle:20,1'])->name('games.nature.species');
+    Route::post('games/nature/sightings', [\App\Http\Controllers\NatureController::class, 'sighting'])->middleware(['permission:lists.create', 'throttle:60,1'])->name('games.nature.sighting');
+    Route::get('games/spelling', [\App\Http\Controllers\SpellingController::class, 'index'])->middleware('permission:lists.view')->name('games.spelling');
+    Route::post('games/spelling', [\App\Http\Controllers\SpellingController::class, 'store'])->middleware(['permission:school.create', 'throttle:30,1'])->name('games.spelling.store');
+    Route::delete('games/spelling/{list}', [\App\Http\Controllers\SpellingController::class, 'destroy'])->middleware('permission:school.delete')->name('games.spelling.destroy');
+    Route::post('games/spelling/check', [\App\Http\Controllers\SpellingController::class, 'check'])->middleware(['permission:school.create', 'throttle:10,1'])->name('games.spelling.check');
+    Route::get('games/spelling/define', [\App\Http\Controllers\SpellingController::class, 'define'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('games.spelling.define');
     Route::get('games/memory', fn () => \Inertia\Inertia::render('games/Memory'))->middleware('permission:lists.view')->name('games.memory');
 
     Route::get('games', [ScoreGameController::class, 'index'])->middleware('permission:lists.view')->name('games.index');

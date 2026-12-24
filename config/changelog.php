@@ -17,6 +17,23 @@
 
 return [
     [
+        'id' => '2027-02-18-nature-spelling-medicine',
+        'date' => '2027-02-18',
+        'title' => 'Nature bingo, spelling practice and medicine information',
+        'summary' => 'Two new Game night activities, an About button on each medicine, and a fix for the Medications page.',
+        'items' => [
+            ['fixed', 'The Medications page failed to open after the recent update. It works again.'],
+            ['new', 'Nature bingo in Game night: see the birds, plants, bugs and animals most often spotted near home this month, tap each one you see, and keep a family life list.'],
+            ['new', 'Spelling practice in Game night: type in a weekly word list and practise it. The phone says each word aloud, there is a hint with the meaning, and tricky words come back for another go. The spelling check on a new list points out likely typos.'],
+            ['new', 'An About button on each medicine shows a plain-language summary from MedlinePlus, with a link to the full page.'],
+            ['better', 'Game night is now sorted into Play together and Learn and explore.'],
+        ],
+        'behind' => [
+            'Medicine pages come from MedlinePlus Connect (only the medicine name is sent), species from iNaturalist (only your town approximate location), typo hints from Datamuse and hints from the Free Dictionary API (only the single word). All free, no keys. The Medications page crash was a variable used before it was declared in the name-suggestion code; an end-to-end test now opens that page. New tables nature_sightings and spelling_lists need php artisan migrate.',
+        ],
+        'prs' => [142],
+    ],
+    [
         'id' => '2027-02-17-sky-visuals',
         'date' => '2027-02-17',
         'title' => 'A clearer sun, moon and tide view',

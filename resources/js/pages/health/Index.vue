@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Check, Pencil, Pill, Plus, Trash2, X } from '@lucide/vue';
+import { Check, Info, Pencil, Pill, Plus, Trash2, X } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -88,6 +88,46 @@ async function setGiven(m: Med, s: Slot, given: boolean) {
     if (!res.ok) s.given = !given;
 }
 
+// ── about this medicine (MedlinePlus; only the medicine's name is sent) ─────
+const aboutOpen = ref(false);
+const aboutFor = ref('');
+const aboutLoading = ref(false);
+const about = ref<{ title: string; summary: string; url: string } | null>(null);
+const aboutError = ref('');
+
+async function openAbout(m: Med) {
+    aboutFor.value = m.name;
+    about.value = null;
+    aboutError.value = '';
+    aboutLoading.value = true;
+    aboutOpen.value = true;
+    const res = await fetch(`/health/medications/${m.id}/about`, {
+        headers: { Accept: 'application/json' },
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => null) : null;
+    aboutLoading.value = false;
+    if (res?.ok && data?.url) about.value = data;
+    else
+        aboutError.value =
+            data?.message ?? "Couldn't load that right now. Try again later.";
+}
+
+// ── add / edit ──────────────────────────────────────────────────────────────
+const open = ref(false);
+const editingId = ref<number | null>(null);
+const form = ref({
+    family_member_id: '' as string,
+    name: '',
+    dose: '',
+    times: ['08:00'] as string[],
+    starts_on: '',
+    ends_on: '',
+    notes: '',
+    is_active: true,
+});
+const error = ref('');
+const saving = ref(false);
+
 // ── name suggestions (RxNorm; only the typed text is sent) ──────────────────
 type Drug = { name: string; strengths: string[] };
 const drugs = ref<Drug[]>([]);
@@ -126,22 +166,6 @@ watch(
         }, 300);
     },
 );
-
-// ── add / edit ──────────────────────────────────────────────────────────────
-const open = ref(false);
-const editingId = ref<number | null>(null);
-const form = ref({
-    family_member_id: '' as string,
-    name: '',
-    dose: '',
-    times: ['08:00'] as string[],
-    starts_on: '',
-    ends_on: '',
-    notes: '',
-    is_active: true,
-});
-const error = ref('');
-const saving = ref(false);
 
 function openNew() {
     editingId.value = null;
@@ -352,6 +376,14 @@ async function remove(m: Med) {
                         </div>
                         <div class="flex shrink-0">
                             <Button
+                                variant="ghost"
+                                size="icon"
+                                :aria-label="`About ${m.name}`"
+                                @click="openAbout(m)"
+                            >
+                                <Info class="size-4" />
+                            </Button>
+                            <Button
                                 v-if="can.edit"
                                 variant="ghost"
                                 size="icon"
@@ -393,6 +425,36 @@ async function remove(m: Med) {
                 >.
             </p>
         </PageShell>
+
+        <Dialog v-model:open="aboutOpen">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>About {{ aboutFor }}</DialogTitle>
+                    <DialogDescription>
+                        General information from MedlinePlus (US National
+                        Library of Medicine). It isn't medical advice: ask a
+                        doctor or pharmacist about your own situation.
+                    </DialogDescription>
+                </DialogHeader>
+                <p v-if="aboutLoading" class="text-sm text-muted-foreground">
+                    Loading…
+                </p>
+                <p v-else-if="aboutError" class="text-sm" role="alert">
+                    {{ aboutError }}
+                </p>
+                <div v-else-if="about" class="space-y-3 text-sm">
+                    <h3 class="font-medium">{{ about.title }}</h3>
+                    <p>{{ about.summary }}</p>
+                    <a
+                        :href="about.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-primary underline"
+                        >Read the full page on MedlinePlus</a
+                    >
+                </div>
+            </DialogContent>
+        </Dialog>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

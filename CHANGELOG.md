@@ -2,6 +2,30 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Nature bingo, spelling practice and medicine information — February 18, 2027
+
+*Two new Game night activities, an About button on each medicine, and a fix for the Medications page.*
+
+### New
+
+- Nature bingo in Game night: see the birds, plants, bugs and animals most often spotted near home this month, tap each one you see, and keep a family life list.
+- Spelling practice in Game night: type in a weekly word list and practise it. The phone says each word aloud, there is a hint with the meaning, and tricky words come back for another go. The spelling check on a new list points out likely typos.
+- An About button on each medicine shows a plain-language summary from MedlinePlus, with a link to the full page.
+
+### Improved
+
+- Game night is now sorted into Play together and Learn and explore.
+
+### Fixed
+
+- The Medications page failed to open after the recent update. It works again.
+
+### Behind the scenes
+
+- Medicine pages come from MedlinePlus Connect (only the medicine name is sent), species from iNaturalist (only your town approximate location), typo hints from Datamuse and hints from the Free Dictionary API (only the single word). All free, no keys. The Medications page crash was a variable used before it was declared in the name-suggestion code; an end-to-end test now opens that page. New tables nature_sightings and spelling_lists need php artisan migrate.
+
+<sub>Pull requests: #142</sub>
+
 ## A clearer sun, moon and tide view — February 17, 2027
 
 *Daylight, the moon and the tides are now small drawings instead of lines of text.*
