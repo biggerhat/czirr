@@ -9,6 +9,8 @@ export interface AddressMatch {
     city: string;
     state: string;
     zip: string;
+    lat: number | null;
+    lon: number | null;
 }
 
 const props = defineProps<{ query: string }>();

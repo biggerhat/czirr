@@ -298,6 +298,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('places/photos/{photo}', [PlaceExtrasController::class, 'destroyPhoto'])->middleware('permission:places.edit')->name('places.photos.destroy');
     Route::delete('places/links/{link}', [PlaceExtrasController::class, 'destroyLink'])->middleware('permission:places.edit')->name('places.links.destroy');
     Route::delete('places/visits/{visit}', [PlaceExtrasController::class, 'destroyVisit'])->middleware('permission:places.edit')->name('places.visits.destroy');
+    Route::put('places/home', [\App\Http\Controllers\HomeAddressController::class, 'update'])->middleware(['permission:family.edit', 'throttle:20,1'])->name('places.home.update');
+    Route::delete('places/home', [\App\Http\Controllers\HomeAddressController::class, 'destroy'])->middleware('permission:family.edit')->name('places.home.destroy');
     Route::get('places', [PlaceController::class, 'index'])->middleware('permission:places.view')->name('places.index');
     Route::post('places', [PlaceController::class, 'store'])->middleware(['permission:places.create', 'throttle:60,1'])->name('places.store');
     Route::get('places/{place}', [PlaceController::class, 'show'])->middleware('permission:places.view')->name('places.show');
@@ -440,6 +442,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::patch('reward-redemptions/{redemption}', [RewardController::class, 'resolve'])->middleware('permission:chores.edit')->name('rewards.resolve');
 
     Route::get('report-card', [\App\Http\Controllers\ReportCardController::class, 'index'])->middleware('permission:chores.view')->name('report-card.index');
+    Route::put('report-card/notes', [\App\Http\Controllers\ReportCardController::class, 'note'])->middleware(['permission:chores.edit', 'throttle:60,1'])->name('report-card.note');
     Route::get('scoreboard', [ScoreboardController::class, 'index'])->middleware('permission:chores.view')->name('scoreboard.index');
 
     // Yahtzee

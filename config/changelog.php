@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-24-distances-report-card',
+        'date' => '2027-02-24',
+        'title' => 'How far is it, and a monthly report card',
+        'summary' => 'See how far each place is from home, and look back over a whole month.',
+        'items' => [
+            ['new', 'Set your home address on the Places page and every place with a checked address shows how far it is and about how long the drive takes. Sort by Nearest first to pick something close.'],
+            ['new', 'The report card has a Month view next to Week, so you can look back over a whole month.'],
+            ['new', 'Parents can write a short note on a persons weekly report card. They can read it, and it prints with the card.'],
+            ['better', 'The report card shows school points a child has earned.'],
+        ],
+        'behind' => [
+            'Distances are a straight line from home with a rough drive estimate (no routing service), so they are labelled as estimates. New columns on places and users plus a report_card_notes table, so this release needs php artisan migrate.',
+        ],
+        'prs' => [154],
         'id' => '2027-02-23-movement',
         'date' => '2027-02-23',
         'title' => 'Move together, and a private weight log',

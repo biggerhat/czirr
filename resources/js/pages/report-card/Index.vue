@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, NotebookPen, Printer } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 
 type Card = {
@@ -15,11 +17,12 @@ type Card = {
     color: string | null;
     avatar_url: string | null;
     highlight: string | null;
+    note: string | null;
     chores: {
         done: number;
         days: number;
         points: number;
-        streak: number;
+        streak: number | null;
         top: { name: string; times: number }[];
     } | null;
     school: {
@@ -28,15 +31,29 @@ type Card = {
         reading_minutes: number;
         reading_days: number;
         books: string[];
+        points: number;
     } | null;
 };
 
 const props = defineProps<{
-    report: { week_of: string; week_end: string; members: Card[] };
+    report: {
+        kind: 'week' | 'month';
+        week_of: string;
+        week_end: string;
+        members: Card[];
+    };
     current: boolean;
     prev: string;
     next: string | null;
+    canNote: boolean;
 }>();
+
+const monthly = computed(() => props.report.kind === 'month');
+// Links keep the chosen view: ?week=… or ?month=…
+const link = (v: string | null) =>
+    v === null
+        ? '/report-card'
+        : `/report-card?${monthly.value ? 'month' : 'week'}=${v}`;
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Chores', href: '/chores' },
@@ -55,9 +72,34 @@ const fmt = (d: string) =>
         month: 'short',
         day: 'numeric',
     });
-const range = computed(
-    () => `${fmt(props.report.week_of)} – ${fmt(props.report.week_end)}`,
+const range = computed(() =>
+    monthly.value
+        ? new Date(`${props.report.week_of}T12:00:00`).toLocaleDateString(
+              undefined,
+              { month: 'long', year: 'numeric' },
+          )
+        : `${fmt(props.report.week_of)} – ${fmt(props.report.week_end)}`,
 );
+const unitWord = computed(() => (monthly.value ? 'month' : 'week'));
+
+// A parent's note on the week (chores.edit). Saved when the box loses focus.
+const drafts = ref<Record<number, string>>({});
+const editing = ref<number | null>(null);
+function startNote(m: Card) {
+    drafts.value[m.id] = m.note ?? '';
+    editing.value = m.id;
+}
+async function saveNote(m: Card) {
+    const body = (drafts.value[m.id] ?? '').trim();
+    editing.value = null;
+    if (body === (m.note ?? '')) return;
+    const res = await api('PUT', '/report-card/notes', {
+        family_member_id: m.id,
+        week_of: props.report.week_of,
+        body: body || null,
+    });
+    if (res.ok) router.reload({ only: ['report'] });
+}
 const day = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(undefined, {
         weekday: 'short',
@@ -76,7 +118,8 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                         Report card
                     </h1>
                     <p class="text-sm text-muted-foreground">
-                        Week of {{ range }}
+                        <template v-if="monthly">{{ range }}</template>
+                        <template v-else>Week of {{ range }}</template>
                         <span v-if="current"> · so far</span>
                     </p>
                 </div>
@@ -90,12 +133,40 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                 </Button>
             </div>
 
-            <nav
-                class="flex items-center justify-between rounded-2xl border bg-card px-2 py-1.5 shadow-card print:hidden"
-                aria-label="Choose a week"
+            <div
+                class="inline-flex self-start rounded-xl border bg-card p-1 shadow-card print:hidden"
+                role="group"
+                aria-label="Report length"
             >
                 <Link
-                    :href="`/report-card?week=${prev}`"
+                    v-for="o in [
+                        { k: 'week', l: 'Week', href: '/report-card' },
+                        {
+                            k: 'month',
+                            l: 'Month',
+                            href: `/report-card?month=${report.week_of.slice(0, 7)}`,
+                        },
+                    ]"
+                    :key="o.k"
+                    :href="o.href"
+                    class="rounded-lg px-3 py-1.5 text-sm"
+                    :class="
+                        report.kind === o.k
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-muted-foreground'
+                    "
+                    :aria-current="report.kind === o.k ? 'page' : undefined"
+                >
+                    {{ o.l }}
+                </Link>
+            </div>
+
+            <nav
+                class="flex items-center justify-between rounded-2xl border bg-card px-2 py-1.5 shadow-card print:hidden"
+                :aria-label="`Choose a ${unitWord}`"
+            >
+                <Link
+                    :href="link(prev)"
                     class="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm hover:bg-muted"
                     preserve-scroll
                 >
@@ -105,11 +176,11 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                     v-if="!current"
                     href="/report-card"
                     class="text-sm text-primary underline"
-                    >This week</Link
+                    >This {{ unitWord }}</Link
                 >
                 <Link
                     v-if="next"
-                    :href="`/report-card?week=${next}`"
+                    :href="link(next)"
                     class="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-sm hover:bg-muted"
                     preserve-scroll
                 >
@@ -156,7 +227,7 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                     v-for="m in shown"
                     :key="m.id"
                     class="break-inside-avoid rounded-2xl border bg-card p-4 shadow-card print:shadow-none"
-                    :aria-label="`${m.name}'s week`"
+                    :aria-label="`${m.name}'s ${unitWord}`"
                 >
                     <header class="flex items-center gap-3">
                         <MemberAvatar
@@ -174,7 +245,7 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                                 {{ m.highlight }}
                             </p>
                             <p v-else class="text-sm text-muted-foreground">
-                                A quiet week.
+                                A quiet {{ unitWord }}.
                             </p>
                         </div>
                     </header>
@@ -198,12 +269,23 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                                     points
                                 </dt>
                             </div>
-                            <div class="rounded-xl bg-muted/50 p-2">
+                            <div
+                                v-if="m.chores.streak !== null"
+                                class="rounded-xl bg-muted/50 p-2"
+                            >
                                 <dd class="text-xl font-semibold">
                                     {{ m.chores.streak }}
                                 </dd>
                                 <dt class="text-xs text-muted-foreground">
                                     day streak
+                                </dt>
+                            </div>
+                            <div v-else class="rounded-xl bg-muted/50 p-2">
+                                <dd class="text-xl font-semibold">
+                                    {{ m.chores.days }}
+                                </dd>
+                                <dt class="text-xs text-muted-foreground">
+                                    active days
                                 </dt>
                             </div>
                         </dl>
@@ -236,6 +318,9 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                             </template>
                             <template v-else>No reading logged.</template>
                         </p>
+                        <p v-if="m.school.points" class="mt-1 text-sm">
+                            Earned {{ m.school.points }} school points.
+                        </p>
                         <p v-if="m.school.finished.length" class="mt-1 text-sm">
                             Finished:
                             {{
@@ -259,6 +344,41 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                                     .join(', ')
                             }}.
                         </p>
+                    </section>
+
+                    <section
+                        v-if="m.note || (canNote && !monthly)"
+                        class="mt-4 border-t pt-3"
+                        :class="m.note ? '' : 'print:hidden'"
+                        aria-label="Note from a parent"
+                    >
+                        <h3 class="text-sm font-semibold">
+                            Note from a parent
+                        </h3>
+                        <Textarea
+                            v-if="editing === m.id"
+                            v-model="drafts[m.id]"
+                            :aria-label="`Note for ${m.name}`"
+                            maxlength="500"
+                            rows="3"
+                            class="mt-1"
+                            autofocus
+                            @blur="saveNote(m)"
+                        />
+                        <p
+                            v-else-if="m.note"
+                            class="mt-1 text-sm whitespace-pre-line"
+                        >
+                            {{ m.note }}
+                        </p>
+                        <button
+                            v-if="canNote && !monthly && editing !== m.id"
+                            type="button"
+                            class="mt-1 text-sm text-primary underline underline-offset-4 print:hidden"
+                            @click="startNote(m)"
+                        >
+                            {{ m.note ? 'Edit the note' : 'Add a note' }}
+                        </button>
                     </section>
                 </article>
             </div>

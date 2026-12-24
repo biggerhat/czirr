@@ -2,6 +2,7 @@
 import { Heart } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import AddressCheckButton from '@/components/AddressCheckButton.vue';
+import type { AddressMatch } from '@/components/AddressCheckButton.vue';
 import StarRating from '@/components/places/StarRating.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +36,8 @@ const blank = () => ({
     is_favorite: false,
     rating: null as number | null,
     address: '',
+    lat: null as number | null,
+    lon: null as number | null,
     best_for: '',
     amenities: [] as string[],
     notes: '',
@@ -55,6 +58,8 @@ watch(open, (isOpen) => {
               is_favorite: p.is_favorite,
               rating: p.rating,
               address: p.address ?? '',
+              lat: p.lat,
+              lon: p.lon,
               best_for: p.best_for ?? '',
               amenities: [...p.amenities],
               notes: p.notes ?? '',
@@ -63,6 +68,29 @@ watch(open, (isOpen) => {
 });
 
 const isEdit = computed(() => !!props.place);
+
+// Coordinates belong to the exact address that was checked: editing the text by hand throws them away.
+const checkedAddress = ref<string | null>(null);
+watch(open, (isOpen) => {
+    if (isOpen)
+        checkedAddress.value =
+            props.place?.lat != null ? (props.place.address ?? null) : null;
+});
+watch(
+    () => form.value.address,
+    (a) => {
+        if (a !== checkedAddress.value) {
+            form.value.lat = null;
+            form.value.lon = null;
+        }
+    },
+);
+function addressPicked(m: AddressMatch) {
+    checkedAddress.value = m.formatted;
+    form.value.address = m.formatted;
+    form.value.lat = m.lat;
+    form.value.lon = m.lon;
+}
 
 function toggleAmenity(key: string) {
     const list = form.value.amenities;
@@ -83,6 +111,8 @@ async function save() {
         is_favorite: f.is_favorite,
         rating: f.status === 'been' ? f.rating : null,
         address: f.address.trim() || null,
+        lat: f.address.trim() ? f.lat : null,
+        lon: f.address.trim() ? f.lon : null,
         best_for: f.best_for.trim() || null,
         amenities: f.amenities,
         notes: f.notes.trim() || null,
@@ -226,7 +256,7 @@ async function save() {
                     />
                     <AddressCheckButton
                         :query="form.address"
-                        @picked="(m) => (form.address = m.formatted)"
+                        @picked="addressPicked"
                     />
                 </div>
 
