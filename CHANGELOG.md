@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Spelling check catches common misspellings — February 21, 2027
+
+*The spelling practice check now flags the mistakes people actually make.*
+
+### Fixed
+
+- Spelling practice now flags common misspellings such as definately, occured and seperate and suggests the right word. Before, it only caught words the dictionary had never seen.
+
+### Behind the scenes
+
+- A new weekly check (services:canary, run by GitHub) asks each outside service a known question and opens an issue if one changes or goes away. No migration is needed.
+
+<sub>Pull requests: #151</sub>
+
 ## Check an address as you add it — February 20, 2027
 
 *A Check address button on places and contacts that tidies a typed US address into its proper form.*

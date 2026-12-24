@@ -38,7 +38,7 @@ class WordLookup
         $out = [];
         $todo = [];
         foreach ($words as $w) {
-            $hit = Cache::get("datamuse:{$w}");
+            $hit = Cache::get("datamuse2:{$w}");
             if ($hit === null) {
                 $todo[] = $w;
             } elseif ($hit !== '') {
@@ -51,7 +51,7 @@ class WordLookup
 
         try {
             $responses = Http::pool(fn (Pool $pool) => array_map(
-                fn ($w) => $pool->as($w)->timeout(8)->acceptJson()->withUserAgent('FamilyApp/1.0')->get(self::DATAMUSE, ['sp' => $w, 'max' => 1]),
+                fn ($w) => $pool->as($w)->timeout(8)->acceptJson()->withUserAgent('FamilyApp/1.0')->get(self::DATAMUSE, ['sp' => $w, 'max' => 6, 'md' => 'f']),
                 $todo,
             ));
         } catch (Throwable) {
@@ -62,15 +62,60 @@ class WordLookup
             if (! $r instanceof \Illuminate\Http\Client\Response || ! $r->successful()) {
                 continue;
             }
-            $top = mb_strtolower((string) ($r->json('0.word') ?? ''));
-            $suggest = $top !== '' && $top !== $w ? $top : '';
-            Cache::put("datamuse:{$w}", $suggest, now()->addDays(30));
+            $suggest = $this->likelyTypo($w, (array) $r->json());
+            Cache::put("datamuse2:{$w}", $suggest, now()->addDays(30));
             if ($suggest !== '') {
                 $out[$w] = $suggest;
             }
         }
 
         return $out;
+    }
+
+    /**
+     * Datamuse lists a word first when it knows it, and it knows common misspellings ("definately"), so being first
+     * proves nothing. A word is flagged when the top match is a different word (Datamuse doesn't know it), or when it
+     * is rare (< 0.5 per million) while a much more common word (40x, and at least 2 per million) is within two
+     * letters. The commonest such word is the suggestion.
+     *
+     * @param  array<int, mixed>  $results
+     */
+    private function likelyTypo(string $w, array $results): string
+    {
+        $top = mb_strtolower((string) ($results[0]['word'] ?? ''));
+        if ($top === '') {
+            return '';
+        }
+        if ($top !== $w) {
+            return $top;
+        }
+
+        $freq = function (array $row): float {
+            foreach ((array) ($row['tags'] ?? []) as $tag) {
+                if (is_string($tag) && str_starts_with($tag, 'f:')) {
+                    return (float) substr($tag, 2);
+                }
+            }
+
+            return 0.0;
+        };
+        $own = $freq((array) $results[0]);
+        if ($own >= 0.5) {
+            return '';
+        }
+
+        $best = '';
+        $bestFreq = max(2.0, $own * 40);
+        foreach (array_slice($results, 1) as $row) {
+            $alt = mb_strtolower((string) ($row['word'] ?? ''));
+            $f = $freq((array) $row);
+            if ($alt !== '' && $alt !== $w && $f > $bestFreq && levenshtein($w, $alt) <= 2) {
+                $best = $alt;
+                $bestFreq = $f;
+            }
+        }
+
+        return $best;
     }
 
     /**

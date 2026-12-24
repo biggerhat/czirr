@@ -1,0 +1,75 @@
+name: services-canary
+
+# Weekly: ask every outside service the app uses a known question, for real, and open (or update) an issue when
+# one has changed or gone away. Nothing family-specific is sent; it runs against a throwaway database.
+
+on:
+  schedule:
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare app (throwaway SQLite database)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+        env:
+          DB_CONNECTION: sqlite
+
+      - name: Ask each service a known question
+        id: canary
+        run: |
+          set +e
+          php artisan services:canary | tee canary.txt
+          echo "status=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+        env:
+          DB_CONNECTION: sqlite
+          CACHE_STORE: array
+
+      - name: Open or update an issue when a service failed
+        if: steps.canary.outputs.status != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create service-canary --color B60205 --description "An outside service changed or went away" 2>/dev/null || true
+          {
+            echo "The weekly services canary found a service that did not answer as the app expects."
+            echo
+            echo '```'
+            cat canary.txt
+            echo '```'
+            echo
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "Reproduce locally with: \`php artisan services:canary\`. A single flaky blip is retried once before failing."
+          } > body.md
+          existing=$(gh issue list --label service-canary --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file body.md
+          else
+            gh issue create --title "Outside service check failed" --label service-canary --body-file body.md
+          fi
+
+      - name: Fail the run when a service failed
+        if: steps.canary.outputs.status != '0'
+        run: exit 1
