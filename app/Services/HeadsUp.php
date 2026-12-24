@@ -213,6 +213,11 @@ class HeadsUp
             }
         }
 
+        // Severe weather for the family's area (read from the cache the scheduler fills; never calls out here).
+        foreach (app(WeatherAlerts::class)->cached($user->familyOwner()) as $i => $w) {
+            $items[] = ['key' => "weather-{$i}", 'text' => $w['headline'], 'href' => '/dashboard', 'tone' => $w['severity'] === 'Extreme' ? 'danger' : 'warn'];
+        }
+
         // Outside calendars that quietly stopped working.
         if ($user->can('events.edit')) {
             $broken = CalendarSubscription::where('user_id', $ownerId)->whereNotNull('last_error')->count();

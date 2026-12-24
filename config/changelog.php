@@ -17,6 +17,23 @@
 
 return [
     [
+        'id' => '2027-02-15-checklist-alerts',
+        'date' => '2027-02-15',
+        'title' => 'Checklists, storm alerts and quicker dose taps',
+        'summary' => 'A Before we leave checklist for each person, severe-weather warnings, book suggestions for the reading log, school work on the week sheet, and a Mark given button on dose reminders.',
+        'items' => [
+            ['new', 'Before we leave: each person gets a short list for today (lunch box, library book, gym bag) on the days you choose. Homework or forms due today or tomorrow show up on their own.'],
+            ['new', 'Severe-weather warnings for your area (US) appear in Heads up and arrive as an alert once, to everyone.'],
+            ['new', 'Medicine reminders have a Mark given button, so a parent can log the dose without opening the app.'],
+            ['new', 'The reading log suggests book titles as you type, or from an ISBN.'],
+            ['better', 'The weekly family meeting page, which prints cleanly for the fridge, now shows homework and forms on the day they are due.'],
+        ],
+        'behind' => [
+            'Weather warnings come from the US National Weather Service and book titles from Open Library (free, no key; only the typed text or rounded coordinates are sent). The notification button uses a signed link that expires after three hours and acts as the person it was made for. Existing installs need php artisan migrate.',
+        ],
+        'prs' => [139],
+    ],
+    [
         'id' => '2027-02-14-medicine-lookup',
         'date' => '2027-02-14',
         'title' => 'Medicine names and recall alerts',

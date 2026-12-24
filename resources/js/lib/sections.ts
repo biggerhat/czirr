@@ -9,6 +9,7 @@ import {
     GraduationCap,
     KeyRound,
     ListChecks,
+    ListTodo,
     MapPin,
     Pill,
     PiggyBank,
@@ -58,6 +59,14 @@ export const SECTIONS: Record<
                 icon: Trophy,
                 blurb: 'Points and streaks',
                 match: /^\/scoreboard(\/|$)/,
+                permission: 'chores.view',
+            },
+            {
+                title: 'Checklist',
+                href: '/checklist',
+                icon: ListTodo,
+                blurb: 'Before we leave the house',
+                match: /^\/checklist(\/|$)/,
                 permission: 'chores.view',
             },
             {

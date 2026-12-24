@@ -9,7 +9,7 @@ import {
     Plus,
     Trash2,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -136,6 +136,37 @@ const form = ref({
     read_on: props.today,
     minutes: '' as number | '',
 });
+
+// Book title suggestions (Open Library; only the typed text is sent).
+type Book = { title: string; author: string | null; year: number | null };
+const books = ref<Book[]>([]);
+let bookTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+    () => form.value.title,
+    (q) => {
+        clearTimeout(bookTimer);
+        const term = q.trim();
+        if (!open.value || tab.value !== 'reading' || term.length < 3) {
+            books.value = [];
+
+            return;
+        }
+        bookTimer = setTimeout(async () => {
+            const res = await fetch(
+                `/school/books?q=${encodeURIComponent(term)}`,
+                { headers: { Accept: 'application/json' } },
+            ).catch(() => null);
+            const data = res?.ok
+                ? ((await res.json().catch(() => null)) as {
+                      books: Book[];
+                  } | null)
+                : null;
+            if (data && form.value.title.trim() === term) {
+                books.value = data.books ?? [];
+            }
+        }, 300);
+    },
+);
 
 function openAdd() {
     editing.value = null;
@@ -506,6 +537,8 @@ const canEditRow = computed(() => props.can.edit);
                             v-model="form.title"
                             maxlength="150"
                             required
+                            :list="tab === 'reading' ? 'rd-books' : undefined"
+                            autocomplete="off"
                             :placeholder="
                                 tab === 'form'
                                     ? 'Field trip permission slip'
@@ -515,6 +548,15 @@ const canEditRow = computed(() => props.can.edit);
                             "
                         />
                     </label>
+                    <datalist v-if="tab === 'reading'" id="rd-books">
+                        <option
+                            v-for="b in books"
+                            :key="b.title"
+                            :value="b.title"
+                        >
+                            {{ [b.author, b.year].filter(Boolean).join(', ') }}
+                        </option>
+                    </datalist>
                     <template v-if="tab !== 'reading'">
                         <label
                             v-if="tab === 'assignment'"

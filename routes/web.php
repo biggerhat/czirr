@@ -91,6 +91,10 @@ Route::get('invite/{token}', [FamilyInviteController::class, 'show'])
 Route::post('invite/{token}/accept', [FamilyInviteController::class, 'accept'])
     ->where('token', '[A-Za-z0-9]{48}')->middleware(['auth', 'throttle:10,1'])->name('invite.accept');
 
+// Notification buttons: a signed, short-lived URL minted for one person and one dose; no session (the service worker posts it).
+Route::post('push-action/dose/{id}/{user}', [\App\Http\Controllers\PushActionController::class, 'dose'])
+    ->whereNumber(['id', 'user'])->middleware(['signed', 'throttle:30,1'])->name('push-action.dose');
+
 Route::get('/offline', fn () => view('offline'));
 
 Route::get('/', function () {
@@ -332,6 +336,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
     Route::post('school/items/{item}/toggle', [SchoolController::class, 'toggle'])->middleware('permission:school.create')->name('school.items.toggle');
     Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
+    Route::get('school/books', [SchoolController::class, 'books'])->middleware(['permission:school.create', 'throttle:30,1'])->name('school.books');
     Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
     Route::delete('school/reading/{reading}', [SchoolController::class, 'destroyReading'])->middleware('permission:school.delete')->name('school.reading.destroy');
 
@@ -413,6 +418,10 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('rewards', [RewardController::class, 'store'])->middleware('permission:chores.edit')->name('rewards.store');
     Route::put('rewards/{reward}', [RewardController::class, 'update'])->middleware('permission:chores.edit')->name('rewards.update');
     Route::delete('rewards/{reward}', [RewardController::class, 'destroy'])->middleware('permission:chores.edit')->name('rewards.destroy');
+    Route::get('checklist', [\App\Http\Controllers\ChecklistController::class, 'index'])->middleware('permission:chores.view')->name('checklist.index');
+    Route::post('checklist/items', [\App\Http\Controllers\ChecklistController::class, 'store'])->middleware('permission:chores.edit')->name('checklist.store');
+    Route::delete('checklist/items/{item}', [\App\Http\Controllers\ChecklistController::class, 'destroy'])->middleware('permission:chores.edit')->name('checklist.destroy');
+    Route::post('checklist/items/{item}/tick', [\App\Http\Controllers\ChecklistController::class, 'tick'])->middleware(['permission:chores.view', 'throttle:120,1'])->name('checklist.tick');
     Route::post('family-goals', [\App\Http\Controllers\FamilyGoalController::class, 'store'])->middleware('permission:chores.edit')->name('family-goals.store');
     Route::delete('family-goals/{familyGoal}', [\App\Http\Controllers\FamilyGoalController::class, 'destroy'])->middleware('permission:chores.edit')->name('family-goals.destroy');
     Route::post('rewards/{reward}/redeem', [RewardController::class, 'redeem'])->middleware('permission:chores.view')->name('rewards.redeem');

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Bill;
 use App\Models\MealPlanEntry;
+use App\Models\SchoolItem;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -13,7 +14,7 @@ class FamilyMeetingService
     public function __construct(private DailyDigestService $digest) {}
 
     /**
-     * @return array{days: list<array{date: string, label: string, is_today: bool, events: list<array{title: string, time: string}>, meals: list<array{type: string, name: string}>}>, bills: list<array{name: string, amount: mixed, due: string}>, birthdays: list<array{name: string, when: string, age: int|null}>}
+     * @return array{days: list<array{date: string, label: string, is_today: bool, events: list<array{title: string, time: string}>, meals: list<array{type: string, name: string}>, school: list<array{title: string, kind: string, who: string|null}>}>, bills: list<array{name: string, amount: mixed, due: string}>, birthdays: list<array{name: string, when: string, age: int|null}>}
      */
     public function week(User $user, Carbon $weekStart): array
     {
@@ -29,6 +30,13 @@ class FamilyMeetingService
                 ->orderByMealType()->get()->groupBy(fn ($m) => $m->date->toDateString())
             : collect();
 
+        $school = $user->can('school.view')
+            ? SchoolItem::where('user_id', $ownerId)->whereNull('done_at')->with('member:id,name')
+                ->whereCalendarDay('due_on', '>=', $weekStart->toDateString())
+                ->whereCalendarDay('due_on', '<=', $weekStart->copy()->addDays(6)->toDateString())
+                ->orderBy('due_on')->get()->groupBy(fn ($i) => $i->due_on->toDateString())
+            : collect();
+
         $days = [];
         for ($d = 0; $d < 7; $d++) {
             $day = $weekStart->copy()->addDays($d);
@@ -37,6 +45,8 @@ class FamilyMeetingService
                 'label' => $day->format('l, M j'),
                 'is_today' => $day->isSameDay($today),
                 'events' => $canEvents ? $this->digest->events($ownerId, $day, $tz) : [],
+                'school' => $school->get($day->toDateString(), collect())
+                    ->map(fn ($i) => ['title' => $i->title, 'kind' => $i->kind, 'who' => $i->member?->name])->values()->all(),
                 'meals' => $meals->get($day->toDateString(), collect())
                     ->map(fn ($m) => ['type' => ucfirst($m->meal_type->value), 'name' => $m->name])->values()->all(),
             ];
