@@ -167,6 +167,96 @@ class DatabaseBackup
         return ['tables' => count($seen), 'rows' => $rows];
     }
 
+    /**
+     * Read a backup back without touching the database: is the file whole, does every line parse, does it
+     * end properly, and does it look like the data that is here now? This is the safe half of a restore drill
+     * (the real one is `DatabaseBackupTest`, which wipes and restores a scratch database).
+     *
+     * @return array{ok: bool, name: string, created_at: string|null, bytes: int, tables: int, rows: int, rows_now: int, missing: list<string>, problems: list<string>, notes: list<string>}
+     */
+    public function verify(string $path): array
+    {
+        $disk = $this->storage->disk();
+        $out = ['ok' => false, 'name' => basename($path), 'created_at' => null, 'bytes' => 0, 'tables' => 0, 'rows' => 0, 'rows_now' => 0, 'missing' => [], 'problems' => [], 'notes' => []];
+        if (! str_starts_with($path, self::DIR.'/') || str_contains($path, '..') || ! $disk->exists($path)) {
+            $out['problems'][] = 'That backup file was not found.';
+
+            return $out;
+        }
+        $out['bytes'] = (int) $disk->size($path);
+
+        $tmp = tempnam(sys_get_temp_dir(), 'dbvf');
+        $src = $disk->readStream($path);
+        file_put_contents((string) $tmp, $src);
+        if (is_resource($src)) {
+            fclose($src);
+        }
+        $gz = gzopen((string) $tmp, 'rb');
+        if (! $gz) {
+            @unlink((string) $tmp);
+            $out['problems'][] = 'The file is not a readable gzip archive.';
+
+            return $out;
+        }
+
+        /** @var array<string, int> $counts */
+        $counts = [];
+        $sawEnd = false;
+        $declared = null;
+        try {
+            $n = 0;
+            while (($line = gzgets($gz)) !== false) {
+                $n++;
+                try {
+                    $rec = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    $out['problems'][] = "Line {$n} is damaged and cannot be read.";
+                    break;
+                }
+                if (isset($rec['meta'])) {
+                    $out['created_at'] = $rec['meta']['created_at'] ?? null;
+                } elseif (isset($rec['end'])) {
+                    $sawEnd = true;
+                    $declared = $rec['end'];
+                } elseif (isset($rec['t'], $rec['r']) && is_array($rec['r'])) {
+                    $counts[$rec['t']] = ($counts[$rec['t']] ?? 0) + 1;
+                    $out['rows']++;
+                }
+            }
+        } catch (\Throwable $e) {
+            $out['problems'][] = 'The archive stops partway: '.$e->getMessage();
+        } finally {
+            gzclose($gz);
+            @unlink((string) $tmp);
+        }
+
+        $out['tables'] = count($counts);
+        if (! $sawEnd) {
+            $out['problems'][] = 'The file has no end marker, so it was cut off while it was written.';
+        } elseif (($declared['rows'] ?? null) !== $out['rows']) {
+            $out['problems'][] = 'The row count in the file does not match what it contains.';
+        }
+
+        // Compare with the live database: tables that hold data now but are absent from the backup.
+        foreach ($this->tables() as $table) {
+            $now = (int) DB::table($table)->count();
+            $out['rows_now'] += $now;
+            if ($now > 0 && ! isset($counts[$table])) {
+                $out['missing'][] = $table;
+            }
+        }
+        if ($out['missing'] !== []) {
+            $out['notes'][] = count($out['missing']).' table'.(count($out['missing']) === 1 ? '' : 's').' with data now '.(count($out['missing']) === 1 ? 'is' : 'are').' not in this backup (created after it, or the backup is incomplete): '.implode(', ', array_slice($out['missing'], 0, 6)).'.';
+        }
+        if ($out['rows_now'] > 200 && $out['rows'] < $out['rows_now'] * 0.5) {
+            $out['problems'][] = 'This backup holds less than half as many rows as the database has now.';
+        }
+
+        $out['ok'] = $out['problems'] === [];
+
+        return $out;
+    }
+
     /** @return list<string> */
     public function tables(): array
     {

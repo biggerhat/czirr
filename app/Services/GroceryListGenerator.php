@@ -82,7 +82,7 @@ class GroceryListGenerator
             $existing->items()->delete();
             $existing->items()->createMany($merged);
 
-            return [200, ['id' => $existing->id]];
+            return [200, $this->summary($existing->id, $merged, $skipped, $entries)];
         }
 
         $list = new FamilyList([
@@ -95,7 +95,26 @@ class GroceryListGenerator
 
         $list->items()->createMany($merged);
 
-        return [201, ['id' => $list->id]];
+        return [201, $this->summary($list->id, $merged, $skipped, $entries)];
+    }
+
+    /**
+     * What the person sees once the list exists: how much is on it, which staples were left off and
+     * how many planned meals contributed (so "3 meals, 14 things" tells them the plan was understood).
+     *
+     * @param  list<array<string, mixed>>  $merged
+     * @param  array<string, string>  $skipped
+     * @param  Collection<int, \App\Models\MealPlanEntry>  $entries
+     * @return array<string, mixed>
+     */
+    private function summary(int $id, array $merged, array $skipped, Collection $entries): array
+    {
+        return [
+            'id' => $id,
+            'items' => count($merged),
+            'meals' => $entries->count(),
+            'skipped' => array_values($skipped),
+        ];
     }
 
     private function groceryListName(Carbon $start, Carbon $end): string

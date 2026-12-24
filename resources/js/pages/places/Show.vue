@@ -33,6 +33,7 @@ import { api } from '@/lib/api';
 import {
     CATEGORY_META,
     formatDay,
+    formatDistance,
     hostOf,
     mapsUrl,
     uploadFile,
@@ -390,6 +391,9 @@ async function removeVisit(v: PlaceVisit) {
             >
                 <p v-if="place.address" class="text-sm break-words">
                     {{ place.address }}
+                </p>
+                <p v-if="place.distance" class="text-sm text-muted-foreground">
+                    {{ formatDistance(place.distance) }}
                 </p>
                 <p v-if="place.best_for" class="text-sm">
                     <span class="font-medium">Best for:</span>

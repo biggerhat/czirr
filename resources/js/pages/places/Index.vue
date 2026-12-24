@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Dices, Heart, MapPin, Plus, Search } from '@lucide/vue';
+import { Dices, Heart, House, MapPin, Plus, Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import AddressCheckButton from '@/components/AddressCheckButton.vue';
+import type { AddressMatch } from '@/components/AddressCheckButton.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import PageShell from '@/components/PageShell.vue';
 import PlaceFormDialog from '@/components/places/PlaceFormDialog.vue';
@@ -17,7 +19,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { CATEGORY_META, formatDay } from '@/lib/places';
+import { api } from '@/lib/api';
+import { CATEGORY_META, formatDay, formatDistance } from '@/lib/places';
 import type { BreadcrumbItem } from '@/types';
 import type {
     PlaceCan,
@@ -30,7 +33,8 @@ const props = defineProps<{
     places: PlaceSummary[];
     categories: PlaceCategory[];
     amenities: Record<string, string>;
-    can: PlaceCan;
+    home: { address: string | null };
+    can: PlaceCan & { home: boolean };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -48,10 +52,13 @@ const usedCategories = computed(() =>
     props.categories.filter((c) => props.places.some((p) => p.category === c)),
 );
 
+const nearestFirst = ref(false);
+const hasDistances = computed(() => props.places.some((p) => p.distance));
+
 const shown = computed(() => {
     const q = search.value.trim().toLowerCase();
 
-    return props.places.filter(
+    const list = props.places.filter(
         (p) =>
             (!category.value || p.category === category.value) &&
             (!status.value || p.status === status.value) &&
@@ -61,6 +68,17 @@ const shown = computed(() => {
                     t?.toLowerCase().includes(q),
                 )),
     );
+
+    // Places without a checked address have no distance, so they go last.
+    return nearestFirst.value
+        ? list
+              .slice()
+              .sort(
+                  (a, b) =>
+                      (a.distance?.miles ?? Infinity) -
+                      (b.distance?.miles ?? Infinity),
+              )
+        : list;
 });
 
 function clearFilters() {
@@ -68,6 +86,60 @@ function clearFilters() {
     category.value = null;
     status.value = null;
     favouritesOnly.value = false;
+}
+
+// --- home address (for distances) ----------------------------------------------
+const homeOpen = ref(false);
+const homeText = ref('');
+const homePick = ref<AddressMatch | null>(null);
+const homeError = ref('');
+
+function openHome() {
+    homeText.value = props.home.address ?? '';
+    homePick.value = null;
+    homeError.value = '';
+    homeOpen.value = true;
+}
+function homePicked(m: AddressMatch) {
+    homePick.value = m;
+    homeText.value = m.formatted;
+}
+async function saveHome() {
+    if (
+        !homePick.value ||
+        homePick.value.lat === null ||
+        homePick.value.lon === null
+    ) {
+        homeError.value =
+            'Check the address first, so we can find it on the map.';
+
+        return;
+    }
+    const res = await api(
+        'PUT',
+        '/places/home',
+        {
+            address: homePick.value.formatted,
+            lat: homePick.value.lat,
+            lon: homePick.value.lon,
+        },
+        { toast: 'Home saved' },
+    );
+    if (res.ok) {
+        homeOpen.value = false;
+        router.reload({ only: ['places', 'home'] });
+    } else {
+        homeError.value = res.message ?? 'Could not save the home address.';
+    }
+}
+async function clearHome() {
+    const res = await api('DELETE', '/places/home', undefined, {
+        toast: 'Home removed',
+    });
+    if (res.ok) {
+        homeOpen.value = false;
+        router.reload({ only: ['places', 'home'] });
+    }
 }
 
 // --- add ---------------------------------------------------------------------
@@ -119,6 +191,24 @@ function pick() {
                 </div>
             </div>
 
+            <p
+                v-if="can.home && places.length"
+                class="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"
+            >
+                <House class="size-4" aria-hidden="true" />
+                <span v-if="home.address">Home: {{ home.address }}</span>
+                <span v-else
+                    >Set your home address to see how far each place is.</span
+                >
+                <button
+                    type="button"
+                    class="underline underline-offset-4"
+                    @click="openHome"
+                >
+                    {{ home.address ? 'Change' : 'Set home' }}
+                </button>
+            </p>
+
             <div v-if="places.length" class="mt-4 space-y-3">
                 <div class="relative">
                     <Search
@@ -168,6 +258,20 @@ function pick() {
                         @click="favouritesOnly = !favouritesOnly"
                     >
                         <Heart class="size-3.5" /> Favourites
+                    </button>
+                    <button
+                        v-if="hasDistances"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm"
+                        :class="
+                            nearestFirst
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'text-muted-foreground hover:text-foreground'
+                        "
+                        :aria-pressed="nearestFirst"
+                        @click="nearestFirst = !nearestFirst"
+                    >
+                        <House class="size-3.5" /> Nearest first
                     </button>
                     <button
                         v-for="c in usedCategories"
@@ -273,6 +377,12 @@ function pick() {
                                     Last visit {{ formatDay(p.last_visited) }}
                                 </span>
                             </p>
+                            <p
+                                v-if="p.distance"
+                                class="text-xs text-muted-foreground"
+                            >
+                                {{ formatDistance(p.distance) }}
+                            </p>
                             <StarRating
                                 v-if="p.rating"
                                 :model-value="p.rating"
@@ -295,6 +405,51 @@ function pick() {
             :amenities="amenities"
             @saved="saved"
         />
+
+        <Dialog v-model:open="homeOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Home address</DialogTitle>
+                    <DialogDescription>
+                        Used only to show how far each place is. Type the
+                        address and press Check address; only the address you
+                        typed is looked up.
+                    </DialogDescription>
+                </DialogHeader>
+                <div class="space-y-3">
+                    <Input
+                        v-model="homeText"
+                        maxlength="200"
+                        aria-label="Home address"
+                        placeholder="12 Maple St, Springfield, IL"
+                        @input="homePick = null"
+                    />
+                    <AddressCheckButton
+                        :query="homeText"
+                        @picked="homePicked"
+                    />
+                    <p
+                        v-if="homeError"
+                        role="alert"
+                        class="text-sm text-destructive"
+                    >
+                        {{ homeError }}
+                    </p>
+                </div>
+                <DialogFooter>
+                    <Button
+                        v-if="home.address"
+                        variant="ghost"
+                        @click="clearHome"
+                        >Remove</Button
+                    >
+                    <Button variant="outline" @click="homeOpen = false"
+                        >Cancel</Button
+                    >
+                    <Button @click="saveHome">Save</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
 
         <Dialog v-model:open="pickOpen">
             <DialogContent class="sm:max-w-sm">

@@ -216,3 +216,17 @@ test('the games hub lists the new tabs in two groups', function () {
     $this->actingAs($owner)->get('/games/nature')->assertOk();
     $this->actingAs($owner)->get('/games/spelling')->assertOk();
 });
+
+test('a common misspelling that Datamuse knows is still flagged, but real words are not', function () {
+    $tag = fn (float $f) => ['tags' => ['f:'.$f]];
+    $answers = [
+        'definately' => [['word' => 'definately'] + $tag(0.008), ['word' => 'definitely'] + $tag(13.5), ['word' => 'delicately'] + $tag(1.6)],
+        'dessert' => [['word' => 'dessert'] + $tag(2.1), ['word' => 'desert'] + $tag(18.2)],
+        'because' => [['word' => 'because'] + $tag(165.0), ['word' => 'becasse'] + $tag(0.003)],
+        'recieve' => [['word' => 'recieve'] + $tag(0.033), ['word' => 'unrelated'] + $tag(50.0)],
+    ];
+    Http::fake(fn ($request) => Http::response($answers[$request['sp']] ?? []));
+
+    $this->actingAs(createAdminUser())->postJson('/games/spelling/check', ['words' => ['definately', 'dessert', 'because', 'recieve']])->assertOk()
+        ->assertExactJson(['suggestions' => ['definately' => 'definitely']]);
+});
