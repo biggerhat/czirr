@@ -15,7 +15,7 @@ class WeeklyRecapService
 {
     public function __construct(private ChoreScoreService $scores, private DailyDigestService $digest, private ReportCardService $reportCards) {}
 
-    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null, report?: list<string>} */
+    /** @return array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached: list<array{who: string, goal: string}>, photos_added: int, ahead: list<array{day: string, title: string, time: string}>, birthdays: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null, report?: list<string>, movement?: array{minutes: int, challenge: array{title: string, percent: int, done: bool}|null}|null} */
     public function build(User $user, ?Carbon $now = null): array
     {
         $ownerId = $user->familyOwnerId();
@@ -91,6 +91,7 @@ class WeeklyRecapService
             'idea' => $user->can('places.view') ? $this->placeIdea($ownerId, $nextMonday) : null,
             'quotes' => $user->can('memories.view') ? $this->quotes($ownerId, $weekStart, $weekEnd) : [],
             'report' => $user->can('chores.view') ? $this->reportLines($user, $weekStart) : [],
+            'movement' => $user->can('chores.view') ? $this->movement($user, $weekStart, $weekEnd) : null,
             'pets' => $user->can('pets.view') ? $this->pets($ownerId, $weekStart, $weekEnd, $nextMonday) : [],
         ];
     }
@@ -155,6 +156,19 @@ class WeeklyRecapService
                     ->orderBy('next_due_on')->pluck('title')->all(),
             ];
         })->filter(fn (array $p) => $p['walks'] > 0 || $p['due'] !== [])->values()->all();
+    }
+
+    /** @return array{minutes: int, challenge: array{title: string, percent: int, done: bool}|null}|null null = nobody moved and no challenge */
+    private function movement(User $user, Carbon $weekStart, Carbon $weekEnd): ?array
+    {
+        $service = app(MovementService::class);
+        $minutes = $service->total($user, $weekStart->toDateString(), $weekEnd->toDateString());
+        $c = $service->current($user);
+        if ($minutes === 0 && ! $c) {
+            return null;
+        }
+
+        return ['minutes' => $minutes, 'challenge' => $c ? ['title' => $c['title'], 'percent' => $c['percent'], 'done' => $c['done']] : null];
     }
 
     /**

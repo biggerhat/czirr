@@ -31,8 +31,8 @@ const passwordInput = useTemplateRef('passwordInput');
         <div
             class="space-y-4 rounded-lg border border-destructive/20 bg-destructive/10 p-4"
         >
-            <div class="relative space-y-0.5 text-destructive">
-                <p class="font-medium">Warning</p>
+            <div class="relative space-y-0.5 text-foreground">
+                <p class="font-semibold">Warning</p>
                 <p class="text-sm">
                     Please proceed with caution, this cannot be undone.
                 </p>

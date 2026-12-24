@@ -133,3 +133,29 @@ test('the private weight log belongs to one login, is encrypted, and is closed t
     $this->actingAs($owner)->postJson('/my-weight', ['weighed_on' => now()->toDateString(), 'weight_kg' => 5])->assertUnprocessable();
     $this->actingAs($owner)->deleteJson("/my-weight/{$id}")->assertNoContent();
 });
+
+test('nobody can log more than twelve hours in a day', function () {
+    [$owner, $sam, $kid] = movementFamily();
+    $today = now()->toDateString();
+    $log = fn ($minutes) => $this->actingAs($kid)->postJson('/movement/logs', ['family_member_id' => $sam->id, 'kind' => 'play', 'minutes' => $minutes, 'logged_on' => $today]);
+
+    $log(600)->assertCreated();
+    $log(120)->assertCreated(); // exactly 720
+    $log(1)->assertUnprocessable();
+    expect(MovementLog::count())->toBe(2);
+});
+
+test('movement shows on the report card, the weekly recap and the wall display', function () {
+    [$owner, $sam, $kid] = movementFamily();
+    $this->actingAs($owner)->postJson('/movement/challenges', ['title' => 'Move', 'target_minutes' => 100, 'starts_on' => now()->subDays(2)->toDateString(), 'ends_on' => now()->addDays(5)->toDateString()])->assertCreated();
+    $this->actingAs($kid)->postJson('/movement/logs', ['family_member_id' => $sam->id, 'kind' => 'play', 'minutes' => 40, 'logged_on' => now()->toDateString()])->assertCreated();
+
+    $card = app(App\Services\ReportCardService::class)->week($owner->fresh(), Carbon\Carbon::parse(now()->startOfWeek()->toDateTimeString()));
+    $mine = collect($card['members'])->firstWhere('id', $sam->id);
+    expect($mine['chores']['moved'])->toBe(['minutes' => 40, 'days' => 1]);
+
+    $recap = app(App\Services\WeeklyRecapService::class)->build($owner->fresh(), Carbon\Carbon::parse(now()->endOfWeek()->toDateTimeString()));
+    expect($recap['movement']['minutes'])->toBe(40)->and($recap['movement']['challenge']['percent'])->toBe(40);
+
+    $this->actingAs($owner)->get('/display')->assertInertia(fn ($p) => $p->where('movement.minutes', 40)->where('movement.percent', 40));
+});

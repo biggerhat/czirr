@@ -7,6 +7,7 @@ import {
     FileSignature,
     GraduationCap,
     Plus,
+    Star,
     Trash2,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
@@ -22,6 +23,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -66,7 +68,13 @@ const props = defineProps<{
     reading: Log[];
     approvals: number;
     week_minutes: Record<string, number>;
-    can: { create: boolean; edit: boolean; delete: boolean };
+    can: { create: boolean; edit: boolean; delete: boolean; points: boolean };
+    rates: {
+        assignment: number;
+        form: number;
+        reading_minutes_per_point: number;
+        reading_max: number;
+    };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -111,6 +119,29 @@ function dueLabel(i: Item): { text: string; late: boolean } | null {
 async function toggle(i: Item) {
     const res = await api('POST', `/school/items/${i.id}/toggle`);
     if (res.ok) router.reload({ only: ['items', 'approvals'] });
+}
+
+// ── the family's point values ──
+const pointsOpen = ref(false);
+const rateForm = ref({ ...props.rates });
+const rateError = ref<string | null>(null);
+
+function openRates() {
+    rateForm.value = { ...props.rates };
+    rateError.value = null;
+    pointsOpen.value = true;
+}
+async function saveRates() {
+    const res = await api('PUT', '/school/points', rateForm.value, {
+        quiet: true,
+        toast: 'Points saved',
+    });
+    if (res.ok) {
+        pointsOpen.value = false;
+        router.reload({ only: ['items', 'reading', 'rates', 'approvals'] });
+    } else {
+        rateError.value = res.message ?? 'Check the numbers and try again.';
+    }
 }
 
 async function approve(i: Item) {
@@ -282,16 +313,25 @@ const canEditRow = computed(() => props.can.edit);
                         you'll actually see.
                     </p>
                 </div>
-                <Button v-if="can.create" @click="openAdd">
-                    <Plus class="mr-1 size-4" />
-                    {{
-                        tab === 'reading'
-                            ? 'Log reading'
-                            : tab === 'form'
-                              ? 'Add a form'
-                              : 'Add homework'
-                    }}
-                </Button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <Button
+                        v-if="can.points"
+                        variant="outline"
+                        @click="openRates"
+                    >
+                        <Star class="mr-1 size-4" /> Points
+                    </Button>
+                    <Button v-if="can.create" @click="openAdd">
+                        <Plus class="mr-1 size-4" />
+                        {{
+                            tab === 'reading'
+                                ? 'Log reading'
+                                : tab === 'form'
+                                  ? 'Add a form'
+                                  : 'Add homework'
+                        }}
+                    </Button>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -586,6 +626,73 @@ const canEditRow = computed(() => props.can.edit);
                 </ul>
             </template>
         </PageShell>
+
+        <Dialog v-model:open="pointsOpen">
+            <DialogContent class="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Points for school work</DialogTitle>
+                </DialogHeader>
+                <p class="text-sm text-muted-foreground">
+                    A parent approves finished work before it earns points. Set
+                    a value to 0 to turn that kind off.
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1.5">
+                        <Label for="pt-hw">Homework</Label>
+                        <Input
+                            id="pt-hw"
+                            v-model.number="rateForm.assignment"
+                            type="number"
+                            min="0"
+                            max="50"
+                        />
+                    </div>
+                    <div class="space-y-1.5">
+                        <Label for="pt-form">Form</Label>
+                        <Input
+                            id="pt-form"
+                            v-model.number="rateForm.form"
+                            type="number"
+                            min="0"
+                            max="50"
+                        />
+                    </div>
+                    <div class="space-y-1.5">
+                        <Label for="pt-read">Minutes read per point</Label>
+                        <Input
+                            id="pt-read"
+                            v-model.number="rateForm.reading_minutes_per_point"
+                            type="number"
+                            min="1"
+                            max="120"
+                        />
+                    </div>
+                    <div class="space-y-1.5">
+                        <Label for="pt-max">Most for one reading</Label>
+                        <Input
+                            id="pt-max"
+                            v-model.number="rateForm.reading_max"
+                            type="number"
+                            min="0"
+                            max="20"
+                        />
+                    </div>
+                </div>
+                <p
+                    v-if="rateError"
+                    role="alert"
+                    class="text-sm text-destructive"
+                >
+                    {{ rateError }}
+                </p>
+                <DialogFooter>
+                    <Button variant="outline" @click="pointsOpen = false"
+                        >Cancel</Button
+                    >
+                    <Button @click="saveRates">Save</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
 
         <Dialog v-model:open="open">
             <DialogContent class="sm:max-w-md">

@@ -13,7 +13,7 @@ class WeeklyRecap extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null, report?: list<string>} $recap */
+    /** @param array{leaders: list<array{name: string, points: int}>, chores_done: int, bills_paid: int, bills_total: float, meals_next_week: int, goals_reached?: list<array{who: string, goal: string}>, photos_added?: int, ahead?: list<array{day: string, title: string, time: string}>, birthdays?: list<array{name: string, when: string, age: int|null}>, pets?: list<array{name: string, walks: int, minutes: int, due: list<string>}>, quotes?: list<array{who: string, age: string|null, text: string}>, idea?: array{id: int, name: string, best_for: string|null}|null, report?: list<string>, movement?: array{minutes: int, challenge: array{title: string, percent: int, done: bool}|null}|null} $recap */
     public function __construct(public array $recap) {}
 
     /** @return list<string> */
@@ -56,6 +56,14 @@ class WeeklyRecap extends Notification implements ShouldQueue
         }
         foreach ($r['quotes'] ?? [] as $q) {
             $mail->line("💬 **{$q['who']}**".($q['age'] ? " ({$q['age']})" : '').": “{$q['text']}”");
+        }
+        if (! empty($r['movement'])) {
+            $m = $r['movement'];
+            $line = "👟 **The family moved {$m['minutes']} minutes** this week.";
+            if ($m['challenge']) {
+                $line .= $m['challenge']['done'] ? " \"{$m['challenge']['title']}\" is done!" : " \"{$m['challenge']['title']}\" is {$m['challenge']['percent']}% of the way there.";
+            }
+            $mail->line($line);
         }
         if (! empty($r['report'])) {
             $mail->line('**Each person\'s week**');

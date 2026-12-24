@@ -36,10 +36,11 @@ class SchoolController extends Controller
             ->orderByDesc('read_on')->orderByDesc('id')->limit(300)->get();
 
         $points = app(SchoolPointsService::class);
+        $rates = $points->rates($ownerId);
         $itemAwards = SchoolPoint::whereIn('school_item_id', $items->pluck('id'))->pluck('points', 'school_item_id');
         $logAwards = SchoolPoint::whereIn('reading_log_id', $logs->pluck('id'))->pluck('points', 'reading_log_id');
-        $itemWaiting = fn (SchoolItem $i) => $i->done_at !== null && ! isset($itemAwards[$i->id]) && $points->itemWorth($i) > 0 && $points->recent($i->done_at);
-        $logWaiting = fn (ReadingLog $l) => ! isset($logAwards[$l->id]) && $points->logWorth($l) > 0 && $points->recent($l->read_on);
+        $itemWaiting = fn (SchoolItem $i) => $i->done_at !== null && ! isset($itemAwards[$i->id]) && $points->itemWorth($i, $rates) > 0 && $points->recent($i->done_at);
+        $logWaiting = fn (ReadingLog $l) => ! isset($logAwards[$l->id]) && $points->logWorth($l, $rates) > 0 && $points->recent($l->read_on);
 
         $weekMinutes = $logs->filter(fn (ReadingLog $l) => $l->read_on->gte($weekStart))
             ->groupBy('family_member_id')->map(fn ($g) => (int) $g->sum('minutes'));
@@ -57,7 +58,7 @@ class SchoolController extends Controller
                 'due_on' => $i->due_on?->toDateString(),
                 'notes' => $i->notes,
                 'done' => $i->done_at !== null,
-                'worth' => $points->itemWorth($i),
+                'worth' => $points->itemWorth($i, $rates),
                 'points' => $itemAwards[$i->id] ?? null,
                 'waiting' => $itemWaiting($i),
             ])->values(),
@@ -68,18 +69,34 @@ class SchoolController extends Controller
                 'read_on' => $l->read_on->toDateString(),
                 'minutes' => $l->minutes,
                 'notes' => $l->notes,
-                'worth' => $points->logWorth($l),
+                'worth' => $points->logWorth($l, $rates),
                 'points' => $logAwards[$l->id] ?? null,
                 'waiting' => $logWaiting($l),
             ])->values(),
+            'rates' => $rates,
             'approvals' => $user->can('school.edit') ? $items->filter($itemWaiting)->count() + $logs->filter($logWaiting)->count() : 0,
             'week_minutes' => $weekMinutes,
             'can' => [
                 'create' => $user->can('school.create'),
                 'edit' => $user->can('school.edit'),
                 'delete' => $user->can('school.delete'),
+                'points' => $user->can('family.edit'),
             ],
         ]);
+    }
+
+    /** The family's own point values for school work. Parents who can edit the family set them. */
+    public function savePoints(Request $request): JsonResponse
+    {
+        $d = $request->validate([
+            'assignment' => ['required', 'integer', 'between:0,50'],
+            'form' => ['required', 'integer', 'between:0,50'],
+            'reading_minutes_per_point' => ['required', 'integer', 'between:1,120'],
+            'reading_max' => ['required', 'integer', 'between:0,20'],
+        ]);
+        $request->user()->familyOwner()->forceFill(['school_points' => $d])->save();
+
+        return response()->json($d);
     }
 
     public function storeItem(SchoolItemRequest $request): JsonResponse
@@ -143,7 +160,7 @@ class SchoolController extends Controller
         abort_unless($points->recent($reading->read_on), 422, 'Only reading from the last two weeks can be approved.');
 
         $award = $points->awardLog($reading, $request->user()->id);
-        abort_unless($award !== null, 422, 'Log at least 10 minutes of reading to earn a point.');
+        abort_unless($award !== null, 422, 'Log at least '.$points->rates($reading->user_id)['reading_minutes_per_point'].' minutes of reading to earn a point.');
 
         return response()->json(['points' => $award->points]);
     }

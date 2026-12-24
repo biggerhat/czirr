@@ -17,6 +17,25 @@
 
 return [
     [
+        'id' => '2027-02-25-followups',
+        'date' => '2027-02-25',
+        'title' => 'Movement on the report card, point values you can change',
+        'summary' => 'Movement now shows up where the family already looks, and parents can set what school work is worth.',
+        'items' => [
+            ['new', 'The report card shows each person minutes of movement for the week or month.'],
+            ['new', 'The Sunday recap tells you how many minutes the family moved and how the challenge is going.'],
+            ['new', 'The wall display shows the current movement challenge as a progress bar.'],
+            ['new', 'Parents can set what homework, forms and reading are worth from the School page (Points).'],
+            ['better', 'Planning a visit from a place adds how far it is to the event details.'],
+            ['fixed', 'Two parents approving the same homework at once no longer causes an error.'],
+            ['fixed', 'Nobody can log more than 12 hours of movement in a single day.'],
+        ],
+        'behind' => [
+            'Daily movement cap, school point rates in users.school_points, race-safe award insert.',
+        ],
+        'prs' => [155],
+    ],
+    [
         'id' => '2027-02-24-distances-report-card',
         'date' => '2027-02-24',
         'title' => 'How far is it, and a monthly report card',

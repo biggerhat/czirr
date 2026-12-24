@@ -23,6 +23,7 @@ type Card = {
         days: number;
         points: number;
         streak: number | null;
+        moved: { minutes: number; days: number };
         top: { name: string; times: number }[];
     } | null;
     school: {
@@ -289,6 +290,10 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
                                 </dt>
                             </div>
                         </dl>
+                        <p v-if="m.chores.moved.minutes" class="mt-2 text-sm">
+                            Moved {{ m.chores.moved.minutes }} minutes on
+                            {{ plural(m.chores.moved.days, 'day') }}.
+                        </p>
                         <p
                             v-if="m.chores.top.length"
                             class="mt-2 text-sm text-muted-foreground"

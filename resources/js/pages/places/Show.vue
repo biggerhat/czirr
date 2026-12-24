@@ -211,7 +211,11 @@ async function savePlan() {
     const allDay = time === '';
     const [h, m] = (time || '00:00').split(':').map(Number);
     const end = `${String((h + 2) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    const details = [props.place.address, props.place.best_for]
+    const details = [
+        props.place.address,
+        props.place.distance ? formatDistance(props.place.distance) : null,
+        props.place.best_for,
+    ]
         .filter(Boolean)
         .join('\n');
     const res = await api('POST', '/events', {
