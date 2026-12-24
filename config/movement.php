@@ -11,6 +11,7 @@ return [
     ],
 
     'max_minutes' => 600,
+    'max_per_day' => 720, // per person, per day, across all their taps
     'back_days' => 30,
 
     // Things the family already records count by themselves. They are estimates, labelled as such on the page.

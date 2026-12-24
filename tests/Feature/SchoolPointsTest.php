@@ -112,3 +112,37 @@ test('school points count toward the week and Heads up nudges parents', function
     $board = app(ChoreScoreService::class)->getScoreboard($owner->id)['weekly']->firstWhere('family_member_id', $member->id);
     expect($board['school_points'])->toBe(5);
 });
+
+test('two approvals at once give the points once and neither fails', function () {
+    [$owner, $member] = pointsFamily();
+    $item = $owner->schoolItems()->create(['family_member_id' => $member->id, 'kind' => 'assignment', 'title' => 'Maps']);
+    $item->forceFill(['done_at' => now()])->save();
+
+    // Losing the race: the award already exists when the insert runs, so the unique key refuses it.
+    $service = app(App\Services\SchoolPointsService::class);
+    $first = $service->awardItem($item, $owner->id);
+    $write = new ReflectionMethod($service, 'write');
+    $second = $write->invoke($service, $owner->id, $member->id, 5, 'Maps', $owner->id, $item->id);
+
+    expect($second->id)->toBe($first->id)->and(SchoolPoint::count())->toBe(1);
+});
+
+test('a parent can change the point values and they apply to the page and the awards', function () {
+    [$owner, $member] = pointsFamily();
+    $this->actingAs($owner)->putJson('/school/points', ['assignment' => 9, 'form' => 0, 'reading_minutes_per_point' => 5, 'reading_max' => 3])->assertOk();
+
+    $item = $owner->schoolItems()->create(['family_member_id' => $member->id, 'kind' => 'assignment', 'title' => 'Maps']);
+    $item->forceFill(['done_at' => now()])->save();
+    $award = app(App\Services\SchoolPointsService::class)->awardItem($item->fresh(), $owner->id);
+    expect($award->points)->toBe(9);
+
+    $form = $owner->schoolItems()->create(['family_member_id' => $member->id, 'kind' => 'form', 'title' => 'Slip']);
+    $form->forceFill(['done_at' => now()])->save();
+    expect(app(App\Services\SchoolPointsService::class)->awardItem($form->fresh(), $owner->id))->toBeNull();
+});
+
+test('a child cannot change the point values', function () {
+    [$owner] = pointsFamily();
+    $kid = createUserWithRole('child');
+    $this->actingAs($kid)->putJson('/school/points', ['assignment' => 50, 'form' => 50, 'reading_minutes_per_point' => 1, 'reading_max' => 20])->assertForbidden();
+});

@@ -2,6 +2,32 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Movement on the report card, point values you can change — February 25, 2027
+
+*Movement now shows up where the family already looks, and parents can set what school work is worth.*
+
+### New
+
+- The report card shows each person minutes of movement for the week or month.
+- The Sunday recap tells you how many minutes the family moved and how the challenge is going.
+- The wall display shows the current movement challenge as a progress bar.
+- Parents can set what homework, forms and reading are worth from the School page (Points).
+
+### Improved
+
+- Planning a visit from a place adds how far it is to the event details.
+
+### Fixed
+
+- Two parents approving the same homework at once no longer causes an error.
+- Nobody can log more than 12 hours of movement in a single day.
+
+### Behind the scenes
+
+- Daily movement cap, school point rates in users.school_points, race-safe award insert.
+
+<sub>Pull requests: #155</sub>
+
 ## Move together, and a private weight log — February 23, 2027
 
 *A family movement challenge, and a private place for an adult to log their own weight.*

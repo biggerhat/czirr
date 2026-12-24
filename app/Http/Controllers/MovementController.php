@@ -63,6 +63,10 @@ class MovementController extends Controller
             'note' => ['nullable', 'string', 'max:200'],
         ]);
 
+        // A day only has so many hours: nobody (a child chasing the reward, say) can log more than 12 in one.
+        $already = (int) MovementLog::where('user_id', $ownerId)->where('family_member_id', $data['family_member_id'])->whereCalendarDay('logged_on', $data['logged_on'])->sum('minutes');
+        abort_if($already + (int) $data['minutes'] > (int) config('movement.max_per_day'), 422, 'That is more than a day has room for. Check the minutes.');
+
         // Like chores: only a parent can log for somebody else.
         abort_unless($user->can('chores.edit') || (int) $data['family_member_id'] === $user->myFamilyMember()?->id, 403, 'You can log your own movement.');
 

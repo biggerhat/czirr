@@ -71,12 +71,14 @@ class ReportCardService
                 ->get()->groupBy('family_member_id');
         }
 
+        $moved = $canChores ? app(MovementService::class)->entries($user, $start->toDateString(), $end->toDateString(), false)->whereNotNull('member_id')->groupBy('member_id') : collect();
+
         $items = $canSchool ? SchoolItem::where('user_id', $ownerId)->get()->groupBy('family_member_id') : collect();
         $reading = $canSchool
             ? ReadingLog::where('user_id', $ownerId)->whereCalendarDay('read_on', '>=', $start->toDateString())->whereCalendarDay('read_on', '<=', $end->toDateString())->get()->groupBy('family_member_id')
             : collect();
 
-        $out = $members->map(function (FamilyMember $m) use ($points, $schoolPoints, $notes, $weekly, $done, $items, $reading, $canChores, $canSchool, $start, $end, $utcFrom, $utcTo) {
+        $out = $members->map(function (FamilyMember $m) use ($points, $schoolPoints, $notes, $moved, $weekly, $done, $items, $reading, $canChores, $canSchool, $start, $end, $utcFrom, $utcTo) {
             $card = ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color, 'avatar_url' => $m->avatar_url, 'chores' => null, 'school' => null, 'note' => $notes[$m->id] ?? null];
 
             if ($canChores) {
@@ -87,6 +89,7 @@ class ReportCardService
                     'days' => $mine->pluck('completed_date')->map(fn ($d) => $d->toDateString())->unique()->count(),
                     'points' => $weekly ? (int) ($score['weekly_total'] ?? 0) : (int) $mine->sum('points_earned') + (int) ($schoolPoints[$m->id] ?? 0),
                     'streak' => $weekly ? (int) ($score['streak'] ?? 0) : null,
+                    'moved' => ['minutes' => (int) $moved->get($m->id, collect())->sum('minutes'), 'days' => $moved->get($m->id, collect())->pluck('date')->unique()->count()],
                     'top' => $mine->groupBy(fn ($c) => $c->assignment->chore->name ?? 'A chore')
                         ->map(fn ($g, $name) => ['name' => $name, 'times' => $g->count()])
                         ->sortByDesc('times')->take(4)->values()->all(),
@@ -123,6 +126,9 @@ class ReportCardService
         $bits = [];
         if (($c['chores']['done'] ?? 0) > 0) {
             $bits[] = $c['chores']['done'].' chore'.($c['chores']['done'] === 1 ? '' : 's').' done';
+        }
+        if (($c['chores']['moved']['minutes'] ?? 0) > 0) {
+            $bits[] = $c['chores']['moved']['minutes'].' minutes of movement';
         }
         if (($c['school']['reading_minutes'] ?? 0) > 0) {
             $bits[] = $c['school']['reading_minutes'].' minutes of reading';

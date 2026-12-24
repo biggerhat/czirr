@@ -44,6 +44,14 @@ const props = defineProps<{
     } | null;
     photos: Photo[];
     sky?: Sky | null;
+    movement?: {
+        title: string;
+        reward: string | null;
+        target: number;
+        minutes: number;
+        percent: number;
+        done: boolean;
+    } | null;
     goal?: {
         title: string;
         reward: string | null;
@@ -319,6 +327,31 @@ async function fullscreen() {
                                 goal.done
                                     ? `Done! ${goal.reward ?? ''}`
                                     : `${goal.points} / ${goal.target} points`
+                            }}
+                        </div>
+                    </div>
+                    <div v-if="movement" class="rounded-2xl bg-white/10 p-4">
+                        <div class="text-xl font-semibold">
+                            👟 {{ movement.title }}
+                        </div>
+                        <div
+                            class="mt-2 h-4 overflow-hidden rounded-full bg-white/20"
+                            role="progressbar"
+                            :aria-valuenow="movement.percent"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            :aria-label="`${movement.title} progress`"
+                        >
+                            <div
+                                class="h-full rounded-full bg-white transition-all duration-500"
+                                :style="{ width: `${movement.percent}%` }"
+                            />
+                        </div>
+                        <div class="mt-1 text-lg text-white/70">
+                            {{
+                                movement.done
+                                    ? `Done! ${movement.reward ?? ''}`
+                                    : `${movement.minutes} / ${movement.target} minutes`
                             }}
                         </div>
                     </div>

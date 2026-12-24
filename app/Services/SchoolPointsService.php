@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\ReadingLog;
 use App\Models\SchoolItem;
 use App\Models\SchoolPoint;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,16 +17,43 @@ use Illuminate\Support\Collection;
  */
 class SchoolPointsService
 {
-    public function itemWorth(SchoolItem $item): int
+    /** @var array<int, array{assignment: int, form: int, reading_minutes_per_point: int, reading_max: int}> */
+    private array $rates = [];
+
+    /**
+     * The family's point values: what a parent saved on the owner, over the defaults in config/school.php.
+     *
+     * @return array{assignment: int, form: int, reading_minutes_per_point: int, reading_max: int}
+     */
+    public function rates(int $ownerId): array
     {
-        return (int) config('school.points.'.($item->kind === 'form' ? 'form' : 'assignment'), 0);
+        return $this->rates[$ownerId] ??= (function () use ($ownerId) {
+            $saved = (array) (User::whereKey($ownerId)->value('school_points') ?: []);
+            $d = (array) config('school.points');
+
+            return [
+                'assignment' => (int) ($saved['assignment'] ?? $d['assignment']),
+                'form' => (int) ($saved['form'] ?? $d['form']),
+                'reading_minutes_per_point' => max(1, (int) ($saved['reading_minutes_per_point'] ?? $d['reading_minutes_per_point'])),
+                'reading_max' => (int) ($saved['reading_max'] ?? $d['reading_max']),
+            ];
+        })();
     }
 
-    public function logWorth(ReadingLog $log): int
+    /** @param array{assignment: int, form: int, reading_minutes_per_point: int, reading_max: int}|null $rates */
+    public function itemWorth(SchoolItem $item, ?array $rates = null): int
     {
-        $per = max(1, (int) config('school.points.reading_minutes_per_point', 10));
+        $rates ??= $this->rates($item->user_id);
 
-        return min((int) config('school.points.reading_max', 5), intdiv((int) $log->minutes, $per));
+        return $item->kind === 'form' ? $rates['form'] : $rates['assignment'];
+    }
+
+    /** @param array{assignment: int, form: int, reading_minutes_per_point: int, reading_max: int}|null $rates */
+    public function logWorth(ReadingLog $log, ?array $rates = null): int
+    {
+        $rates ??= $this->rates($log->user_id);
+
+        return min($rates['reading_max'], intdiv((int) $log->minutes, $rates['reading_minutes_per_point']));
     }
 
     /** Can this still be approved? Only recent work, so enabling points never floods the queue. */
@@ -79,7 +108,14 @@ class SchoolPointsService
         $p->forceFill([
             'user_id' => $ownerId, 'family_member_id' => $memberId, 'school_item_id' => $schoolItemId, 'reading_log_id' => $readingLogId,
             'points' => $points, 'reason' => mb_substr($reason, 0, 150), 'approved_by' => $by, 'awarded_at' => now(),
-        ])->save();
+        ]);
+
+        try {
+            $p->save();
+        } catch (UniqueConstraintViolationException) {
+            // Two approvals at once: the other one won, so hand back its award instead of failing.
+            return SchoolPoint::where($schoolItemId !== null ? 'school_item_id' : 'reading_log_id', $schoolItemId ?? $readingLogId)->firstOrFail();
+        }
 
         return $p;
     }

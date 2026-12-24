@@ -72,6 +72,7 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'notification_preferences' => 'array',
             'nav_prefs' => 'array',
+            'school_points' => 'array',
             'hidden_nav' => 'array',
         ];
     }
