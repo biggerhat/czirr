@@ -2,6 +2,25 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Points for homework and reading — February 22, 2027
+
+*Finished school work now earns points once a parent approves it.*
+
+### New
+
+- Homework and permission slips earn points (5 for homework, 2 for a form), and reading earns a point for every 10 minutes. A parent approves finished work on the School page, and the points count toward the scoreboard and can be spent on rewards.
+- Parents see a note on the dashboard when finished school work is waiting for approval.
+
+### Improved
+
+- The scoreboard shows school points next to chore and bonus points.
+
+### Behind the scenes
+
+- New school_points ledger table, so this release needs php artisan migrate. Children cannot reopen approved work, and only work from the last two weeks can be approved.
+
+<sub>Pull requests: #152</sub>
+
 ## Check an address as you add it — February 20, 2027
 
 *A Check address button on places and contacts that tidies a typed US address into its proper form.*

@@ -314,6 +314,11 @@ function streakFlameColor(streak: number): string {
                                 {{ weeklyLeader.bonus_points }}
                                 bonus</template
                             >
+                            <template v-if="weeklyLeader.school_points">
+                                +
+                                {{ weeklyLeader.school_points }}
+                                school</template
+                            >
                             <template v-if="weeklyLeader.streak_bonus">
                                 +
                                 {{ weeklyLeader.streak_bonus }}
@@ -411,6 +416,11 @@ function streakFlameColor(streak: number): string {
                                             +
                                             {{ score.bonus_points }}
                                             bonus</template
+                                        >
+                                        <template v-if="score.school_points">
+                                            +
+                                            {{ score.school_points }}
+                                            school</template
                                         >
                                         <template v-if="score.streak_bonus">
                                             +

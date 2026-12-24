@@ -337,6 +337,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
     Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
     Route::post('school/items/{item}/toggle', [SchoolController::class, 'toggle'])->middleware('permission:school.create')->name('school.items.toggle');
+    Route::post('school/items/{item}/approve', [SchoolController::class, 'approveItem'])->middleware(['permission:school.edit', 'throttle:60,1'])->name('school.items.approve');
+    Route::post('school/reading/{reading}/approve', [SchoolController::class, 'approveReading'])->middleware(['permission:school.edit', 'throttle:60,1'])->name('school.reading.approve');
     Route::delete('school/items/{item}', [SchoolController::class, 'destroyItem'])->middleware('permission:school.delete')->name('school.items.destroy');
     Route::get('school/books', [SchoolController::class, 'books'])->middleware(['permission:school.create', 'throttle:30,1'])->name('school.books');
     Route::post('school/reading', [SchoolController::class, 'storeReading'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.reading.store');
