@@ -2,6 +2,23 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## A clearer sun, moon and tide view — February 17, 2027
+
+*Daylight, the moon and the tides are now small drawings instead of lines of text.*
+
+### Improved
+
+- Daylight is an arc from sunrise to sunset with the sun at its place right now, plus how long until sunset and how much longer or shorter the day is than yesterday.
+- The moon is drawn at its real phase, with how lit it is and how many days until the next full moon.
+- Tides are a curve for the day with the highs and lows marked, a line for now, and a note on whether the water is rising or falling and when the next tide comes.
+- The wall display shows the sun arc and the moon too.
+
+### Behind the scenes
+
+- The drawings are plain SVG with no extra stylesheet, so the offline precache stays at 13 files. Every number in a drawing is also written out as text. The server now sends minutes since midnight, the moon phase fraction and the day counts the drawings need.
+
+<sub>Pull requests: #141</sub>
+
 ## Daylight, moon, tides and trivia night — February 16, 2027
 
 *The weather card now shows sunrise, sunset, the moon and (on the coast) the tides, and Game night has a Trivia quiz.*

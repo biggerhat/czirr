@@ -39,9 +39,15 @@ class SkyService
         $tz = $user->timezone ?: 'UTC';
         $day = $user->localNow()->startOfDay();
 
+        $sun = $this->sun($lat, $lon, $day, $tz);
+        $yesterday = $this->sun($lat, $lon, $day->copy()->subDay(), $tz);
+        // How much longer (+) or shorter (-) today is than yesterday, in seconds.
+        $sun['change_sec'] = $sun['secs'] !== null && $yesterday['secs'] !== null ? $sun['secs'] - $yesterday['secs'] : null;
+
         return [
-            'sun' => $this->sun($lat, $lon, $day, $tz),
-            'moon' => $this->moon($day),
+            'sun' => $sun,
+            // Seen from the southern hemisphere the lit side is the other way round.
+            'moon' => $this->moon($day) + ['flip' => $lat < 0],
             'tides' => $withTides ? $this->tides($lat, $lon, $day, $owner->weather_unit === 'c' ? 'c' : 'f') : null,
         ];
     }
@@ -49,7 +55,7 @@ class SkyService
     /**
      * Sunrise and sunset (the "sunrise equation"), shown in the viewer's timezone.
      *
-     * @return array{rise: string|null, set: string|null, day: string|null, note: string|null}
+     * @return array{rise: string|null, set: string|null, rise_min: int|null, set_min: int|null, day: string|null, secs: int|null, note: string|null}
      */
     public function sun(float $lat, float $lon, Carbon $day, string $tz): array
     {
@@ -69,10 +75,10 @@ class SkyService
         $cosH = (sin(deg2rad(-0.833)) - sin($phi) * $sinDec) / (cos($phi) * cos($dec));
 
         if ($cosH > 1) {
-            return ['rise' => null, 'set' => null, 'day' => null, 'note' => 'The sun stays down today'];
+            return ['rise' => null, 'set' => null, 'rise_min' => null, 'set_min' => null, 'day' => null, 'secs' => 0, 'note' => 'The sun stays down today'];
         }
         if ($cosH < -1) {
-            return ['rise' => null, 'set' => null, 'day' => null, 'note' => 'The sun stays up all day'];
+            return ['rise' => null, 'set' => null, 'rise_min' => null, 'set_min' => null, 'day' => null, 'secs' => 86400, 'note' => 'The sun stays up all day'];
         }
         $h = rad2deg(acos($cosH));
         $at = fn (float $j) => Carbon::createFromTimestampUTC((int) round(($j - 2440587.5) * 86400))->setTimezone($tz);
@@ -83,7 +89,10 @@ class SkyService
         return [
             'rise' => $rise->format('g:i A'),
             'set' => $set->format('g:i A'),
+            'rise_min' => $rise->hour * 60 + $rise->minute,
+            'set_min' => $set->hour * 60 + $set->minute,
             'day' => intdiv($mins, 60).'h '.($mins % 60).'m',
+            'secs' => (int) round($h / 360 * 2 * 86400),
             'note' => null,
         ];
     }
@@ -93,7 +102,7 @@ class SkyService
     {
         $f = $this->phase($day);
 
-        $next = function (float $target) use ($day): string {
+        $next = function (float $target) use ($day): array {
             $best = $day->copy();
             $bestDist = 1.0;
             for ($i = 0; $i <= 31; $i++) {
@@ -111,21 +120,26 @@ class SkyService
                 }
             }
 
-            return $best->format('M j');
+            return [$best->format('M j'), (int) $day->diffInDays($best)];
         };
+        [$full, $fullIn] = $next(0.5);
+        [$new, $newIn] = $next(0.0);
 
         return [
             'name' => $this->phaseName($f),
+            'phase' => round($f, 4),
             'illumination' => (int) round((1 - cos(2 * M_PI * $f)) / 2 * 100),
-            'next_full' => $next(0.5),
-            'next_new' => $next(0.0),
+            'next_full' => $full,
+            'next_full_in' => $fullIn,
+            'next_new' => $new,
+            'next_new_in' => $newIn,
         ];
     }
 
     /**
      * Today's high and low tides at the NOAA station nearest the weather location.
      *
-     * @return array{station: string, unit: string, events: list<array{type: string, time: string, height: string}>}|null
+     * @return array{station: string, unit: string, events: list<array{type: string, time: string, height: string, minute: int, value: float}>}|null
      */
     public function tides(float $lat, float $lon, Carbon $day, string $unit): ?array
     {
@@ -161,6 +175,8 @@ class SkyService
                 'type' => ($p['type'] ?? '') === 'H' ? 'High' : 'Low',
                 'time' => $t->format('g:i A'),
                 'height' => number_format((float) ($p['v'] ?? 0), 1).' '.$label,
+                'minute' => $t->hour * 60 + $t->minute,
+                'value' => round((float) ($p['v'] ?? 0), 2),
             ];
         })->take(6)->values()->all();
 

@@ -3,6 +3,8 @@ import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
 import { Check, Cake, Image, Maximize2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
+import MoonPhase from '@/components/weather/MoonPhase.vue';
+import SunArc from '@/components/weather/SunArc.vue';
 import type { Sky } from '@/lib/weather';
 
 type Chore = { name: string; done: boolean };
@@ -170,13 +172,15 @@ async function fullscreen() {
                     </div>
                     <div
                         v-if="sky && !frame"
-                        class="mt-1 flex flex-wrap gap-x-4 text-lg text-white/70"
+                        class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-white/70"
+                        style="--sky-ink: #fff; --sky-ring: transparent"
                     >
-                        <span v-if="sky.sun?.rise"
-                            >Sunrise {{ sky.sun.rise }} · Sunset
-                            {{ sky.sun.set }}</span
-                        >
-                        <span>{{ sky.moon.name }}</span>
+                        <SunArc
+                            v-if="sky.sun?.rise"
+                            :sun="sky.sun"
+                            class="w-64 lg:w-80"
+                        />
+                        <MoonPhase :moon="sky.moon" :size="64" />
                     </div>
                 </div>
                 <div class="flex gap-2">

@@ -23,21 +23,48 @@ export type Sky = {
     sun: {
         rise: string | null;
         set: string | null;
+        rise_min: number | null;
+        set_min: number | null;
         day: string | null;
+        change_sec: number | null;
         note: string | null;
     } | null;
     moon: {
         name: string;
+        phase: number;
         illumination: number;
         next_full: string;
+        next_full_in: number;
         next_new: string;
+        next_new_in: number;
+        flip: boolean;
     };
     tides: {
         station: string;
         unit: string;
-        events: { type: 'High' | 'Low'; time: string; height: string }[];
+        events: TideEvent[];
     } | null;
 };
+
+export type TideEvent = {
+    type: 'High' | 'Low';
+    time: string;
+    height: string;
+    minute: number;
+    value: number;
+};
+
+/** Minutes since local midnight on this device. */
+export function minuteNow(d = new Date()): number {
+    return d.getHours() * 60 + d.getMinutes();
+}
+
+/** 95 -> "1h 35m", 40 -> "40m". */
+export function span(mins: number): string {
+    const m = Math.max(0, Math.round(mins));
+
+    return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+}
 
 export type Forecast = {
     location: string;
