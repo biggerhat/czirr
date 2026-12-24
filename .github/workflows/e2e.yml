@@ -56,10 +56,12 @@ jobs:
           (cd public && php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php &)
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/login >/dev/null && break; sleep 1; done
           npm run test:e2e
+          npm run crash-check
         env:
           DB_CONNECTION: sqlite
           SESSION_DRIVER: file
           CACHE_STORE: file
           QUEUE_CONNECTION: sync
           APP_URL: http://127.0.0.1:8000
+          CSP_MODE: enforce
           PHP_CLI_SERVER_WORKERS: '4'
