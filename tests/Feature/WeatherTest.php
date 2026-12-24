@@ -25,7 +25,16 @@ function setLocation(User $owner, string $unit = 'f'): void
     $owner->forceFill(['weather_location' => 'Austin, Texas, US', 'weather_lat' => 30.27, 'weather_lon' => -97.74, 'weather_unit' => $unit])->save();
 }
 
-beforeEach(fn () => Cache::flush());
+beforeEach(function () {
+    Cache::flush();
+    // Forecasts also look for a nearby tide station: answer "none" so no test reaches the real service.
+    Http::fake(['api.tidesandcurrents.noaa.gov/*' => Http::response(['stations' => []])]);
+});
+
+function openMeteoCalls(): int
+{
+    return Http::recorded(fn ($request) => str_contains($request->url(), 'open-meteo'))->count();
+}
 
 test('with no location nothing is fetched', function () {
     Http::fake();
@@ -48,8 +57,8 @@ test('the forecast is read from Open-Meteo, rounded and cached', function () {
         ->and($json['forecast']['days'][2]['icon'])->toBe('cloud-lightning');
 
     $this->getJson('/weather')->assertOk();
-    Http::assertSentCount(1);
-    Http::assertSent(fn ($r) => $r['latitude'] == 30.27 && $r['temperature_unit'] === 'fahrenheit' && ! str_contains($r->url(), 'email'));
+    expect(openMeteoCalls())->toBe(1);
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'open-meteo') && $r['latitude'] == 30.27 && $r['temperature_unit'] === 'fahrenheit' && ! str_contains($r->url(), 'email'));
 });
 
 test('a family member reads the family forecast, and celsius is requested when chosen', function () {
@@ -58,7 +67,7 @@ test('a family member reads the family forecast, and celsius is requested when c
     setLocation($child->familyOwner(), 'c');
 
     $this->actingAs($child)->getJson('/weather')->assertOk()->assertJsonPath('forecast.unit', 'c');
-    Http::assertSent(fn ($r) => $r['temperature_unit'] === 'celsius');
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'open-meteo') && $r['temperature_unit'] === 'celsius');
 });
 
 test('when the service is down the forecast is null and it is not retried on every request', function () {
@@ -68,7 +77,7 @@ test('when the service is down the forecast is null and it is not retried on eve
 
     $this->actingAs($user)->getJson('/weather')->assertOk()->assertJsonPath('forecast', null)->assertJsonPath('configured', true);
     $this->getJson('/weather')->assertOk();
-    Http::assertSentCount(1); // the failure is remembered for a few minutes
+    expect(openMeteoCalls())->toBe(1); // the failure is remembered for a few minutes
 });
 
 test('only people who can edit the family choose the location', function () {
@@ -101,7 +110,7 @@ test('forDate picks a day and the digest line mentions rain only when it is like
     $svc = app(WeatherService::class);
 
     expect($svc->forDate($user, '2027-01-05')['label'])->toBe('Clear')->and($svc->forDate($user, '2030-01-01'))->toBeNull();
-    expect($svc->todayLine($user))->toBe('Light rain, 49°/35° — 70% chance of rain');
+    expect($svc->todayLine($user))->toStartWith('Light rain, 49°/35° — 70% chance of rain · sunset ');
 });
 
 test('weather never makes an otherwise empty digest worth sending', function () {

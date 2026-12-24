@@ -444,6 +444,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('games/duels/{gridGame}', [GridGameController::class, 'show'])->middleware('permission:lists.view')->name('duels.show');
     Route::post('games/duels/{gridGame}/move', [GridGameController::class, 'move'])->middleware('permission:lists.create')->name('duels.move');
     Route::delete('games/duels/{gridGame}', [GridGameController::class, 'destroy'])->middleware('permission:lists.delete')->name('duels.destroy');
+    Route::get('games/trivia', [\App\Http\Controllers\TriviaController::class, 'index'])->middleware('permission:lists.view')->name('games.trivia');
+    Route::get('games/trivia/questions', [\App\Http\Controllers\TriviaController::class, 'questions'])->middleware(['permission:lists.view', 'throttle:12,1'])->name('games.trivia.questions');
     Route::get('games/memory', fn () => \Inertia\Inertia::render('games/Memory'))->middleware('permission:lists.view')->name('games.memory');
 
     Route::get('games', [ScoreGameController::class, 'index'])->middleware('permission:lists.view')->name('games.index');

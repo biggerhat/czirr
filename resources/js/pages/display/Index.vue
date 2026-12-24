@@ -3,6 +3,7 @@ import { Head, Link, usePage, usePoll } from '@inertiajs/vue3';
 import { Check, Cake, Image, Maximize2, X } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
+import type { Sky } from '@/lib/weather';
 
 type Chore = { name: string; done: boolean };
 type Person = {
@@ -40,6 +41,7 @@ const props = defineProps<{
         total: number;
     } | null;
     photos: Photo[];
+    sky?: Sky | null;
     goal?: {
         title: string;
         reward: string | null;
@@ -165,6 +167,16 @@ async function fullscreen() {
                         :class="frame ? 'drop-shadow' : ''"
                     >
                         {{ dateLabel }}
+                    </div>
+                    <div
+                        v-if="sky && !frame"
+                        class="mt-1 flex flex-wrap gap-x-4 text-lg text-white/70"
+                    >
+                        <span v-if="sky.sun?.rise"
+                            >Sunrise {{ sky.sun.rise }} · Sunset
+                            {{ sky.sun.set }}</span
+                        >
+                        <span>{{ sky.moon.name }}</span>
                     </div>
                 </div>
                 <div class="flex gap-2">

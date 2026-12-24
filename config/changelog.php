@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-02-16-sky-trivia',
+        'date' => '2027-02-16',
+        'title' => 'Daylight, moon, tides and trivia night',
+        'summary' => 'The weather card now shows sunrise, sunset, the moon and (on the coast) the tides, and Game night has a Trivia quiz.',
+        'items' => [
+            ['new', 'Trivia in Game night: pick who is playing, a topic and how many questions, then pass the phone round. Harder questions score more.'],
+            ['new', 'The weather card shows sunrise, sunset, hours of daylight and the moon phase with the next full moon. The wall display shows them too.'],
+            ['new', 'Near a US coast, the weather card also lists the high and low tides for the day from the nearest NOAA station.'],
+            ['better', 'The morning digest weather line now mentions sunset.'],
+        ],
+        'behind' => [
+            'Sunrise, sunset and moon phase are calculated on the server, so they send nothing anywhere and can never be unavailable. Tides come from NOAA (free, no key) and trivia from Open Trivia DB (free, no key); only a station or topic choice is sent. Forecasts only look for tides when the weather card is shown.',
+        ],
+        'prs' => [140],
+    ],
+    [
         'id' => '2027-02-15-checklist-alerts',
         'date' => '2027-02-15',
         'title' => 'Checklists, storm alerts and quicker dose taps',

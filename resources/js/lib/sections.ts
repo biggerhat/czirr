@@ -2,6 +2,7 @@ import {
     Award,
     Brain,
     CalendarCheck,
+    CircleHelp,
     ClipboardList,
     Dices,
     FileText,
@@ -111,6 +112,14 @@ export const SECTIONS: Record<
                 icon: Swords,
                 blurb: 'Head-to-head games',
                 match: /^\/games\/duels(\/|$)/,
+                permission: 'lists.view',
+            },
+            {
+                title: 'Trivia',
+                href: '/games/trivia',
+                icon: CircleHelp,
+                blurb: 'Quiz the family',
+                match: /^\/games\/trivia(\/|$)/,
                 permission: 'lists.view',
             },
             {

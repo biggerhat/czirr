@@ -2,6 +2,26 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Daylight, moon, tides and trivia night — February 16, 2027
+
+*The weather card now shows sunrise, sunset, the moon and (on the coast) the tides, and Game night has a Trivia quiz.*
+
+### New
+
+- Trivia in Game night: pick who is playing, a topic and how many questions, then pass the phone round. Harder questions score more.
+- The weather card shows sunrise, sunset, hours of daylight and the moon phase with the next full moon. The wall display shows them too.
+- Near a US coast, the weather card also lists the high and low tides for the day from the nearest NOAA station.
+
+### Improved
+
+- The morning digest weather line now mentions sunset.
+
+### Behind the scenes
+
+- Sunrise, sunset and moon phase are calculated on the server, so they send nothing anywhere and can never be unavailable. Tides come from NOAA (free, no key) and trivia from Open Trivia DB (free, no key); only a station or topic choice is sent. Forecasts only look for tides when the weather card is shown.
+
+<sub>Pull requests: #140</sub>
+
 ## Checklists, storm alerts and quicker dose taps — February 15, 2027
 
 *A Before we leave checklist for each person, severe-weather warnings, book suggestions for the reading log, school work on the week sheet, and a Mark given button on dose reminders.*

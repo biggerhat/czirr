@@ -65,7 +65,7 @@ class WeatherService
      *
      * @return array{location: string, unit: string, current: array{temp: int, label: string, icon: string}, days: list<array{date: string, label: string, icon: string, high: int, low: int, rain: int}>}|null
      */
-    public function forecast(User $user): ?array
+    public function forecast(User $user, bool $withTides = false): ?array
     {
         $owner = $user->familyOwner();
         if (! self::isConfigured($owner)) {
@@ -84,7 +84,7 @@ class WeatherService
             return null;
         }
 
-        return ['location' => (string) $owner->weather_location, 'unit' => $unit] + $data;
+        return ['location' => (string) $owner->weather_location, 'unit' => $unit] + $data + ['sky' => app(SkyService::class)->forUser($user, $withTides)];
     }
 
     /** One day of the forecast, or null when the date is outside the 7 days we have. */
@@ -169,6 +169,8 @@ class WeatherService
             return null;
         }
 
-        return "{$today['label']}, {$today['high']}°/{$today['low']}°".($today['rain'] >= 30 ? " — {$today['rain']}% chance of rain" : '');
+        $sunset = app(SkyService::class)->forUser($user, withTides: false)['sun']['set'] ?? null;
+
+        return "{$today['label']}, {$today['high']}°/{$today['low']}°".($today['rain'] >= 30 ? " — {$today['rain']}% chance of rain" : '').($sunset ? " · sunset {$sunset}" : '');
     }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin, Search, X } from '@lucide/vue';
+import { MapPin, Moon, Search, Sunrise, Sunset, Waves, X } from '@lucide/vue';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -147,6 +147,52 @@ function rainLabel(d: WeatherDay): string {
                     <span class="sr-only">{{ d.label }}</span>
                 </li>
             </ul>
+
+            <div
+                v-if="forecast.sky"
+                class="mt-3 space-y-1 border-t pt-2 text-xs text-muted-foreground"
+                aria-label="Sun, moon and tides"
+            >
+                <p v-if="forecast.sky.sun?.rise" class="flex flex-wrap gap-x-3">
+                    <span class="flex items-center gap-1"
+                        ><Sunrise class="size-3.5" aria-hidden="true" />
+                        {{ forecast.sky.sun.rise }}</span
+                    >
+                    <span class="flex items-center gap-1"
+                        ><Sunset class="size-3.5" aria-hidden="true" />
+                        {{ forecast.sky.sun.set }}</span
+                    >
+                    <span>{{ forecast.sky.sun.day }} of daylight</span>
+                </p>
+                <p v-else-if="forecast.sky.sun?.note">
+                    {{ forecast.sky.sun.note }}
+                </p>
+                <p class="flex items-center gap-1">
+                    <Moon class="size-3.5" aria-hidden="true" />
+                    {{ forecast.sky.moon.name }}
+                    ({{ forecast.sky.moon.illumination }}%)<template
+                        v-if="forecast.sky.moon.name !== 'Full moon'"
+                    >
+                        · full {{ forecast.sky.moon.next_full }}</template
+                    >
+                </p>
+                <p v-if="forecast.sky.tides" class="flex items-start gap-1">
+                    <Waves
+                        class="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <span
+                        >{{
+                            forecast.sky.tides.events
+                                .map((e) => `${e.type} ${e.time}`)
+                                .join(' · ')
+                        }}
+                        <span class="opacity-80"
+                            >({{ forecast.sky.tides.station }})</span
+                        ></span
+                    >
+                </p>
+            </div>
         </template>
 
         <Dialog v-model:open="open">
