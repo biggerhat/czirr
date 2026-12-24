@@ -31,6 +31,19 @@ return [
             'Distances are a straight line from home with a rough drive estimate (no routing service), so they are labelled as estimates. New columns on places and users plus a report_card_notes table, so this release needs php artisan migrate.',
         ],
         'prs' => [154],
+        'id' => '2027-02-23-movement',
+        'date' => '2027-02-23',
+        'title' => 'Move together, and a private weight log',
+        'summary' => 'A family movement challenge, and a private place for an adult to log their own weight.',
+        'items' => [
+            ['new', 'Movement in Chores: tap in the minutes you walked, ran, biked or played and watch the family work toward a shared target, like 500 minutes this month. Parents set the challenge and the reward, and everyone gets a notification when you make it.'],
+            ['new', 'Pet walks and visits to parks, playgrounds, trails and water count toward the challenge by themselves, labelled as estimates.'],
+            ['new', 'A private weight log for adults, reachable from the Movement page. Only you can see it: it is not shared with the family, the recap or search, the numbers are stored encrypted, and there are no goals or targets.'],
+        ],
+        'behind' => [
+            'New movement_logs, movement_challenges and personal_weights tables, so this release needs php artisan migrate. The challenge earns no points and tracks no weights, because children log their own minutes. Children do not get the private weight log.',
+        ],
+        'prs' => [153],
     ],
     [
         'id' => '2027-02-22-school-points',

@@ -335,6 +335,14 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('documents/{document}', [\App\Http\Controllers\DocumentController::class, 'destroy'])->middleware('permission:documents.delete')->name('documents.destroy');
 
     // School tracker (kids: view + add + tick off; parents edit/delete)
+    Route::get('movement', [\App\Http\Controllers\MovementController::class, 'index'])->middleware('permission:chores.view')->name('movement.index');
+    Route::post('movement/logs', [\App\Http\Controllers\MovementController::class, 'store'])->middleware(['permission:chores.view', 'throttle:60,1'])->name('movement.logs.store');
+    Route::delete('movement/logs/{log}', [\App\Http\Controllers\MovementController::class, 'destroy'])->middleware('permission:chores.view')->name('movement.logs.destroy');
+    Route::post('movement/challenges', [\App\Http\Controllers\MovementController::class, 'storeChallenge'])->middleware('permission:chores.edit')->name('movement.challenges.store');
+    Route::delete('movement/challenges/{challenge}', [\App\Http\Controllers\MovementController::class, 'destroyChallenge'])->middleware('permission:chores.edit')->name('movement.challenges.destroy');
+    Route::get('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'index'])->name('my-weight.index');
+    Route::post('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'store'])->middleware('throttle:60,1')->name('my-weight.store');
+    Route::delete('my-weight/{id}', [\App\Http\Controllers\PersonalWeightController::class, 'destroy'])->whereNumber('id')->name('my-weight.destroy');
     Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');
     Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
     Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
