@@ -25,7 +25,8 @@ test('sunrise and sunset match the published times, in the viewer\'s timezone', 
     $sky = new SkyService;
     // Reference: sunrise-sunset.org for 2026-12-24 (Austin 07:24:43 / 17:36:34 CST, Sydney 05:42 / 20:06 AEDT).
     $austin = $sky->sun(30.27, -97.74, Carbon::create(2026, 12, 24, 0, 0, 0, 'America/Chicago'), 'America/Chicago');
-    expect($austin['rise'])->toBe('7:25 AM')->and($austin['set'])->toBe('5:36 PM')->and($austin['day'])->toBe('10h 12m');
+    expect($austin['rise'])->toBe('7:25 AM')->and($austin['set'])->toBe('5:36 PM')->and($austin['day'])->toBe('10h 12m')
+        ->and($austin['rise_min'])->toBe(445)->and($austin['set_min'])->toBe(1056);
 
     $sydney = $sky->sun(-33.87, 151.21, Carbon::create(2026, 12, 24, 0, 0, 0, 'Australia/Sydney'), 'Australia/Sydney');
     expect($sydney['rise'])->toBe('5:42 AM')->and($sydney['set'])->toBe('8:06 PM');
@@ -39,7 +40,8 @@ test('the moon phase is named and the next full moon found', function () {
     expect($sky->moon(Carbon::create(2026, 12, 24))['name'])->toBe('Full moon')
         ->and($sky->moon(Carbon::create(2026, 12, 24))['illumination'])->toBeGreaterThan(95);
     $m = $sky->moon(Carbon::create(2026, 12, 4));
-    expect($m['name'])->toBe('Waning crescent')->and($m['next_full'])->toBe('Dec 24')->and($m['next_new'])->toBe('Dec 9');
+    expect($m['name'])->toBe('Waning crescent')->and($m['next_full'])->toBe('Dec 24')->and($m['next_new'])->toBe('Dec 9')
+        ->and($m['next_full_in'])->toBe(20)->and($m['next_new_in'])->toBe(5)->and($m['phase'])->toBeBetween(0.8, 0.95);
 });
 
 // ── tides ───────────────────────────────────────────────────────────────────
@@ -60,7 +62,7 @@ test('the nearest tide station supplies today\'s highs and lows, only for coasta
     // Near Galveston: found, with times and heights.
     $t = $sky->tides(29.3, -94.8, $day, 'f');
     expect($t['station'])->toBe('Galveston Pier 21')->and($t['unit'])->toBe('ft')
-        ->and($t['events'][0])->toBe(['type' => 'High', 'time' => '4:12 AM', 'height' => '2.3 ft'])
+        ->and($t['events'][0])->toBe(['type' => 'High', 'time' => '4:12 AM', 'height' => '2.3 ft', 'minute' => 252, 'value' => 2.35])
         ->and($t['events'][1]['type'])->toBe('Low');
     Http::assertSent(fn ($r) => str_contains($r->url(), 'station=8771450') && $r->hasHeader('User-Agent', 'FamilyApp/1.0'));
 
@@ -94,6 +96,18 @@ test('the weather card gets a sky block, and the wall display gets sun and moon 
     $before = Http::recorded(fn ($r) => str_contains($r->url(), 'tidesandcurrents'))->count();
     $this->actingAs($owner)->get('/display')->assertInertia(fn ($p) => $p->where('sky.sun.rise', fn ($v) => is_string($v))->where('sky.tides', null)->has('sky.moon.name'));
     expect(Http::recorded(fn ($r) => str_contains($r->url(), 'tidesandcurrents'))->count())->toBe($before);
+});
+
+test('the daylight change and the southern-hemisphere flag are included', function () {
+    $owner = createAdminUser();
+    $owner->forceFill(['weather_location' => 'Sydney', 'weather_lat' => -33.87, 'weather_lon' => 151.21, 'timezone' => 'Australia/Sydney'])->save();
+    Http::fake(['api.tidesandcurrents.noaa.gov/*' => Http::response(['stations' => []])]);
+
+    $sky = app(SkyService::class)->forUser($owner, withTides: false);
+    expect($sky['moon']['flip'])->toBeTrue()->and($sky['sun']['change_sec'])->toBeInt()->and($sky['sun']['rise_min'])->toBeInt();
+    Cache::flush();
+    $owner->forceFill(['weather_lat' => 30.27, 'weather_lon' => -97.74])->save();
+    expect(app(SkyService::class)->forUser($owner->fresh(), withTides: false)['moon']['flip'])->toBeFalse();
 });
 
 test('with no weather location there is no sky', function () {

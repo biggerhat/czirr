@@ -17,6 +17,22 @@
 
 return [
     [
+        'id' => '2027-02-17-sky-visuals',
+        'date' => '2027-02-17',
+        'title' => 'A clearer sun, moon and tide view',
+        'summary' => 'Daylight, the moon and the tides are now small drawings instead of lines of text.',
+        'items' => [
+            ['better', 'Daylight is an arc from sunrise to sunset with the sun at its place right now, plus how long until sunset and how much longer or shorter the day is than yesterday.'],
+            ['better', 'The moon is drawn at its real phase, with how lit it is and how many days until the next full moon.'],
+            ['better', 'Tides are a curve for the day with the highs and lows marked, a line for now, and a note on whether the water is rising or falling and when the next tide comes.'],
+            ['better', 'The wall display shows the sun arc and the moon too.'],
+        ],
+        'behind' => [
+            'The drawings are plain SVG with no extra stylesheet, so the offline precache stays at 13 files. Every number in a drawing is also written out as text. The server now sends minutes since midnight, the moon phase fraction and the day counts the drawings need.',
+        ],
+        'prs' => [141],
+    ],
+    [
         'id' => '2027-02-16-sky-trivia',
         'date' => '2027-02-16',
         'title' => 'Daylight, moon, tides and trivia night',
