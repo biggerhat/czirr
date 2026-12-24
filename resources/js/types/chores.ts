@@ -71,6 +71,7 @@ export type MemberScore = {
     color: string;
     chore_points: number;
     bonus_points: number;
+    school_points: number;
     streak_bonus: number;
     weekly_total: number;
     streak: number;

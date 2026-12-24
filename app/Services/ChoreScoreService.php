@@ -37,13 +37,15 @@ class ChoreScoreService
             ->groupBy('claimed_by')
             ->pluck('total', 'claimed_by');
 
+        $schoolPoints = app(SchoolPointsService::class)->totals($ownerId, $weekStart, $weekEnd->endOfDay());
+
         $milestones = StreakBonus::where('user_id', $ownerId)
             ->orderBy('days_required')
             ->get();
 
         $streaks = $this->batchCalculateStreaks($members, $ownerId);
 
-        return $members->map(function (FamilyMember $member) use ($chorePoints, $bonusPoints, $milestones, $streaks) {
+        return $members->map(function (FamilyMember $member) use ($chorePoints, $bonusPoints, $schoolPoints, $milestones, $streaks) {
             $streak = $streaks[$member->id] ?? 0;
             $streakBonus = $this->getStreakBonusesEarned($streak, $milestones);
 
@@ -53,8 +55,9 @@ class ChoreScoreService
                 'color' => $member->color,
                 'chore_points' => (int) ($chorePoints[$member->id] ?? 0),
                 'bonus_points' => (int) ($bonusPoints[$member->id] ?? 0),
+                'school_points' => (int) ($schoolPoints[$member->id] ?? 0),
                 'streak_bonus' => $streakBonus,
-                'weekly_total' => (int) ($chorePoints[$member->id] ?? 0) + (int) ($bonusPoints[$member->id] ?? 0) + $streakBonus,
+                'weekly_total' => (int) ($chorePoints[$member->id] ?? 0) + (int) ($bonusPoints[$member->id] ?? 0) + (int) ($schoolPoints[$member->id] ?? 0) + $streakBonus,
                 'streak' => $streak,
             ];
         })->sortByDesc('weekly_total')->values();
@@ -104,8 +107,10 @@ class ChoreScoreService
             ->groupBy('claimed_by')
             ->pluck('total', 'claimed_by');
 
+        $weeklySchoolPoints = app(SchoolPointsService::class)->totals($ownerId, $weekStart, $weekEnd->endOfDay());
+
         // Build weekly scores
-        $weeklyScores = $members->map(function (FamilyMember $member) use ($weeklyChorePoints, $weeklyBonusPoints, $milestones, $streaks) {
+        $weeklyScores = $members->map(function (FamilyMember $member) use ($weeklyChorePoints, $weeklyBonusPoints, $weeklySchoolPoints, $milestones, $streaks) {
             $streak = $streaks[$member->id] ?? 0;
             $streakBonus = $this->getStreakBonusesEarned($streak, $milestones);
 
@@ -115,8 +120,9 @@ class ChoreScoreService
                 'color' => $member->color,
                 'chore_points' => (int) ($weeklyChorePoints[$member->id] ?? 0),
                 'bonus_points' => (int) ($weeklyBonusPoints[$member->id] ?? 0),
+                'school_points' => (int) ($weeklySchoolPoints[$member->id] ?? 0),
                 'streak_bonus' => $streakBonus,
-                'weekly_total' => (int) ($weeklyChorePoints[$member->id] ?? 0) + (int) ($weeklyBonusPoints[$member->id] ?? 0) + $streakBonus,
+                'weekly_total' => (int) ($weeklyChorePoints[$member->id] ?? 0) + (int) ($weeklyBonusPoints[$member->id] ?? 0) + (int) ($weeklySchoolPoints[$member->id] ?? 0) + $streakBonus,
                 'streak' => $streak,
             ];
         })->sortByDesc('weekly_total')->values()->map(function ($score, $index) {
@@ -280,8 +286,10 @@ class ChoreScoreService
             ->groupBy('claimed_by')
             ->pluck('total', 'claimed_by');
 
-        return $members->map(function (FamilyMember $member) use ($chorePoints, $bonusPoints) {
-            $total = (int) ($chorePoints[$member->id] ?? 0) + (int) ($bonusPoints[$member->id] ?? 0);
+        $schoolPoints = app(SchoolPointsService::class)->totals($ownerId);
+
+        return $members->map(function (FamilyMember $member) use ($chorePoints, $bonusPoints, $schoolPoints) {
+            $total = (int) ($chorePoints[$member->id] ?? 0) + (int) ($bonusPoints[$member->id] ?? 0) + (int) ($schoolPoints[$member->id] ?? 0);
 
             return [
                 'family_member_id' => $member->id,
