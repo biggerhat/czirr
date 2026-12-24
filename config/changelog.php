@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-21-service-checks',
+        'date' => '2027-02-21',
+        'title' => 'Spelling check catches common misspellings',
+        'summary' => 'The spelling practice check now flags the mistakes people actually make.',
+        'items' => [
+            ['fixed', 'Spelling practice now flags common misspellings such as definately, occured and seperate and suggests the right word. Before, it only caught words the dictionary had never seen.'],
+        ],
+        'behind' => [
+            'A new weekly check (services:canary, run by GitHub) asks each outside service a known question and opens an issue if one changes or goes away. No migration is needed.',
+        ],
+        'prs' => [151],
+    ],
+    [
         'id' => '2027-02-20-address-check',
         'date' => '2027-02-20',
         'title' => 'Check an address as you add it',
