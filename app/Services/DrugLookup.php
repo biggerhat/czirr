@@ -20,6 +20,10 @@ class DrugLookup
 
     private const FDA = 'https://api.fda.gov/drug/enforcement.json';
 
+    private const RXCUI = 'https://rxnav.nlm.nih.gov/REST/rxcui.json';
+
+    private const MEDLINE = 'https://connect.medlineplus.gov/service';
+
     /**
      * Drug names matching what was typed, e.g. "Ibuprofen" with the strengths that exist.
      *
@@ -109,6 +113,52 @@ class DrugLookup
         Cache::put($key, $list, now()->addHours(12));
 
         return $list;
+    }
+
+    /**
+     * Plain-language information about a medicine from MedlinePlus (US National Library of Medicine): the name is
+     * matched to an RxNorm id, which MedlinePlus Connect turns into a patient-friendly page. Only the name (then
+     * the id) leaves the server. Cached 30 days.
+     *
+     * @return array{title: string, summary: string, url: string}|null null = no page for that name
+     *
+     * @throws RuntimeException when either service could not be reached
+     */
+    public function about(string $name): ?array
+    {
+        $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
+        if (mb_strlen($name) < 3 || mb_strlen($name) > 120) {
+            return null;
+        }
+        $key = 'medline:'.md5(mb_strtolower($name));
+        $hit = Cache::get($key);
+        if ($hit !== null) {
+            return $hit ?: null;
+        }
+
+        $ids = (array) $this->get(self::RXCUI, ['name' => $name, 'search' => 2], 'RxNav')->json('idGroup.rxnormId', []);
+        $rxcui = (string) ($ids[0] ?? '');
+        $out = null;
+        if (preg_match('/^\d{1,9}$/', $rxcui)) {
+            $r = $this->get(self::MEDLINE, [
+                'mainSearchCriteria.v.cs' => '2.16.840.1.113883.6.88', 'mainSearchCriteria.v.c' => $rxcui,
+                'knowledgeResponseType' => 'application/json',
+            ], 'MedlinePlus');
+            $entry = (array) ($r->json('feed.entry.0') ?? []);
+            $url = (string) ($entry['link'][0]['href'] ?? '');
+            $host = parse_url($url, PHP_URL_HOST);
+            $summary = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($entry['summary']['_value'] ?? '')))) ?? '');
+            if ($summary !== '' && str_starts_with($url, 'https://') && $host === 'medlineplus.gov') {
+                $out = [
+                    'title' => mb_substr(trim((string) ($entry['title']['_value'] ?? $name)), 0, 120),
+                    'summary' => mb_strlen($summary) > 700 ? rtrim(mb_substr($summary, 0, 700)).'…' : $summary,
+                    'url' => $url,
+                ];
+            }
+        }
+        Cache::put($key, $out ?? false, now()->addDays($out ? 30 : 2));
+
+        return $out;
     }
 
     /** "ibuprofen 200 MG Oral Tablet [Advil]" → ["Ibuprofen", "200 mg"]. */

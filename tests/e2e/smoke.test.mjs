@@ -190,6 +190,22 @@ describe('smoke', () => {
         assert.deepEqual(errors, []);
     });
 
+    test('the medications page opens and its add form takes typing without errors', async () => {
+        const errors = [];
+        const onError = (e) => errors.push(e.message);
+        page.on('pageerror', onError);
+        await page.goto(`${BASE}/health`, { waitUntil: 'networkidle' });
+        assert.equal(await page.locator('h1').count(), 1);
+        await page
+            .getByRole('button', { name: /Add (a )?medication/i })
+            .first()
+            .click();
+        await page.getByRole('dialog').getByLabel('Medication').fill('Ibup');
+        await page.waitForTimeout(600); // the (debounced) name suggestions fire
+        page.off('pageerror', onError);
+        assert.deepEqual(errors, []);
+    });
+
     test('add a vehicle, then delete it', async () => {
         const name = `Smoke van ${Date.now()}`;
         await page.goto(`${BASE}/vehicles`, { waitUntil: 'networkidle' });

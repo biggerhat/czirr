@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Medication;
 use App\Services\DrugLookup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,5 +20,21 @@ class DrugLookupController extends Controller
         } catch (RuntimeException) {
             return response()->json(['message' => 'Name suggestions are busy right now. You can type the name in.'], 503);
         }
+    }
+
+    /** "About this medicine": MedlinePlus's plain-language page for a medication on the list. */
+    public function about(Request $request, Medication $medication, DrugLookup $lookup): JsonResponse
+    {
+        abort_unless($medication->user_id === $request->user()->familyOwnerId(), 403);
+
+        try {
+            $info = $lookup->about($medication->name);
+        } catch (RuntimeException) {
+            return response()->json(['message' => 'The medicine information service is busy right now. Try again in a moment.'], 503);
+        }
+
+        return $info
+            ? response()->json($info)
+            : response()->json(['message' => "MedlinePlus has no page for \"{$medication->name}\". Try the generic name, or ask your pharmacist."], 404);
     }
 }
