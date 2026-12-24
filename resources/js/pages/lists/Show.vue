@@ -136,7 +136,12 @@ const rewake = () => {
     if (keepAwake.value && document.visibilityState === 'visible')
         void acquireWake();
 };
-onMounted(() => document.addEventListener('visibilitychange', rewake));
+onMounted(() => {
+    document.addEventListener('visibilitychange', rewake);
+    // "Start shopping" from the meal plan opens the list straight in store mode.
+    if (new URLSearchParams(window.location.search).get('store') === '1')
+        void toggleStoreMode();
+});
 onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', rewake);
     void wakeLock?.release();
