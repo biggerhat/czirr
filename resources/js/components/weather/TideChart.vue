@@ -179,8 +179,10 @@ const past = (e: { minute: number }) => e.minute < now.value;
         >
             <li v-for="e in events" :key="e.minute">
                 <span
-                    class="font-medium"
-                    style="color: var(--sky-ink, currentColor)"
+                    :class="past(e) ? '' : 'font-medium'"
+                    :style="
+                        past(e) ? '' : 'color: var(--sky-ink, currentColor)'
+                    "
                     >{{ e.type }}</span
                 >
                 {{ e.time }}
