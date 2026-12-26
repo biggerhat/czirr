@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-02-27-timezone-sweep',
+        'date' => '2027-02-27',
+        'title' => 'Streaks and weekly points follow your clock',
+        'summary' => 'Evening no longer counts as tomorrow for streaks and the weekly score.',
+        'items' => [
+            ['fixed', 'Chore streaks no longer show zero in the evening for families in the Americas; the streak looks at your yesterday, not UTC yesterday.'],
+            ['fixed', 'My Day points no longer jump to the next week on Sunday evening.'],
+        ],
+        'behind' => [
+            'ChoreScoreService.ownerNow(), whereCalendarDay for completed_date ranges, regression test.',
+        ],
+        'prs' => [157],
+    ],
+    [
         'id' => '2027-02-26-holiday-today',
         'date' => '2027-02-26',
         'title' => 'Dashboard no longer shows yesterday\'s holiday',

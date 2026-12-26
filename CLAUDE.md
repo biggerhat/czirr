@@ -306,7 +306,7 @@ The dashboard defers its two heaviest cards (`scoreboardSummary`, `onThisDay` vi
 
 ### Timezones
 
-The app timezone is UTC. For "today"/"this week" use `$user->localNow()`, never `Carbon::now()`/`today()` (the user's timezone is auto-detected from the browser on first load). Don't change the PHP default timezone per request — it would corrupt stored timestamps.
+The app timezone is UTC. For "today"/"this week" use `$user->localNow()`, never `Carbon::now()`/`today()` (the user's timezone is auto-detected from the browser on first load). Services that only get an owner id (`ChoreScoreService`) use the owner's timezone through `ownerNow()`; `Carbon::yesterday()` in UTC is already *today* for an American family after ~7 pm, which once reset every streak each evening and flipped the week early on Sunday night. Holidays and other **date-keyed** things are matched by the viewer's local *dates* (`EventController::holidayEvents`), never by a UTC window. Compare date columns with `whereCalendarDay`, not `whereBetween` (SQLite drops the last day). Don't change the PHP default timezone per request — it would corrupt stored timestamps.
 
 ### Validation
 

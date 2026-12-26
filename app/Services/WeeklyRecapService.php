@@ -33,7 +33,8 @@ class WeeklyRecapService
 
         $choresDone = $canChores
             ? ChoreCompletion::whereHas('familyMember', fn ($q) => $q->where('user_id', $ownerId))
-                ->whereBetween('completed_date', [$weekStart->toDateString(), $weekStart->copy()->endOfWeek(Carbon::SUNDAY)->toDateString()])
+                ->whereCalendarDay('completed_date', '>=', $weekStart->toDateString())
+                ->whereCalendarDay('completed_date', '<=', $weekStart->copy()->endOfWeek(Carbon::SUNDAY)->toDateString())
                 ->count()
             : 0;
 
