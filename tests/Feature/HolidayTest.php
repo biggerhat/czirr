@@ -65,3 +65,17 @@ test('the calendar page carries the holiday setting', function () {
     $this->actingAs($owner)->get('/calendar')->assertInertia(fn ($p) => $p
         ->where('holidays.country', 'GB')->where('holidays.canEdit', true)->has('holidays.countries'));
 });
+
+test('the dashboard day window shows a holiday only on its own day, in the viewer\'s timezone', function () {
+    fakeNager();
+    $owner = createAdminUser();
+    $this->actingAs($owner)->putJson('/holidays', ['country' => 'US'])->assertOk();
+    $holidays = fn (string $start, string $end, string $tz) => collect($this->actingAs($owner)->getJson("/events?start={$start}&end={$end}&timezone={$tz}")->json())->where('source', 'holiday')->count();
+
+    // New York, Christmas Day itself, then the day after (what the dashboard asks for).
+    expect($holidays('2027-12-25T05:00:00.000Z', '2027-12-26T04:59:59.999Z', 'America/New_York'))->toBe(1);
+    expect($holidays('2027-12-26T05:00:00.000Z', '2027-12-27T04:59:59.999Z', 'America/New_York'))->toBe(0);
+    // Tokyo is ahead of UTC: its Dec 25 starts on Dec 24 UTC and still counts; its Dec 26 does not.
+    expect($holidays('2027-12-24T15:00:00.000Z', '2027-12-25T14:59:59.999Z', 'Asia/Tokyo'))->toBe(1);
+    expect($holidays('2027-12-25T15:00:00.000Z', '2027-12-26T14:59:59.999Z', 'Asia/Tokyo'))->toBe(0);
+});

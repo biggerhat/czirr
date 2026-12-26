@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-02-26-holiday-today',
+        'date' => '2027-02-26',
+        'title' => 'Dashboard no longer shows yesterday\'s holiday',
+        'summary' => 'A public holiday now only appears on its own day.',
+        'items' => [
+            ['fixed', 'The dashboard Today list showed yesterday public holiday (Christmas on the 26th). Holidays now match your own calendar date.'],
+        ],
+        'behind' => [
+            'EventController filters holidays by the viewer timezone dates instead of asking for the day before the window.',
+        ],
+        'prs' => [156],
+    ],
+    [
         'id' => '2027-02-25-followups',
         'date' => '2027-02-25',
         'title' => 'Movement on the report card, point values you can change',

@@ -93,7 +93,7 @@ class EventController extends Controller
                 collect($regularEvents)
                     ->concat($occurrences)
                     ->concat($exceptions)
-                    ->concat($country ? $this->holidayEvents($country, $userId, $start, $end) : [])
+                    ->concat($country ? $this->holidayEvents($country, $userId, $start, $end, $timezone) : [])
                     ->sortBy('starts_at')
                     ->values()
                     ->toArray(),
@@ -109,8 +109,13 @@ class EventController extends Controller
      *
      * @return list<array<string, mixed>>
      */
-    private function holidayEvents(string $country, int $ownerId, Carbon $start, Carbon $end): array
+    private function holidayEvents(string $country, int $ownerId, Carbon $start, Carbon $end, string $timezone): array
     {
+        // A holiday belongs to a calendar DATE, so compare dates in the viewer's own timezone. (Asking for the day
+        // before the window, as this once did, put yesterday's holiday on the dashboard's "Today" list.)
+        $from = $start->copy()->setTimezone($timezone);
+        $to = $end->copy()->setTimezone($timezone);
+
         return array_map(fn (array $h) => [
             'id' => 'holiday-'.$h['date'].'-'.md5($h['name']),
             'user_id' => $ownerId,
@@ -125,7 +130,7 @@ class EventController extends Controller
             'event_type_id' => null,
             'attendees' => [],
             'family_members' => [],
-        ], app(\App\Services\HolidayService::class)->between($country, $start->copy()->subDay(), $end));
+        ], app(\App\Services\HolidayService::class)->between($country, $from, $to));
     }
 
     public function store(StoreEventRequest $request): JsonResponse
