@@ -13,19 +13,34 @@ use Illuminate\Support\Collection;
 
 class ChoreScoreService
 {
+    /** @var array<int, string> */
+    private array $timezones = [];
+
+    /**
+     * "Now" on the family's wall clock (the owner's timezone). The app runs in UTC, so Carbon::now()/yesterday()
+     * is already tomorrow for an American family in the evening and used to reset streaks and flip the week.
+     */
+    private function ownerNow(int $ownerId): Carbon
+    {
+        $this->timezones[$ownerId] ??= (string) (\App\Models\User::whereKey($ownerId)->value('timezone') ?: 'UTC');
+
+        return Carbon::now($this->timezones[$ownerId]);
+    }
+
     /**
      * Per-member scores for a given week (Mon–Sun).
      */
     public function getWeeklyScores(int $ownerId, ?Carbon $weekStart = null): Collection
     {
-        $weekStart = ($weekStart ?? Carbon::now())->startOfWeek(Carbon::MONDAY);
+        $weekStart = ($weekStart ?? $this->ownerNow($ownerId))->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
 
         $members = FamilyMember::where('user_id', $ownerId)->get();
         $memberIds = $members->pluck('id');
 
         $chorePoints = ChoreCompletion::whereIn('family_member_id', $memberIds)
-            ->whereBetween('completed_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->whereCalendarDay('completed_date', '>=', $weekStart->toDateString())
+            ->whereCalendarDay('completed_date', '<=', $weekEnd->toDateString())
             ->selectRaw('family_member_id, SUM(points_earned) as total')
             ->groupBy('family_member_id')
             ->pluck('total', 'family_member_id');
@@ -78,7 +93,7 @@ class ChoreScoreService
      */
     public function getScoreboard(int $ownerId, ?Carbon $weekStart = null): array
     {
-        $weekStart = ($weekStart ?? Carbon::now())->startOfWeek(Carbon::MONDAY);
+        $weekStart = ($weekStart ?? $this->ownerNow($ownerId))->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->endOfWeek(Carbon::SUNDAY);
 
         // Shared queries (loaded once)
@@ -94,7 +109,8 @@ class ChoreScoreService
 
         // Weekly chore points
         $weeklyChorePoints = ChoreCompletion::whereIn('family_member_id', $memberIds)
-            ->whereBetween('completed_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->whereCalendarDay('completed_date', '>=', $weekStart->toDateString())
+            ->whereCalendarDay('completed_date', '<=', $weekEnd->toDateString())
             ->selectRaw('family_member_id, SUM(points_earned) as total')
             ->groupBy('family_member_id')
             ->pluck('total', 'family_member_id');
@@ -196,7 +212,7 @@ class ChoreScoreService
 
         // 1 query: all completions from last 365 days
         $completions = ChoreCompletion::whereIn('family_member_id', $memberIds)
-            ->whereCalendarDay('completed_date', '>=', Carbon::yesterday()->subDays(365)->toDateString())
+            ->whereCalendarDay('completed_date', '>=', $this->ownerNow($ownerId)->subDay()->subDays(365)->toDateString())
             ->get(['chore_assignment_id', 'family_member_id', 'completed_date']);
 
         // Group: member_id → date_string → [assignment_ids]
@@ -213,6 +229,7 @@ class ChoreScoreService
                 $member->id,
                 $byDow,
                 $completionMap[$member->id] ?? [],
+                $this->ownerNow($ownerId)->subDay()->startOfDay(),
             );
         }
 
@@ -225,9 +242,9 @@ class ChoreScoreService
      * @param  array<int, list<array{0: int, 1: int, 2: list<array{0: string, 1: int}>}>>  $assignmentsByDow
      * @param  array<string, list<int>>  $completionsByDate
      */
-    private function calculateStreakFromMaps(int $memberId, array $assignmentsByDow, array $completionsByDate): int
+    private function calculateStreakFromMaps(int $memberId, array $assignmentsByDow, array $completionsByDate, Carbon $yesterday): int
     {
-        $date = Carbon::yesterday();
+        $date = $yesterday->copy();
         $streak = 0;
 
         for ($i = 0; $i < 365; $i++) {

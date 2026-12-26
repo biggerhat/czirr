@@ -67,7 +67,8 @@ class ReportCardService
         if ($canChores) {
             $done = ChoreCompletion::with('assignment.chore:id,name')
                 ->whereIn('family_member_id', $members->pluck('id'))
-                ->whereBetween('completed_date', [$start->toDateString(), $end->toDateString()])
+                ->whereCalendarDay('completed_date', '>=', $start->toDateString())
+                ->whereCalendarDay('completed_date', '<=', $end->toDateString())
                 ->get()->groupBy('family_member_id');
         }
 

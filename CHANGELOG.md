@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Streaks and weekly points follow your clock — February 27, 2027
+
+*Evening no longer counts as tomorrow for streaks and the weekly score.*
+
+### Fixed
+
+- Chore streaks no longer show zero in the evening for families in the Americas; the streak looks at your yesterday, not UTC yesterday.
+- My Day points no longer jump to the next week on Sunday evening.
+
+### Behind the scenes
+
+- ChoreScoreService.ownerNow(), whereCalendarDay for completed_date ranges, regression test.
+
+<sub>Pull requests: #157</sub>
+
 ## Dashboard no longer shows yesterday's holiday — February 26, 2027
 
 *A public holiday now only appears on its own day.*

@@ -258,3 +258,30 @@ test('weekly scores are sorted by total descending', function () {
     $scores = $service->getWeeklyScores($user->id, $weekStart);
     expect($scores->first()['family_member_id'])->toBe($member2->id);
 });
+
+test('in the evening the streak and the week follow the family clock, not UTC', function () {
+    [$user, $member, $service] = setupScoreTestData();
+    $user->forceFill(['timezone' => 'America/New_York'])->save();
+    $chore = Chore::factory()->create(['user_id' => $user->id, 'points' => 5]);
+    $assignments = [];
+    for ($d = 0; $d < 7; $d++) {
+        $assignments[$d] = ChoreAssignment::factory()->create(['chore_id' => $chore->id, 'family_member_id' => $member->id, 'day_of_week' => $d]);
+    }
+    $done = function (string $date) use ($assignments, $member) {
+        ChoreCompletion::create(['chore_assignment_id' => $assignments[Carbon::parse($date)->dayOfWeek]->id, 'family_member_id' => $member->id, 'completed_date' => $date, 'points_earned' => 5]);
+    };
+
+    // Tue 9 Mar 2027, 21:00 in New York = 02:00 UTC on the 10th. Today's chores aren't done yet.
+    Carbon::setTestNow(Carbon::parse('2027-03-10 02:00:00', 'UTC'));
+    foreach (['2027-03-06', '2027-03-07', '2027-03-08'] as $d) {
+        $done($d);
+    }
+    expect($service->getCurrentStreak($member->id, $user->id))->toBe(3);
+
+    // Sunday 7 Mar, 21:00 in New York = Monday 02:00 UTC: still the week that began on the 1st.
+    Carbon::setTestNow(Carbon::parse('2027-03-08 02:00:00', 'UTC'));
+    $week = $service->getWeeklyScores($user->id)->firstWhere('family_member_id', $member->id);
+    // The 6th and 7th belong to the week of the 1st (10 points). On the UTC clock it would be the week of the 8th.
+    expect($week['weekly_total'])->toBe(10);
+    Carbon::setTestNow();
+});
