@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Dashboard no longer shows yesterday's holiday — February 26, 2027
+
+*A public holiday now only appears on its own day.*
+
+### Fixed
+
+- The dashboard Today list showed yesterday public holiday (Christmas on the 26th). Holidays now match your own calendar date.
+
+### Behind the scenes
+
+- EventController filters holidays by the viewer timezone dates instead of asking for the day before the window.
+
+<sub>Pull requests: #156</sub>
+
 ## Movement on the report card, point values you can change — February 25, 2027
 
 *Movement now shows up where the family already looks, and parents can set what school work is worth.*
