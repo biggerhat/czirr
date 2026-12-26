@@ -18,6 +18,7 @@ import {
 import { ref, computed } from 'vue';
 import CellPicker from '@/components/chores/CellPicker.vue';
 import ChoreModal from '@/components/chores/ChoreModal.vue';
+import RotationPreview from '@/components/chores/RotationPreview.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -1240,6 +1241,14 @@ function getUniqueMembers(chore: Chore): FamilyMember[] {
                         </DialogDescription>
                     </DialogHeader>
                     <div v-if="assignDialogChore" class="space-y-4 pt-2">
+                        <RotationPreview
+                            v-if="
+                                assignDialogChore.rotates_weekly &&
+                                !assignDialogChore.rotation_paused
+                            "
+                            :key="assignDialogChore.id"
+                            :chore-id="assignDialogChore.id"
+                        />
                         <!-- Day picker -->
                         <div class="flex gap-0.5">
                             <button

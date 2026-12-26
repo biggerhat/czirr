@@ -17,6 +17,23 @@
 
 return [
     [
+        'id' => '2027-02-28-care-and-feedback',
+        'date' => '2027-02-28',
+        'title' => 'Something looks wrong, rotation preview and a movement streak',
+        'summary' => 'Small things that make the app easier to trust and to plan with.',
+        'items' => [
+            ['new', 'Account menu → Something looks wrong: send a note and we record the page and time for you.'],
+            ['new', 'Rotating chores show who holds them over the next four weeks.'],
+            ['new', 'The movement page shows how many days in a row the family has moved.'],
+            ['new', 'Admins get a Monday message: all green, or what needs a look.'],
+            ['better', 'The System health page lists reported problems you can mark as fixed.'],
+        ],
+        'behind' => [
+            'Extracted SystemHealth; audit:ui --all walks every page from the route list; tests for each.',
+        ],
+        'prs' => [158],
+    ],
+    [
         'id' => '2027-02-27-timezone-sweep',
         'date' => '2027-02-27',
         'title' => 'Streaks and weekly points follow your clock',

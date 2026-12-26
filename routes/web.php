@@ -402,6 +402,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Chores
     Route::get('chores', [ChoreController::class, 'index'])->name('chores.index');
+    Route::get('chores/{chore}/rotation', [ChoreController::class, 'rotation'])->middleware('permission:chores.view')->name('chores.rotation');
     Route::post('chores', [ChoreController::class, 'store'])->middleware('permission:chores.create');
     Route::put('chores/{chore}', [ChoreController::class, 'update'])->middleware('permission:chores.edit');
     Route::delete('chores/{chore}', [ChoreController::class, 'destroy'])->middleware('permission:chores.delete');
@@ -569,6 +570,9 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
 
     // Role management
     Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
+    Route::post('problem-reports', [\App\Http\Controllers\ProblemReportController::class, 'store'])->middleware('throttle:10,1')->name('problem-reports.store');
+    Route::patch('problem-reports/{report}/resolve', [\App\Http\Controllers\ProblemReportController::class, 'resolve'])->middleware('permission:roles.manage')->name('problem-reports.resolve');
+    Route::delete('problem-reports/{report}', [\App\Http\Controllers\ProblemReportController::class, 'destroy'])->middleware('permission:roles.manage')->name('problem-reports.destroy');
     Route::post('admin/health/backup/verify', [AdminHealthController::class, 'verify'])->middleware(['permission:roles.manage', 'throttle:6,1'])->name('admin.health.verify');
     Route::post('admin/health/backup', [AdminHealthController::class, 'backup'])->middleware(['permission:roles.manage', 'throttle:3,1'])->name('admin.health.backup');
 

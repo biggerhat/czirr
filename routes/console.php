@@ -27,6 +27,7 @@ Schedule::command('health:remind')->hourly()->withoutOverlapping();
 Schedule::command('medications:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('pets:remind')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('goals:check')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('health:summary')->hourly()->withoutOverlapping();
 Schedule::command('movement:check')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('allowance:pay')->hourly()->withoutOverlapping();
 Schedule::command('rides:remind')->everyFiveMinutes()->withoutOverlapping();

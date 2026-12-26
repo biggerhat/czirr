@@ -67,6 +67,14 @@ class ChoreController extends Controller
         ]);
     }
 
+    /** The next few weeks of a rotating chore (read-only): who holds it after each Monday's hand-over. */
+    public function rotation(Request $request, Chore $chore, \App\Services\ChoreRotationService $rotation): JsonResponse
+    {
+        abort_unless($chore->user_id === $request->user()->familyOwnerId(), 404);
+
+        return response()->json(['weeks' => $rotation->preview($chore, $request->user()->localNow())]);
+    }
+
     public function store(ChoreRequest $request): JsonResponse
     {
         $validated = $request->validated();

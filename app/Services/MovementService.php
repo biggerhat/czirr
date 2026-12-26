@@ -69,6 +69,30 @@ class MovementService
         return $out->sortByDesc('date')->values();
     }
 
+    /**
+     * Days in a row (ending today, or yesterday while today is still open) on which anybody in the family moved.
+     * No points and no per-person count on purpose: it is a "we kept it going" number, not a contest.
+     * Looks back at most 120 days.
+     */
+    public function familyStreak(User $viewer): int
+    {
+        $today = $viewer->localNow()->startOfDay();
+        $days = $this->entries($viewer, $today->copy()->subDays(120)->toDateString(), $today->toDateString(), false)
+            ->where('minutes', '>', 0)->pluck('date')->unique()->flip();
+
+        $day = $today->copy();
+        if (! isset($days[$day->toDateString()])) {
+            $day->subDay(); // today isn't over: don't break the streak yet
+        }
+        $streak = 0;
+        while (isset($days[$day->toDateString()])) {
+            $streak++;
+            $day->subDay();
+        }
+
+        return $streak;
+    }
+
     public function total(User $viewer, string $from, string $to): int
     {
         return (int) $this->entries($viewer, $from, $to, false)->sum('minutes');

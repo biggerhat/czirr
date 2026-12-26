@@ -2,6 +2,27 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Something looks wrong, rotation preview and a movement streak — February 28, 2027
+
+*Small things that make the app easier to trust and to plan with.*
+
+### New
+
+- Account menu → Something looks wrong: send a note and we record the page and time for you.
+- Rotating chores show who holds them over the next four weeks.
+- The movement page shows how many days in a row the family has moved.
+- Admins get a Monday message: all green, or what needs a look.
+
+### Improved
+
+- The System health page lists reported problems you can mark as fixed.
+
+### Behind the scenes
+
+- Extracted SystemHealth; audit:ui --all walks every page from the route list; tests for each.
+
+<sub>Pull requests: #158</sub>
+
 ## Streaks and weekly points follow your clock — February 27, 2027
 
 *Evening no longer counts as tomorrow for streaks and the weekly score.*

@@ -8,10 +8,12 @@
  *   AUDIT_URL=http://127.0.0.1:8000 AUDIT_EMAIL=you@example.com AUDIT_PASSWORD=secret npm run audit:ui
  *   npm run audit:ui -- --screenshots storage/ui-audit   # also save a PNG per page/viewport
  *   npm run audit:ui -- --pages /dashboard,/chores       # just these pages
+ *   npm run audit:ui -- --all                            # every parameter-free page behind login (from the route list)
  *
  * Needs a browser: `npx playwright-core install chromium` (or set CHROMIUM_PATH to an existing one).
  * Exits 1 when anything fails, so it can gate a CI step.
  */
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
@@ -65,7 +67,35 @@ const DEFAULT_PAGES = [
     '/settings/notifications',
     '/settings/integrations',
 ];
-const PAGES = opt('pages') ? String(opt('pages')).split(',') : DEFAULT_PAGES;
+// --all: the same page list crash-check walks (every GET route behind `auth` with no URL parameter), so a new page is
+// audited the day it exists instead of only when somebody remembers to add it above.
+function allPages() {
+    const skip =
+        /(export|download|callback|connect|logout|broadcasting|^api\/|^up$|^offline$|^storage|confirm|two-factor|^email\/|^share-target|^csp-report)/;
+    const out = execFileSync(
+        'php',
+        ['artisan', 'route:list', '--json', '--method=GET'],
+        { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 },
+    );
+
+    return JSON.parse(out.slice(out.indexOf('[')))
+        .filter(
+            (r) =>
+                !r.uri.includes('{') &&
+                (r.middleware ?? []).some((m) => m === 'auth') &&
+                !(r.middleware ?? []).some((m) =>
+                    String(m).startsWith('guest'),
+                ) &&
+                !skip.test(r.uri),
+        )
+        .map((r) => `/${r.uri}`.replace(/^\/\/+/, '/'))
+        .sort();
+}
+const PAGES = opt('pages')
+    ? String(opt('pages')).split(',')
+    : opt('all')
+      ? allPages()
+      : DEFAULT_PAGES;
 const SHOTS = opt('screenshots');
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
@@ -145,6 +175,13 @@ for (const vp of VIEWPORTS) {
             .goto(BASE + path, { waitUntil: 'networkidle' })
             .catch(() => null);
         await page.waitForTimeout(200);
+        // A JSON endpoint is not a page (the route list can't tell them apart): skip it rather than flag it.
+        if (
+            res &&
+            !String(res.headers()['content-type'] ?? '').includes('html')
+        ) {
+            continue;
+        }
         checked++;
         const tag = `${vp.name} ${path}`;
 
@@ -188,7 +225,9 @@ for (const vp of VIEWPORTS) {
             return {
                 title: document.title,
                 // Rendered (not display:none) — screen-reader-only headings count.
-                h1: [...document.querySelectorAll('h1')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length,
+                h1: [...document.querySelectorAll('h1')].filter((e) =>
+                    e.checkVisibility({ visibilityProperty: true }),
+                ).length,
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 smallFields: fields.filter(
                     (e) => parseFloat(getComputedStyle(e).fontSize) < 16,
