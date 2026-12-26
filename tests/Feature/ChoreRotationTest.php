@@ -154,3 +154,31 @@ test('rotation is set up from the chores API: ordered pool, family-scoped, start
     $this->actingAs($owner)->putJson("/chores/$id", ['name' => 'Trash', 'rotation_paused' => false])->assertOk();
     expect($chore->fresh()->last_rotated_on->toDateString())->toBe($owner->localNow()->toDateString());
 });
+
+test('the preview shows exactly what the next rotations will do, and nothing for a paused chore', function () {
+    $owner = createAdminUser();
+    [$chore, [$ann, $ben, $cy], $mon, $tue] = rotatingChore($owner);
+    FamilyMember::query()->update(['nickname' => null]);
+    $service = app(ChoreRotationService::class);
+    $today = Carbon::parse('2026-11-30 09:00:00', 'UTC'); // a Monday; the previous one was missed, so it rotates "this week"
+
+    $weeks = $service->preview($chore->fresh(), $today, 3);
+    expect($weeks)->toHaveCount(3)
+        ->and($weeks[0]['week_of'])->toBe('2026-11-30')
+        ->and($weeks[0]['days'])->toBe([['day' => 1, 'names' => ['Ben']], ['day' => 2, 'names' => ['Cy']]])
+        ->and($weeks[1]['days'])->toBe([['day' => 1, 'names' => ['Cy']], ['day' => 2, 'names' => ['Ann']]]);
+
+    // Do it for real and the preview was right; the next preview now starts a week later.
+    $service->rotateDue($today);
+    expect($mon->fresh()->family_member_id)->toBe($ben->id)->and($tue->fresh()->family_member_id)->toBe($cy->id);
+    $after = $service->preview($chore->fresh(), $today, 1);
+    expect($after[0]['week_of'])->toBe('2026-12-07')->and($after[0]['days'][0]['names'])->toBe(['Cy']);
+
+    $chore->forceFill(['rotation_paused' => true])->save();
+    expect($service->preview($chore->fresh(), $today))->toBe([]);
+
+    // Over the API: family-scoped and visible to anyone who can see chores.
+    $chore->forceFill(['rotation_paused' => false])->save();
+    $this->actingAs($owner)->getJson("/chores/{$chore->id}/rotation")->assertOk()->assertJsonCount(4, 'weeks');
+    $this->actingAs(createAdminUser())->getJson("/chores/{$chore->id}/rotation")->assertStatus(403);
+});

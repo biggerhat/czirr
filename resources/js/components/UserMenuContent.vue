@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { Keyboard, LogOut, Settings } from '@lucide/vue';
+import { Flag, Keyboard, LogOut, Settings } from '@lucide/vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -8,6 +8,7 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import UserInfo from '@/components/UserInfo.vue';
+import { reportState } from '@/composables/useReportProblem';
 import { shortcutsState } from '@/composables/useShortcuts';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
@@ -44,6 +45,13 @@ defineProps<Props>();
         >
             <Keyboard class="mr-2 h-4 w-4" />
             Keyboard shortcuts
+        </DropdownMenuItem>
+        <DropdownMenuItem
+            class="cursor-pointer"
+            @select="reportState.open = true"
+        >
+            <Flag class="mr-2 h-4 w-4" />
+            Something looks wrong
         </DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />

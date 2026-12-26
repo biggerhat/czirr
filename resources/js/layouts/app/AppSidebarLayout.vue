@@ -11,6 +11,7 @@ import OfflineBanner from '@/components/OfflineBanner.vue';
 import OfflineQueueBanner from '@/components/OfflineQueueBanner.vue';
 import PullIndicator from '@/components/PullIndicator.vue';
 import QuickAdd from '@/components/QuickAdd.vue';
+import ReportProblemDialog from '@/components/ReportProblemDialog.vue';
 import ShortcutsDialog from '@/components/ShortcutsDialog.vue';
 import Toaster from '@/components/Toaster.vue';
 import { useOfflineSync } from '@/composables/useOfflineSync';
@@ -83,6 +84,7 @@ onMounted(async () => {
         <PullIndicator />
         <ConfirmHost />
         <ShortcutsDialog />
+        <ReportProblemDialog />
         <Toaster />
     </AppShell>
 </template>

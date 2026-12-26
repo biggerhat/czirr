@@ -52,6 +52,7 @@ type Entry = {
 const props = defineProps<{
     today: string;
     challenge: Challenge | null;
+    streak: number;
     members: Member[];
     me: number | null;
     week: {
@@ -376,6 +377,9 @@ const source = (s: Entry['source']) =>
                         >{{ week.minutes }} minutes as a family</span
                     >
                 </h2>
+                <p v-if="streak >= 2" class="text-sm">
+                    🔥 The family has moved {{ streak }} days in a row.
+                </p>
                 <div class="flex flex-wrap gap-2">
                     <span
                         v-for="m in members.filter((x) => week.people[x.id])"

@@ -36,6 +36,7 @@ class MovementController extends Controller
         return Inertia::render('movement/Index', [
             'today' => $today->toDateString(),
             'challenge' => $movement->current($user),
+            'streak' => $movement->familyStreak($user),
             'members' => $members->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color, 'avatar_url' => $m->avatar_url])->values(),
             'me' => $user->myFamilyMember()?->id,
             'week' => [

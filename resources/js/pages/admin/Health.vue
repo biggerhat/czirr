@@ -20,13 +20,33 @@ type Check = {
     detail: string;
 };
 
+type Report = {
+    id: number;
+    path: string;
+    note: string;
+    device: string | null;
+    who: string | null;
+    at: string | null;
+    resolved: boolean;
+};
+
 defineProps<{
+    reports: Report[];
     checks: Check[];
     backups: { name: string; kb: number; at: string }[];
     now: string;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'System health' }];
+
+async function resolveReport(id: number) {
+    await api('PATCH', `/problem-reports/${id}/resolve`);
+    router.reload({ only: ['reports'] });
+}
+async function removeReport(id: number) {
+    await api('DELETE', `/problem-reports/${id}`);
+    router.reload({ only: ['reports'] });
+}
 const running = ref(false);
 const message = ref('');
 
@@ -232,6 +252,64 @@ const when = (iso: string) =>
                             changed.
                         </p>
                     </template>
+                </div>
+
+                <div class="space-y-2 rounded-xl border bg-card p-3 text-sm">
+                    <h2 class="font-medium">Reported problems</h2>
+                    <p
+                        v-if="reports.length === 0"
+                        class="text-muted-foreground"
+                    >
+                        Nothing reported. Anyone can send a note from the
+                        account menu, "Something looks wrong".
+                    </p>
+                    <ul v-else class="space-y-2">
+                        <li
+                            v-for="r in reports"
+                            :key="r.id"
+                            class="rounded-lg border p-2"
+                        >
+                            <p
+                                :class="
+                                    r.resolved
+                                        ? 'text-muted-foreground line-through'
+                                        : ''
+                                "
+                            >
+                                {{ r.note }}
+                            </p>
+                            <p class="mt-1 text-xs text-muted-foreground">
+                                {{ r.who ?? 'Someone' }} on
+                                <code>{{ r.path }}</code>
+                                <template v-if="r.at">
+                                    ·
+                                    {{ new Date(r.at).toLocaleString() }}
+                                </template>
+                            </p>
+                            <p
+                                v-if="r.device"
+                                class="truncate text-xs text-muted-foreground"
+                            >
+                                {{ r.device }}
+                            </p>
+                            <div class="mt-1.5 flex gap-2">
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    @click="resolveReport(r.id)"
+                                >
+                                    {{ r.resolved ? 'Reopen' : 'Mark fixed' }}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    @click="removeReport(r.id)"
+                                >
+                                    Delete
+                                </Button>
+                            </div>
+                        </li>
+                    </ul>
                 </div>
 
                 <details class="rounded-xl border bg-card p-3 text-sm">

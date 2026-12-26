@@ -160,3 +160,19 @@ test('movement shows on the report card, the weekly recap and the wall display',
 
     $this->actingAs($owner)->get('/display')->assertInertia(fn ($p) => $p->where('movement.minutes', 40)->where('movement.percent', 40));
 });
+
+test('the family streak counts days in a row and waits for today', function () {
+    [$owner, $sam, $kid] = movementFamily();
+    $log = fn (int $daysAgo) => (new MovementLog)->forceFill(['user_id' => $owner->id, 'family_member_id' => $sam->id, 'kind' => 'play', 'minutes' => 20, 'logged_on' => now()->subDays($daysAgo)->toDateString(), 'created_by' => $kid->id])->save();
+    $svc = app(MovementService::class);
+
+    expect($svc->familyStreak($owner->fresh()))->toBe(0);
+    foreach ([1, 2, 3] as $d) {
+        $log($d);
+    }
+    expect($svc->familyStreak($owner->fresh()))->toBe(3); // today not over yet: still 3
+    $log(0);
+    expect($svc->familyStreak($owner->fresh()))->toBe(4);
+    $log(5); // a gap at 4 days ago: the older day doesn't count
+    expect($svc->familyStreak($owner->fresh()))->toBe(4);
+});
