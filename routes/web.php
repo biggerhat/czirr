@@ -473,6 +473,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('games/spelling/check', [\App\Http\Controllers\SpellingController::class, 'check'])->middleware(['permission:school.create', 'throttle:10,1'])->name('games.spelling.check');
     Route::get('games/spelling/define', [\App\Http\Controllers\SpellingController::class, 'define'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('games.spelling.define');
     Route::get('games/memory', fn () => \Inertia\Inertia::render('games/Memory'))->middleware('permission:lists.view')->name('games.memory');
+    Route::get('games/sudoku', fn () => \Inertia\Inertia::render('games/Sudoku'))->middleware('permission:lists.view')->name('games.sudoku');
 
     Route::get('games', [ScoreGameController::class, 'index'])->middleware('permission:lists.view')->name('games.index');
     Route::post('games', [ScoreGameController::class, 'store'])->middleware(['permission:lists.create', 'throttle:60,1'])->name('games.store');
