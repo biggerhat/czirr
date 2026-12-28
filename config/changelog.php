@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-03-04-kid-logins',
+        'date' => '2027-03-04',
+        'title' => 'Kids\' logins: a tighter default',
+        'summary' => 'A child\'s login now sees what a child needs and nothing more: their day, chores, lists, games, photos, pets and school.',
+        'items' => [
+            ['better', 'Children no longer see recipes, meal plans, contacts, the family journal, places or any health page (growth, records, medications). Grown-ups are unchanged.'],
+            ['better', 'Those pages are closed to a child even if they type the address.'],
+        ],
+        'behind' => [
+            'Child role loses recipes, cookbooks, meal-plans, contacts, memories, places and growth permissions; their index/show routes now require the view permission. Existing installs run db:seed --class=RoleAndPermissionSeeder. ChildRoleTest added.',
+        ],
+        'prs' => [162],
+    ],
+    [
         'id' => '2027-03-03-game-night-2',
         'date' => '2027-03-03',
         'title' => 'More games: photo puzzles, crosswords, bingo, and new duels',

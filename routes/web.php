@@ -174,17 +174,17 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('board/{post}', [BoardController::class, 'destroy'])->middleware('permission:lists.view')->name('board.destroy');
 
     // Recipes
-    Route::get('recipes', [RecipeController::class, 'index'])->name('recipes.index');
+    Route::get('recipes', [RecipeController::class, 'index'])->middleware('permission:recipes.view')->name('recipes.index');
     Route::post('recipes/import', RecipeImportController::class)->middleware(['permission:recipes.create', 'throttle:20,1'])->name('recipes.import');
-    Route::put('recipes/{recipe}/rating', [RecipeRatingController::class, 'update'])->name('recipes.rating.update');
-    Route::delete('recipes/{recipe}/rating', [RecipeRatingController::class, 'destroy'])->name('recipes.rating.destroy');
+    Route::put('recipes/{recipe}/rating', [RecipeRatingController::class, 'update'])->middleware('permission:recipes.view')->name('recipes.rating.update');
+    Route::delete('recipes/{recipe}/rating', [RecipeRatingController::class, 'destroy'])->middleware('permission:recipes.view')->name('recipes.rating.destroy');
     Route::get('recipes/create', [RecipeController::class, 'create'])->middleware('permission:recipes.create')->name('recipes.create');
     Route::get('recipes/{recipe}/edit', [RecipeController::class, 'edit'])->middleware('permission:recipes.edit')->name('recipes.edit');
-    Route::get('recipes/{recipe}', [RecipeController::class, 'show'])->name('recipes.show');
+    Route::get('recipes/{recipe}', [RecipeController::class, 'show'])->middleware('permission:recipes.view')->name('recipes.show');
     Route::post('recipes', [RecipeController::class, 'store'])->middleware('permission:recipes.create');
     Route::put('recipes/{recipe}', [RecipeController::class, 'update'])->middleware('permission:recipes.edit');
     Route::delete('recipes/{recipe}', [RecipeController::class, 'destroy'])->middleware('permission:recipes.delete');
-    Route::get('recipes/{recipe}/photo', [RecipePhotoController::class, 'show'])->name('recipes.photo.show');
+    Route::get('recipes/{recipe}/photo', [RecipePhotoController::class, 'show'])->middleware('permission:recipes.view')->name('recipes.photo.show');
     Route::post('recipes/{recipe}/photo', [RecipePhotoController::class, 'store'])->middleware(['permission:recipes.edit', 'throttle:30,1'])->name('recipes.photo.store');
     Route::delete('recipes/{recipe}/photo', [RecipePhotoController::class, 'destroy'])->middleware('permission:recipes.edit')->name('recipes.photo.destroy');
     Route::post('recipes/{recipe}/duplicate', [RecipeActionsController::class, 'duplicate'])->middleware(['permission:recipes.create', 'throttle:30,1'])->name('recipes.duplicate');
@@ -199,8 +199,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('recipe-tags/{recipeTag}', [RecipeTagController::class, 'destroy'])->middleware('permission:recipe-tags.delete');
 
     // Cookbooks
-    Route::get('cookbooks', [CookbookController::class, 'index'])->name('cookbooks.index');
-    Route::get('cookbooks/{cookbook}', [CookbookController::class, 'show'])->name('cookbooks.show');
+    Route::get('cookbooks', [CookbookController::class, 'index'])->middleware('permission:cookbooks.view')->name('cookbooks.index');
+    Route::get('cookbooks/{cookbook}', [CookbookController::class, 'show'])->middleware('permission:cookbooks.view')->name('cookbooks.show');
     Route::post('cookbooks', [CookbookController::class, 'store'])->middleware('permission:cookbooks.create');
     Route::put('cookbooks/{cookbook}', [CookbookController::class, 'update'])->middleware('permission:cookbooks.edit');
     Route::delete('cookbooks/{cookbook}', [CookbookController::class, 'destroy'])->middleware('permission:cookbooks.delete');
@@ -208,7 +208,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('cookbooks/{cookbook}/recipes/{recipe}', [CookbookController::class, 'removeRecipe'])->middleware('permission:cookbooks.edit');
 
     // Meal Plans
-    Route::get('meal-plans', [MealPlanController::class, 'index'])->name('meal-plans.index');
+    Route::get('meal-plans', [MealPlanController::class, 'index'])->middleware('permission:meal-plans.view')->name('meal-plans.index');
     Route::post('meal-plan-entries', [MealPlanController::class, 'store'])->middleware('permission:meal-plans.create');
     Route::put('meal-plan-entries/{mealPlanEntry}', [MealPlanController::class, 'update'])->middleware('permission:meal-plans.edit');
     Route::delete('meal-plan-entries/{mealPlanEntry}', [MealPlanController::class, 'destroy'])->middleware('permission:meal-plans.delete');
@@ -539,7 +539,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::delete('gallery/items/{mediaItem}', [GalleryController::class, 'destroy'])->middleware('permission:gallery.delete')->name('gallery.destroy');
 
     // Contacts
-    Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
+    Route::get('contacts', [ContactController::class, 'index'])->middleware('permission:contacts.view')->name('contacts.index');
     Route::post('contacts', [ContactController::class, 'store'])->middleware('permission:contacts.create');
     Route::put('contacts/{contact}', [ContactController::class, 'update'])->middleware('permission:contacts.edit');
     Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->middleware('permission:contacts.delete');

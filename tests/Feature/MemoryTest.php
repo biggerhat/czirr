@@ -80,15 +80,15 @@ test('the timeline filters by person, kind, year and search', function () {
         ->and($count('?q=%25'))->toBe(0); // LIKE wildcards are escaped
 });
 
-test('kids can read and add but not edit or delete', function () {
+test('kids cannot read, add, edit or delete memories', function () {
     $child = createUserWithRole('child');
     $memory = $child->familyOwner()->memories()->create(['kind' => 'memory', 'body' => 'Old one', 'happened_on' => '2026-01-01']);
 
-    $this->actingAs($child)->get('/memories')->assertOk()->assertInertia(fn ($p) => $p
-        ->component('memories/Index')->where('can.create', true)->where('can.edit', false));
-    $this->actingAs($child)->postJson('/memories', ['kind' => 'memory', 'body' => 'Mine', 'happened_on' => '2026-06-01'])->assertCreated();
+    $this->actingAs($child)->get('/memories')->assertForbidden();
+    $this->actingAs($child)->postJson('/memories', ['kind' => 'memory', 'body' => 'Mine', 'happened_on' => '2026-06-01'])->assertForbidden();
     $this->actingAs($child)->putJson("/memories/{$memory->id}", ['kind' => 'memory', 'body' => 'Changed', 'happened_on' => '2026-01-01'])->assertForbidden();
     $this->actingAs($child)->deleteJson("/memories/{$memory->id}")->assertForbidden();
+    expect($memory->fresh()->body)->toBe('Old one');
 });
 
 test('parents edit entries and re-tag people, and deleting works', function () {

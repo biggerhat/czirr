@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Kids' logins: a tighter default — March 4, 2027
+
+*A child's login now sees what a child needs and nothing more: their day, chores, lists, games, photos, pets and school.*
+
+### Improved
+
+- Children no longer see recipes, meal plans, contacts, the family journal, places or any health page (growth, records, medications). Grown-ups are unchanged.
+- Those pages are closed to a child even if they type the address.
+
+### Behind the scenes
+
+- Child role loses recipes, cookbooks, meal-plans, contacts, memories, places and growth permissions; their index/show routes now require the view permission. Existing installs run db:seed --class=RoleAndPermissionSeeder. ChildRoleTest added.
+
+<sub>Pull requests: #162</sub>
+
 ## More games: photo puzzles, crosswords, bingo, and new duels — March 3, 2027
 
 *Game night keeps growing: puzzles from your own photos, a crossword, a scavenger hunt, three new head-to-head games and trivia about your family.*

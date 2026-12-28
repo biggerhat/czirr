@@ -90,9 +90,9 @@ test('edit and delete work for the family', function () {
     expect(GrowthMeasurement::count())->toBe(0);
 });
 
-test('kids can look but not record', function () {
+test('kids cannot see or record measurements', function () {
     $kid = createUserWithRole('child');
-    $this->actingAs($kid)->get('/growth')->assertOk();
+    $this->actingAs($kid)->get('/growth')->assertForbidden();
     $this->actingAs($kid)->postJson('/growth', ['measured_on' => '2026-06-01', 'height_cm' => 100])->assertForbidden();
 });
 
