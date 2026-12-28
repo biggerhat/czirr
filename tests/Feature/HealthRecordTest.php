@@ -41,7 +41,7 @@ test('kids can read records but not add or delete; other families are shut out',
     $child = User::factory()->create();
     $child->assignRole('child');
     FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Login', 'linked_user_id' => $child->id]);
-    $this->actingAs($child)->get('/health-records')->assertOk()->assertInertia(fn ($p) => $p->where('can.create', false)->has('records', 1));
+    $this->actingAs($child)->get('/health-records')->assertForbidden();
     $this->actingAs($child)->postJson('/health-records', ['family_member_id' => $kid->id, 'kind' => 'checkup', 'title' => 'x', 'occurred_on' => now()->toDateString()])->assertForbidden();
     $this->actingAs($child)->deleteJson("/health-records/{$r->id}")->assertForbidden();
 

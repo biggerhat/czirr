@@ -54,8 +54,12 @@ test('only people who can edit the family set the home address, and it belongs t
     $this->actingAs($owner)->putJson('/places/home', ['address' => '1 Home St', 'lat' => 39.8, 'lon' => -89.6])->assertOk();
     $this->actingAs($owner)->putJson('/places/home', ['address' => '1 Home St', 'lat' => 99, 'lon' => -89.6])->assertUnprocessable();
 
-    // The linked child sees the owner's home distances; another family sees none.
-    $this->actingAs($kid)->get('/places')->assertInertia(fn ($p) => $p->where('home.address', '1 Home St'));
+    // A linked parent sees the owner's home distances (a child can't open Places); another family sees none.
+    $this->actingAs($kid)->get('/places')->assertForbidden();
+    $other = User::factory()->create();
+    $other->assignRole('parent');
+    $owner->familyMembers()->create(['name' => 'Alex', 'linked_user_id' => $other->id]);
+    $this->actingAs($other)->get('/places')->assertInertia(fn ($p) => $p->where('home.address', '1 Home St'));
     $this->actingAs(createAdminUser())->get('/places')->assertInertia(fn ($p) => $p->where('home.address', null));
 
     $this->actingAs($owner)->deleteJson('/places/home')->assertNoContent();

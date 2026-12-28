@@ -62,12 +62,12 @@ test('search sections follow the viewer\'s permissions', function () {
 
     $keys = collect($this->actingAs($child)->getJson('/search?q=zebra')->json('sections'))->pluck('key');
 
-    expect($keys)->toContain('places')->toContain('pets');
+    // Kids don't hold places.view by default, so only the pet turns up.
+    expect($keys)->not->toContain('places')->toContain('pets');
 
-    // Take the permission away and the section disappears.
-    $child->revokePermissionTo('places.view');
-    $child->roles->each(fn ($r) => $r->revokePermissionTo('places.view'));
+    // Grant the permission and the section appears.
+    $child->roles->each(fn ($r) => $r->givePermissionTo('places.view'));
     app(Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     $keys = collect($this->actingAs($child->fresh())->getJson('/search?q=zebra')->json('sections'))->pluck('key');
-    expect($keys)->not->toContain('places')->toContain('pets');
+    expect($keys)->toContain('places')->toContain('pets');
 });

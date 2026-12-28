@@ -112,17 +112,16 @@ test('only images are accepted and a place holds a limited number', function () 
     $this->actingAs($admin)->post("/places/{$p->id}/photos", ['photo' => UploadedFile::fake()->image('extra.jpg')], ['Accept' => 'application/json'])->assertUnprocessable();
 });
 
-test('kids can browse and add but not edit or delete', function () {
+test('kids cannot browse, add, edit or delete places', function () {
     $child = createUserWithRole('child');
     $p = place($child);
 
-    $this->actingAs($child)->get('/places')->assertOk()->assertInertia(fn ($page) => $page->where('can.create', true)->where('can.edit', false));
-    $this->actingAs($child)->postJson('/places', ['name' => 'Creek', 'category' => 'water', 'status' => 'want'])->assertCreated();
-    $this->actingAs($child)->postJson("/places/{$p->id}/visits", ['visited_on' => '2026-06-14'])->assertCreated();
+    $this->actingAs($child)->get('/places')->assertForbidden();
+    $this->actingAs($child)->postJson('/places', ['name' => 'Creek', 'category' => 'water', 'status' => 'want'])->assertForbidden();
+    $this->actingAs($child)->postJson("/places/{$p->id}/visits", ['visited_on' => '2026-06-14'])->assertForbidden();
     $this->actingAs($child)->putJson("/places/{$p->id}", ['name' => 'Changed', 'category' => 'park', 'status' => 'want'])->assertForbidden();
     $this->actingAs($child)->deleteJson("/places/{$p->id}")->assertForbidden();
-    $visitId = $p->visits()->value('id');
-    $this->actingAs($child)->deleteJson("/places/visits/{$visitId}")->assertForbidden();
+    expect($p->fresh()->name)->not->toBe('Changed');
 });
 
 test('another family\'s places, photos, links and visits are off limits', function () {

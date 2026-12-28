@@ -22,13 +22,11 @@ enum DefaultRole: string
                 fn (string $p) => $p !== Permission::RolesManage->value,
             )),
             self::Child => [
-                // View-only for most modules
+                // View-only for the calendar and chores. Recipes, meal plans, contacts, memories,
+                // places and every health page (growth, records, medications) are deliberately
+                // left to the grown-ups.
                 Permission::EventsView->value,
-                Permission::RecipesView->value,
-                Permission::CookbooksView->value,
-                Permission::MealPlansView->value,
                 Permission::ChoresView->value,
-                Permission::ContactsView->value,
 
                 // Full list access (matches current child behavior)
                 Permission::ListsView->value,
@@ -44,20 +42,9 @@ enum DefaultRole: string
                 Permission::PetsView->value,
                 Permission::PetsCreate->value,
 
-                // Kids can read the family journal and add their own entries; editing/removing stays with parents
-                Permission::MemoriesView->value,
-                Permission::MemoriesCreate->value,
-
                 // Kids can see their school list, add to it and tick things off; editing/removing stays with parents
                 Permission::SchoolView->value,
                 Permission::SchoolCreate->value,
-
-                // Kids can browse places and add their own finds, photos and visits; editing/removing stays with parents
-                Permission::PlacesView->value,
-                Permission::PlacesCreate->value,
-
-                // Kids can look at the charts, parents record the numbers
-                Permission::GrowthView->value,
             ],
         };
     }

@@ -97,8 +97,8 @@ test('no reminders outside the course dates or when paused; kids are not nagged'
     Notification::assertNothingSent();
 });
 
-test('kids can look at the list but not change it', function () {
+test('kids can neither see nor change the medication list', function () {
     $kid = createUserWithRole('child');
-    $this->actingAs($kid)->get('/health')->assertOk();
+    $this->actingAs($kid)->get('/health')->assertForbidden();
     $this->actingAs($kid)->postJson('/health/medications', [])->assertForbidden();
 });
