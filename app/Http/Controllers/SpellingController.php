@@ -27,6 +27,15 @@ class SpellingController extends Controller
         ]);
     }
 
+    /** The family's spelling lists as a word source for the word search game (read only). */
+    public function wordSearch(Request $request): Response
+    {
+        return Inertia::render('games/WordSearch', [
+            'lists' => SpellingList::where('user_id', $request->user()->familyOwnerId())->latest()->limit(50)->get()
+                ->map(fn (SpellingList $l) => ['id' => $l->id, 'title' => $l->title, 'words' => $l->words])->values(),
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $ownerId = $request->user()->familyOwnerId();

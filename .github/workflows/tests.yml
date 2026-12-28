@@ -65,5 +65,8 @@ jobs:
       - name: Sudoku engine check
         run: npm run check:sudoku
 
+      - name: Game engines check
+        run: npm run check:games
+
       - name: Tests
         run: ./vendor/bin/pest

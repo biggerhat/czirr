@@ -13,6 +13,7 @@
         "audit:ui": "node scripts/ui-audit.mjs",
         "crash-check": "node scripts/crash-check.mjs",
         "types": "vue-tsc --noEmit",
+        "check:games": "node --experimental-strip-types scripts/games-check.mjs",
         "check:sudoku": "node --experimental-strip-types scripts/sudoku-check.mjs",
         "test:e2e": "node --test tests/e2e/smoke.test.mjs"
     },

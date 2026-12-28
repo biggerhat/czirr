@@ -17,6 +17,25 @@
 
 return [
     [
+        'id' => '2027-03-02-game-night',
+        'date' => '2027-03-02',
+        'title' => 'Five new games and a family leaderboard',
+        'summary' => 'Game night grows: word puzzles, a mine field, tile sliding, quick sums, and a board that shows who is best at each.',
+        'items' => [
+            ['new', 'Word search: hunt for hidden words by dragging across the letters. Pick a theme or use words from your own spelling lists; Easy, Medium and Hard grids.'],
+            ['new', 'Word guess: find the five-letter word in six tries. Today\'s word is the same for the whole family, and you can copy your result to share.'],
+            ['new', 'Minesweeper with Easy, Medium and Hard fields. Your first tap is always safe, and press-and-hold flags a mine.'],
+            ['new', '2048: swipe to slide and merge tiles. Your game is saved on the device and you can undo your last move.'],
+            ['new', 'Math sprint: one minute of adding, subtracting or times tables. Beat your own best.'],
+            ['new', 'Game night → Leaderboard: everyone\'s best time or score for each game and level. Sudoku and the new games add to it by themselves.'],
+            ['better', 'Game night\'s page list is now grouped into Play together, Puzzles, Quick games and Learn & explore.'],
+        ],
+        'behind' => [
+            'New game_scores table (migration) behind GameScoreController and config/games.php (the games, levels, direction and plausible ranges the server accepts). Game engines are pure TypeScript guarded by npm run check:games in CI.',
+        ],
+        'prs' => [160],
+    ],
+    [
         'id' => '2027-03-01-sudoku',
         'date' => '2027-03-01',
         'title' => 'Sudoku in Game night',
