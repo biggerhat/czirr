@@ -10,9 +10,18 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
 import type { BreadcrumbItem } from '@/types';
 
+type Kind = 'tictactoe' | 'connect4' | 'checkers' | 'dots' | 'battleship';
+const KINDS: { id: Kind; label: string }[] = [
+    { id: 'connect4', label: 'Connect Four' },
+    { id: 'tictactoe', label: 'Tic-tac-toe' },
+    { id: 'checkers', label: 'Checkers' },
+    { id: 'dots', label: 'Dots & boxes' },
+    { id: 'battleship', label: 'Battleship' },
+];
+
 interface Duel {
     id: number;
-    kind: 'tictactoe' | 'connect4';
+    kind: Kind;
     status: 'active' | 'won' | 'draw';
     player_one: { id: number; name: string };
     player_two: { id: number; name: string };
@@ -31,12 +40,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Duels' },
 ];
 
-const kind = ref<'tictactoe' | 'connect4'>('connect4');
+const kind = ref<Kind>('connect4');
 const opponent = ref<number | null>(props.opponents[0]?.id ?? null);
 const error = ref<string | null>(null);
 
-const label = (k: string) =>
-    k === 'connect4' ? 'Connect Four' : 'Tic-tac-toe';
+const label = (k: string) => KINDS.find((x) => x.id === k)?.label ?? k;
 const other = (g: Duel) =>
     g.player_one.id === props.currentUserId ? g.player_two : g.player_one;
 const state = (g: Duel) => {
@@ -84,22 +92,19 @@ async function start() {
                     >
                 </CardHeader>
                 <CardContent class="flex flex-col gap-3">
-                    <div class="flex gap-2">
+                    <div
+                        class="flex flex-wrap gap-2"
+                        role="group"
+                        aria-label="Game"
+                    >
                         <Button
+                            v-for="k in KINDS"
+                            :key="k.id"
                             size="sm"
-                            :variant="
-                                kind === 'connect4' ? 'default' : 'outline'
-                            "
-                            @click="kind = 'connect4'"
-                            >Connect Four</Button
-                        >
-                        <Button
-                            size="sm"
-                            :variant="
-                                kind === 'tictactoe' ? 'default' : 'outline'
-                            "
-                            @click="kind = 'tictactoe'"
-                            >Tic-tac-toe</Button
+                            :variant="kind === k.id ? 'default' : 'outline'"
+                            :aria-pressed="kind === k.id"
+                            @click="kind = k.id"
+                            >{{ k.label }}</Button
                         >
                     </div>
                     <p

@@ -2,6 +2,9 @@
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { Trash2 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import BattleshipBoard from '@/components/duels/BattleshipBoard.vue';
+import CheckersBoard from '@/components/duels/CheckersBoard.vue';
+import DotsBoard from '@/components/duels/DotsBoard.vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/composables/useConfirm';
@@ -11,11 +14,29 @@ import type { BreadcrumbItem } from '@/types';
 
 const { confirm: ask } = useConfirm();
 
+type Kind = 'tictactoe' | 'connect4' | 'checkers' | 'dots' | 'battleship';
+const TITLES: Record<Kind, string> = {
+    tictactoe: 'Tic-tac-toe',
+    connect4: 'Connect Four',
+    checkers: 'Checkers',
+    dots: 'Dots & boxes',
+    battleship: 'Battleship',
+};
+
 const props = defineProps<{
     game: {
         id: number;
-        kind: 'tictactoe' | 'connect4';
+        kind: Kind;
         board: (number | null)[];
+        view: {
+            fleet: (number | null)[];
+            incoming: (number | null)[];
+            shots: (number | null)[];
+            sunk: number[];
+            enemy: (number | null)[] | null;
+        } | null;
+        legal: number[];
+        my_mark: 1 | 2;
         cols: number;
         status: 'active' | 'won' | 'draw';
         player_one: { id: number; name: string };
@@ -29,7 +50,7 @@ const props = defineProps<{
 const breadcrumbs = computed<BreadcrumbItem[]>(() => [
     { title: 'Game night', href: '/games' },
     { title: 'Duels', href: '/games/duels' },
-    { title: props.game.kind === 'connect4' ? 'Connect Four' : 'Tic-tac-toe' },
+    { title: TITLES[props.game.kind] },
 ]);
 
 const page = usePage();
@@ -64,6 +85,12 @@ async function play(index: number) {
     error.value = null;
     const move =
         props.game.kind === 'connect4' ? index % props.game.cols : index;
+    await send(move);
+}
+
+async function send(move: number) {
+    if (!myTurn.value) return;
+    error.value = null;
     const res = await api('POST', `/games/duels/${props.game.id}/move`, {
         move,
     });
@@ -99,7 +126,7 @@ onBeforeUnmount(() => timer && clearInterval(timer));
 </script>
 
 <template>
-    <Head :title="game.kind === 'connect4' ? 'Connect Four' : 'Tic-tac-toe'" />
+    <Head :title="TITLES[game.kind]" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <PageShell width="sm">
             <h1 class="text-2xl font-semibold tracking-tight">
@@ -109,7 +136,30 @@ onBeforeUnmount(() => timer && clearInterval(timer));
                 <span class="text-warning">●</span>
             </h1>
             <p class="text-sm font-medium" role="status">{{ status }}</p>
+            <CheckersBoard
+                v-if="game.kind === 'checkers'"
+                :board="game.board"
+                :legal="game.legal"
+                :mark="game.my_mark"
+                :my-turn="myTurn"
+                @move="send"
+            />
+            <DotsBoard
+                v-else-if="game.kind === 'dots'"
+                :board="game.board"
+                :n="game.cols"
+                :mark="game.my_mark"
+                :my-turn="myTurn"
+                @move="send"
+            />
+            <BattleshipBoard
+                v-else-if="game.kind === 'battleship' && game.view"
+                :view="game.view"
+                :my-turn="myTurn"
+                @move="send"
+            />
             <div
+                v-else
                 class="grid gap-1.5 rounded-xl bg-blue-700 p-2"
                 :class="game.kind === 'tictactoe' ? 'bg-slate-700' : ''"
                 :style="{

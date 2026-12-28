@@ -54,6 +54,25 @@ return [
         'max' => 3000000,
         'levels' => ['classic' => 'Classic'],
     ],
+    'photopuzzle' => [
+        'label' => 'Photo puzzle',
+        'better' => 'lower',
+        'unit' => 'time',
+        'min' => 3,
+        'max' => 7200,
+        'levels' => [
+            'slide3' => 'Slide 3×3', 'slide4' => 'Slide 4×4', 'slide5' => 'Slide 5×5',
+            'swap3' => 'Swap 3×3', 'swap4' => 'Swap 4×4', 'swap5' => 'Swap 5×5',
+        ],
+    ],
+    'crossword' => [
+        'label' => 'Crossword',
+        'better' => 'lower',
+        'unit' => 'time',
+        'min' => 10,
+        'max' => 7200,
+        'levels' => ['small' => 'Small', 'medium' => 'Medium', 'large' => 'Large'],
+    ],
     'math' => [
         'label' => 'Math sprint',
         'better' => 'higher',
