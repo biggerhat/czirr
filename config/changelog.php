@@ -17,6 +17,24 @@
 
 return [
     [
+        'id' => '2027-03-03-game-night-2',
+        'date' => '2027-03-03',
+        'title' => 'More games: photo puzzles, crosswords, bingo, and new duels',
+        'summary' => 'Game night keeps growing: puzzles from your own photos, a crossword, a scavenger hunt, three new head-to-head games and trivia about your family.',
+        'items' => [
+            ['new', 'Photo puzzle: slide the tiles or swap the pieces to put a family photo back together (3x3 to 5x5). Pick any photo from the gallery.'],
+            ['new', 'Crossword: a fresh mini crossword each time, in three sizes, with a check button and a reveal.'],
+            ['new', 'Scavenger bingo: a card of things to find at home, outside, on a road trip or in the kitchen. The card is the same for everyone each day.'],
+            ['new', 'Duels: play Checkers, Dots and boxes, and Battleship against another family member, turn by turn.'],
+            ['new', 'Trivia: a new About our family topic with questions made from your birthdays, quotes, places and pets.'],
+            ['better', 'Photo puzzles and crosswords add your best times to the family leaderboard.'],
+        ],
+        'behind' => [
+            'New DuelRules service (checkers, dots, battleship share grid_games; battleship never sends the other fleet), FamilyTriviaService (category 0 on the trivia page), engines for slide puzzle, crossword and scavenger covered by check:games. No migration.',
+        ],
+        'prs' => [161],
+    ],
+    [
         'id' => '2027-03-02-game-night',
         'date' => '2027-03-02',
         'title' => 'Five new games and a family leaderboard',

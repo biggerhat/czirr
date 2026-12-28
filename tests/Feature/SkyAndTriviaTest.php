@@ -153,7 +153,7 @@ test('trivia input is validated and a rate limit or outage is a friendly 503', f
 test('the trivia page lists the family and the topics, and guests are sent to log in', function () {
     $owner = createAdminUser();
     App\Models\FamilyMember::factory()->create(['user_id' => $owner->id, 'name' => 'Maya']);
-    $this->actingAs($owner)->get('/games/trivia')->assertOk()->assertInertia(fn ($p) => $p->component('games/Trivia')->has('categories', 16)->where('members', fn ($m) => collect($m)->contains('name', 'Maya')));
+    $this->actingAs($owner)->get('/games/trivia')->assertOk()->assertInertia(fn ($p) => $p->component('games/Trivia')->has('categories', 17)->where('members', fn ($m) => collect($m)->contains('name', 'Maya')));
     auth()->logout();
     $this->get('/games/trivia')->assertRedirect('/login');
 });

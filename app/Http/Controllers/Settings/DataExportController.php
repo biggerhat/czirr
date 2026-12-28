@@ -53,7 +53,8 @@ class DataExportController extends Controller
             'contacts' => Contact::where('user_id', $id)->get(),
             'gallery' => \App\Models\MediaItem::where('user_id', $id)->ready()->with(['tags:id,name'])->get(['id', 'album_id', 'type', 'original_name', 'mime', 'size', 'taken_at', 'caption', 'is_favorite']),
             'gallery_albums' => \App\Models\GalleryAlbum::where('user_id', $id)->get(),
-            'grid_games' => \App\Models\GridGame::where('user_id', $id)->get(),
+            // battleship keeps both fleets in the board, so an export must not become a way to peek mid-game
+            'grid_games' => \App\Models\GridGame::where('user_id', $id)->get()->map(fn ($g) => $g->kind === 'battleship' && $g->status === 'active' ? collect($g)->except('board')->all() : $g),
             'score_games' => \App\Models\ScoreGame::where('user_id', $id)->get(),
             'savings' => \App\Models\SavingsEntry::where('user_id', $id)->get(),
             'budget' => [

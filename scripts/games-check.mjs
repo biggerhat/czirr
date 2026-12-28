@@ -1,5 +1,11 @@
 // Guards the engines of the Game night puzzles (resources/js/lib/*.ts). Run with: npm run check:games (Node 22.6+ runs the .ts files).
 import assert from 'node:assert/strict';
+import {
+    BANK,
+    CW_LEVELS,
+    entryCells,
+    generate as crossword,
+} from '../resources/js/lib/crossword.ts';
 import { canMove, move, newGame } from '../resources/js/lib/game2048.ts';
 import { KINDS, makeQuestion } from '../resources/js/lib/mathsprint.ts';
 import {
@@ -11,6 +17,21 @@ import {
     reveal,
     won,
 } from '../resources/js/lib/minesweeper.ts';
+import {
+    HUNTS,
+    SIZES,
+    bingos,
+    card,
+    lines,
+} from '../resources/js/lib/scavenger.ts';
+import {
+    isSolved,
+    movable,
+    shuffleSlide,
+    shuffleSwap,
+    slide,
+    solved,
+} from '../resources/js/lib/slidepuzzle.ts';
 import { rng } from '../resources/js/lib/sudoku.ts';
 import {
     ANSWERS,
@@ -180,4 +201,152 @@ for (const kind of KINDS) {
     }
 }
 console.log('math sprint OK');
+// --- photo puzzles
+for (const n of [3, 4, 5]) {
+    for (let seed = 1; seed <= 20; seed++) {
+        const board = shuffleSlide(n, rng(seed));
+        assert.ok(
+            !isSolved(board),
+            'a shuffled sliding puzzle is not already solved',
+        );
+        assert.deepEqual(
+            [...board].sort((a, b) => a - b),
+            solved(n),
+            'every piece is still there',
+        );
+        const swapped = shuffleSwap(n, rng(seed));
+        assert.ok(!isSolved(swapped));
+        assert.deepEqual(
+            [...swapped].sort((a, b) => a - b),
+            solved(n),
+        );
+    }
+}
+{
+    const n = 3;
+    const key = (b) => b.join(',');
+    const target = key(solved(n));
+    const start = shuffleSlide(n, rng(9));
+    const seen = new Set([key(start)]);
+    let frontier = [start];
+    let reached = false;
+    for (let depth = 0; depth < 40 && !reached && frontier.length; depth++) {
+        const next = [];
+        for (const b of frontier) {
+            for (const t of movable(b, n)) {
+                const m = slide(b, n, t);
+                const k = key(m);
+                if (k === target) reached = true;
+                if (!seen.has(k)) {
+                    seen.add(k);
+                    next.push(m);
+                }
+            }
+        }
+        frontier = next;
+    }
+    assert.ok(reached, 'the shuffled 3x3 can be solved');
+}
+assert.equal(
+    slide(solved(3), 3, 0),
+    null,
+    'a tile away from the blank does not move',
+);
+console.log('photo puzzles OK');
+
+// --- crossword: words read back, each crosses another, no stray runs
+assert.equal(
+    new Set(BANK.map(([w]) => w)).size,
+    BANK.length,
+    'no duplicate crossword words',
+);
+assert.ok(
+    BANK.every(([w, c]) => /^[A-Z]{3,8}$/.test(w) && c.length > 5),
+    'bank entries are well formed',
+);
+for (const level of CW_LEVELS) {
+    for (let seed = 1; seed <= 25; seed++) {
+        const cw = crossword(level.words, rng(seed * 13));
+        assert.ok(
+            cw.entries.length >= level.words - 2,
+            `${level.id} seed ${seed}: only ${cw.entries.length} words`,
+        );
+        for (const e of cw.entries) {
+            const cells = entryCells(cw, e);
+            assert.equal(cells.map((i) => cw.cells[i]).join(''), e.answer);
+            assert.equal(cw.numbers[cells[0]], e.number);
+            assert.ok(
+                cells.some((i) =>
+                    cw.entries.some(
+                        (o) => o !== e && entryCells(cw, o).includes(i),
+                    ),
+                ),
+                `${e.answer} crosses another word`,
+            );
+        }
+        const runs = [];
+        for (let r = 0; r < cw.rows; r++) {
+            let run = '';
+            for (let c = 0; c <= cw.cols; c++) {
+                const ch = c < cw.cols ? cw.cells[r * cw.cols + c] : '';
+                if (ch) run += ch;
+                else {
+                    if (run.length > 1) runs.push(['across', run]);
+                    run = '';
+                }
+            }
+        }
+        for (let c = 0; c < cw.cols; c++) {
+            let run = '';
+            for (let r = 0; r <= cw.rows; r++) {
+                const ch = r < cw.rows ? cw.cells[r * cw.cols + c] : '';
+                if (ch) run += ch;
+                else {
+                    if (run.length > 1) runs.push(['down', run]);
+                    run = '';
+                }
+            }
+        }
+        for (const [dir, run] of runs)
+            assert.ok(
+                cw.entries.some((e) => e.dir === dir && e.answer === run),
+                `${level.id} seed ${seed}: stray ${dir} run ${run}`,
+            );
+        assert.equal(runs.length, cw.entries.length);
+    }
+}
+console.log('crossword OK');
+// --- scavenger bingo
+for (const h of HUNTS) {
+    assert.equal(
+        new Set(h.items).size,
+        h.items.length,
+        `${h.id}: no duplicate items`,
+    );
+    for (const { n } of SIZES) {
+        assert.ok(
+            h.items.length >= n * n,
+            `${h.id} has enough items for ${n}x${n}`,
+        );
+        const a = card(h.id, n, '2027-03-02');
+        assert.equal(a.length, n * n);
+        assert.equal(new Set(a).size, n * n, 'no repeats on a card');
+        assert.deepEqual(
+            a,
+            card(h.id, n, '2027-03-02'),
+            'the same day gives the same card',
+        );
+        assert.notDeepEqual(
+            a,
+            card(h.id, n, '2027-03-03'),
+            'another day gives another card',
+        );
+        assert.equal(lines(n).length, 2 * n + 2);
+        const found = new Array(n * n).fill(false);
+        assert.equal(bingos(n, found).length, 0);
+        for (let k = 0; k < n; k++) found[k * n + k] = true;
+        assert.equal(bingos(n, found).length, 1, 'a diagonal is a bingo');
+    }
+}
+console.log('scavenger OK');
 console.log('Game engines OK');

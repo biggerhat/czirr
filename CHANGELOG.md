@@ -2,6 +2,28 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## More games: photo puzzles, crosswords, bingo, and new duels — March 3, 2027
+
+*Game night keeps growing: puzzles from your own photos, a crossword, a scavenger hunt, three new head-to-head games and trivia about your family.*
+
+### New
+
+- Photo puzzle: slide the tiles or swap the pieces to put a family photo back together (3x3 to 5x5). Pick any photo from the gallery.
+- Crossword: a fresh mini crossword each time, in three sizes, with a check button and a reveal.
+- Scavenger bingo: a card of things to find at home, outside, on a road trip or in the kitchen. The card is the same for everyone each day.
+- Duels: play Checkers, Dots and boxes, and Battleship against another family member, turn by turn.
+- Trivia: a new About our family topic with questions made from your birthdays, quotes, places and pets.
+
+### Improved
+
+- Photo puzzles and crosswords add your best times to the family leaderboard.
+
+### Behind the scenes
+
+- New DuelRules service (checkers, dots, battleship share grid_games; battleship never sends the other fleet), FamilyTriviaService (category 0 on the trivia page), engines for slide puzzle, crossword and scavenger covered by check:games. No migration.
+
+<sub>Pull requests: #161</sub>
+
 ## Five new games and a family leaderboard — March 2, 2027
 
 *Game night grows: word puzzles, a mine field, tile sliding, quick sums, and a board that shows who is best at each.*

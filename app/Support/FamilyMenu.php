@@ -19,7 +19,7 @@ class FamilyMenu
         '/gatherings', '/my-day', '/board', '/lists', '/rides', '/display', '/meal-plans', '/recipes', '/pantry',
         '/pets', '/contacts', '/gallery', '/budgeting', '/maintenance', '/vehicles', '/year-in-review', '/whats-new',
         // hub tabs
-        '/scoreboard', '/report-card', '/movement', '/checklist', '/rewards', '/savings', '/yahtzee', '/games/duels', '/games/trivia', '/games/spelling', '/games/nature', '/games/sudoku', '/games/wordsearch', '/games/wordguess', '/games/minesweeper', '/games/2048', '/games/math', '/games/leaderboard', '/games/memory',
+        '/scoreboard', '/report-card', '/movement', '/checklist', '/rewards', '/savings', '/yahtzee', '/games/duels', '/games/trivia', '/games/spelling', '/games/nature', '/games/sudoku', '/games/wordsearch', '/games/wordguess', '/games/minesweeper', '/games/2048', '/games/math', '/games/leaderboard', '/games/photopuzzle', '/games/crossword', '/games/scavenger', '/games/memory',
         '/meeting', '/info', '/memories', '/school', '/gifts', '/places', '/documents', '/vault', '/growth', '/health-records', '/health',
     ];
 
