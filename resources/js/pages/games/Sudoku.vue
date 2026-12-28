@@ -22,6 +22,7 @@ import {
 import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { confetti } from '@/lib/celebrate';
+import { postScore, scoreNote } from '@/lib/gameScores';
 import {
     LEVELS,
     applyStep,
@@ -88,6 +89,7 @@ const loading = ref(false);
 const showMistakes = ref(true);
 const best = ref<number | null>(null);
 const statsOpen = ref(false);
+const boardNote = ref('');
 const stats = ref<Stats | null>(null);
 const streak = ref({ current: 0, today: false });
 const levelIds = LEVELS.map((l) => l.id);
@@ -262,6 +264,7 @@ async function start(id: LevelId, dailyDate: string | null = null) {
     seconds.value = 0;
     mistakes.value = 0;
     hints.value = 0;
+    boardNote.value = '';
     daily.value = dailyDate;
     done.value = false;
     noteMode.value = false;
@@ -363,6 +366,13 @@ function checkWin() {
         hints: hints.value,
     });
     best.value = stats.value.levels[levelId.value].best;
+    boardNote.value = '';
+    // only a clean, hint-free solve counts on the family board
+    if (hints.value === 0 && seconds.value >= 5) {
+        void postScore('sudoku', levelId.value, seconds.value).then((r) => {
+            boardNote.value = scoreNote(r);
+        });
+    }
     if (daily.value) {
         try {
             localStorage.setItem(
@@ -490,7 +500,7 @@ const status = computed(() => {
                 ? `${hints.value} hint${hints.value === 1 ? '' : 's'}`
                 : 'no hints',
         ];
-        return `Solved in ${clock.value} with ${extras.join(' and ')}! 🎉`;
+        return `Solved in ${clock.value} with ${extras.join(' and ')}! 🎉 ${boardNote.value}`.trim();
     }
     return '';
 });

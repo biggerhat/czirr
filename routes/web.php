@@ -474,6 +474,13 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('games/spelling/define', [\App\Http\Controllers\SpellingController::class, 'define'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('games.spelling.define');
     Route::get('games/memory', fn () => \Inertia\Inertia::render('games/Memory'))->middleware('permission:lists.view')->name('games.memory');
     Route::get('games/sudoku', fn () => \Inertia\Inertia::render('games/Sudoku'))->middleware('permission:lists.view')->name('games.sudoku');
+    Route::get('games/wordsearch', [\App\Http\Controllers\SpellingController::class, 'wordSearch'])->middleware('permission:lists.view')->name('games.wordsearch');
+    Route::get('games/wordguess', fn () => \Inertia\Inertia::render('games/WordGuess'))->middleware('permission:lists.view')->name('games.wordguess');
+    Route::get('games/minesweeper', fn () => \Inertia\Inertia::render('games/Minesweeper'))->middleware('permission:lists.view')->name('games.minesweeper');
+    Route::get('games/2048', fn () => \Inertia\Inertia::render('games/Game2048'))->middleware('permission:lists.view')->name('games.2048');
+    Route::get('games/math', fn () => \Inertia\Inertia::render('games/MathSprint'))->middleware('permission:lists.view')->name('games.math');
+    Route::get('games/leaderboard', [\App\Http\Controllers\GameScoreController::class, 'index'])->middleware('permission:lists.view')->name('games.leaderboard');
+    Route::post('games/scores', [\App\Http\Controllers\GameScoreController::class, 'store'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('games.scores.store');
 
     Route::get('games', [ScoreGameController::class, 'index'])->middleware('permission:lists.view')->name('games.index');
     Route::post('games', [ScoreGameController::class, 'store'])->middleware(['permission:lists.create', 'throttle:60,1'])->name('games.store');

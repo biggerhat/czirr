@@ -2,6 +2,29 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Five new games and a family leaderboard — March 2, 2027
+
+*Game night grows: word puzzles, a mine field, tile sliding, quick sums, and a board that shows who is best at each.*
+
+### New
+
+- Word search: hunt for hidden words by dragging across the letters. Pick a theme or use words from your own spelling lists; Easy, Medium and Hard grids.
+- Word guess: find the five-letter word in six tries. Today's word is the same for the whole family, and you can copy your result to share.
+- Minesweeper with Easy, Medium and Hard fields. Your first tap is always safe, and press-and-hold flags a mine.
+- 2048: swipe to slide and merge tiles. Your game is saved on the device and you can undo your last move.
+- Math sprint: one minute of adding, subtracting or times tables. Beat your own best.
+- Game night → Leaderboard: everyone's best time or score for each game and level. Sudoku and the new games add to it by themselves.
+
+### Improved
+
+- Game night's page list is now grouped into Play together, Puzzles, Quick games and Learn & explore.
+
+### Behind the scenes
+
+- New game_scores table (migration) behind GameScoreController and config/games.php (the games, levels, direction and plausible ranges the server accepts). Game engines are pure TypeScript guarded by npm run check:games in CI.
+
+<sub>Pull requests: #160</sub>
+
 ## Sudoku in Game night — March 1, 2027
 
 *A new puzzle game that works on every phone, with levels from little-kid to expert.*
