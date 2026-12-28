@@ -18,6 +18,13 @@ import {
     won,
 } from '../resources/js/lib/minesweeper.ts';
 import {
+    HUNTS,
+    SIZES,
+    bingos,
+    card,
+    lines,
+} from '../resources/js/lib/scavenger.ts';
+import {
     isSolved,
     movable,
     shuffleSlide,
@@ -309,4 +316,37 @@ for (const level of CW_LEVELS) {
     }
 }
 console.log('crossword OK');
+// --- scavenger bingo
+for (const h of HUNTS) {
+    assert.equal(
+        new Set(h.items).size,
+        h.items.length,
+        `${h.id}: no duplicate items`,
+    );
+    for (const { n } of SIZES) {
+        assert.ok(
+            h.items.length >= n * n,
+            `${h.id} has enough items for ${n}x${n}`,
+        );
+        const a = card(h.id, n, '2027-03-02');
+        assert.equal(a.length, n * n);
+        assert.equal(new Set(a).size, n * n, 'no repeats on a card');
+        assert.deepEqual(
+            a,
+            card(h.id, n, '2027-03-02'),
+            'the same day gives the same card',
+        );
+        assert.notDeepEqual(
+            a,
+            card(h.id, n, '2027-03-03'),
+            'another day gives another card',
+        );
+        assert.equal(lines(n).length, 2 * n + 2);
+        const found = new Array(n * n).fill(false);
+        assert.equal(bingos(n, found).length, 0);
+        for (let k = 0; k < n; k++) found[k * n + k] = true;
+        assert.equal(bingos(n, found).length, 1, 'a diagonal is a bingo');
+    }
+}
+console.log('scavenger OK');
 console.log('Game engines OK');

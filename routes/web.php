@@ -481,6 +481,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('games/math', fn () => \Inertia\Inertia::render('games/MathSprint'))->middleware('permission:lists.view')->name('games.math');
     Route::get('games/photopuzzle', fn () => \Inertia\Inertia::render('games/PhotoPuzzle'))->middleware('permission:lists.view')->name('games.photopuzzle');
     Route::get('games/crossword', fn () => \Inertia\Inertia::render('games/Crossword'))->middleware('permission:lists.view')->name('games.crossword');
+    Route::get('games/scavenger', fn () => \Inertia\Inertia::render('games/Scavenger'))->middleware('permission:lists.view')->name('games.scavenger');
     Route::get('games/leaderboard', [\App\Http\Controllers\GameScoreController::class, 'index'])->middleware('permission:lists.view')->name('games.leaderboard');
     Route::post('games/scores', [\App\Http\Controllers\GameScoreController::class, 'store'])->middleware(['permission:lists.view', 'throttle:60,1'])->name('games.scores.store');
 

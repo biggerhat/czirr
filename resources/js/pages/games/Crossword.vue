@@ -236,7 +236,7 @@ onBeforeUnmount(() => {
                     :style="{
                         gridTemplateColumns: `repeat(${cw.cols}, 2.4rem)`,
                     }"
-                    role="grid"
+                    role="group"
                     aria-label="Crossword grid"
                 >
                     <template v-for="(letter, i) in cw.cells" :key="i">

@@ -47,7 +47,7 @@ const cells = computed<Cell[]>(() => {
     return out;
 });
 
-const track = computed(() => `repeat(${props.n}, 0.9rem 1fr) 0.9rem`);
+const track = computed(() => `repeat(${props.n}, 2rem 1fr) 2rem`);
 const colour = (m: number | null) =>
     m === 1 ? 'bg-red-500' : m === 2 ? 'bg-yellow-400' : '';
 const edgeName = (e: { index: number; horizontal: boolean }) =>

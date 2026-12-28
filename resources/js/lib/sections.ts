@@ -23,6 +23,7 @@ import {
     MapPin,
     Pill,
     Puzzle,
+    ScanSearch,
     ImagePlay,
     PiggyBank,
     Ruler,
@@ -231,6 +232,15 @@ export const SECTIONS: Record<
                 blurb: 'One minute of sums',
                 group: 'Quick games',
                 match: /^\/games\/math(\/|$)/,
+                permission: 'lists.view',
+            },
+            {
+                title: 'Scavenger bingo',
+                href: '/games/scavenger',
+                icon: ScanSearch,
+                blurb: 'Find things around you',
+                group: 'Family',
+                match: /^\/games\/scavenger(\/|$)/,
                 permission: 'lists.view',
             },
             {

@@ -75,7 +75,7 @@ test('guests cannot post or read scores', function () {
 test('every new game page opens for parents and kids', function () {
     $parent = createUserWithRole('parent');
     $kid = createUserWithRole('child');
-    foreach (['wordsearch', 'wordguess', 'minesweeper', '2048', 'math', 'leaderboard'] as $page) {
+    foreach (['wordsearch', 'wordguess', 'minesweeper', '2048', 'math', 'leaderboard', 'photopuzzle', 'crossword', 'scavenger'] as $page) {
         $this->actingAs($parent)->get("/games/$page")->assertOk();
         $this->actingAs($kid)->get("/games/$page")->assertOk();
     }
