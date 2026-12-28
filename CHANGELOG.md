@@ -2,6 +2,28 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Sudoku in Game night — March 1, 2027
+
+*A new puzzle game that works on every phone, with levels from little-kid to expert.*
+
+### New
+
+- Game night → Sudoku: six levels, from a 4×4 Mini and a 6×6 Kids grid up to Easy, Medium, Hard and Expert 9×9 puzzles.
+- Pencil notes, undo, and a Hint button that explains the next logical move instead of just giving the answer.
+- Today's puzzle is the same for everyone in the family, so you can compare how you did.
+- Your game is saved on the device, so closing the tab never loses a half-finished puzzle. Best times are kept per level.
+- Sudoku Stats: puzzles solved, best and average time per level, mistakes, perfect games (no mistakes, no hints) and a daily-puzzle streak. Kept on your device.
+
+### Improved
+
+- A wrong number turns red the moment you enter it, and the finish message tells you how many mistakes and hints it took.
+
+### Behind the scenes
+
+- Puzzles are generated in the browser (seeded generator, uniqueness proof by solution counting, a human-style solver that grades difficulty and powers the hints); no server work and no migration. npm run check:sudoku guards it in CI.
+
+<sub>Pull requests: #159</sub>
+
 ## Something looks wrong, rotation preview and a movement streak — February 28, 2027
 
 *Small things that make the app easier to trust and to plan with.*
