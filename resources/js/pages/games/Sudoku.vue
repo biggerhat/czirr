@@ -6,11 +6,19 @@ import {
     Lightbulb,
     Pencil,
     RotateCcw,
+    Trophy,
     Undo2,
 } from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import PageShell from '@/components/PageShell.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { confetti } from '@/lib/celebrate';
@@ -26,6 +34,15 @@ import {
     stateFrom,
 } from '@/lib/sudoku';
 import type { LevelId, Puzzle } from '@/lib/sudoku';
+import {
+    clockText,
+    dailyStreak,
+    loadStats,
+    recordSolve,
+    recordStart,
+    resetStats,
+} from '@/lib/sudokuStats';
+import type { Stats } from '@/lib/sudokuStats';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -70,6 +87,10 @@ const done = ref(false);
 const loading = ref(false);
 const showMistakes = ref(true);
 const best = ref<number | null>(null);
+const statsOpen = ref(false);
+const stats = ref<Stats | null>(null);
+const streak = ref({ current: 0, today: false });
+const levelIds = LEVELS.map((l) => l.id);
 let ticker: ReturnType<typeof setInterval> | null = null;
 
 const level = computed(() => levelById(levelId.value));
@@ -209,12 +230,7 @@ function saveSettings() {
 }
 
 function readBest() {
-    try {
-        const v = localStorage.getItem(`sudoku-best-${levelId.value}`);
-        best.value = v ? Number(v) : null;
-    } catch {
-        best.value = null;
-    }
+    best.value = loadStats(levelIds).levels[levelId.value].best;
 }
 
 function tick() {
@@ -223,11 +239,7 @@ function tick() {
     if (seconds.value % 5 === 0) save();
 }
 
-const clock = computed(() => {
-    const m = Math.floor(seconds.value / 60);
-    const s = seconds.value % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
-});
+const clock = computed(() => clockText(seconds.value));
 
 /* --------------------------------- a new game -------------------------------- */
 
@@ -254,6 +266,7 @@ async function start(id: LevelId, dailyDate: string | null = null) {
     done.value = false;
     noteMode.value = false;
     loading.value = false;
+    recordStart(id, levelIds);
     readBest();
     saveSettings();
     save();
@@ -344,21 +357,21 @@ function checkWin() {
     selected.value = null;
     hint.value = null;
     confetti();
-    try {
-        const key = `sudoku-best-${levelId.value}`;
-        const prev = Number(localStorage.getItem(key) ?? 0);
-        if (hints.value === 0 && (!prev || seconds.value < prev)) {
-            localStorage.setItem(key, String(seconds.value));
-            best.value = seconds.value;
-        }
-        if (daily.value) {
+    stats.value = recordSolve(levelId.value, levelIds, {
+        seconds: seconds.value,
+        mistakes: mistakes.value,
+        hints: hints.value,
+    });
+    best.value = stats.value.levels[levelId.value].best;
+    if (daily.value) {
+        try {
             localStorage.setItem(
                 `sudoku-daily-${daily.value}-${levelId.value}`,
                 String(seconds.value),
             );
+        } catch {
+            /* storage unavailable */
         }
-    } catch {
-        /* storage unavailable */
     }
 }
 
@@ -469,10 +482,42 @@ function setShowMistakes(e: Event) {
 const status = computed(() => {
     if (loading.value) return 'Making your puzzle…';
     if (done.value) {
-        return `Solved in ${clock.value}${hints.value ? ` with ${hints.value} hint${hints.value === 1 ? '' : 's'}` : ''}! 🎉`;
+        const extras = [
+            mistakes.value
+                ? `${mistakes.value} mistake${mistakes.value === 1 ? '' : 's'}`
+                : 'no mistakes',
+            hints.value
+                ? `${hints.value} hint${hints.value === 1 ? '' : 's'}`
+                : 'no hints',
+        ];
+        return `Solved in ${clock.value} with ${extras.join(' and ')}! 🎉`;
     }
     return '';
 });
+
+function openStats() {
+    stats.value = loadStats(levelIds);
+    streak.value = dailyStreak(today(), levelIds);
+    statsOpen.value = true;
+}
+
+async function clearStats() {
+    if (
+        !(await confirm(
+            'Delete all your Sudoku records and stats on this device?',
+            { destructive: true },
+        ))
+    ) {
+        return;
+    }
+    resetStats(levelIds);
+    stats.value = loadStats(levelIds);
+    streak.value = dailyStreak(today(), levelIds);
+    readBest();
+}
+
+const average = (l: { solved: number; seconds: number }) =>
+    l.solved ? clockText(Math.round(l.seconds / l.solved)) : '–';
 
 onMounted(() => {
     let startLevel: LevelId = 'easy';
@@ -571,9 +616,7 @@ onBeforeUnmount(() => {
                     </template>
                     Hints {{ hints
                     }}<template v-if="best !== null">
-                        · Best {{ Math.floor(best / 60) }}:{{
-                            String(best % 60).padStart(2, '0')
-                        }}</template
+                        · Best {{ clockText(best) }}</template
                     >
                 </span>
             </div>
@@ -722,15 +765,162 @@ onBeforeUnmount(() => {
                     />
                     Show mistakes
                 </label>
-                <Button variant="ghost" size="sm" @click="restart"
-                    >Start this one over</Button
-                >
+                <div class="flex gap-1">
+                    <Button variant="ghost" size="sm" @click="openStats"
+                        ><Trophy class="size-4" /> Stats</Button
+                    >
+                    <Button variant="ghost" size="sm" @click="restart"
+                        >Start over</Button
+                    >
+                </div>
             </div>
             <p class="text-xs text-muted-foreground">
                 Tap a square, then a number. Keyboard: arrows move, 1–9 enter, N
                 toggles notes. Puzzles are made on your device and your progress
                 is saved here.
             </p>
+
+            <Dialog v-model:open="statsOpen">
+                <DialogContent class="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Your Sudoku stats</DialogTitle>
+                        <DialogDescription
+                            >Kept on this device. A best time only counts when
+                            you didn't use a hint; a perfect game has no
+                            mistakes and no hints.</DialogDescription
+                        >
+                    </DialogHeader>
+                    <div v-if="stats" class="space-y-4">
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-lg border p-2">
+                                <p class="text-xl font-semibold tabular-nums">
+                                    {{ streak.current }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    day streak, today's puzzle
+                                </p>
+                            </div>
+                            <div class="rounded-lg border p-2">
+                                <p class="text-xl font-semibold tabular-nums">
+                                    {{ stats.perfectStreak }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    perfect games in a row
+                                </p>
+                            </div>
+                            <div class="rounded-lg border p-2">
+                                <p class="text-xl font-semibold tabular-nums">
+                                    {{ stats.bestPerfectStreak }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    best perfect run
+                                </p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm tabular-nums">
+                                <caption class="sr-only">
+                                    Records by level
+                                </caption>
+                                <thead>
+                                    <tr
+                                        class="text-left text-xs text-muted-foreground"
+                                    >
+                                        <th
+                                            scope="col"
+                                            class="py-1 pr-2 font-medium"
+                                        >
+                                            Level
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-1 font-medium"
+                                        >
+                                            Solved
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-1 font-medium"
+                                        >
+                                            Best
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-1 font-medium"
+                                        >
+                                            Average
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="px-1 font-medium"
+                                        >
+                                            Perfect
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            class="pl-1 font-medium"
+                                        >
+                                            Mistakes
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-for="l in LEVELS"
+                                        :key="l.id"
+                                        class="border-t"
+                                    >
+                                        <th
+                                            scope="row"
+                                            class="py-1.5 pr-2 text-left font-medium"
+                                        >
+                                            {{ l.label }}
+                                        </th>
+                                        <td class="px-1">
+                                            {{ stats.levels[l.id].solved
+                                            }}<span
+                                                class="text-muted-foreground"
+                                            >
+                                                /
+                                                {{
+                                                    stats.levels[l.id].started
+                                                }}</span
+                                            >
+                                        </td>
+                                        <td class="px-1">
+                                            {{
+                                                stats.levels[l.id].best !== null
+                                                    ? clockText(
+                                                          stats.levels[l.id]
+                                                              .best as number,
+                                                      )
+                                                    : '–'
+                                            }}
+                                        </td>
+                                        <td class="px-1">
+                                            {{ average(stats.levels[l.id]) }}
+                                        </td>
+                                        <td class="px-1">
+                                            {{ stats.levels[l.id].perfect }}
+                                        </td>
+                                        <td class="pl-1">
+                                            {{ stats.levels[l.id].mistakes }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            "Solved" shows puzzles finished out of puzzles
+                            started, so a puzzle you left for a new one counts
+                            as started only.
+                        </p>
+                        <Button variant="outline" size="sm" @click="clearStats"
+                            >Reset my stats</Button
+                        >
+                    </div>
+                </DialogContent>
+            </Dialog>
         </PageShell>
     </AppLayout>
 </template>

@@ -26,6 +26,8 @@ return [
             ['new', 'Pencil notes, undo, and a Hint button that explains the next logical move instead of just giving the answer.'],
             ['new', 'Today\'s puzzle is the same for everyone in the family, so you can compare how you did.'],
             ['new', 'Your game is saved on the device, so closing the tab never loses a half-finished puzzle. Best times are kept per level.'],
+            ['new', 'Sudoku Stats: puzzles solved, best and average time per level, mistakes, perfect games (no mistakes, no hints) and a daily-puzzle streak. Kept on your device.'],
+            ['better', 'A wrong number turns red the moment you enter it, and the finish message tells you how many mistakes and hints it took.'],
         ],
         'behind' => [
             'Puzzles are generated in the browser (seeded generator, uniqueness proof by solution counting, a human-style solver that grades difficulty and powers the hints); no server work and no migration. npm run check:sudoku guards it in CI.',

@@ -12,6 +12,11 @@ What's changed for the family, newest first. This file is generated from `config
 - Pencil notes, undo, and a Hint button that explains the next logical move instead of just giving the answer.
 - Today's puzzle is the same for everyone in the family, so you can compare how you did.
 - Your game is saved on the device, so closing the tab never loses a half-finished puzzle. Best times are kept per level.
+- Sudoku Stats: puzzles solved, best and average time per level, mistakes, perfect games (no mistakes, no hints) and a daily-puzzle streak. Kept on your device.
+
+### Improved
+
+- A wrong number turns red the moment you enter it, and the finish message tells you how many mistakes and hints it took.
 
 ### Behind the scenes
 
