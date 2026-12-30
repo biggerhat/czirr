@@ -27,7 +27,7 @@ return [
         'behind' => [
             'New daily_finishes table (run migrate). The puzzles are still built in the browser from the date.',
         ],
-        'prs' => [],
+        'prs' => [164],
     ],
     [
         'id' => '2027-03-05-cold-case',

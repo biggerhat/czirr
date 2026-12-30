@@ -14,6 +14,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - New daily_finishes table (run migrate). The puzzles are still built in the browser from the date.
 
+<sub>Pull requests: #164</sub>
+
 ## Cold case: murder mystery puzzles — March 5, 2027
 
 *Read what each suspect says, work out where everyone was, and name the killer.*
