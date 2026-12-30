@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Cold case: murder mystery puzzles — March 5, 2027
+
+*Read what each suspect says, work out where everyone was, and name the killer.*
+
+### New
+
+- Game night has Cold case: place everyone on the floor plan, one per row and column, using their statements. Every case can be solved by logic.
+- Six settings, each with its own suspects, drawn furniture and a feature of its own (fireplaces, airlocks, open decks, spotlights, snow, cameras), five difficulties from Junior to Expert, numbered cases, a daily case, hints, printing and best times.
+
+### Behind the scenes
+
+- Seeded generator and elimination solver in resources/js/lib/whodunit.ts, checked for uniqueness by check:games. No migration.
+
+<sub>Pull requests: #163</sub>
+
 ## Kids' logins: a tighter default — March 4, 2027
 
 *A child's login now sees what a child needs and nothing more: their day, chores, lists, games, photos, pets and school.*

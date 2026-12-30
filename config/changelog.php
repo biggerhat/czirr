@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-03-05-cold-case',
+        'date' => '2027-03-05',
+        'title' => 'Cold case: murder mystery puzzles',
+        'summary' => 'Read what each suspect says, work out where everyone was, and name the killer.',
+        'items' => [
+            ['new', 'Game night has Cold case: place everyone on the floor plan, one per row and column, using their statements. Every case can be solved by logic.'],
+            ['new', 'Six settings, each with its own suspects, drawn furniture and a feature of its own (fireplaces, airlocks, open decks, spotlights, snow, cameras), five difficulties from Junior to Expert, numbered cases, a daily case, hints, printing and best times.'],
+        ],
+        'behind' => [
+            'Seeded generator and elimination solver in resources/js/lib/whodunit.ts, checked for uniqueness by check:games. No migration.',
+        ],
+        'prs' => [163],
+    ],
+    [
         'id' => '2027-03-04-kid-logins',
         'date' => '2027-03-04',
         'title' => 'Kids\' logins: a tighter default',

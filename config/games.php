@@ -22,6 +22,14 @@ return [
         'max' => 14400,
         'levels' => ['mini' => 'Mini 4×4', 'kids' => 'Kids 6×6', 'easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard', 'expert' => 'Expert'],
     ],
+    'caper' => [
+        'label' => 'Cold case',
+        'better' => 'lower',
+        'unit' => 'time',
+        'min' => 5,
+        'max' => 14400,
+        'levels' => ['junior' => 'Junior', 'easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard', 'expert' => 'Expert'],
+    ],
     'wordsearch' => [
         'label' => 'Word search',
         'better' => 'lower',

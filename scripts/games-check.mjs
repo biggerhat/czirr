@@ -1,5 +1,6 @@
 // Guards the engines of the Game night puzzles (resources/js/lib/*.ts). Run with: npm run check:games (Node 22.6+ runs the .ts files).
 import assert from 'node:assert/strict';
+import { THEMES as CASE_THEMES } from '../resources/js/lib/caperThemes.ts';
 import {
     BANK,
     CW_LEVELS,
@@ -33,6 +34,13 @@ import {
     solved,
 } from '../resources/js/lib/slidepuzzle.ts';
 import { rng } from '../resources/js/lib/sudoku.ts';
+import {
+    LEVELS as CAPER_LEVELS,
+    OBJECTS,
+    generate as caper,
+    holds,
+    satisfies,
+} from '../resources/js/lib/whodunit.ts';
 import {
     ANSWERS,
     dailyWord,
@@ -350,3 +358,66 @@ for (const h of HUNTS) {
 }
 console.log('scavenger OK');
 console.log('Game engines OK');
+
+// Cold case: every case has exactly one answer, found here by brute force rather than by the solver that built it.
+function answers(p) {
+    const victim = p.n - 1;
+    const at = [];
+    let found = 0;
+    const place = (who) => {
+        if (found > 1) return;
+        if (who === p.n) {
+            if (satisfies(p, at)) found++;
+            return;
+        }
+        for (let c = 0; c < p.n * p.n; c++) {
+            if (p.objects[c] && OBJECTS[p.objects[c]].solid) continue;
+            if (
+                at.some(
+                    (o) =>
+                        o % p.n === c % p.n ||
+                        Math.floor(o / p.n) === Math.floor(c / p.n),
+                )
+            )
+                continue;
+            at.push(c);
+            // Prune on clues about one person only; the rest are judged on the full house.
+            const own =
+                who === victim ||
+                p.clues[who].every(
+                    (k) =>
+                        'other' in k ||
+                        k.kind === 'alone' ||
+                        holds(p, who, k, at),
+                );
+            if (own) place(who + 1);
+            at.pop();
+        }
+    };
+    place(0);
+    return found;
+}
+for (const { id, n } of CAPER_LEVELS) {
+    for (let seed = 1; seed <= (n > 7 ? 3 : 25); seed++) {
+        const p = caper(id, seed, CASE_THEMES[seed % CASE_THEMES.length].id);
+        assert.ok(
+            satisfies(p, p.solution),
+            `cold case ${id} ${seed}: the answer breaks a rule`,
+        );
+        assert.equal(
+            answers(p),
+            1,
+            `cold case ${id} ${seed}: not exactly one answer`,
+        );
+        assert.ok(
+            p.clues.slice(0, -1).every((c) => c.length >= 1 && c.length <= 3),
+        );
+        assert.equal(p.room[p.solution[p.culprit]], p.room[p.solution[n - 1]]);
+    }
+    assert.deepEqual(
+        caper(id, 7),
+        caper(id, 7),
+        `cold case ${id}: a seed must repeat`,
+    );
+}
+console.log('cold case ok');

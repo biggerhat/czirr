@@ -27,7 +27,7 @@ test('kids still reach their own pages', function (string $path) {
     $kid = createUserWithRole('child');
 
     $this->actingAs($kid)->get($path)->assertOk();
-})->with(['/calendar', '/lists', '/chores', '/rewards', '/gallery', '/pets', '/school', '/games', '/games/sudoku']);
+})->with(['/calendar', '/lists', '/chores', '/rewards', '/gallery', '/pets', '/school', '/games', '/games/sudoku', '/games/caper']);
 
 test('parents still reach the pages kids lost', function (string $path) {
     $parent = createUserWithRole('parent');
