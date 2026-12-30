@@ -22,6 +22,7 @@ import {
 import { useConfirm } from '@/composables/useConfirm';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { confetti } from '@/lib/celebrate';
+import { DAILY_SUDOKU, openedForToday, recordDaily } from '@/lib/dailyPuzzles';
 import { postScore, scoreNote } from '@/lib/gameScores';
 import {
     LEVELS,
@@ -374,6 +375,9 @@ function checkWin() {
         });
     }
     if (daily.value) {
+        if (levelId.value === DAILY_SUDOKU) {
+            recordDaily('sudoku', daily.value, seconds.value, hints.value > 0);
+        }
         try {
             localStorage.setItem(
                 `sudoku-daily-${daily.value}-${levelId.value}`,
@@ -558,7 +562,13 @@ onMounted(() => {
     } catch {
         /* a damaged save just means a new puzzle */
     }
-    if (!puzzle.value) void start(startLevel);
+    // From Today's puzzles: open the shared one unless it is already on screen.
+    if (
+        openedForToday() &&
+        !(daily.value === today() && levelId.value === DAILY_SUDOKU)
+    ) {
+        void startFresh(DAILY_SUDOKU, today());
+    } else if (!puzzle.value) void start(startLevel);
     ticker = setInterval(tick, 1000);
 });
 

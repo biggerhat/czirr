@@ -12,6 +12,12 @@ import { ART } from '@/lib/caperArt';
 import { THEMES, themeById } from '@/lib/caperThemes';
 import type { ThemeId } from '@/lib/caperThemes';
 import { confetti } from '@/lib/celebrate';
+import {
+    DAILY_CASE,
+    dailyTheme,
+    openedForToday,
+    recordDaily,
+} from '@/lib/dailyPuzzles';
 import { postScore, scoreNote } from '@/lib/gameScores';
 import {
     LEVELS,
@@ -176,6 +182,14 @@ async function go(number: number | null) {
     if (await mayLeave()) await open(number);
 }
 
+/** The case everyone shares today: its setting and size are fixed, whatever is picked above. */
+async function goToday() {
+    if (!(await mayLeave())) return;
+    theme.value = dailyTheme(today());
+    level.value = DAILY_CASE;
+    await open(null);
+}
+
 function occupant(cell: number): number {
     return game.value?.at.indexOf(cell) ?? -1;
 }
@@ -269,6 +283,9 @@ async function finish() {
     }
     confetti();
     save();
+    if (g.daily && p.level === DAILY_CASE && p.theme === dailyTheme(g.daily)) {
+        recordDaily('caper', g.daily, Math.max(1, g.seconds), g.helped);
+    }
     if (!g.helped) {
         const note = scoreNote(
             await postScore('caper', p.level, Math.max(1, g.seconds)),
@@ -443,8 +460,17 @@ onMounted(() => {
     } catch {
         solved.value = [];
     }
-    if (saved?.theme) open(saved.number, saved);
-    else open(nextOpen());
+    const onToday =
+        saved?.daily === today() &&
+        saved.level === DAILY_CASE &&
+        saved.theme === dailyTheme(today());
+    if (saved?.theme && (!openedForToday() || onToday)) {
+        open(saved.number, saved);
+    } else if (openedForToday()) {
+        // Put the case in progress on screen first, so leaving it is asked about.
+        if (saved?.theme) open(saved.number, saved).then(goToday);
+        else goToday();
+    } else open(nextOpen());
 });
 onBeforeUnmount(() => {
     window.clearInterval(timer);
@@ -529,7 +555,7 @@ onBeforeUnmount(() => {
                     variant="outline"
                     class="h-10"
                     :disabled="making"
-                    @click="go(null)"
+                    @click="goToday"
                     >Today's</Button
                 >
                 <span

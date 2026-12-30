@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { confetti } from '@/lib/celebrate';
+import { recordDaily } from '@/lib/dailyPuzzles';
 import { postScore, scoreNote } from '@/lib/gameScores';
 import { dailyWord, markGuess, randomWord } from '@/lib/wordguess';
 import type { Mark } from '@/lib/wordguess';
@@ -89,6 +90,16 @@ async function submit() {
     current.value = '';
     message.value = '';
     saveDaily();
+    if (
+        mode.value === 'daily' &&
+        (guess === answer.value || guesses.value.length >= TRIES)
+    ) {
+        recordDaily(
+            'wordguess',
+            today(),
+            guess === answer.value ? guesses.value.length : null,
+        );
+    }
     if (guess === answer.value) {
         confetti();
         const first = guesses.value.length;

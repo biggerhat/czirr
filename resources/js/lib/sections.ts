@@ -6,6 +6,7 @@ import {
     Brain,
     CalendarCheck,
     CircleHelp,
+    CalendarDays,
     ClipboardList,
     Fingerprint,
     Dices,
@@ -233,6 +234,15 @@ export const SECTIONS: Record<
                 blurb: 'One minute of sums',
                 group: 'Quick games',
                 match: /^\/games\/math(\/|$)/,
+                permission: 'lists.view',
+            },
+            {
+                title: "Today's puzzles",
+                href: '/games/today',
+                icon: CalendarDays,
+                blurb: 'Three puzzles for everyone',
+                group: 'Family',
+                match: /^\/games\/today(\/|$)/,
                 permission: 'lists.view',
             },
             {
