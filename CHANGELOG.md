@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Today's puzzles — March 6, 2027
+
+*One Sudoku, one word and one cold case a day, the same for the whole family.*
+
+### New
+
+- Game night has Today's puzzles: see who has finished each one, their times, and how many days in a row everyone has played.
+
+### Behind the scenes
+
+- New daily_finishes table (run migrate). The puzzles are still built in the browser from the date.
+
+<sub>Pull requests: #164</sub>
+
 ## Cold case: murder mystery puzzles — March 5, 2027
 
 *Read what each suspect says, work out where everyone was, and name the killer.*

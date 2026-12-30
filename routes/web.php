@@ -475,6 +475,8 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('games/memory', fn () => \Inertia\Inertia::render('games/Memory'))->middleware('permission:lists.view')->name('games.memory');
     Route::get('games/sudoku', fn () => \Inertia\Inertia::render('games/Sudoku'))->middleware('permission:lists.view')->name('games.sudoku');
     Route::get('games/caper', fn () => \Inertia\Inertia::render('games/ColdCase'))->middleware('permission:lists.view')->name('games.caper');
+    Route::get('games/today', [\App\Http\Controllers\DailyPuzzleController::class, 'index'])->middleware('permission:lists.view')->name('games.today');
+    Route::post('games/today', [\App\Http\Controllers\DailyPuzzleController::class, 'store'])->middleware(['permission:lists.view', 'throttle:30,1'])->name('games.today.store');
     Route::get('games/wordsearch', [\App\Http\Controllers\SpellingController::class, 'wordSearch'])->middleware('permission:lists.view')->name('games.wordsearch');
     Route::get('games/wordguess', fn () => \Inertia\Inertia::render('games/WordGuess'))->middleware('permission:lists.view')->name('games.wordguess');
     Route::get('games/minesweeper', fn () => \Inertia\Inertia::render('games/Minesweeper'))->middleware('permission:lists.view')->name('games.minesweeper');

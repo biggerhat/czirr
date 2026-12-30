@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-03-06-todays-puzzles',
+        'date' => '2027-03-06',
+        'title' => 'Today\'s puzzles',
+        'summary' => 'One Sudoku, one word and one cold case a day, the same for the whole family.',
+        'items' => [
+            ['new', 'Game night has Today\'s puzzles: see who has finished each one, their times, and how many days in a row everyone has played.'],
+        ],
+        'behind' => [
+            'New daily_finishes table (run migrate). The puzzles are still built in the browser from the date.',
+        ],
+        'prs' => [164],
+    ],
+    [
         'id' => '2027-03-05-cold-case',
         'date' => '2027-03-05',
         'title' => 'Cold case: murder mystery puzzles',
