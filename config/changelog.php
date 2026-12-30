@@ -28,7 +28,7 @@ return [
         'behind' => [
             'Seeded generator and elimination solver in resources/js/lib/whodunit.ts, checked for uniqueness by check:games. No migration.',
         ],
-        'prs' => [],
+        'prs' => [163],
     ],
     [
         'id' => '2027-03-04-kid-logins',

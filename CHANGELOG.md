@@ -15,6 +15,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - Seeded generator and elimination solver in resources/js/lib/whodunit.ts, checked for uniqueness by check:games. No migration.
 
+<sub>Pull requests: #163</sub>
+
 ## Kids' logins: a tighter default — March 4, 2027
 
 *A child's login now sees what a child needs and nothing more: their day, chores, lists, games, photos, pets and school.*
