@@ -9,6 +9,7 @@ import {
     HeartPulse,
     Images,
     LayoutGrid,
+    Library,
     ListChecks,
     MessagesSquare,
     PartyPopper,
@@ -115,6 +116,13 @@ export const buildNavItems = (
         group: 'Chores & fun',
         active: hubMatch('games'),
         hub: 'games',
+    },
+    {
+        title: 'Bookshelf',
+        href: '/books',
+        icon: Library,
+        permission: 'school.view',
+        group: 'Chores & fun',
     },
 
     {

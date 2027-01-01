@@ -19,7 +19,12 @@ export interface Product {
     quantity: string | null;
 }
 
-const emit = defineEmits<{ picked: [product: Product] }>();
+// `raw` hands back just the digits (a book's ISBN) instead of looking up a grocery product.
+const props = defineProps<{ raw?: boolean }>();
+const emit = defineEmits<{
+    picked: [product: Product];
+    code: [digits: string];
+}>();
 
 // Minimal typing for the (Chromium-only) BarcodeDetector API.
 type Detector = {
@@ -46,6 +51,13 @@ async function lookup(value: string) {
     const digits = value.replace(/\D/g, '');
     if (digits.length < 8 || digits.length > 14) {
         error.value = 'A barcode has 8 to 14 digits.';
+
+        return;
+    }
+    if (props.raw) {
+        stop();
+        open.value = false;
+        emit('code', digits);
 
         return;
     }
@@ -132,7 +144,9 @@ onBeforeUnmount(stop);
                             ? 'Point the camera at the barcode, or type the digits.'
                             : 'Type the digits under the barcode.'
                     }}
-                    Only the number is looked up (Open Food Facts).
+                    Only the number is looked up ({{
+                        raw ? 'Open Library' : 'Open Food Facts'
+                    }}).
                 </DialogDescription>
             </DialogHeader>
             <video

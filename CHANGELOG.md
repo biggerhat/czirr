@@ -2,6 +2,21 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Family bookshelf — March 7, 2027
+
+*Keep track of what everyone is reading, and pass the good ones on.*
+
+### New
+
+- Bookshelf: each person has Reading, Want to read and Finished shelves, with star ratings and short reviews the family can see.
+- Add a book by searching its title or author, or by scanning the barcode on the back. Suggest it to someone, and set a yearly reading goal.
+
+### Behind the scenes
+
+- New books, shelf_entries and reading_goals tables (run migrate). Reuses the school permissions.
+
+<sub>Pull requests: #172</sub>
+
 ## Today's puzzles — March 6, 2027
 
 *One Sudoku, one word and one cold case a day, the same for the whole family.*

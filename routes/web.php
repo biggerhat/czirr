@@ -343,6 +343,15 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::get('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'index'])->name('my-weight.index');
     Route::post('my-weight', [\App\Http\Controllers\PersonalWeightController::class, 'store'])->middleware('throttle:60,1')->name('my-weight.store');
     Route::delete('my-weight/{id}', [\App\Http\Controllers\PersonalWeightController::class, 'destroy'])->whereNumber('id')->name('my-weight.destroy');
+    // Family bookshelf (reuses the school permissions: kids add to their own shelf)
+    Route::get('books', [\App\Http\Controllers\BookshelfController::class, 'index'])->middleware('permission:school.view')->name('books.index');
+    Route::get('books/search', [\App\Http\Controllers\BookshelfController::class, 'search'])->middleware(['permission:school.create', 'throttle:30,1'])->name('books.search');
+    Route::post('books', [\App\Http\Controllers\BookshelfController::class, 'store'])->middleware(['permission:school.create', 'throttle:60,1'])->name('books.store');
+    Route::put('books/goal', [\App\Http\Controllers\BookshelfController::class, 'goal'])->middleware(['permission:school.create', 'throttle:30,1'])->name('books.goal');
+    Route::patch('books/shelf/{entry}', [\App\Http\Controllers\BookshelfController::class, 'update'])->middleware(['permission:school.create', 'throttle:60,1'])->name('books.shelf.update');
+    Route::delete('books/shelf/{entry}', [\App\Http\Controllers\BookshelfController::class, 'destroy'])->middleware('permission:school.create')->name('books.shelf.destroy');
+    Route::post('books/{book}/recommend', [\App\Http\Controllers\BookshelfController::class, 'recommend'])->middleware(['permission:school.create', 'throttle:30,1'])->name('books.recommend');
+
     Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');
     Route::post('school/items', [SchoolController::class, 'storeItem'])->middleware(['permission:school.create', 'throttle:60,1'])->name('school.items.store');
     Route::put('school/items/{item}', [SchoolController::class, 'updateItem'])->middleware('permission:school.edit')->name('school.items.update');
