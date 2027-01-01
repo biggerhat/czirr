@@ -9,6 +9,7 @@ import {
     X,
     Link as LinkIcon,
     Unlink as UnlinkIcon,
+    KeyRound,
     Lock,
     Shield,
     Users,
@@ -16,6 +17,7 @@ import {
 } from '@lucide/vue';
 import { ref, computed } from 'vue';
 import InviteDialog from '@/components/family/InviteDialog.vue';
+import ResetPasswordDialog from '@/components/family/ResetPasswordDialog.vue';
 import Heading from '@/components/Heading.vue';
 import MemberAvatar from '@/components/MemberAvatar.vue';
 import PageShell from '@/components/PageShell.vue';
@@ -357,6 +359,20 @@ function openInvite(member: FamilyMember | null) {
         ? { id: member.id, name: member.nickname || member.name }
         : null;
     showInvite.value = true;
+}
+
+const showReset = ref(false);
+const resetMember = ref<{ id: number; name: string; email: string } | null>(
+    null,
+);
+
+function openReset(member: FamilyMember) {
+    resetMember.value = {
+        id: member.id,
+        name: member.nickname || member.name,
+        email: member.linked_user?.email ?? '',
+    };
+    showReset.value = true;
 }
 
 const showDeleteDialog = ref(false);
@@ -1155,6 +1171,16 @@ function formatModuleName(module: string): string {
                                         <UnlinkIcon class="h-3 w-3" />
                                         No account
                                     </span>
+                                    <button
+                                        v-if="member.can_reset_password"
+                                        type="button"
+                                        class="inline-flex min-h-10 items-center gap-1 px-1 text-xs text-primary underline underline-offset-2"
+                                        :aria-label="`Reset ${member.nickname || member.name}'s password`"
+                                        @click="openReset(member)"
+                                    >
+                                        <KeyRound class="h-3 w-3" />
+                                        Reset password
+                                    </button>
                                 </div>
                             </div>
                         </template>
@@ -1175,6 +1201,11 @@ function formatModuleName(module: string): string {
                         more.
                     </p>
                 </div>
+
+                <ResetPasswordDialog
+                    v-model:open="showReset"
+                    :member="resetMember"
+                />
 
                 <!-- Delete member dialog -->
                 <Dialog

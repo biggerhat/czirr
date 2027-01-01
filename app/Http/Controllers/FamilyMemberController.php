@@ -7,9 +7,11 @@ use App\Enums\FamilyRole;
 use App\Enums\Permission;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Support\MemberPasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -47,8 +49,9 @@ class FamilyMemberController extends Controller
             ->with('linkedUser:id,name,email')
             ->orderBy('name')
             ->get()
-            ->map(function (FamilyMember $member) {
+            ->map(function (FamilyMember $member) use ($user) {
                 $data = $member->toArray();
+                $data['can_reset_password'] = MemberPasswordReset::blocker($user, $member) === null;
                 $data['spatie_role'] = $member->linkedUser?->getRoleNames()->first();
 
                 return $data;
@@ -184,6 +187,22 @@ class FamilyMemberController extends Controller
         $this->guardAdminMember($request, $familyMember);
 
         $familyMember->delete();
+
+        return response()->json(null, 204);
+    }
+
+    /** A family admin gives someone who is locked out a new password. The admin proves who they are with their own. */
+    public function resetPassword(Request $request, FamilyMember $familyMember): JsonResponse
+    {
+        abort_unless($familyMember->user_id === $request->user()->familyOwnerId(), 403);
+        $blocker = MemberPasswordReset::blocker($request->user(), $familyMember);
+        abort_if($blocker !== null, 403, $blocker ?? '');
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', Password::default(), 'confirmed'],
+        ]);
+        MemberPasswordReset::reset($request->user(), $familyMember, $validated['password']);
 
         return response()->json(null, 204);
     }

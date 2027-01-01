@@ -313,6 +313,10 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 
 `REGISTRATION_OPEN=false` makes sign-ups invite-only (`CreateNewUser::ensureRegistrationAllowed`); the first account is always allowed.
 
+### Resetting a member's password
+
+`PUT family/{familyMember}/password` (`MemberPasswordReset`, `throttle:5,1`): only the family owner or `roles.manage`, who must send their own `current_password`. Whoever sets a password can sign in as that person, and `linked_user_id` can be pointed at **any** existing login without its consent, so `blocker()` refuses the owner, yourself, an admin (unless you can manage roles), a login linked to another family, and a login with data under its own id unless it joined through this family's invite. Keep those guards. A reset ends the person's sessions and remember-me and notifies them; two-factor is left on.
+
 ### Family board
 
 `BoardPost`/`BoardController`: viewing and posting reuse `lists.view`/`lists.create`; **pinning and deleting others' posts needs `family.edit`** — kids hold `lists.edit`/`lists.delete`, so don't use those for moderation.

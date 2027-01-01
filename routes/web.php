@@ -590,6 +590,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::post('family', [FamilyMemberController::class, 'store'])->middleware('permission:family.create');
     Route::put('family/{familyMember}', [FamilyMemberController::class, 'update'])->middleware('permission:family.edit');
     Route::delete('family/{familyMember}', [FamilyMemberController::class, 'destroy'])->middleware('permission:family.delete');
+    Route::put('family/{familyMember}/password', [FamilyMemberController::class, 'resetPassword'])->middleware('throttle:5,1')->name('family.password.reset');
 
     // Role management
     Route::get('admin/health', [AdminHealthController::class, 'index'])->middleware('permission:roles.manage')->name('admin.health');
