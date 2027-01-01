@@ -6,6 +6,7 @@ use App\Events\FamilyDataChanged;
 use App\Models\Bill;
 use App\Models\BoardPollVote;
 use App\Models\BoardPost;
+use App\Models\Book;
 use App\Models\Chore;
 use App\Models\ChoreAssignment;
 use App\Models\ChoreCompletion;
@@ -57,6 +58,7 @@ use App\Models\RideOverride;
 use App\Models\SavingsEntry;
 use App\Models\SchoolItem;
 use App\Models\ScoreGame;
+use App\Models\ShelfEntry;
 use App\Models\Vehicle;
 use App\Models\VehicleRecord;
 use App\Models\YahtzeeGame;
@@ -74,7 +76,7 @@ class FamilyRealtime
         Chore::class => 'chores', ChoreAssignment::class => 'chores', ChoreCompletion::class => 'chores',
         FamilyMember::class => 'family',
         Reward::class => 'rewards', \App\Models\FamilyGoal::class => 'rewards', \App\Models\ChecklistItem::class => 'chores', RewardRedemption::class => 'rewards',
-        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', Memory::class => 'memories', Place::class => 'places', FamilyDocument::class => 'documents', PlaceVisit::class => 'places', PlaceLink::class => 'places', PlacePhoto::class => 'places', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', FamilyMeeting::class => 'meeting', Gathering::class => 'gatherings', GatheringGuest::class => 'gatherings', GatheringDish::class => 'gatherings', HealthRecord::class => 'health-records', Vehicle::class => 'vehicles', VehicleRecord::class => 'vehicles', GiftIdea::class => 'gifts', SchoolItem::class => 'school', ReadingLog::class => 'school', \App\Models\SchoolPoint::class => 'school', \App\Models\MovementLog::class => 'movement', \App\Models\MovementChallenge::class => 'movement', SavingsEntry::class => 'savings',
+        BoardPost::class => 'board', BoardPollVote::class => 'board', PantryItem::class => 'pantry', GrowthMeasurement::class => 'growth', Memory::class => 'memories', Place::class => 'places', FamilyDocument::class => 'documents', PlaceVisit::class => 'places', PlaceLink::class => 'places', PlacePhoto::class => 'places', MaintenanceTask::class => 'maintenance', Medication::class => 'health', Ride::class => 'rides', RideOverride::class => 'rides', MedicationDose::class => 'health', FamilyInfoEntry::class => 'info', FamilyMeeting::class => 'meeting', Gathering::class => 'gatherings', GatheringGuest::class => 'gatherings', GatheringDish::class => 'gatherings', HealthRecord::class => 'health-records', Vehicle::class => 'vehicles', VehicleRecord::class => 'vehicles', GiftIdea::class => 'gifts', SchoolItem::class => 'school', ReadingLog::class => 'school', Book::class => 'books', ShelfEntry::class => 'books', \App\Models\ReadingGoal::class => 'books', \App\Models\SchoolPoint::class => 'school', \App\Models\MovementLog::class => 'movement', \App\Models\MovementChallenge::class => 'movement', SavingsEntry::class => 'savings',
         Pet::class => 'pets', PetRecord::class => 'pets', PetMedication::class => 'pets', PetMedicationDose::class => 'pets', PetLog::class => 'pets', PetWeight::class => 'pets',
         MealPlanEntry::class => 'meals', Event::class => 'calendar',
         Bill::class => 'budget', Income::class => 'budget', Expense::class => 'budget',

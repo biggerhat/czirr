@@ -74,6 +74,7 @@ const KEYWORDS: Record<string, string> = {
     '/admin/health': 'backups queue scheduler status',
     '/rides': 'carpool pickup drive',
     '/school': 'homework reading forms',
+    '/books': 'books library reading goodreads reviews recommend isbn',
     '/meeting': 'weekly agenda family meeting',
     '/memories': 'journal quotes milestones',
     '/places': 'parks trails restaurants wishlist',

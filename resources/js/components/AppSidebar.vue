@@ -39,6 +39,7 @@ const KID_TITLES = [
     'Calendar',
     'Chores',
     'Game night',
+    'Bookshelf',
     'Gallery',
     'Lists',
     'Pets',

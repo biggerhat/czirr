@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-03-07-bookshelf',
+        'date' => '2027-03-07',
+        'title' => 'Family bookshelf',
+        'summary' => 'Keep track of what everyone is reading, and pass the good ones on.',
+        'items' => [
+            ['new', 'Bookshelf: each person has Reading, Want to read and Finished shelves, with star ratings and short reviews the family can see.'],
+            ['new', 'Add a book by searching its title or author, or by scanning the barcode on the back. Suggest it to someone, and set a yearly reading goal.'],
+        ],
+        'behind' => [
+            'New books, shelf_entries and reading_goals tables (run migrate). Reuses the school permissions.',
+        ],
+        'prs' => [],
+    ],
+    [
         'id' => '2027-03-06-todays-puzzles',
         'date' => '2027-03-06',
         'title' => 'Today\'s puzzles',

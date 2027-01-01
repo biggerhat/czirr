@@ -16,7 +16,7 @@ class BookLookup
     private const URL = 'https://openlibrary.org/search.json';
 
     /**
-     * @return list<array{title: string, author: string|null, year: int|null}>
+     * @return list<array{title: string, author: string|null, year: int|null, cover_id: int|null, isbn: string|null}>
      *
      * @throws RuntimeException when Open Library could not be reached
      */
@@ -30,14 +30,14 @@ class BookLookup
         $digits = preg_replace('/[\s-]/', '', $term) ?? '';
         $q = preg_match('/^\d{9}[\dXx]$|^\d{13}$/', $digits) ? "isbn:{$digits}" : $term;
 
-        $key = 'books:'.md5(mb_strtolower($q));
+        $key = 'books2:'.md5(mb_strtolower($q));
         if (($hit = Cache::get($key)) !== null) {
             return $hit;
         }
 
         try {
             $r = Http::timeout(10)->acceptJson()->withUserAgent('FamilyApp/1.0')
-                ->get(self::URL, ['q' => $q, 'limit' => 8, 'fields' => 'title,author_name,first_publish_year']);
+                ->get(self::URL, ['q' => $q, 'limit' => 8, 'fields' => 'title,author_name,first_publish_year,cover_i']);
         } catch (Throwable) {
             throw new RuntimeException('Open Library is unreachable.');
         }
@@ -58,6 +58,9 @@ class BookLookup
                 'title' => $title,
                 'author' => ($a = trim((string) (($d['author_name'] ?? [])[0] ?? ''))) !== '' ? mb_substr($a, 0, 80) : null,
                 'year' => $year >= 1000 && $year <= 2100 ? $year : null,
+                'cover_id' => (int) ($d['cover_i'] ?? 0) ?: null,
+                // Known only when the number itself was searched for.
+                'isbn' => str_starts_with($q, 'isbn:') ? strtoupper(substr($q, 5)) : null,
             ];
         }
         $list = array_slice($list, 0, 6);

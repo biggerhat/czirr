@@ -22,6 +22,7 @@ const PAGES: Record<string, string[]> = {
     vehicles: ['vehicles/'],
     gifts: ['gifts/'],
     school: ['school/'],
+    books: ['books/'],
     movement: ['movement/'],
     places: ['places/'],
     documents: ['documents/'],
