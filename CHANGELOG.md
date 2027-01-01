@@ -15,6 +15,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - New books, shelf_entries and reading_goals tables (run migrate). Reuses the school permissions.
 
+<sub>Pull requests: #172</sub>
+
 ## Today's puzzles — March 6, 2027
 
 *One Sudoku, one word and one cold case a day, the same for the whole family.*

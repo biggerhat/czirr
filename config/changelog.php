@@ -28,7 +28,7 @@ return [
         'behind' => [
             'New books, shelf_entries and reading_goals tables (run migrate). Reuses the school permissions.',
         ],
-        'prs' => [],
+        'prs' => [172],
     ],
     [
         'id' => '2027-03-06-todays-puzzles',
