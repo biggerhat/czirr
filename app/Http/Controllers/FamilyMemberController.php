@@ -7,6 +7,7 @@ use App\Enums\FamilyRole;
 use App\Enums\Permission;
 use App\Models\FamilyMember;
 use App\Models\User;
+use App\Support\FamilyAccounts;
 use App\Support\MemberPasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ use Spatie\Permission\Models\Role;
 
 class FamilyMemberController extends Controller
 {
+    private const LINK_MESSAGES = ['linked_user_id.in' => 'Send them an invite: a login joins your family when they accept it.'];
+
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -57,15 +60,11 @@ class FamilyMemberController extends Controller
                 return $data;
             });
 
-        // Users that could be linked (all users not already linked to a family member owned by this family)
-        $alreadyLinkedIds = FamilyMember::where('user_id', $ownerId)
-            ->whereNotNull('linked_user_id')
-            ->pluck('linked_user_id');
-
-        $linkableUsers = User::whereNotIn('id', $alreadyLinkedIds)
-            ->select('id', 'name', 'email')
-            ->orderBy('name')
-            ->get();
+        // Only this family's own logins, and only for people who can actually link them.
+        $linked = FamilyMember::where('user_id', $ownerId)->whereNotNull('linked_user_id')->pluck('linked_user_id');
+        $linkableUsers = $user->can('family.create') || $user->can('family.edit')
+            ? FamilyAccounts::linkable($ownerId)->whereNotIn('id', $linked->all())->values()
+            : collect();
 
         $roles = Role::with('permissions')->get()->map(fn (Role $role) => [
             'id' => $role->id,
@@ -104,10 +103,10 @@ class FamilyMemberController extends Controller
             'linked_user_id' => [
                 'nullable',
                 'integer',
-                'exists:users,id',
+                Rule::in(FamilyAccounts::linkable($ownerId)->modelKeys()),
                 Rule::unique('family_members')->where('user_id', $ownerId),
             ],
-        ]);
+        ], self::LINK_MESSAGES);
 
         /** @var FamilyMember $member */
         $member = FamilyMember::create([...$validated, 'user_id' => $ownerId]);
@@ -145,12 +144,13 @@ class FamilyMemberController extends Controller
             'linked_user_id' => [
                 'nullable',
                 'integer',
-                'exists:users,id',
+                // keeping the login they already have is always fine
+                Rule::in([...FamilyAccounts::linkable($ownerId)->modelKeys(), $familyMember->linked_user_id]),
                 Rule::unique('family_members')
                     ->where('user_id', $ownerId)
                     ->ignore($familyMember->id),
             ],
-        ]);
+        ], self::LINK_MESSAGES);
 
         $this->guardAdminMember($request, $familyMember, $validated);
 

@@ -34,6 +34,9 @@ test('admin can create a family member', function () {
 test('admin can create linked family member', function () {
     $user = createAdminUser();
     $linked = User::factory()->create();
+    // joined once through the family's invite, then unlinked
+    [$invite] = \App\Models\FamilyInvite::issue(['user_id' => $user->id, 'created_by' => $user->id, 'role' => 'child']);
+    $invite->update(['accepted_at' => now(), 'accepted_by' => $linked->id]);
 
     $this->actingAs($user)
         ->postJson('/family', [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\FamilyRole;
 use App\Models\FamilyInvite;
 use App\Models\FamilyMember;
+use App\Support\FamilyAccounts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +85,13 @@ class FamilyInviteController extends Controller
                 return 'This invite is no longer valid.';
             }
 
-            if (FamilyMember::where('linked_user_id', $user->id)->exists() || $user->familyMembers()->exists()) {
+            // Someone who signed up first and looked around has an empty household of one: they may still join.
+            if ($invite->user_id === $user->id
+                || FamilyMember::where('linked_user_id', $user->id)->where('user_id', '!=', $user->id)->exists()) {
+                return 'Your account already belongs to a family.';
+            }
+            $alone = $user->familyMembers()->exists();
+            if (($alone || FamilyAccounts::hasData($user->id)) && ! FamilyAccounts::isEmptyHousehold($user)) {
                 return 'Your account already belongs to a family.';
             }
 
@@ -107,8 +114,13 @@ class FamilyInviteController extends Controller
                 ]);
             }
 
-            if (! $user->hasAnyRole(\App\Enums\DefaultRole::names())) {
-                $user->assignRole($role === FamilyRole::Child ? 'child' : 'parent');
+            $roleName = $role === FamilyRole::Child ? 'child' : 'parent';
+            if ($alone) {
+                // Their one-person household is replaced, including the parent role it gave them.
+                $user->familyMembers()->delete();
+                $user->syncRoles([$roleName]);
+            } elseif (! $user->hasAnyRole(\App\Enums\DefaultRole::names())) {
+                $user->assignRole($roleName);
             }
 
             $invite->update(['accepted_at' => now(), 'accepted_by' => $user->id]);

@@ -311,11 +311,13 @@ Warm paper palette (cream background, warm greys, 14px `--radius`), `shadow-card
 
 `FamilyInvite` tokens are stored **hashed** (`token_hash`); the plain token is only returned once at creation. Guests landing on `/invite/{token}` get `url.intended` set so Fortify returns them there after login/register. Keep `accepted_at`/`accepted_by` in `$fillable` — omitting them silently breaks single-use.
 
+**A login joins a family only by accepting its invite** (`FamilyAccounts::linkable`: the owner's own login plus accounts that accepted this family's invite). Never list or accept other accounts: linking one makes it part of the family without its say. Accepting is refused for an account with a household of its own; one that holds only its own self-entry (`isEmptyHousehold`) is moved over.
+
 `REGISTRATION_OPEN=false` makes sign-ups invite-only (`CreateNewUser::ensureRegistrationAllowed`); the first account is always allowed.
 
 ### Resetting a member's password
 
-`PUT family/{familyMember}/password` (`MemberPasswordReset`, `throttle:5,1`): only the family owner or `roles.manage`, who must send their own `current_password`. Whoever sets a password can sign in as that person, and `linked_user_id` can be pointed at **any** existing login without its consent, so `blocker()` refuses the owner, yourself, an admin (unless you can manage roles), a login linked to another family, and a login with data under its own id unless it joined through this family's invite. Keep those guards. A reset ends the person's sessions and remember-me and notifies them; two-factor is left on.
+`PUT family/{familyMember}/password` (`MemberPasswordReset`, `throttle:5,1`): only the family owner or `roles.manage`, who must send their own `current_password`. Whoever sets a password can sign in as that person, and logins linked before invites were required never agreed to it, so `blocker()` refuses the owner, yourself, an admin (unless you can manage roles), a login linked to another family, and a login with data under its own id unless it joined through this family's invite. Keep those guards. A reset ends the person's sessions and remember-me and notifies them; two-factor is left on.
 
 ### Family board
 
