@@ -17,6 +17,19 @@
 
 return [
     [
+        'id' => '2027-03-08-reset-password',
+        'date' => '2027-03-08',
+        'title' => 'Reset a family member\'s password',
+        'summary' => 'Someone locked out? A family admin can give them a new password.',
+        'items' => [
+            ['new', 'On the Family page, a family admin can set a new password for someone in the family. That person is signed out everywhere and told who changed it.'],
+        ],
+        'behind' => [
+            'Refused for the family owner, yourself, and logins that hold their own family data (unless they joined by invite). No migration.',
+        ],
+        'prs' => [173],
+    ],
+    [
         'id' => '2027-03-07-bookshelf',
         'date' => '2027-03-07',
         'title' => 'Family bookshelf',

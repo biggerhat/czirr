@@ -2,6 +2,20 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Reset a family member's password — March 8, 2027
+
+*Someone locked out? A family admin can give them a new password.*
+
+### New
+
+- On the Family page, a family admin can set a new password for someone in the family. That person is signed out everywhere and told who changed it.
+
+### Behind the scenes
+
+- Refused for the family owner, yourself, and logins that hold their own family data (unless they joined by invite). No migration.
+
+<sub>Pull requests: #173</sub>
+
 ## Family bookshelf — March 7, 2027
 
 *Keep track of what everyone is reading, and pass the good ones on.*

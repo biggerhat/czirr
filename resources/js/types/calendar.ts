@@ -37,6 +37,7 @@ export type FamilyMember = {
         email: string;
     } | null;
     spatie_role?: string | null;
+    can_reset_password?: boolean;
     avatar_url?: string | null;
     birthdate?: string | null;
     sex?: 'male' | 'female' | null;
