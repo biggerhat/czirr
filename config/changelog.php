@@ -27,7 +27,7 @@ return [
         'behind' => [
             'Refused for the family owner, yourself, and logins that hold their own family data (unless they joined by invite). No migration.',
         ],
-        'prs' => [],
+        'prs' => [173],
     ],
     [
         'id' => '2027-03-07-bookshelf',

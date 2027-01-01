@@ -14,6 +14,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - Refused for the family owner, yourself, and logins that hold their own family data (unless they joined by invite). No migration.
 
+<sub>Pull requests: #173</sub>
+
 ## Family bookshelf — March 7, 2027
 
 *Keep track of what everyone is reading, and pass the good ones on.*
