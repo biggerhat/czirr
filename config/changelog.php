@@ -28,7 +28,7 @@ return [
         'behind' => [
             'linked_user_id is limited to the owner and accounts that accepted this family\'s invite. No migration.',
         ],
-        'prs' => [],
+        'prs' => [174],
     ],
     [
         'id' => '2027-03-08-reset-password',

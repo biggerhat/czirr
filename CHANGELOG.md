@@ -18,6 +18,8 @@ What's changed for the family, newest first. This file is generated from `config
 
 - linked_user_id is limited to the owner and accounts that accepted this family's invite. No migration.
 
+<sub>Pull requests: #174</sub>
+
 ## Reset a family member's password — March 8, 2027
 
 *Someone locked out? A family admin can give them a new password.*
