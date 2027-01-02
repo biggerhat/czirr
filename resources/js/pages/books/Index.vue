@@ -20,8 +20,9 @@ import {
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { api } from '@/lib/api';
-import { STATUS_LABELS } from '@/lib/books';
+import { matchesOwned, OWNED_FILTERS, STATUS_LABELS } from '@/lib/books';
 import type {
+    OwnedFilter,
     ShelfBook,
     ShelfEntry,
     ShelfMember,
@@ -45,6 +46,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Bookshelf', href: '/books' }];
 const who = ref(props.me ?? props.members[0]?.id ?? 0);
 const shelf = ref<ShelfStatus>('reading');
 const filter = ref('');
+const ownedFilter = ref<OwnedFilter>('all');
 
 const manageable = computed(() =>
     props.members.filter(
@@ -58,7 +60,15 @@ const mine = computed(() =>
     props.entries.filter((e) => e.family_member_id === who.value),
 );
 const onShelf = computed(() =>
-    mine.value.filter((e) => e.status === shelf.value),
+    mine.value.filter((e) => {
+        const b = book(e.book_id);
+
+        return (
+            e.status === shelf.value &&
+            !!b &&
+            matchesOwned(b, ownedFilter.value)
+        );
+    }),
 );
 const count = (status: ShelfStatus) =>
     mine.value.filter((e) => e.status === status).length;
@@ -76,7 +86,9 @@ const familyBooks = computed(() => {
     return props.books
         .filter(
             (b) =>
-                !q || `${b.title} ${b.author ?? ''}`.toLowerCase().includes(q),
+                matchesOwned(b, ownedFilter.value) &&
+                (!q ||
+                    `${b.title} ${b.author ?? ''}`.toLowerCase().includes(q)),
         )
         .map((b) => {
             const copies = props.entries.filter((e) => e.book_id === b.id);
@@ -284,6 +296,28 @@ async function saveGoal() {
                     </button>
                 </div>
 
+                <div
+                    class="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Have we got it"
+                >
+                    <button
+                        v-for="(label, key) in OWNED_FILTERS"
+                        :key="key"
+                        type="button"
+                        class="min-h-10 rounded-full border px-4 text-sm"
+                        :class="
+                            ownedFilter === key
+                                ? 'border-primary bg-primary/10 font-medium'
+                                : 'bg-card'
+                        "
+                        :aria-pressed="ownedFilter === key"
+                        @click="ownedFilter = key"
+                    >
+                        {{ label }}
+                    </button>
+                </div>
+
                 <EmptyState
                     v-if="!onShelf.length"
                     :icon="Library"
@@ -318,6 +352,11 @@ async function saveGoal() {
                                 >
                                 <StarRating :value="e.rating" />
                                 <span
+                                    v-if="book(e.book_id)?.owned"
+                                    class="block text-sm text-muted-foreground"
+                                    >At home</span
+                                >
+                                <span
                                     v-if="e.recommended_by"
                                     class="block text-sm text-primary"
                                 >
@@ -337,6 +376,28 @@ async function saveGoal() {
                     aria-label="Filter the family's books"
                     placeholder="Filter by title or author"
                 />
+                <div
+                    class="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Have we got it"
+                >
+                    <button
+                        v-for="(label, key) in OWNED_FILTERS"
+                        :key="key"
+                        type="button"
+                        class="min-h-10 rounded-full border px-4 text-sm"
+                        :class="
+                            ownedFilter === key
+                                ? 'border-primary bg-primary/10 font-medium'
+                                : 'bg-card'
+                        "
+                        :aria-pressed="ownedFilter === key"
+                        @click="ownedFilter = key"
+                    >
+                        {{ label }}
+                    </button>
+                </div>
+
                 <EmptyState
                     v-if="!familyBooks.length"
                     :icon="Library"
@@ -363,6 +424,11 @@ async function saveGoal() {
                                     >{{ f.book.author }}</span
                                 >
                                 <StarRating :value="f.stars" />
+                                <span
+                                    v-if="f.book.owned"
+                                    class="block text-sm text-muted-foreground"
+                                    >At home</span
+                                >
                                 <span class="mt-1 flex -space-x-1">
                                     <MemberAvatar
                                         v-for="m in f.readers"

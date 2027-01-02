@@ -1049,41 +1049,6 @@ function formatModuleName(module: string): string {
                                     <div
                                         class="flex shrink-0 items-center gap-1"
                                     >
-                                        <!-- Spatie role dropdown for linked members -->
-                                        <Select
-                                            v-if="
-                                                canManageRoles &&
-                                                can.edit &&
-                                                member.linked_user
-                                            "
-                                            :model-value="
-                                                member.spatie_role ?? ''
-                                            "
-                                            @update:model-value="
-                                                updateMemberSpatieRole(
-                                                    member,
-                                                    String($event),
-                                                )
-                                            "
-                                        >
-                                            <SelectTrigger
-                                                class="h-7 w-[110px] text-xs"
-                                                :aria-label="`Account role for ${member.name}`"
-                                            >
-                                                <SelectValue
-                                                    placeholder="Role"
-                                                />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem
-                                                    v-for="role in roles"
-                                                    :key="role.id"
-                                                    :value="role.name"
-                                                >
-                                                    {{ role.name }}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
                                         <Button
                                             aria-label="Invite to log in"
                                             v-if="
@@ -1143,17 +1108,48 @@ function formatModuleName(module: string): string {
                                 </p>
                                 <!-- Line 2: badges -->
                                 <div
-                                    class="flex flex-wrap items-center gap-1 pl-6"
+                                    class="flex flex-wrap items-center gap-2 pl-6"
                                 >
+                                    <!-- The account role: a dropdown for whoever manages roles, else a badge -->
+                                    <Select
+                                        v-if="
+                                            canManageRoles &&
+                                            can.edit &&
+                                            member.linked_user
+                                        "
+                                        :model-value="member.spatie_role ?? ''"
+                                        @update:model-value="
+                                            updateMemberSpatieRole(
+                                                member,
+                                                String($event),
+                                            )
+                                        "
+                                    >
+                                        <SelectTrigger
+                                            class="h-10 w-[110px] text-xs"
+                                            :aria-label="`Account role for ${member.name}`"
+                                        >
+                                            <SelectValue placeholder="Role" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem
+                                                v-for="role in roles"
+                                                :key="role.id"
+                                                :value="role.name"
+                                            >
+                                                {{ role.name }}
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     <span
-                                        v-if="member.spatie_role"
+                                        v-else-if="member.spatie_role"
                                         class="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary"
                                     >
                                         <Shield class="h-3 w-3" />
                                         {{ member.spatie_role }}
                                     </span>
                                     <span
-                                        v-if="!member.spatie_role"
+                                        v-else
                                         class="inline-flex items-center rounded bg-muted/50 px-1.5 py-0.5 text-xs text-muted-foreground"
                                         >{{ member.role }}</span
                                     >

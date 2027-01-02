@@ -25,6 +25,7 @@ const emit = defineEmits<{ added: [memberId: number, status: ShelfStatus] }>();
 const open = defineModel<boolean>('open', { required: true });
 
 const who = ref(props.memberId);
+const owned = ref(false);
 const shelf = ref<ShelfStatus>(props.status);
 const term = ref('');
 const results = ref<FoundBook[]>([]);
@@ -38,6 +39,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 watch(open, (isOpen) => {
     if (!isOpen) return;
     who.value = props.memberId;
+    owned.value = false;
     shelf.value = props.status;
     term.value = '';
     author.value = '';
@@ -82,7 +84,12 @@ async function add(book: Partial<FoundBook> & { title: string }) {
     const res = await api(
         'POST',
         '/books',
-        { ...book, family_member_id: who.value, status: shelf.value },
+        {
+            ...book,
+            family_member_id: who.value,
+            status: shelf.value,
+            owned: owned.value,
+        },
         { toast: 'Added to the shelf' },
     );
     saving.value = false;
@@ -137,6 +144,11 @@ async function add(book: Partial<FoundBook> & { title: string }) {
                     </select>
                 </div>
             </div>
+
+            <label class="flex min-h-10 items-center gap-2 text-sm">
+                <input v-model="owned" type="checkbox" class="size-4" />
+                We have a copy at home
+            </label>
 
             <div class="flex items-center gap-2">
                 <Input

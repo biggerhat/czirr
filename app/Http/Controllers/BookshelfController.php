@@ -31,7 +31,8 @@ class BookshelfController extends Controller
         return Inertia::render('books/Index', [
             'members' => FamilyMember::where('user_id', $ownerId)->orderBy('name')->get(['id', 'name', 'nickname', 'color', 'avatar_path', 'updated_at'])
                 ->map(fn (FamilyMember $m) => ['id' => $m->id, 'name' => $m->display_name, 'color' => $m->color, 'avatar_url' => $m->avatar_url]),
-            'books' => Book::where('user_id', $ownerId)->whereHas('entries')->orderBy('title')->get(['id', 'title', 'author', 'year', 'cover_id']),
+            'books' => Book::where('user_id', $ownerId)->where(fn ($q) => $q->where('owned', true)->orWhereHas('entries'))
+                ->orderBy('title')->get(['id', 'title', 'author', 'year', 'cover_id', 'owned']),
             'entries' => ShelfEntry::where('user_id', $ownerId)->orderByDesc('updated_at')->orderByDesc('id')->get()
                 ->map(fn (ShelfEntry $e) => [
                     'id' => $e->id,
@@ -74,11 +75,16 @@ class BookshelfController extends Controller
             'isbn' => ['nullable', 'string', 'regex:/^(\d{9}[\dX]|\d{13})$/'],
             'cover_id' => ['nullable', 'integer', 'min:1'],
             'status' => ['required', Rule::in(ShelfEntry::STATUSES)],
+            'owned' => ['sometimes', 'boolean'],
         ]);
         $this->mayManage($request, (int) $d['family_member_id']);
 
         return DB::transaction(function () use ($request, $ownerId, $d) {
             $book = $this->familyBook($ownerId, $d);
+            // Adding can say we have a copy; only the book's own switch says we no longer do.
+            if ($d['owned'] ?? false) {
+                $book->update(['owned' => true]);
+            }
             abort_if($book->entries()->where('family_member_id', $d['family_member_id'])->exists(), 422, 'That book is already on this shelf.');
 
             $entry = $this->newEntry($book, [
@@ -93,7 +99,7 @@ class BookshelfController extends Controller
 
     public function update(Request $request, ShelfEntry $entry): JsonResponse
     {
-        $this->owned($request, $entry->user_id);
+        $this->sameFamily($request, $entry->user_id);
         $this->mayManage($request, $entry->family_member_id);
         $d = $request->validate([
             'status' => ['sometimes', 'required', Rule::in(ShelfEntry::STATUSES)],
@@ -115,17 +121,31 @@ class BookshelfController extends Controller
 
     public function destroy(Request $request, ShelfEntry $entry): JsonResponse
     {
-        $this->owned($request, $entry->user_id);
+        $this->sameFamily($request, $entry->user_id);
         $this->mayManage($request, $entry->family_member_id);
 
         DB::transaction(function () use ($entry) {
             $book = $entry->book;
             $entry->delete();
-            // A book nobody has on a shelf any more is gone.
-            if ($book && ! $book->entries()->exists()) {
+            // A book nobody has on a shelf any more is gone, unless there is a copy in the house.
+            if ($book && ! $book->owned && ! $book->entries()->exists()) {
                 $book->delete();
             }
         });
+
+        return response()->json(null, 204);
+    }
+
+    /** Whether there is a copy at home. It's a fact about the house, so anyone who can add books may say. */
+    public function owned(Request $request, Book $book): JsonResponse
+    {
+        $this->sameFamily($request, $book->user_id);
+        $d = $request->validate(['owned' => ['required', 'boolean']]);
+
+        $book->update(['owned' => $d['owned']]);
+        if (! $book->owned && ! $book->entries()->exists()) {
+            $book->delete();
+        }
 
         return response()->json(null, 204);
     }
@@ -136,7 +156,7 @@ class BookshelfController extends Controller
      */
     public function recommend(Request $request, Book $book): JsonResponse
     {
-        $this->owned($request, $book->user_id);
+        $this->sameFamily($request, $book->user_id);
         $ownerId = $request->user()->familyOwnerId();
         $d = $request->validate(['family_member_id' => $this->memberRule($ownerId)]);
         $from = $request->user()->myFamilyMember()?->id;
@@ -213,7 +233,7 @@ class BookshelfController extends Controller
         return $entry;
     }
 
-    private function owned(Request $request, int $ownerId): void
+    private function sameFamily(Request $request, int $ownerId): void
     {
         abort_unless($ownerId === $request->user()->familyOwnerId(), 403);
     }

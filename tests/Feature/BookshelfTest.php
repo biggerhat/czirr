@@ -103,3 +103,19 @@ test('books turn up in search', function () {
 
     expect($this->getJson('/search?q=hole')->assertOk()->getContent())->toContain('Bookshelf');
 });
+
+test('a book we have at home is marked, and stays when it leaves every shelf', function () {
+    [$owner, $kid, $sam] = bookFamily();
+    $this->actingAs($kid)->postJson('/books', ['family_member_id' => $sam->id, 'title' => 'Holes', 'status' => 'want', 'owned' => true])->assertCreated();
+    $book = Book::firstOrFail();
+    expect($book->owned)->toBeTrue();
+
+    $this->deleteJson('/books/shelf/'.ShelfEntry::firstOrFail()->id)->assertNoContent();
+    $this->get('/books')->assertInertia(fn ($p) => $p->has('books', 1)->where('books.0.owned', true)->has('entries', 0));
+
+    $other = createAdminUser();
+    $this->actingAs($other)->patchJson("/books/{$book->id}/owned", ['owned' => false])->assertForbidden();
+    // Not ours any more and on nobody's shelf: gone.
+    $this->actingAs($owner)->patchJson("/books/{$book->id}/owned", ['owned' => false])->assertNoContent();
+    expect(Book::count())->toBe(0);
+});

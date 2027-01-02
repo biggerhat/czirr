@@ -2,6 +2,26 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Books we have at home — March 11, 2027
+
+*Tell what is already on the shelf from what still needs getting.*
+
+### New
+
+- Bookshelf: mark a book "We have a copy at home", then show only what is at home or what you need to get.
+
+### Behind the scenes
+
+- New books.owned column (run migrate).
+
+## Family page tidy-up — March 10, 2027
+
+*Names are readable again on phones.*
+
+### Fixed
+
+- On the Family page, the role dropdown no longer covers people's names on a phone.
+
 ## Logins join by invite — March 9, 2027
 
 *Only people who accept your invite can be linked to your family.*
