@@ -23,21 +23,12 @@ return [
         'summary' => 'Tell what is already on the shelf from what still needs getting.',
         'items' => [
             ['new', 'Bookshelf: mark a book "We have a copy at home", then show only what is at home or what you need to get.'],
+            ['fixed', 'On the Family page, the role dropdown no longer covers people\'s names on a phone.'],
         ],
         'behind' => [
             'New books.owned column (run migrate).',
         ],
-        'prs' => [],
-    ],
-    [
-        'id' => '2027-03-10-family-row',
-        'date' => '2027-03-10',
-        'title' => 'Family page tidy-up',
-        'summary' => 'Names are readable again on phones.',
-        'items' => [
-            ['fixed', 'On the Family page, the role dropdown no longer covers people\'s names on a phone.'],
-        ],
-        'prs' => [],
+        'prs' => [175],
     ],
     [
         'id' => '2027-03-09-invite-only-linking',

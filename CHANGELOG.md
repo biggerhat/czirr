@@ -10,17 +10,15 @@ What's changed for the family, newest first. This file is generated from `config
 
 - Bookshelf: mark a book "We have a copy at home", then show only what is at home or what you need to get.
 
+### Fixed
+
+- On the Family page, the role dropdown no longer covers people's names on a phone.
+
 ### Behind the scenes
 
 - New books.owned column (run migrate).
 
-## Family page tidy-up — March 10, 2027
-
-*Names are readable again on phones.*
-
-### Fixed
-
-- On the Family page, the role dropdown no longer covers people's names on a phone.
+<sub>Pull requests: #175</sub>
 
 ## Logins join by invite — March 9, 2027
 
