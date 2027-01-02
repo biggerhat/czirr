@@ -621,7 +621,7 @@ function formatModuleName(module: string): string {
                     </h1>
                     <p class="text-sm text-muted-foreground">
                         Everyone who can be assigned to events, chores and more.
-                        Link a person to an account so they can log in.
+                        Invite a person so they can log in.
                     </p>
                 </div>
 

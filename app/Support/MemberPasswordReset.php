@@ -12,15 +12,12 @@ use Illuminate\Support\Str;
 
 /**
  * A family admin setting a new password for someone in their family who has lost theirs. Whoever sets a password can
- * sign in as that person, so this is narrower than "is linked to us": linking an existing login to a family member
- * needs no consent from that login, so an account with a family's worth of its own data is never resettable unless it
+ * sign in as that person, so this is narrower than "is linked to us": logins linked before linking needed an invite
+ * never agreed to it, so an account with a family's worth of its own data is never resettable unless it
  * joined through this family's invite.
  */
 class MemberPasswordReset
 {
-    /** Tables whose rows under an account's own id mean it has been running a family of its own. */
-    private const OWN_DATA = ['family_members', 'events', 'chores', 'family_lists', 'recipes', 'contacts', 'expenses', 'media_items'];
-
     /** Only a family admin (`roles.manage`) or the family owner may reset anybody's password. */
     public static function allowed(User $actor): bool
     {
@@ -51,7 +48,7 @@ class MemberPasswordReset
 
         $elsewhere = FamilyMember::where('linked_user_id', $target->id)->whereNotIn('user_id', [$ownerId, $target->id])->exists();
         $invited = FamilyInvite::where('user_id', $ownerId)->where('accepted_by', $target->id)->exists();
-        if ($elsewhere || (! $invited && self::hasOwnData($target->id))) {
+        if ($elsewhere || (! $invited && (FamilyMember::where('user_id', $target->id)->exists() || FamilyAccounts::hasData($target->id)))) {
             return 'This login has its own family data, so only its owner can reset it, with “Forgot password”.';
         }
 
@@ -71,16 +68,5 @@ class MemberPasswordReset
         // Never silent: the person finds this in their notifications.
         $target->notify(new PushAlert('Your password was changed', "{$actor->name} set a new password for your account.", '/settings/password', 'password-reset'));
         Log::info('Family password reset', ['by' => $actor->id, 'for' => $target->id]);
-    }
-
-    private static function hasOwnData(int $userId): bool
-    {
-        foreach (self::OWN_DATA as $table) {
-            if (DB::table($table)->where('user_id', $userId)->exists()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

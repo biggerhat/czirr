@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-03-09-invite-only-linking',
+        'date' => '2027-03-09',
+        'title' => 'Logins join by invite',
+        'summary' => 'Only people who accept your invite can be linked to your family.',
+        'items' => [
+            ['better', 'To give someone a login, send them an invite. The Family page no longer lists other accounts on the site.'],
+            ['fixed', 'An invite now works for someone who signed up first and has not added anything of their own.'],
+        ],
+        'behind' => [
+            'linked_user_id is limited to the owner and accounts that accepted this family\'s invite. No migration.',
+        ],
+        'prs' => [174],
+    ],
+    [
         'id' => '2027-03-08-reset-password',
         'date' => '2027-03-08',
         'title' => 'Reset a family member\'s password',

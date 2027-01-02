@@ -2,6 +2,24 @@
 
 What's changed for the family, newest first. This file is generated from `config/changelog.php` (`php artisan changelog:export`) and is also shown in the app under **What's new**.
 
+## Logins join by invite — March 9, 2027
+
+*Only people who accept your invite can be linked to your family.*
+
+### Improved
+
+- To give someone a login, send them an invite. The Family page no longer lists other accounts on the site.
+
+### Fixed
+
+- An invite now works for someone who signed up first and has not added anything of their own.
+
+### Behind the scenes
+
+- linked_user_id is limited to the owner and accounts that accepted this family's invite. No migration.
+
+<sub>Pull requests: #174</sub>
+
 ## Reset a family member's password — March 8, 2027
 
 *Someone locked out? A family admin can give them a new password.*
