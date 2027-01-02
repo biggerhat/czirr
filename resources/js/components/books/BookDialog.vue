@@ -100,6 +100,9 @@ async function send(
 const patch = (body: Record<string, unknown>, toast?: string) =>
     send('PATCH', `/books/shelf/${entry.value!.id}`, body, toast);
 
+const setOwned = (owned: boolean) =>
+    send('PATCH', `/books/${props.book!.id}/owned`, { owned });
+
 async function addCopy(status: ShelfStatus) {
     const b = props.book!;
     await send(
@@ -213,6 +216,24 @@ async function logReading() {
                     </p>
                 </div>
             </div>
+
+            <label
+                v-if="canCreate"
+                class="flex min-h-10 items-center gap-2 text-sm"
+            >
+                <input
+                    type="checkbox"
+                    class="size-4"
+                    :checked="book.owned"
+                    @change="
+                        setOwned(($event.target as HTMLInputElement).checked)
+                    "
+                />
+                We have a copy at home
+            </label>
+            <p v-else-if="book.owned" class="text-sm text-muted-foreground">
+                We have a copy at home.
+            </p>
 
             <template v-if="entry && manages(memberId)">
                 <div v-if="entry.status !== 'want'" class="space-y-2">

@@ -350,6 +350,7 @@ Route::middleware(['auth', 'verified', 'family', 'owns.models', 'throttle:family
     Route::put('books/goal', [\App\Http\Controllers\BookshelfController::class, 'goal'])->middleware(['permission:school.create', 'throttle:30,1'])->name('books.goal');
     Route::patch('books/shelf/{entry}', [\App\Http\Controllers\BookshelfController::class, 'update'])->middleware(['permission:school.create', 'throttle:60,1'])->name('books.shelf.update');
     Route::delete('books/shelf/{entry}', [\App\Http\Controllers\BookshelfController::class, 'destroy'])->middleware('permission:school.create')->name('books.shelf.destroy');
+    Route::patch('books/{book}/owned', [\App\Http\Controllers\BookshelfController::class, 'owned'])->middleware(['permission:school.create', 'throttle:60,1'])->name('books.owned');
     Route::post('books/{book}/recommend', [\App\Http\Controllers\BookshelfController::class, 'recommend'])->middleware(['permission:school.create', 'throttle:30,1'])->name('books.recommend');
 
     Route::get('school', [SchoolController::class, 'index'])->middleware('permission:school.view')->name('school.index');

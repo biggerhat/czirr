@@ -17,6 +17,20 @@
 
 return [
     [
+        'id' => '2027-03-11-owned-books',
+        'date' => '2027-03-11',
+        'title' => 'Books we have at home',
+        'summary' => 'Tell what is already on the shelf from what still needs getting.',
+        'items' => [
+            ['new', 'Bookshelf: mark a book "We have a copy at home", then show only what is at home or what you need to get.'],
+            ['fixed', 'On the Family page, the role dropdown no longer covers people\'s names on a phone.'],
+        ],
+        'behind' => [
+            'New books.owned column (run migrate).',
+        ],
+        'prs' => [175],
+    ],
+    [
         'id' => '2027-03-09-invite-only-linking',
         'date' => '2027-03-09',
         'title' => 'Logins join by invite',

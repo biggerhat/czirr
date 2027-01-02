@@ -20,7 +20,20 @@ export type ShelfBook = {
     author: string | null;
     year: number | null;
     cover_id: number | null;
+    /** There is a copy in the house. */
+    owned: boolean;
 };
+
+export type OwnedFilter = 'all' | 'home' | 'get';
+
+export const OWNED_FILTERS: Record<OwnedFilter, string> = {
+    all: 'All',
+    home: 'At home',
+    get: 'Need to get',
+};
+
+export const matchesOwned = (book: ShelfBook, filter: OwnedFilter) =>
+    filter === 'all' || book.owned === (filter === 'home');
 
 export type ShelfEntry = {
     id: number;

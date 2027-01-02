@@ -15,14 +15,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $year
  * @property string|null $isbn
  * @property int|null $cover_id
+ * @property bool $owned
  */
 class Book extends Model
 {
-    protected $fillable = ['title', 'author', 'year', 'isbn', 'cover_id'];
+    protected $fillable = ['title', 'author', 'year', 'isbn', 'cover_id', 'owned'];
 
     protected function casts(): array
     {
-        return ['year' => 'integer', 'cover_id' => 'integer'];
+        return ['year' => 'integer', 'cover_id' => 'integer', 'owned' => 'boolean'];
     }
 
     /** @return HasMany<ShelfEntry, $this> */
